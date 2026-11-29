@@ -1,5 +1,26 @@
 [
   {
+    "id": "gospa-pomaze",
+    "d": "2026-11-29",
+    "tip": "dionica",
+    "naslov": "Gospa pomaže",
+    "opis": "Kad pogriješiš, Gospa dođe u svjetlu, stavi ti ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Javlja se kod prvog krivog odgovora u kategoriji i ne smeta pisanju."
+  },
+  {
+    "id": "vise-detalja",
+    "d": "2026-11-29",
+    "tip": "staza",
+    "naslov": "Više detalja na likovima",
+    "opis": "Hodočasnik, hodočasnica i Isus dobili su teksturu tkanine, nabore na odjeći, džep i kopču na ruksaku, pramenove kose i brade, pojas na Isusovoj tunici i sandale."
+  },
+  {
+    "id": "ostra-slova",
+    "d": "2026-11-29",
+    "tip": "kamen",
+    "naslov": "Slova više nisu mutna",
+    "opis": "Pikselno slovo zamijenili smo oštrim, koje se crta samo u veličinama u kojima svaki piksel slova pada na piksel zaslona. Usput se slovo č više ne vidi kao ċ."
+  },
+  {
     "id": "hodocasnica",
     "d": "2026-11-29",
     "tip": "dionica",

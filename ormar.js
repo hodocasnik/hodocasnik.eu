@@ -270,7 +270,7 @@ function izborLika() {
   crtaj(); if (!reduce) t = setInterval(() => { f = (f + 1) % 4; crtaj(); }, 240);
   const izaberi = k => {
     O.lik = k; spremi(); primijeni(); clearInterval(t); el.remove();
-    const go = $('#go'); if (go) go.focus();
+    const go = $('#go'); if (go) go.focus({ preventScroll: true });
   };
   el.onclick = e => { const b = e.target.closest('[data-lik]'); if (b) izaberi(b.dataset.lik); else if (e.target === el) izaberi('m'); };
   const esc2 = e => { if (e.key === 'Escape' && document.body.contains(el)) { izaberi('m'); document.removeEventListener('keydown', esc2); } };

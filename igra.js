@@ -262,6 +262,8 @@ function wrongTry(text, msg) {
   if (tries.length === 1) { const j = joke('krivo'); if (j) $('#jk').innerHTML = jokeHTML(j); }
   inp.value = ''; inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus();
   SCN.mood('no', 900);
+  // Gospa pomaže nakon prvog krivog odgovora u kategoriji: ruka na rame, pa pokaže na Isusa (usp. Iv 2,5)
+  if (tries.length === 1 && SCN.gospa && SCN.gospa(450)) setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 3600), 500);
 }
 function submit(text, skip, timeout) {
   if (S.phase !== 'q') return;

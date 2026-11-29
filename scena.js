@@ -29,6 +29,7 @@ function mk(w, h, fn, o = {}) {
     R(x, y, w, h, col) { if (w <= 0 || h <= 0) return; g.fillStyle = col; g.fillRect(Math.round(x) + X0, Math.round(y) + Y0, Math.round(w), Math.round(h)); },
     X(x, y, col) { P.R(x, y, 1, 1, col); },
     E(cx, cy, rx, ry, col, top) { for (let dy = -ry; dy <= (top ? 0 : ry); dy++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + .5) * (ry + .5))))); P.R(cx - hw, cy + dy, hw * 2 + 1, 1, col); } },
+    Oarc(cx, cy, rx, ry, col, a0, a1) { for (let dy = -ry - 1; dy <= ry + 1; dy++) for (let dx = -rx - 1; dx <= rx + 1; dx++) { const d = Math.sqrt((dx / (rx + .5)) ** 2 + (dy / (ry + .5)) ** 2), d2 = Math.sqrt((dx / (rx - .5)) ** 2 + (dy / (ry - .5)) ** 2), a = Math.atan2(dy, dx); if (d <= 1 && d2 > 1 && a >= a0 && a <= a1) P.X(cx + dx, cy + dy, col); } },
     O(cx, cy, rx, ry, col, top) { ry = ry ?? rx; for (let dy = -ry - 1; dy <= (top ? 0 : ry + 1); dy++) for (let dx = -rx - 1; dx <= rx + 1; dx++) { const d = Math.sqrt((dx / (rx + .5)) ** 2 + (dy / (ry + .5)) ** 2), d2 = Math.sqrt((dx / (rx - .5)) ** 2 + (dy / (ry - .5)) ** 2); if (d <= 1 && d2 > 1) P.X(cx + dx, cy + dy, col); } },
     L(x0, y0, x1, y1, col, t = 1) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, k = Math.floor((t - 1) / 2);
       for (;;) { P.R(x0 - k, y0 - k, t, t, col); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } },
@@ -52,6 +53,7 @@ function mk(w, h, fn, o = {}) {
       let f = 0;
       if (o.shade !== false) { if (!al[i - W]) f += .2; else if (!al[i + W]) f -= .18; if (!al[i + 1]) f += .08; else if (!al[i - 1]) f -= .1; }
       if (o.tex === 'brick' && al[i - W] && al[i + W] && al[i - 1] && al[i + 1] && same(i, i - 1) && same(i, i + 1) && same(i, i - W) && same(i, i + W)) { const yy = y - Y0, xx = x - X0; if (yy % 4 === 0 || (xx + ((yy / 4) | 0) * 3) % 7 === 0) f -= .07; else if (hsh(xx, yy) < .08) f += .06; }
+      if (o.tex === 'cloth' && al[i - W] && al[i + W] && al[i - 1] && al[i + 1] && same(i, i - 1) && same(i, i + 1) && same(i, i - W) && same(i, i + W)) { const r = hsh(x * 5 + 3, y * 11 + 7); if (r < .13) f += .08; else if (r > .87) f -= .09; }
       if (o.tex === 'leaf') { const r = hsh(x * 3 + 1, y * 7 + 2); if (r < .16) f += .16; else if (r > .86) f -= .14; if (al[i - W] && !al[i - 2 * W]) f += .06; }
       if (f) set(i, scale([src[i * 4], src[i * 4 + 1], src[i * 4 + 2]], f), src[i * 4 + 3]);
     }
@@ -75,6 +77,9 @@ const spr = (key, fn) => CACHE[key] || (CACHE[key] = fn());
 const SK = '#f2c09a', SKs = '#d6946c', HAIR = '#4a2c1c', CAP = '#e0533a', CAPd = '#a83a2a', TEAL = '#24a0a0', TEALd = '#17706f', YEL = '#f2b134', YELd = '#c48618', JEAN = '#34406a', JEANd = '#232c4c', SHOE = '#f4f4f2';
 const ROBE = '#f4efe4', ROBEs = '#cfc6b4', RED = '#c0392f', REDd = '#8f2620', GOLD = '#f6c945', BRN = '#7a4a22';
 const HIP_P = [7, 21], HIP_J = [8, 21];
+/* svjetlija (f > 0) ili tamnija (f < 0) inačica boje, za teksturu odjeće */
+const ton = (c, f) => '#' + hx(c).map(v => Math.round(v + ((f > 0 ? 255 : 0) - v) * Math.abs(f)).toString(16).padStart(2, '0')).join('');
+const HAIRd = '#33200f', HAIRl = '#6b4430', ROBEf = '#e2dacb', CORD = '#c9a24a';
 /* Odjeća hodočasnika iz ormara (ormar.js). Mijenja se samo hodočasnik, Isus nikad.
    Kaciga na motoru prekrije kapu, a štap i svjetiljka idu u ruksak kad hodočasnik sjedne. */
 let ODJ = {};
@@ -88,31 +93,36 @@ function pilgrim(f = 0, seat = false, arm = 'down', helmet = false, O = ODJ) {
   return spr(`p${f}${seat}${arm}${helmet}${wi}${odjSig(O)}`, () => mk(16, 27, P => {
     const coat = wi ? [TEAL, TEALd] : (ODJECA[O.odjeca] || ODJECA.majica), ruka = O.odjeca === 'ribarska' ? '#d6d0c2' : coat[1];
     P.R(1, 13, 4, 7, YEL); P.R(1, 18, 4, 2, YELd); P.X(2, 14, '#ffd36b');
+    P.R(1, 13, 4, 1, '#d99a26'); P.R(1, 16, 3, 2, '#e3a52c'); P.R(1, 16, 3, 1, YELd); P.X(2, 17, '#7a5220'); P.X(1, 19, '#a8721a');
     if (O.oprema === 'skoljka') { const y = O.lik === 'z' ? 16 : 14; P.R(1, y, 3, 3, '#f6e7c8'); P.X(1, y + 2, '#d9c39a'); P.X(3, y + 2, '#d9c39a'); P.X(2, y + 1, '#d9c39a'); P.X(2, y + 3, '#e0533a'); }
-    if (seat) { P.R(5, 19, 7, 2, JEAN); P.R(10, 21, 2, 4, JEAN); P.R(10, 25, 3, 1, wi ? '#6b4a2a' : SHOE); }
+    if (seat) { P.R(5, 19, 7, 2, JEAN); P.R(10, 21, 2, 4, JEAN); P.R(10, 25, 3, 1, wi ? '#6b4a2a' : SHOE); P.R(6, 19, 4, 1, '#4d5f95'); P.X(11, 22, '#4d5f95'); P.X(12, 25, '#cfcfcb'); }
     else {
       const L = [[[5, 21, 5, 25], [8, 21, 8, 25], [4, 26], [8, 26]], [[6, 21, 4, 25], [8, 21, 10, 25], [2, 26], [10, 26]], [[5, 21, 5, 25], [8, 21, 8, 25], [4, 26], [8, 26]], [[6, 21, 9, 25], [8, 21, 6, 25], [9, 26], [4, 26]]][f % 4];
       const swap = f % 4 === 2, sh = wi ? '#6b4a2a' : SHOE;
       P.L(...L[0], swap ? JEAN : JEANd, 2); P.R(L[2][0], L[2][1], 3, 1, sh);
       P.L(...L[1], swap ? JEANd : JEAN, 2); P.R(L[3][0], L[3][1], 3, 1, sh);
+      P.X(Math.round((L[1][0] + L[1][2]) / 2), 23, swap ? '#2c3760' : '#4d5f95'); P.X(Math.round((L[0][0] + L[0][2]) / 2), 22, swap ? '#4d5f95' : '#2c3760');
+      if (!wi) { P.X(L[2][0] + 2, 26, '#cfcfcb'); P.X(L[3][0] + 2, 26, '#cfcfcb'); }
     }
     P.R(4, 13, 7, 8, coat[0]); P.R(4, 13, 2, 8, coat[1]);
+    if (!wi) { P.R(10, 14, 1, 4, ton(coat[0], .22)); P.X(7, 16, ton(coat[0], -.2)); P.X(7, 17, ton(coat[0], -.2)); P.X(8, 19, ton(coat[0], -.2)); P.R(6, 20, 5, 1, ton(coat[0], -.18)); }
     if (wi) { P.R(4, 16, 7, 1, TEALd); P.R(4, 19, 7, 1, TEALd); }
-    else if (O.odjeca === 'plast') { P.T([[2, 12], [11, 12], [12, 20], [1, 20]], coat[0]); P.R(1, 19, 11, 1, coat[1]); P.R(3, 12, 8, 1, coat[1]); P.X(9, 14, '#f6e7c8'); }
+    else if (O.odjeca === 'plast') { P.T([[2, 12], [11, 12], [12, 20], [1, 20]], coat[0]); P.R(1, 19, 11, 1, coat[1]); P.R(3, 12, 8, 1, coat[1]); P.X(9, 14, '#f6e7c8'); P.L(4, 14, 3, 18, coat[1]); P.L(7, 14, 7, 18, ton(coat[0], -.12)); P.R(10, 14, 1, 4, ton(coat[0], .18)); }
     else if (O.odjeca === 'kabanica') { P.R(4, 20, 7, 1, coat[0]); P.R(3, 12, 3, 2, coat[1]); P.X(9, 15, '#2a1a1a'); P.X(9, 18, '#2a1a1a'); }
     else if (O.odjeca === 'jakna') { P.R(8, 13, 3, 1, '#efe3c8'); P.X(10, 15, '#efe3c8'); P.X(10, 18, '#efe3c8'); P.R(4, 20, 7, 1, coat[1]); }
     else if (O.odjeca === 'ribarska') { [14, 16, 18, 20].forEach(y => P.R(4, y, 7, 1, '#2f4a78')); }
     else { P.X(6, 14, YELd); P.X(6, 15, YELd); }
-    if (arm === 'down') { P.R(8, 14, 2, 5, ruka); P.R(8, 19, 2, 1, wi ? '#c0392b' : SK); }
+    if (arm === 'down') { P.R(8, 14, 2, 5, ruka); P.R(9, 14, 1, 3, ton(ruka, .18)); P.R(8, 18, 2, 1, ton(ruka, -.25)); P.R(8, 19, 2, 1, wi ? '#c0392b' : SK); }
     if (arm === 'fwd') { P.L(9, 15, 13, 16, ruka, 2); P.R(13, 15, 2, 2, wi ? '#c0392b' : SK); }
     if (arm === 'up') { P.L(10, 14, 13, 9, ruka, 2); P.R(12, 7, 2, 2, wi ? '#c0392b' : SK); }
     const zen = O.lik === 'z';
-    P.E(7, 8, 5, 5, SK); P.R(2, 7, 3, 5, zen ? KOSA[0] : HAIR); P.X(6, 10, SKs);
+    P.E(7, 8, 5, 5, SK); P.R(2, 7, 3, 5, zen ? KOSA[0] : HAIR); P.X(6, 10, SKs); P.X(6, 9, SKs);
+    if (!zen) { P.X(3, 8, HAIRl); P.X(2, 10, HAIRd); P.X(4, 11, HAIRd); P.X(5, 9, HAIR); }
     if (zen) {
       P.R(2, 7, 4, 6, KOSA[0]); P.R(5, 8, 1, 4, KOSA[0]); P.X(5, 11, KOSA[1]);
       P.R(0, 9, 3, 6, KOSA[0]); P.R(1, 15, 2, 1, KOSA[0]); P.R(0, 12, 1, 3, KOSA[1]); P.X(2, 14, KOSA[1]); P.X(1, 10, KOSA[2]); P.X(3, 9, KOSA[2]);
       P.R(1, 8, 2, 1, '#e0533a');
-      P.R(8, 8, 2, 1, KOSA[0]);
+      P.R(8, 8, 2, 1, KOSA[0]); P.X(2, 11, KOSA[1]); P.X(1, 13, KOSA[2]); P.X(4, 8, KOSA[2]);
     }
     const sal = !wi && SAL[O.sal];
     if (sal) {
@@ -128,7 +138,7 @@ function pilgrim(f = 0, seat = false, arm = 'down', helmet = false, O = ODJ) {
     else if (kapa === 'hodocasnicki') { P.E(7, 5, 4, 3, '#7a5432', true); P.R(1, 6, 14, 2, '#5e3f22'); P.R(3, 5, 9, 1, '#5e3f22'); P.R(8, 2, 3, 3, '#f6e7c8'); P.X(9, 3, '#d9c39a'); P.X(9, 4, '#d9c39a'); }
     else if (kapa === 'pastirska') { P.E(7, 6, 6, 4, '#efe3c8', true); P.R(1, 6, 5, 7, '#efe3c8'); P.R(1, 10, 4, 3, '#d9c9a6'); P.R(2, 6, 11, 1, '#8a5a2c'); P.X(4, 4, '#fff8ec'); }
     else if (kapa === 'pilotska') { P.E(7, 7, 6, 5, '#7a4a22', true); P.R(3, 7, 3, 4, '#7a4a22'); P.R(3, 10, 3, 1, '#5e3b1a'); P.R(5, 4, 8, 1, '#3a2c24'); P.R(7, 3, 2, 2, '#8cc0da'); P.R(10, 3, 2, 2, '#8cc0da'); P.X(7, 3, '#d8eef8'); P.X(10, 3, '#d8eef8'); }
-    else { P.E(7, 7, 5, 4, CAP, true); P.R(9, 7, 5, 1, CAPd); P.X(5, 4, '#ff8a6a'); }
+    else { P.E(7, 7, 5, 4, CAP, true); P.R(9, 7, 5, 1, CAPd); P.X(5, 4, '#ff8a6a'); P.X(6, 4, '#f37a5c'); P.L(8, 4, 9, 6, '#c8462f'); P.X(7, 2, CAPd); P.R(13, 7, 1, 1, '#8f2f22'); P.X(10, 8, ton(SK, -.12)); P.X(12, 8, ton(SK, -.12)); if (!zen) P.X(11, 8, ton(SK, -.12)); }
     P.X(10, 9, OUT); if (zen) P.X(11, 8, OUT); P.X(11, 11, zen ? '#c4505a' : '#9a5a40'); P.X(12, 10, wi ? '#f07a6a' : zen ? '#f0857a' : '#f29b86');
     if (!seat && !wi && O.oprema === 'stap') {
       P.R(11, 7, 1, 20, '#8a5a2c'); P.X(11, 7, '#5e3b1a'); P.R(10, 6, 3, 1, '#5e3b1a');
@@ -136,26 +146,49 @@ function pilgrim(f = 0, seat = false, arm = 'down', helmet = false, O = ODJ) {
       if (arm === 'down') P.R(10, 18, 2, 2, SK);
     }
     if (!seat && !wi && O.oprema === 'svjetiljka' && arm === 'down') { P.X(9, 20, '#4a3a2a'); P.R(8, 21, 3, 4, '#4a3a2a'); P.R(9, 21, 1, 2, '#ffe27a'); P.X(9, 23, '#f6c945'); P.R(8, 20, 3, 1, '#4a3a2a'); }
-  }));
+  }, { tex: 'cloth' }));
 }
 function jesus(f = 0, seat = false, arm = 'down') {
   return spr(`j${f}${seat}${arm}`, () => mk(18, 29, P => {
-    P.O(8, 8, 7, 7, GOLD);
-    P.E(8, 9, 5, 6, HAIR); P.R(3, 9, 4, 7, HAIR);
-    if (seat) { P.T([[5, 15], [11, 15], [12, 22], [4, 22]], ROBE); P.R(6, 19, 7, 3, ROBE); P.R(11, 21, 2, 4, ROBE); P.R(11, 25, 3, 1, BRN); P.T([[3, 15], [6, 15], [5, 22], [2, 22]], RED); P.L(6, 15, 10, 19, RED, 2); }
+    P.O(8, 8, 7, 7, GOLD); P.Oarc(8, 8, 7, 7, '#fff0a6', -2.7, -1.2); P.Oarc(8, 8, 7, 7, '#d9a32e', .2, 1.5);
+    P.E(8, 9, 5, 6, HAIR); P.R(3, 9, 4, 7, HAIR); P.X(4, 10, HAIRd); P.X(5, 13, HAIRd); P.X(3, 14, HAIRd); P.X(4, 12, HAIRl); P.X(6, 15, HAIRd);
+    if (seat) { P.T([[5, 15], [11, 15], [12, 22], [4, 22]], ROBE); P.R(6, 19, 7, 3, ROBE); P.R(11, 21, 2, 4, ROBE); P.R(11, 25, 3, 1, BRN); P.X(13, 25, SK); P.R(5, 18, 6, 1, CORD); P.L(8, 20, 12, 21, ROBEf); P.T([[3, 15], [6, 15], [5, 22], [2, 22]], RED); P.L(3, 17, 3, 21, REDd); P.L(6, 15, 10, 19, RED, 2); P.L(7, 15, 10, 18, '#d9564b'); }
     else {
       const F = [[[4, 28], [9, 28]], [[2, 28], [11, 28]], [[4, 28], [9, 28]], [[7, 28], [5, 28]]][f % 4];
       P.R(F[0][0], F[0][1], 3, 1, BRN); P.R(F[1][0], F[1][1], 3, 1, BRN);
       P.T([[5, 15], [11, 15], [13, 28], [3, 28]], ROBE); P.T([[10, 18], [12, 18], [13, 28], [11, 28]], ROBEs);
-      P.T([[3, 15], [6, 15], [5, 28], [1, 28]], RED); P.R(1, 26, 4, 2, REDd); P.L(6, 15, 10, 20, RED, 2); P.X(11, 21, REDd);
+      P.L(7, 19, 6, 27, ROBEf); P.L(10, 20, 10, 27, ROBEf); P.R(4, 27, 9, 1, '#ddd4c2'); P.R(5, 18, 7, 1, CORD); P.X(9, 19, CORD); P.X(9, 20, '#b08a3a');
+      P.T([[3, 15], [6, 15], [5, 28], [1, 28]], RED); P.R(1, 26, 4, 2, REDd); P.L(3, 17, 2, 25, REDd); P.L(4, 16, 4, 21, '#d9564b'); P.L(6, 15, 10, 20, RED, 2); P.L(7, 15, 10, 18, '#d9564b'); P.X(11, 21, REDd);
+      P.X(F[0][0] + 2, 28, SK); P.X(F[1][0] + 2, 28, SK);
     }
-    if (arm === 'down') { P.R(10, 16, 2, 6, ROBEs); P.R(10, 22, 2, 1, SK); }
+    if (arm === 'down') { P.R(10, 16, 2, 6, ROBEs); P.X(11, 16, ROBE); P.R(10, 21, 2, 1, '#bdb3a0'); P.R(10, 22, 2, 1, SK); }
     if (arm === 'fwd') { P.L(10, 16, 14, 17, ROBE, 2); P.R(15, 16, 2, 2, SK); }
     if (arm === 'back') { P.L(7, 16, 3, 20, ROBE, 2); P.R(1, 20, 2, 2, SK); }
     if (arm === 'you') { P.L(7, 16, 0, 15, ROBE, 2); P.R(-2, 14, 2, 2, SK); }
     P.E(9, 9, 4, 4, SK); P.R(5, 4, 7, 2, HAIR); P.X(5, 6, HAIR); P.X(4, 7, HAIR);
-    P.E(10, 12, 3, 2, HAIR); P.X(11, 11, '#e9c2a0'); P.X(11, 8, OUT); P.X(8, 9, SKs);
-  }, { pad: [3, 0, 0, 0] }));
+    P.X(7, 4, HAIRl); P.X(9, 4, HAIRl); P.X(6, 5, HAIRd);
+    P.E(10, 12, 3, 2, HAIR); P.X(9, 13, HAIRd); P.X(12, 13, HAIRd); P.X(10, 14, HAIRl); P.X(8, 12, HAIRd); P.R(11, 10, 2, 1, HAIR); P.X(11, 11, '#e9c2a0'); P.X(11, 8, OUT); P.X(11, 7, HAIRd); P.X(8, 9, SKs); P.X(13, 9, SKs);
+  }, { pad: [3, 0, 0, 0], tex: 'cloth' }));
+}
+/* Gospa: plavi plašt preko glave i leđa, bijeli veo i haljina, aureola sa zvjezdicama.
+   Javlja se samo kad igrač pogriješi: stavi ruku na rame i pokaže na Isusa (usp. Iv 2,5). Ne govori ništa. */
+const MAN = '#2f63b8', MANd = '#1f437f', MANl = '#5c8fd8', VEO = '#f6f3ec';
+function gospa(poza = 'mir') {
+  return spr(`g${poza}`, () => mk(18, 29, P => {
+    P.O(8, 8, 7, 7, GOLD); P.Oarc(8, 8, 7, 7, '#fff0a6', -2.7, -1.2); P.Oarc(8, 8, 7, 7, '#d9a32e', .2, 1.5);
+    [-1.57, -2.45, -.69, -3.05, -.09].forEach(k => P.Oarc(8, 8, 7, 7, '#fffbe6', k - .1, k + .1));
+    P.T([[5, 16], [12, 16], [14, 28], [4, 28]], ROBE); P.L(9, 20, 9, 27, ROBEf); P.L(11, 21, 12, 27, ROBEf); P.R(5, 27, 9, 1, '#ddd4c2'); P.X(12, 28, SK);
+    P.R(7, 20, 7, 1, MANl); P.X(12, 21, MANl);
+    P.T([[2, 13], [8, 15], [7, 28], [0, 28]], MAN); P.L(7, 16, 7, 27, MANl); P.L(2, 17, 1, 27, MANd); P.L(4, 18, 4, 26, MANd); P.R(0, 27, 7, 1, MANd);
+    P.E(9, 10, 5, 6, VEO);
+    P.E(10, 11, 3, 4, SK);
+    P.E(8, 8, 6, 5, MAN, true); P.R(2, 8, 4, 8, MAN); P.R(2, 12, 1, 4, MANd); P.X(4, 5, MANl); P.X(6, 4, MANl);
+    P.R(7, 9, 6, 1, VEO);
+    if (poza === 'mir') { P.R(9, 17, 3, 4, MAN); P.R(12, 16, 2, 3, SK); P.X(12, 15, SK); }
+    if (poza === 'rame') { P.L(8, 17, 17, 15, MAN, 2); P.X(12, 16, MANl); P.R(17, 14, 2, 2, SK); }
+    if (poza === 'pokazuje') { P.L(8, 17, 15, 9, MAN, 2); P.X(11, 13, MANl); P.R(15, 7, 2, 2, SK); P.X(17, 6, SK); }
+    P.X(11, 11, OUT); P.X(12, 10, OUT); P.X(12, 13, '#d98880'); P.X(13, 12, '#f2a898'); P.X(8, 12, ton(SK, -.12));
+  }, { pad: [0, 0, 4, 0], tex: 'cloth' }));
 }
 
 /* ===== VOZILA: ručno sjenčana, s detaljima ===== */
@@ -797,6 +830,7 @@ const speed = reduce ? .25 : 1;
 function go(v, km, say) {
   return new Promise(res => {
     if (S.step || S.km >= GOAL || km <= 0) { res({}); return; }
+    S.gospa = null;
     const t = TIERS.find(x => x.v === v) || TIERS[0], dkm = Math.min(km, GOAL - S.km), dur = t.d[0] + dkm / t.d[1];
     S.tier = t; S.say = say || t.say; S.resolve = res;
     const st = [];
@@ -868,12 +902,22 @@ function drawVehicle(v, x, f, o) {
 }
 function line(x0, y0, x1, y1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n + Math.sin(i / n * Math.PI) * 2), 1, 1); }
 function drawPos(v) { const V = VEH[v], ox = Math.round(S.vx - V.ax), oy = VG - V.G; return { hp: [ox + V.hipP[0], oy + V.hipP[1]], hj: V.hipJ ? [ox + V.hipJ[0], oy + V.hipJ[1]] : null, jStand: v === 'donkey' ? [ox + V.jx, FEET] : null }; }
+/* Gospa nakon krivog odgovora: svjetlo, ruka na rame, pokazuje na Isusa, odlazi (oko 3,7 s). */
+function gospaFaza(now) {
+  if (!S.gospa || S.veh || S.step) return null;
+  const t = (now - S.gospa) / 1000;
+  if (t < 0) return null;
+  if (t > 3.7) { S.gospa = null; return null; }
+  const a = t < .6 ? t / .6 : t > 3 ? Math.max(0, 1 - (t - 3) / .7) : 1;
+  return { t, a: Math.round(a * 5) / 5, p: t < .7 ? 'mir' : t < 1.9 ? 'rame' : t < 3 ? 'pokazuje' : 'mir' };
+}
 function sparkles(x, y, t) { for (let i = 0; i < 8; i++) { const a = i * .8 + t * 2, rr = 8 + t * 26, X = Math.round(x + Math.cos(a) * rr), Y = Math.round(y + Math.sin(a) * rr * .6), k = t < .5 ? 2 : 1; ctx.fillStyle = t < .7 ? '#f7d36a' : '#fff3c0'; ctx.fillRect(X - k, Y, k * 2 + 1, 1); ctx.fillRect(X, Y - k, 1, k * 2 + 1); } }
 function shadowAt(x, w, alt = 0) { ctx.fillStyle = `rgba(30,20,40,${(.22 - Math.min(.16, alt / 300)).toFixed(3)})`; const ww = Math.max(6, w - alt / 2); ctx.fillRect(Math.round(x - ww / 2), VG, Math.round(ww), 2); }
 function render(now, dt) {
   const P2 = scene(now, dt);
   const st = S.step ? S.step.k : '', wf = Math.floor(S.ph) % 4;
   let anchor = null;
+  const gp = gospaFaza(now);
   const fast = S.veh && st === 'ride' && ['moto', 'heli', 'jet'].includes(S.veh);
   if (fast) { for (let i = 0; i < (S.veh === 'jet' ? 12 : 6); i++) { const r = rnd(11 + i)(), y = 10 + Math.round(r * 100), x = Wi - ((now * (S.veh === 'jet' ? .3 : .18) + r * 900) % (Wi + 60)); R(Math.round(x), y, 10 + Math.round(r * 18), 1, 'rgba(255,255,255,.6)'); } }
   if (S.veh) {
@@ -895,7 +939,15 @@ function render(now, dt) {
     const walkJ = S.walking && st === 'walk';
     const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;
     shadowAt(PX, 12); draw(pilgrim(walkJ ? wf : 0, false, mm === 'yay' ? 'up' : 'down'), PX - 7 + shk, FEET - 26 + jump);
-    if (S.jIn || st === 'jin') { shadowAt(S.jxs, 14); const js = jesus(S.walking ? (wf + 2) % 4 : 0, false, walkJ ? 'you' : 'down'); if (S.jFlip && st === 'jout') drawFlip(js, S.jxs - 8, FEET - 28); else draw(js, S.jxs - 8, FEET - 28); anchor = [S.jxs + 1, FEET - 30]; }
+    if (gp) {
+      const gx = PX - 12 - (gp.t > 1.9 ? Math.round(Math.min(1, (gp.t - 1.9) / .3) * 5) : 0);
+      ctx.save(); ctx.fillStyle = '#fff4c8';
+      ctx.globalAlpha = gp.a * .22; ctx.fillRect(gx - 14, FEET - 40, 28, 42);
+      ctx.globalAlpha = gp.a * .3; ctx.fillRect(gx - 10, FEET - 48, 20, 50);
+      ctx.globalAlpha = gp.a; shadowAt(gx, 12); draw(gospa(gp.p), gx - 8, FEET - 28); ctx.restore();
+      if (gp.t < .8) sparkles(gx, FEET - 16, gp.t / .8); else if (gp.t > 3) sparkles(gx, FEET - 16, Math.min(1, (gp.t - 3) / .7));
+    }
+    if (S.jIn || st === 'jin') { shadowAt(S.jxs, 14); const js = jesus(S.walking ? (wf + 2) % 4 : 0, false, walkJ || (gp && gp.p === 'pokazuje') ? 'you' : 'down'); if (S.jFlip && st === 'jout') drawFlip(js, S.jxs - 8, FEET - 28); else draw(js, S.jxs - 8, FEET - 28); anchor = [S.jxs + 1, FEET - 30]; }
   }
   // raspoloženje hodočasnika dok odgovara
   if (!S.veh && !S.step) {
@@ -903,7 +955,8 @@ function render(now, dt) {
     const pt = (x, y, s, c, k = 1) => { for (const ch of s) { const gl = (GL[ch] || GL[' ']).split('|'); gl.forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(x + xx * k, y + yy * k, k, k, c))); x += (gl[0].length + 1) * k; } };
     const bubble = (x, y, w, h) => { R(x, y, w, h, OUT); R(x + 1, y + 1, w - 2, h - 2, '#ffffff'); R(x + w - 4, y + h, 3, 2, OUT); R(x + w - 3, y + h - 1, 1, 2, '#ffffff'); };
     const drop = (x, y) => { R(x - 1, y - 1, 4, 5, OUT); R(x, y, 2, 3, '#7fc4f0'); R(x, y, 1, 1, '#e6f6ff'); };
-    if (m === 'think') { const b = Math.floor(now / 500) % 2; R(hx - 5, hy - 2, 4, 4, OUT); R(hx - 4, hy - 1, 2, 2, '#ffffff'); bubble(hx - 27, hy - 22 - b, 20, 14); pt(hx - 24, hy - 20 - b, '?', '#c0392f', 2); pt(hx - 16, hy - 20 - b, '?', OUT, 2); }
+    if (gp && gp.t > .9 && gp.t < 3.2) { bubble(hx - 22, hy - 22, 14, 14); ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'].forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(hx - 19 + xx, hy - 18 + yy, 1, 1, '#e0533a'))); }
+    else if (m === 'think') { const b = Math.floor(now / 500) % 2; R(hx - 5, hy - 2, 4, 4, OUT); R(hx - 4, hy - 1, 2, 2, '#ffffff'); bubble(hx - 27, hy - 22 - b, 20, 14); pt(hx - 24, hy - 20 - b, '?', '#c0392f', 2); pt(hx - 16, hy - 20 - b, '?', OUT, 2); }
     if (m === 'hurry') { const d = Math.floor(now / 110) % 7, bl = Math.floor(now / 250) % 2; bubble(hx - 20, hy - 22, 10, 14); if (bl) pt(hx - 16, hy - 20, '!', '#c0392f', 2); drop(hx - 4, hy + 2 + d); drop(hx + 13, hy + 5 + ((d + 3) % 7)); }
     if (m === 'no') { bubble(hx - 22, hy - 22, 14, 14); for (let k = 0; k < 5; k++) { R(hx - 20 + 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); R(hx - 12 - 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); } }
     if (m === 'sleep') for (let k = 0; k < 3; k++) { const ph = ((now / 1600) + k / 3) % 1, z = ph < .4 ? 1 : 2, x = Math.round(hx - 6 - ph * 16), y = Math.round(hy - 4 - ph * 22); ctx.globalAlpha = Math.min(1, (1 - ph) * 1.6); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pt(x + dx, y + dy, 'z', OUT, z); pt(x, y, 'z', '#ffffff', z); ctx.globalAlpha = 1; }
@@ -982,9 +1035,11 @@ const API = {
   mood(m, ms) { if (ms) { S.mood = m; S.moodUntil = performance.now() + ms; } else { S.moodBase = m; S.mood = null; } },
   confetti(n = 46) { const cols = ['#f2b134', '#e2573c', '#24a0a0', '#ffffff', '#b39ce0', '#5f8a3e']; for (let i = 0; i < n; i++) CONF.push({ x: PX + 8 + (Math.random() - .5) * 20, y: FEET - 30, vx: (Math.random() - .5) * 110, vy: -50 - Math.random() * 70, c: cols[i % cols.length], s: Math.random() < .3 ? 2 : 1, l: 1.2 + Math.random() * .8 }); },
   toast(text, ms = 4200) { overlay('#toast', text, ms, 'toast'); },
+  gospa(delay = 0) { if (S.veh || S.step) return false; S.gospa = performance.now() + delay; return true; },
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
   odjeca(o) { ODJ = Object.assign({}, o || {}); },
+  crtez(k, a, b) { const f = { jesus: () => jesus(a || 0, false, b || 'down'), gospa: () => typeof gospa === 'function' ? gospa(a || 'mir') : null }[k]; const r = f && f(); return r ? r.c : null; },
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
   thumb(v, riders = false, z = 1) { const [w, h] = TILE[v], [c, g] = tileCanvas(w, h, z); paintVehicle(g, v, 0, w, h, riders); return c; },
   zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01)
