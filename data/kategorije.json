@@ -1249,7 +1249,9 @@
 ],
 "w": [
 "franj*|Sveti Franjo Asiški živio je u 13. stoljeću i nije bio mučenik.",
-"nikol*|Sveti Nikola bio je biskup i ispovjedalac vjere, ali nije umro mučeničkom smrću."
+"nikol*|Sveti Nikola bio je biskup i ispovjedalac vjere, ali nije umro mučeničkom smrću.",
+"ilij*|Prorok Ilija nije umro mučeničkom smrću: Biblija kaže da je u vihoru uznesen na nebo (2 Kr 2,11).",
+"drinsk*|Drinske mučenice umrle su 1941., a pitanje traži mučenike prvih stoljeća kršćanstva. Slavimo ih 15. prosinca."
 ]
 },
 {
@@ -1308,7 +1310,8 @@
 "Zerubabel|4|Mt 1,12|zerubabel*;zorobabel*"
 ],
 "w": [
-"adam*;noa;noe|Taj je predak u Lukinu rodoslovlju (Lk 3,23-38), a ne u Matejevu."
+"adam*;noa;noe|Taj je predak u Lukinu rodoslovlju (Lk 3,23-38), a ne u Matejevu.",
+"jeroboam*;jereboam*|Jeroboam je bio kralj sjevernoga Izraela (1 Kr 12,20) i nije u Matejevu rodoslovlju. Ondje je Roboam, Salomonov sin (Mt 1,7)."
 ]
 },
 {
@@ -1519,14 +1522,15 @@
 ],
 "w": [
 "franj* asiš*|Sveti Franjo Asiški veliki je svetac, ali nije proglašen crkvenim naučiteljem.",
-"ivan pavao*|Sveti Ivan Pavao II. nije proglašen crkvenim naučiteljem."
+"ivan pavao*|Sveti Ivan Pavao II. nije proglašen crkvenim naučiteljem.",
+"stepinac*;stepinc*|Bl. Alojzije Stepinac nije proglašen crkvenim naučiteljem.",
+"vink* paul*;paulsk*|Sv. Vinko Paulski veliki je svetac ljubavi prema siromasima, ali nije proglašen crkvenim naučiteljem."
 ]
 },
 {
 "id": "samoivan",
 "k": "Samo kod Ivana",
 "tema": "Krist",
-"skupina": "Krist i Biblija",
 "razine": 7,
 "q": "Navedi događaj ili Isusovu izreku koju donosi samo Ivanovo evanđelje.",
 "a": [
@@ -1543,7 +1547,7 @@
 "Čudesni ulov nakon uskrsnuća|3|Iv 21,1-14|ulov* uskrs*;153;tiberijad*;doruč*;žeravic*|I Luka opisuje čudesni ulov (Lk 5,1-11), ali onaj nakon uskrsnuća, sa 153 ribe, donosi samo Ivan.",
 "„Ljubiš li me?”: Petrovo trostruko priznanje|3|Iv 21,15-19|ljubiš*;pasi*;trostruk*;tri put*",
 "Ozdravljenje uzetoga kod ribnjaka Betesde|4|Iv 5,1-9|betesd*;bezat*;ribnjak*;38",
-"„Evo ti majke!”: Isus povjerava Mariju učeniku|4|Iv 19,25-27|evo* majk*;evo* sin*;majk* učenik*;majk* ivan*",
+"„Evo ti majke!”: Isus povjerava Mariju učeniku|4|Iv 19,25-27|evo* majk*;evo* sin*;majk* učenik*;majk* ivan*;ovo* majk*;ovo* tvoj* sin*",
 "„Svršeno je!”|4|Iv 19,30|svršen*",
 "„Evo čovjeka!” (Ecce homo)|4|Iv 19,5|evo* čovjek*;ecce*",
 "Marija Magdalena prepoznaje uskrsloga („Rabbuni!”)|4|Iv 20,11-18|rabbuni*;rabuni*;raboni*;vrtlar*;magdalen* vrt*;zadržava*|Ukazanje Mariji Magdaleni spominje i Mk 16,9, ali susret u vrtu, kad ga ona smatra vrtlarom, donosi samo Ivan.",
@@ -1790,7 +1794,6 @@
 "id": "otkrivenje",
 "k": "Knjiga Otkrivenja",
 "tema": "Biblija",
-"skupina": "Krist i Biblija",
 "razine": 7,
 "q": "Navedi lik, simbol ili mjesto iz Knjige Otkrivenja.",
 "a": [
@@ -1827,7 +1830,8 @@
 "„Svet, svet, svet”|6|Otk 4,8|svet;sanctus*",
 "„Maranatha! Dođi, Gospodine Isuse!”|6|Otk 22,20|maranat*;dođi*",
 "Bijeli kamenčić s novim imenom|7|Otk 2,17|kamenč*;bijel* kamen*",
-"Skrivena mana|7|Otk 2,17|man*;skriven*"
+"Skrivena mana|7|Otk 2,17|man*;skriven*",
+"More (stakleno more pred prijestoljem)|7|Otk 4,6; 13,1; 21,1|more*;mora*;moru*;stakl* mor*|More se u Otkrivenju spominje više puta: stakleno more pred prijestoljem (Otk 4,6), zvijer izlazi iz mora (Otk 13,1), a na kraju „mora više nema” (Otk 21,1)."
 ],
 "w": [
 "antikrist*|Riječi „antikrist” nema u Otkrivenju. Dolazi u Ivanovim poslanicama (1 Iv 2,18).",
@@ -1925,7 +1929,6 @@
 "id": "vode",
 "k": "Biblijske vode",
 "tema": "Biblija",
-"skupina": "Krist i Biblija",
 "razine": 7,
 "q": "Navedi rijeku, more, jezero ili zdenac iz Biblije.",
 "a": [
@@ -1945,7 +1948,7 @@
 "Potok Kišon|5|Suci 4,7; 1 Kr 18,40|kišon*",
 "Mara, gorka voda|5|Izl 15,23-25|mara;maru;gork* vod*",
 "Meriba, voda iz stijene|5|Izl 17,1-7; Br 20,13|merib*;masa;stijen*",
-"Zdenac Beer-Šeba|5|Post 21,30-31|zdenac* beer*;beer*;šeba",
+"Zdenac Beer-Šeba|5|Post 21,30-31|zdenac* beer*;beer*;šeba;beršeb*",
 "Rijeka vode života|5|Otk 22,1; Iv 4,10|život*;živ* vod*",
 "Pišon i Gihon, rajske rijeke|6|Post 2,10-13|pišon*;gihon*;rajsk*",
 "Potok Kerit|6|1 Kr 17,3-6|kerit*",
@@ -2131,7 +2134,6 @@
 "id": "bibpredmeti",
 "k": "Biblijski predmeti",
 "tema": "Biblija",
-"skupina": "Krist i Biblija",
 "razine": 7,
 "q": "Navedi poznati predmet iz neke biblijske priče.",
 "a": [
@@ -2173,7 +2175,8 @@
 "Sjekira koja pluta|6|2 Kr 6,1-7|sjekir*",
 "Tobijina riba i žuč|6|Tob 6,2-9; 11,11|tobij*;žuč*",
 "Zlatni kip u Babilonu|6|Dn 3|zlatn* kip*;kip*",
-"Salomonovo prijestolje|6|1 Kr 10,18-20|prijestolj*"
+"Salomonovo prijestolje|6|1 Kr 10,18-20|prijestolj*",
+"Kalež s Posljednje večere|3|Mt 26,27; Lk 22,20|kalež*"
 ],
 "w": [
 "gral*|Sveti gral potječe iz srednjovjekovnih legendi, a ne iz Biblije."
@@ -2538,7 +2541,6 @@
 "id": "katedrale",
 "k": "Hrvatske katedrale",
 "tema": "Crkva",
-"skupina": "Crkva i sveci",
 "razine": 7,
 "q": "Navedi hrvatski grad u kojem je katedrala ili konkatedrala.",
 "a": [
@@ -2571,7 +2573,8 @@
 "w": [
 "sinj*|U Sinju je svetište Gospe Sinjske, ali nije katedrala.",
 "bistric*|Marija Bistrica nacionalno je marijansko svetište, ali nije katedrala.",
-"kotor*;sarajev*;mostar*;subotic*|Taj grad ima katedralu, ali nije u Hrvatskoj."
+"kotor*;sarajev*;mostar*;subotic*|Taj grad ima katedralu, ali nije u Hrvatskoj.",
+"krasn*|U Krasnu je svetište Majke Božje od Krasna, ali nije katedrala."
 ]
 },
 {
@@ -3330,7 +3333,6 @@
 "id": "bezgresno",
 "k": "Bezgrešno začeće",
 "tema": "Marija",
-"skupina": "Crkva i sveci",
 "razine": 7,
 "serija": "Prosinac 2026.",
 "q": "Navedi pojedinost o Bezgrešnom začeću Blažene Djevice Marije.",
@@ -3356,7 +3358,8 @@
 "w": [
 "navješten*;gabrijel* začet*|Navještenje (25. 3.) je drugi blagdan: tada je Marija začela Isusa. Bezgrešno začeće znači da je Marija od svoga začeća bez istočnoga grijeha (KKC 491).",
 "djevičansk*;djevic*;duh*|Bezgrešno začeće ne govori o Isusovu začeću po Duhu Svetom, nego o Marijinu začeću bez istočnoga grijeha (KKC 491).",
-"uznesen*;velik* gosp*|Uznesenje je dogma iz 1950. (Velika Gospa). Bezgrešno začeće je dogma iz 1854."
+"uznesen*;velik* gosp*|Uznesenje je dogma iz 1950. (Velika Gospa). Bezgrešno začeće je dogma iz 1854.",
+"josip* napust*;josip* otpust*;josip* ostav*|Josip je htio potajno otpustiti Mariju kad je ona začela Isusa (Mt 1,19). Bezgrešno začeće znači da je Marija od svoga začeća bez istočnoga grijeha (KKC 491)."
 ]
 },
 {
