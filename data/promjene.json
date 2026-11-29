@@ -4,7 +4,7 @@
     "d": "2026-11-29",
     "tip": "dionica",
     "naslov": "Gospa pomaže",
-    "opis": "Kad pogriješiš, Gospa dođe u svjetlu, stavi ti ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Javlja se kod prvog krivog odgovora u kategoriji i ne smeta pisanju."
+    "opis": "Kad pogriješiš, Gospa dođe u svjetlu, stavi ti ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Dolazi nakon svakog krivog odgovora i ne smeta pisanju."
   },
   {
     "id": "vise-detalja",
@@ -17,8 +17,8 @@
     "id": "ostra-slova",
     "d": "2026-11-29",
     "tip": "kamen",
-    "naslov": "Slova više nisu mutna",
-    "opis": "Pikselno slovo zamijenili smo oštrim, koje se crta samo u veličinama u kojima svaki piksel slova pada na piksel zaslona. Usput se slovo č više ne vidi kao ċ."
+    "naslov": "Slova se lako čitaju",
+    "opis": "Naslovi, natpisi i pečati više nisu u pikselnom slovu, nego u okruglom slovu Baloo 2, koje se lako čita na svakom zaslonu. Usput se slovo č više ne vidi kao ċ."
   },
   {
     "id": "hodocasnica",

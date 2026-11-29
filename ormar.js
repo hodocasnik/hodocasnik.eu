@@ -17,7 +17,7 @@ const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odje
 const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez' };
 /* Predmet bez puta je početni i uvijek otključan. p = prag na tom putu. */
 const PREDMETI = [
-  { m: 'kapa', v: 'kacket', n: 'Crveni kačket' },
+  { m: 'kapa', v: 'kacket', n: 'Crvena šilterica' },   // id 'kacket' ostaje zbog spremljene odjeće
   { m: 'kapa', v: 'slamnati', n: 'Slamnati šešir', put: 'dani', p: 3 },
   { m: 'kapa', v: 'vunena', n: 'Vunena kapa', put: 'niz', p: 7 },
   { m: 'kapa', v: 'pilotska', n: 'Pilotska kapa', put: 'jet', p: 1 },

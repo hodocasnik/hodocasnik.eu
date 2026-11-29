@@ -171,7 +171,7 @@ function jesus(f = 0, seat = false, arm = 'down') {
   }, { pad: [3, 0, 0, 0], tex: 'cloth' }));
 }
 /* Gospa: plavi plašt preko glave i leđa, bijeli veo i haljina, aureola sa zvjezdicama.
-   Javlja se samo kad igrač pogriješi: stavi ruku na rame i pokaže na Isusa (usp. Iv 2,5). Ne govori ništa. */
+   Javlja se nakon svakog krivog odgovora: stavi ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Ne govori ništa. */
 const MAN = '#2f63b8', MANd = '#1f437f', MANl = '#5c8fd8', VEO = '#f6f3ec';
 function gospa(poza = 'mir') {
   return spr(`g${poza}`, () => mk(18, 29, P => {
@@ -1035,7 +1035,8 @@ const API = {
   mood(m, ms) { if (ms) { S.mood = m; S.moodUntil = performance.now() + ms; } else { S.moodBase = m; S.mood = null; } },
   confetti(n = 46) { const cols = ['#f2b134', '#e2573c', '#24a0a0', '#ffffff', '#b39ce0', '#5f8a3e']; for (let i = 0; i < n; i++) CONF.push({ x: PX + 8 + (Math.random() - .5) * 20, y: FEET - 30, vx: (Math.random() - .5) * 110, vy: -50 - Math.random() * 70, c: cols[i % cols.length], s: Math.random() < .3 ? 2 : 1, l: 1.2 + Math.random() * .8 }); },
   toast(text, ms = 4200) { overlay('#toast', text, ms, 'toast'); },
-  gospa(delay = 0) { if (S.veh || S.step) return false; S.gospa = performance.now() + delay; return true; },
+  // ako je Gospa već tu, odmah opet stavi ruku na rame; inače dolazi u svjetlu nakon kratke stanke
+  gospa(delay = 0) { if (S.veh || S.step) return false; const now = performance.now(), t = S.gospa ? (now - S.gospa) / 1000 : -1; S.gospa = t >= .6 && t < 3.7 ? now - 700 : now + delay; return true; },
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
   odjeca(o) { ODJ = Object.assign({}, o || {}); },
