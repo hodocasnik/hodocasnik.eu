@@ -18,4 +18,4 @@ Pitanja priprema umjetna inteligencija (Claude), a prije objave ih pregledava i 
 
 ## Slova
 
-Cinzel, Nunito i Pixelify Sans, pod licencom SIL Open Font License (datoteke `fonts/OFL-*.txt`).
+Cinzel, Nunito i Baloo 2, pod licencom SIL Open Font License (datoteke `fonts/OFL-*.txt`).

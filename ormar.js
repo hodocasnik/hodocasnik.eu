@@ -17,7 +17,7 @@ const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odje
 const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez' };
 /* Predmet bez puta je početni i uvijek otključan. p = prag na tom putu. */
 const PREDMETI = [
-  { m: 'kapa', v: 'kacket', n: 'Crveni kačket' },
+  { m: 'kapa', v: 'kacket', n: 'Crvena šilterica' },   // id 'kacket' ostaje zbog spremljene odjeće
   { m: 'kapa', v: 'slamnati', n: 'Slamnati šešir', put: 'dani', p: 3 },
   { m: 'kapa', v: 'vunena', n: 'Vunena kapa', put: 'niz', p: 7 },
   { m: 'kapa', v: 'pilotska', n: 'Pilotska kapa', put: 'jet', p: 1 },
@@ -270,7 +270,7 @@ function izborLika() {
   crtaj(); if (!reduce) t = setInterval(() => { f = (f + 1) % 4; crtaj(); }, 240);
   const izaberi = k => {
     O.lik = k; spremi(); primijeni(); clearInterval(t); el.remove();
-    const go = $('#go'); if (go) go.focus();
+    const go = $('#go'); if (go) go.focus({ preventScroll: true });
   };
   el.onclick = e => { const b = e.target.closest('[data-lik]'); if (b) izaberi(b.dataset.lik); else if (e.target === el) izaberi('m'); };
   const esc2 = e => { if (e.key === 'Escape' && document.body.contains(el)) { izaberi('m'); document.removeEventListener('keydown', esc2); } };
