@@ -38,7 +38,7 @@ const beforeStart = dKey < START;
 /* Baza igre (Supabase, Frankfurt): današnji put, vježba i anonimni upisi.
    Ako baza ne odgovori (ili je stranica u okruženju koje je ne dopušta), igra radi iz datoteka u data/. */
 const DB = { url: 'https://tmpfbnpftxolfasczxed.supabase.co', key: 'sb_publishable_ufx6n1lR9Zxmdm0ZQWVnLg_s8kXQPXM' };
-let SRC = 'datoteke', DBOK = false; // DBOK: baza je odgovorila pri pokretanju, pa ima smisla slati upise
+let SRC = 'datoteke', DBOK = false, DBVER = null; // DBOK: baza je odgovorila pri pokretanju, pa ima smisla slati upise
 function rpc(fn, args, ms) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const t = ctl ? setTimeout(() => ctl.abort(), ms || 5000) : 0;
@@ -56,7 +56,7 @@ const SKEY = 'hodocasnik2:' + dKey + (preview ? ':pregled' : '');
 function dayId() { const k = 'hodocasnik2:igra:' + dKey; let v = store.get(k); if (!v) { v = newId(); store.set(k, v); } return v; }
 function logTries(c, r, timeout) {
   if (preview || !DBOK || !c) return;
-  const L = (r.tries || []).map(t => { const m = M.judge(c, t); return { u: t.slice(0, 80), i: m && m.kind === 'w' ? 'krivo_poznato' : 'nepoznato' }; });
+  const L = (r.tries || []).map((t, k) => { const m = M.judge(c, t), s = r.ts && r.ts[k] != null ? Math.min(60, r.ts[k]) : undefined; return { u: t.slice(0, 80), i: m && m.kind === 'w' ? 'krivo_poznato' : 'nepoznato', s }; });
   L.push(r.v ? { u: (r.inp || '').slice(0, 80), i: 'tocno', o: r.a, r: r.t, s: Math.min(60, r.s), km: r.km } : { u: '', i: timeout ? 'isteklo' : 'preskoceno' });
   rpc('zabiljezi', { p: { dan: dKey, nacin: S.mode === 'daily' ? 'dnevni' : 'vjezba', igra: S.mode === 'daily' ? dayId() : S.igra, kategorija: c.id, pokusaji: L.slice(-40) } }).catch(() => {});
 }
@@ -68,7 +68,7 @@ function logEnd() {
 
 let CATS = [], byId = {}, RASP = {}, HUM = null, USED = new Set(['walk', 'bike', 'moto', 'heli']);
 let S = { mode: 'daily', phase: 'start', cats: [], i: 0, res: [], km: 0 };
-let timer = null, tStart = 0, tries = [], hurried = false, rideP = null, fbJoke = '', rush = false;
+let timer = null, tStart = 0, tries = [], tryS = [], hurried = false, rideP = null, fbJoke = '', rush = false;
 let seen = new Set();                 // šale i vozila koji su se danas već pojavili
 
 const stationAt = km => SCN.stationAt(km) || ST[0];
@@ -125,7 +125,7 @@ function renderLog() {
     const c = byId[id], r = S.res[k], cur = k === S.i && (S.phase === 'q' || S.phase === 'cd');
     if (!r) return `<li class="${cur ? 'now ' : ''}todo"><span class="k">${k + 1}. ${cur && S.phase === 'cd' ? 'kategorija' : esc(c.k)}</span><span class="a">${cur ? 'sada' : '…'}</span><span class="v"></span></li>`;
     const a = attempts(r);
-    return `<li class="${r.v ? '' : 'miss'}"><span class="k">${k + 1}. ${esc(c.k)}${a > 1 ? (r.v ? ` · ${a}. pokušaj` : ` · ${a} pokušaja`) : ''}</span><span class="a">${r.v ? esc(r.a) : (r.inp ? esc(r.inp) : 'bez odgovora')}</span><span class="v">${r.v ? `${EMO[r.v]} +${r.km}` : '0 km'}</span></li>`;
+    return `<li class="${r.v ? '' : 'miss'}"><span class="k">${k + 1}. ${esc(c.k)}${a > 1 ? (r.v ? ` · ${a}. pokušaj` : ` · ${a} pokušaja`) : ''}${r.nk ? ' · naknadno' : ''}</span><span class="a">${r.v ? esc(r.a) : (r.inp ? esc(r.inp) : 'bez odgovora')}</span><span class="v">${r.v ? `${EMO[r.v]} +${r.km}` : '0 km'}</span></li>`;
   }).join('');
 }
 function vehList(el) {
@@ -233,7 +233,7 @@ async function begin() {
   }
   ask();
 }
-function ask() { S.phase = 'q'; tries = []; if (innerWidth >= 900 && $('#stage').getBoundingClientRect().top < 0) toTop(); render(); SCN.mood('think'); startTimer(); }
+function ask() { S.phase = 'q'; tries = []; tryS = []; if (innerWidth >= 900 && $('#stage').getBoundingClientRect().top < 0) toTop(); render(); SCN.mood('think'); startTimer(); }
 function startTimer() {
   stopTimer(); tStart = performance.now(); hurried = false;
   const tick = () => {
@@ -251,7 +251,7 @@ function startTimer() {
 function stopTimer() { if (timer) cancelAnimationFrame(timer); timer = null; }
 /* Krivi pokušaj ne zatvara pitanje: igrač pokušava dok ne pogodi, ne odustane ili ne istekne vrijeme. */
 function wrongTry(text, msg) {
-  tries.push(text);
+  tries.push(text); tryS.push(Math.round((performance.now() - tStart) / 100) / 10);
   const err = $('#err'), inp = $('#ans'), list = $('#tried');
   err.textContent = msg;
   list.innerHTML = tries.map(t => `<li>${esc(t)}</li>`).join('');
@@ -266,14 +266,14 @@ function submit(text, skip, timeout) {
   else {
     const clean = text.trim();
     if (!clean) return;
-    if (tries.some(t => M.norm(t) === M.norm(clean))) { wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); return; }
+    if (tries.some(t => M.norm(t) === M.norm(clean))) { wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); tryS.pop(); return; }
     const m = M.judge(c, clean);
-    if (!m || m.kind === 'none') { wrongTry(clean, 'Toga nema na našem popisu. Pokušaj ponovno!'); return; }
+    if (!m || m.kind === 'none') { wrongTry(clean, 'Toga nema na našem popisu. Pokušaj ponovno! Ako je ipak točno, priznat ćemo naknadno.'); return; }
     if (m.kind === 'w') { wrongTry(clean, m.m + ' Pokušaj ponovno!'); return; }
     const sec = Math.round((performance.now() - tStart) / 100) / 10, x = BONUS(sec), v = vOf(c, m.e.t);
     r = { v, t: m.e.t, a: m.e.n, r: m.e.r, note: (m.multi ? 'U odgovoru je više pojmova, pa brojimo najčešći. ' : '') + m.e.note, inp: clean, s: sec, x, km: Math.round(kmOf(v) * x) };
   }
-  r.tries = tries.slice(); tries = [];
+  r.tries = tries.slice(); r.ts = tryS.slice(); tries = []; tryS = [];
   logTries(c, r, timeout);
   stopTimer(); SCN.mood(null);
   const old = S.km; S.res[S.i] = r; S.km = Math.min(GOAL, S.km + r.km);
@@ -372,8 +372,74 @@ async function loadDb() {
     CATS = d.kategorije.map(M.parse); byId = Object.fromEntries(CATS.map(c => [c.id, c]));
     RASP = { [dKey]: CATS.map(c => c.id) }; HUM = d.humor || null;
     USED = new Set((d.razine_banke || []).map(p => vOf({ razine: p[0] }, p[1])).filter(Boolean));
-    SRC = 'baza'; DBOK = true; return true;
+    SRC = 'baza'; DBOK = true; DBVER = d.verzija || null; return true;
   } catch (e) { return false; }
+}
+/* ===== NAKNADNO PRIZNATI ODGOVORI =====
+   Igra na uređaju pamti i neprepoznate pokušaje s vremenom upisa. Kad autor naknadno doda odgovor,
+   igra pri sljedećem otvaranju ponovno provjeri zadnjih 7 dana i doda kilometre: vozilo prema razini
+   i bonus za brzinu prema trenutku kad je pokušaj upisan. Rezultat dana smije samo narasti. */
+const NK_DAYS = 7, NKKEY = 'hodocasnik2:naknadno';
+const dayBack = i => new Date(Date.parse(dKey + 'T12:00:00Z') - i * 864e5).toISOString().slice(0, 10);
+async function naknadno() {
+  if (preview) return [];
+  const ver = SRC === 'baza' ? DBVER : 'datoteke', mark = store.get(NKKEY) || {};
+  if (SRC === 'baza' && ver && mark.v === ver) return [];
+  const days = [];
+  for (let i = 0; i < NK_DAYS; i++) {
+    const d = dayBack(i), sv = store.get('hodocasnik2:' + d);
+    if (sv && Array.isArray(sv.res) && Array.isArray(sv.cats)) days.push({ d, sv });
+  }
+  const need = new Set();
+  days.forEach(({ sv }) => sv.res.forEach((r, k) => { if (r && r.tries && r.tries.length) need.add(sv.cats[k]); }));
+  const cat = {};
+  need.forEach(id => { if (byId[id]) cat[id] = byId[id]; });
+  const miss = [...need].filter(id => !cat[id]);
+  if (miss.length && SRC === 'baza') {
+    try {
+      const d = await rpc('kategorije_po_id', { p_ids: miss.slice(0, 64) }, 3000);
+      ((d && d.kategorije) || []).forEach(o => { const c = M.parse(o); cat[c.id] = c; });
+    } catch (e) { return []; }
+  }
+  const won = [];
+  for (const { d, sv } of days) {
+    let changed = false;
+    sv.res.forEach((r, k) => {
+      const c = r && r.tries && r.tries.length ? cat[sv.cats[k]] : null; if (!c) return;
+      let best = null;
+      r.tries.forEach((t, i) => {
+        const m = M.judge(c, t); if (!m || m.kind !== 'a') return;
+        const v = vOf(c, m.e.t); if (!v) return;
+        const s = r.ts && r.ts[i] != null ? r.ts[i] : null, x = s == null ? 1 : BONUS(s), km = Math.round(kmOf(v) * x);
+        if (!best || km > best.km) best = { i, v, t: m.e.t, a: m.e.n, r: m.e.r, note: (m.multi ? 'U odgovoru je više pojmova, pa brojimo najčešći. ' : '') + m.e.note, inp: t, s, x, km };
+      });
+      if (!best || best.km <= (r.km || 0)) return;
+      const before = r.km || 0;
+      won.push({ d, k: c.k, a: best.a, inp: best.inp, plus: best.km - before });
+      const nk = { prije: before, bio: r.v ? r.a : null, kad: dKey };
+      const ts = r.ts || [];
+      Object.assign(r, { v: best.v, t: best.t, a: best.a, r: best.r, note: best.note, inp: best.inp, s: best.s, x: best.x, km: best.km,
+        tries: r.tries.slice(0, best.i), ts: ts.slice(0, best.i), nk, why: undefined });
+      changed = true;
+    });
+    if (!changed) continue;
+    sv.km = Math.min(GOAL, sv.res.reduce((s, r) => s + (r && r.km ? r.km : 0), 0));
+    store.set('hodocasnik2:' + d, sv);
+    const id = store.get('hodocasnik2:igra:' + d);
+    if (DBOK && id) rpc('naknadni_km', { p: { dan: d, igra: id, km: sv.km } }).catch(() => {});
+  }
+  store.set(NKKEY, { v: ver });
+  return won;
+}
+function lateToast(won) {
+  const when = d => d === dKey ? '' : d === dayBack(1) ? 'jučer · ' : `${+d.slice(8)}. ${+d.slice(5, 7)}. · `;
+  const el = document.createElement('div');
+  el.className = 'late'; el.setAttribute('role', 'status');
+  el.innerHTML = `<b>Naknadno priznato</b><ul>${won.map(w => `<li>${when(w.d)}${esc(w.k)}: „${esc(w.inp)}”${M.norm(w.inp) !== M.norm(w.a) ? ` (${esc(w.a)})` : ''} <strong>+${w.plus} km</strong></li>`).join('')}</ul>
+    <p>Autor je dodao odgovor koji igra prije nije prepoznala. Kilometri su dodani tvom putu toga dana, s bonusom za brzinu kad si ga upisao.</p>
+    <button class="btn gold" type="button">Hvala!</button>`;
+  el.querySelector('button').onclick = () => el.remove();
+  document.body.append(el);
 }
 async function boot() {
   if (!(await loadDb()) && !(await loadFiles())) {
@@ -381,6 +447,7 @@ async function boot() {
   }
   S.cats = M.dayCats(dKey, CATS, RASP, N);
   if (beforeStart && !preview) { S.phase = 'wait'; render(); return; }
+  const won = await naknadno();
   const sv = store.get(SKEY);
   if (sv && Array.isArray(sv.res) && JSON.stringify(sv.cats) === JSON.stringify(S.cats)) {
     S.res = sv.res; S.km = sv.km || 0; S.i = Math.min(N, sv.i ?? sv.res.length);
@@ -390,7 +457,8 @@ async function boot() {
   }
   render();
   if (S.phase === 'end') finalOverlay(true);
+  if (won.length) lateToast(won);
 }
-window.HOD = { judge: (id, s) => M.judge(byId[id], s), get CATS() { return CATS; }, get S() { return S; }, get SRC() { return SRC; } };
+window.HOD = { judge: (id, s) => M.judge(byId[id], s), get CATS() { return CATS; }, get S() { return S; }, get SRC() { return SRC; }, get DBVER() { return DBVER; } };
 boot();
 }
