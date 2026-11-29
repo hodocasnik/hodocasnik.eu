@@ -95,7 +95,8 @@ function roadJoke(from, to) {
   }
   return '';
 }
-const jokeHTML = j => j ? `<p class="joke">${esc(j)}</p>` : '';
+const rod = t => window.Ormar && Ormar.rod ? Ormar.rod(t) : t;   // muški ili ženski oblik prema liku iz ormara
+const jokeHTML = j => j ? `<p class="joke">${esc(rod(j))}</p>` : '';
 
 /* ===== PRIKAZ ===== */
 let shownKm = -1;
@@ -174,6 +175,7 @@ function renderCard() {
     <pre class="share">${esc(shareText())}</pre>
     <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
     <div id="cpMsg"></div>
+    <div id="ormarKraj"></div>
     ${S.mode === 'daily' && !preview ? '<p class="ref" style="margin-top:12px">Novi put čeka te sutra nakon ponoći.</p>' : ''}
     <h2 style="font-size:22px;margin-top:24px">Svi točni odgovori</h2>
     ${S.cats.map((id, k) => {
@@ -183,7 +185,9 @@ function renderCard() {
         return L.length && v ? `<p><b>${EMO[v]} ${NAME[v]} (${T[v].km} km):</b> ${L.map(e => `${esc(e.n)} <span class="ref">${esc(e.r)}</span>`).join(', ')}</p>` : '';
       }).join('')}</details>`;
     }).join('')}</div>`;
-    $('#cp').onclick = copyShare; $('#prac').onclick = startPractice; return;
+    $('#cp').onclick = copyShare; $('#prac').onclick = startPractice;
+    if (window.Ormar) Ormar.kraj($('#ormarKraj'), S.mode === 'daily' && !preview, dKey);
+    return;
   }
   const c = byId[S.cats[S.i]], head = `<div class="meta"><span>Kategorija ${S.i + 1} od ${N}${S.phase === 'cd' ? '' : `<span class="chip">${esc(c.k)}</span>`}</span>`;
   if (S.phase === 'cd') {
