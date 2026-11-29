@@ -1,0 +1,45 @@
+{
+  "_napomena": "30 šala koje je autor odobrio 28. 11. 2026. Smijemo se ljudima i situacijama, nikad Kristu, Mariji ni sakramentima. Biblijski navodi su prepričani, a tekst iz izdanja umeće autor.",
+  "krivo": [
+    "Radovi na cesti: Nehemija upravo obnavlja zidine (Neh 2,17).",
+    "Toma bi rekao: dok ne vidim, ne vjerujem (Iv 20,25). Pokušaj ponovno!",
+    "I Petar je ponekad promašio, a ipak je postao stijena (Mt 16,18).",
+    "Jona je isto krenuo krivim putem i završio u ribi (Jon 1,3; 2,1). Ti samo pokušaj opet.",
+    "Zakej bi se sad popeo na divlju smokvu da bolje vidi (Lk 19,4).",
+    "Sara se nasmijala, a na kraju je bilo kako je rečeno (Post 18,12-14). Ne odustaj!",
+    "Nikodem bi pitao: kako to može biti? (Iv 3,9) Može. Probaj opet.",
+    "Gideon je tražio znak dvaput (Suc 6,36-40). I ti imaš još pokušaja."
+  ],
+  "isteklo": [
+    "Eutih je zaspao na Pavlovoj propovijedi (Dj 20,9). I tvoje je vrijeme isteklo.",
+    "Stali smo kod zdenca, kao kod Samarijanke (Iv 4,6). Kratki odmor pa dalje.",
+    "Jakov je za Rahelu čekao sedam godina (Post 29,20). Tebi su istekle samo 33 sekunde.",
+    "Noa je čekao da voda splasne (Post 8,6-12). Ni ovo nije potop.",
+    "Izraelci su lutali četrdeset godina (Br 14,33). Ti si izgubio samo jedno pitanje."
+  ],
+  "brzo": [
+    "Brži od Petra! Ali Ivan je do groba ipak stigao prvi (Iv 20,4).",
+    "Trčiš kao Ilija pred Ahabovim kolima (1 Kr 18,46).",
+    "Brzo kao Filip do etiopskih kola (Dj 8,30).",
+    "Zakej je brzo sišao sa smokve (Lk 19,6). I ti si brzo odgovorio!",
+    "Brzo kao pastiri koji su pohitjeli u Betlehem (Lk 2,16)."
+  ],
+  "vozilo": {
+    "donkey": ["Magarac šapće: Bileamova magarica bila mi je prabaka (Br 22,28)."],
+    "bike": ["Na biciklu za dvoje stražnji putnik ne vidi cestu. Zato vjeruje (2 Kor 5,7)."],
+    "car": ["Mačka prelazi cestu. U Kotoru mačke uvijek imaju prednost."],
+    "moto": ["Kapa ti je skoro odletjela. Ni vlas ti s glave neće propasti (Lk 21,18)."],
+    "heli": ["Ilija je otišao vihorom na nebo (2 Kr 2,11). Mi samo do sljedeće postaje."],
+    "jet": ["Uzlijeću kao orlovi (Iz 40,31). Orlovi ipak nemaju pojas za sjedalo."],
+    "more": ["Petar je hodao po vodi dok nije pogledao dolje (Mt 14,30). Ne gledaj dolje!"]
+  },
+  "usput": {
+    "ribic": "Ribič je cijelu noć lovio i ništa (Lk 5,5). Baci mrežu s desne strane! (Iv 21,6)",
+    "jafa": "Kit izranja kod Jafe: Opet za Taršiš? (Jon 1,3)",
+    "galeb": "Galeb je ukrao sendvič. Ptice nebeske ne siju ni žanju (Mt 6,26), ali sendvič uzmu.",
+    "rim": "Svi putovi vode u Rim. Mi idemo na drugu stranu."
+  },
+  "kraj": [
+    "Kao učenici iz Emausa: srce gori, a noge bole (Lk 24,32)."
+  ]
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hodočasnik</title>
+<meta name="description" content="Hodočasnik: besplatni dnevni kviz o katoličkoj vjeri. Osam pitanja dnevno, na putu od Rima do Jeruzalema.">
+<meta property="og:title" content="Hodočasnik: dnevni kviz o katoličkoj vjeri">
+<meta property="og:description" content="Osam pitanja dnevno. Što je točan odgovor rjeđi, to brže vozilo dolazi po tebe.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%2314323d%22/%3E%3Crect x=%227%22 y=%222%22 width=%222%22 height=%2212%22 fill=%22%23f2b134%22/%3E%3Crect x=%224%22 y=%225%22 width=%228%22 height=%222%22 fill=%22%23f2b134%22/%3E%3C/svg%3E">
+<style>
+/* VOICE a cosy retro road game for all ages; quiet message: Jesus comes for you and is always at the wheel
+   IDEA the quiz is a pilgrimage from Rome to Jerusalem; every correct answer brings a vehicle, rarer answers faster ones
+   PICTURE the pixel road scene on top, the question card under it like a game dialog box
+   COLOUR night-teal housing, parchment card with ink outline, gold for progress, pomegranate for misses
+   TYPE Pixelify Sans for game words (title, headings, stamps, countdown), Nunito for questions, answers and every number (Pixelify 2/5/8 blur together), both served from this site
+   LAYOUT title and km, full-width scene, progress bar, card beside the journey log; phone: stacked, card right under the scene */
+:root{color-scheme:dark;--deep:#14323d;--deeper:#0f2830;--panel:#f7efdc;--ink:#1f1724;--gold:#f2b134;--gold2:#d99520;--pom:#c0392f;--muted:#5d5560;--mist:#e8f2ef;--soft:#a8cbc6;--px:'Pixelify Sans',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--deep);color:var(--mist);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding-top:12px;padding-bottom:10px;max-width:1320px;margin:0 auto}
+.brand{flex:1 1 200px}
+h1{font:700 clamp(28px,4vw,40px)/1 var(--px);margin:0;color:#ffe9b0;text-shadow:3px 3px 0 #0a1a20}
+#sub{margin:4px 0 0;color:var(--soft);font-size:15px}
+.km{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.km b{font:800 clamp(28px,4vw,38px)/1 Nunito,system-ui,sans-serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.km b span{font-size:.5em;color:var(--soft)}
+.km small{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.top{gap:4px 12px}.km{order:3;flex:1 1 100%;flex-flow:row wrap;align-items:baseline;gap:2px 12px;text-align:left}#sub{font-size:14px}}
+.ghost{min-height:44px;border:3px solid var(--ink);background:#fffaf0;box-shadow:3px 3px 0 #0a1a20;font:800 15px Nunito,system-ui,sans-serif;padding:0 14px;color:var(--ink);cursor:pointer}
+.ghost:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a1a20}
+
+/* scena */
+.stage{position:relative;overflow:hidden;background:#000;height:360px;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
+#cv{position:absolute;left:0;top:0}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;background:#fff8e6;color:#1f1724;border:2px solid #1f1724;font:800 13px/1.15 Nunito,system-ui,sans-serif;padding:2px 7px 3px;white-space:nowrap;box-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.lbl::before{content:"";position:absolute;left:50%;top:-7px;margin-left:-5px;border:5px solid transparent;border-bottom-color:#1f1724;border-top:0}
+.zone{position:absolute;left:10px;top:10px;background:var(--ink);color:#ffe9b0;padding:4px 10px 6px;font:700 17px/1.1 var(--px);box-shadow:4px 4px 0 rgba(0,0,0,.35);pointer-events:none;max-width:46%}
+.zone span{display:block;font:700 13px/1.25 Nunito,system-ui,sans-serif;color:#bfe0da}
+.zone.pulse{animation:zp .7s steps(5)}
+@keyframes zp{0%{transform:translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
+.banner{position:absolute;right:10px;top:10px;background:#fff8e6;color:var(--ink);border:3px solid var(--ink);padding:4px 12px 6px;font:700 19px/1.1 var(--px);text-align:right;box-shadow:4px 4px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .3s steps(3);pointer-events:none;max-width:min(52%,380px)}
+.banner small{display:block;font:700 14px/1.3 Nunito,system-ui,sans-serif;color:var(--muted);margin-top:2px}
+.banner.on{opacity:1}
+.bub{position:absolute;background:#fff;color:var(--ink);border:3px solid var(--ink);padding:4px 10px 5px;font:800 16px/1.15 Nunito,system-ui,sans-serif;white-space:nowrap;transform:translate(-14px,calc(-100% - 10px));box-shadow:3px 3px 0 rgba(0,0,0,.3);pointer-events:none;display:none}
+.bub::after{content:"";position:absolute;left:10px;bottom:-12px;width:9px;height:9px;background:#fff;border:3px solid var(--ink);border-top:0;border-left:0;transform:skewX(-30deg)}
+.stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fff8e6;color:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.4);padding:8px 16px 10px;text-align:center;pointer-events:none;opacity:0;max-width:calc(100% - 24px)}
+.stamp.on{animation:stamp 1.7s steps(1) forwards}
+.stamp b{display:block;font:700 clamp(22px,3.4vw,32px)/1.05 var(--px);color:#a12a22;white-space:nowrap}
+.stamp span{display:block;font:800 16px/1.3 Nunito,system-ui,sans-serif;margin-top:4px;white-space:nowrap}
+.stamp.hot{background:var(--gold)}
+.stamp.hot b{color:var(--ink)}
+@keyframes stamp{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}6%{transform:translate(-50%,-50%) scale(.75)}12%{transform:translate(-50%,-50%) scale(1.2)}18%{transform:translate(-50%,-50%) scale(1)}88%{opacity:1;transform:translate(-50%,-50%) scale(1)}94%{opacity:.5}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.final{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:var(--panel);color:var(--ink);border:4px solid var(--ink);padding:12px 18px 14px;text-align:center;box-shadow:6px 6px 0 rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .5s steps(4)}
+.final.on{opacity:1}
+.final h2{font:700 clamp(20px,3vw,26px)/1.15 var(--px);margin:0 0 4px}
+.final p{margin:0;font-size:15px}
+.final .q{font:700 19px/1.25 var(--px);color:#a12a22;margin:2px 0 4px}
+@media(max-width:600px){.lbl{font-size:12px;padding:1px 5px 2px}.zone{font-size:15px;left:6px;top:6px;max-width:72%}.banner{left:6px;right:6px;top:58px;font-size:16px;max-width:none;text-align:left;padding:3px 10px 5px}.banner small{font-size:12px}.bub{font-size:14px}.final{top:8px;padding:8px 12px 10px}.final p{font-size:13px}}
+
+/* napredak */
+.prog{max-width:1320px;margin:0 auto;padding-top:12px}
+.bar{position:relative;height:14px;border:3px solid #0a1a20;background:#21434f}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,var(--gold2) 6px 8px)}
+.bar u{position:absolute;top:-3px;width:3px;height:14px;background:#0a1a20;opacity:.6;transform:translateX(-1.5px)}
+.ticks{display:flex;justify-content:space-between;font:700 13px Nunito,system-ui,sans-serif;color:var(--soft);margin-top:2px}
+
+/* kartica */
+main{display:grid;gap:22px;padding-top:16px;padding-bottom:28px;max-width:1320px;margin:0 auto}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 #0a1a20;padding:clamp(16px,2.6vw,26px)}
+.card h2{font:800 clamp(22px,3vw,30px)/1.2 Nunito,system-ui,sans-serif;margin:6px 0 12px;text-wrap:balance}
+.card h2.px{font:700 clamp(24px,3.2vw,32px)/1.1 var(--px)}
+.card p{margin:0 0 12px}
+.in{animation:cin .36s steps(4) both}
+@keyframes cin{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;color:var(--muted);font-weight:800;font-size:14px}
+.chip{display:inline-block;background:var(--ink);color:#ffe9b0;padding:1px 9px 2px;margin-left:8px;font:800 14px/1.4 Nunito,system-ui,sans-serif}
+.clock{display:flex;align-items:center;gap:10px}
+.secs{font:800 28px/1 Nunito,system-ui,sans-serif;color:var(--ink);min-width:2.4ch;text-align:right;font-variant-numeric:tabular-nums}
+.secs.low{color:var(--pom);animation:blink .5s steps(1) infinite}
+@keyframes blink{50%{opacity:.35}}
+.boost{font:800 15px/1 Nunito,system-ui,sans-serif;padding:4px 7px;border:2px solid var(--ink);background:var(--gold);color:var(--ink);white-space:nowrap}
+.boost.mid{background:#ffe9b0}.boost.none{background:#efe4cc;color:var(--muted)}.boost.slow{background:#f1dcd6;color:#7a2a20}
+.tbar{position:relative;height:16px;border:3px solid var(--ink);background:#e5d9bd;margin:8px 0 16px}
+.tbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--gold);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(3.0303% - 2px),transparent calc(3.0303% - 2px) 3.0303%);mask:repeating-linear-gradient(90deg,#000 0 calc(3.0303% - 2px),transparent calc(3.0303% - 2px) 3.0303%)}
+.tbar.low i{background:var(--pom)}
+.tbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.q{font:800 clamp(21px,2.8vw,28px)/1.25 Nunito,system-ui,sans-serif;margin:4px 0 12px;text-wrap:balance}
+.cd{font:700 clamp(54px,9vw,84px)/1 var(--px);color:var(--ink);text-align:center;margin:8px 0 16px;animation:cd .56s steps(4) both}
+@keyframes cd{0%{transform:scale(1.8);opacity:0}50%{opacity:1}100%{transform:scale(1)}}
+form{display:flex;flex-wrap:wrap;gap:10px}
+input[type=text]{flex:1 1 220px;font:700 18px Nunito,system-ui,sans-serif;padding:11px 14px;min-height:52px;border:3px solid var(--ink);background:#fffdf8;color:var(--ink);border-radius:0}
+input[type=text]:focus{outline:3px solid var(--gold);outline-offset:1px}
+input[type=text]:disabled{background:#efe4cc}
+.btn{min-height:52px;padding:0 20px;border:3px solid var(--ink);background:var(--ink);color:#fbf3e2;font:800 17px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #0a1a20;border-radius:0}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.line{background:#fffaf0;color:var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a1a20}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.ghost:focus-visible,summary:focus-visible,.skip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.err{color:var(--pom);font-weight:800;min-height:1.6em;margin:10px 0 0}
+.joke{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border:2px dashed #b8a57c;padding:8px 12px;margin:10px 0 0;font-size:15px;animation:cin .36s steps(4) both}
+.joke::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;background:var(--gold);box-shadow:inset -3px -3px 0 var(--gold2)}
+.tried{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0}
+.tried li{background:#f1dcd6;color:#7a2a20;padding:2px 10px;font-size:14px;text-decoration:line-through;border:2px solid #e0b4ab}
+.nope{animation:nope .35s;border-color:var(--pom)!important}
+@keyframes nope{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.skip{background:none;border:0;color:var(--muted);font:700 15px Nunito,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.veh{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.6em,1fr));gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.veh li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;background:#efe4cc;border:2px solid #d8c9a6;padding:6px 6px 7px;font-size:14px;text-align:center}
+.veh li canvas{height:40px!important;width:auto!important;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.veh b{font:800 16px/1.1 Nunito,system-ui,sans-serif}
+.fbtop{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:6px 0 8px}
+.fbtop .btn{min-width:8.5em}
+.hit{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
+.hit canvas{height:64px!important;width:auto!important;max-width:44vw;object-fit:contain;image-rendering:pixelated}
+.res{font:800 clamp(24px,3.4vw,34px)/1.15 Nunito,system-ui,sans-serif;margin:0;animation:pop .45s steps(4) both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none}}
+.res.miss{color:var(--pom)}
+.gain{font:800 20px/1.2 Nunito,system-ui,sans-serif;margin:2px 0 0}
+.gain small{font:700 14px Nunito,system-ui,sans-serif;color:var(--muted);display:block;margin-top:2px}
+.you{color:var(--muted);font-size:15px;margin:0 0 10px}
+.ref{color:var(--muted);font-size:15px}
+.note{background:#efe4cc;padding:10px 12px;margin:12px 0 0;border-left:4px solid #b8a57c}
+.arrive{border-left:4px solid var(--gold);background:#fbf1d6;padding:10px 12px;margin:12px 0 0}
+.others{font-size:15px;margin:12px 0 0}
+.big{font:800 clamp(46px,8vw,72px)/1 Nunito,system-ui,sans-serif;color:#8c6512;margin:4px 0}
+pre.share{white-space:pre-wrap;background:#fffdf8;border:2px dashed #b8a57c;padding:12px 14px;font:700 16px/1.5 Nunito,system-ui,sans-serif;margin:14px 0 0}
+textarea{width:100%;font:16px Nunito,sans-serif;margin-top:10px;padding:10px}
+details{border-top:2px solid #e3d5b5;padding:10px 0}
+summary{cursor:pointer;font-weight:800;min-height:32px}
+details p{font-size:15px;margin:6px 0}
+
+/* dnevnik puta */
+.side h2{font:700 22px/1.2 var(--px);color:#ffe9b0;margin:0 0 12px}
+.side ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.side li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;background:var(--deeper);border:2px solid #0a1a20;padding:9px 13px}
+.side li .k{font-size:13px;color:#8fbab4;font-weight:700}
+.side li .a{font-weight:800;color:#fbf3e2}
+.side li .v{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font:800 16px Nunito,system-ui,sans-serif;color:var(--gold);white-space:nowrap}
+.side li.now{outline:3px solid var(--gold)}
+.side li.todo .a{color:#6f9a96}
+.side li.miss .v{color:#e47a6c}
+.side li.on .a{color:var(--gold)}
+.foot{max-width:1320px;margin:0 auto;padding-bottom:28px;font-size:14px;color:#9cc3be}
+.foot a{color:#d9ece9}
+.modal{position:fixed;inset:0;background:rgba(4,20,26,.75);display:grid;place-items:center;padding:16px;z-index:5}
+.modal[hidden]{display:none}
+.modal .card{max-width:620px;max-height:90vh;overflow:auto}
+.modal ul{padding-left:20px;margin:0 0 12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stamp.on{opacity:1}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="brand"><h1>Hodočasnik</h1><p id="sub">Dnevni kviz o katoličkoj vjeri</p></div>
+  <div class="km"><b id="kmNow">0<span> / 1200 km</span></b><small id="kmNext">Sljedeća postaja: Asiz</small></div>
+  <button class="ghost" id="howBtn" type="button">Kako se igra</button>
+</header>
+<div class="stage" id="stage">
+  <canvas id="cv" role="img" aria-label="Pikselna animacija: hodočasnik i Isus putuju od Rima do Jeruzalema"></canvas>
+  <div class="zone" id="zone"></div>
+  <div class="banner" id="banner"></div>
+  <div class="bub" id="bub"></div>
+  <div class="stamp" id="stamp" aria-hidden="true"></div>
+  <div class="final" id="final" aria-hidden="true"></div>
+</div>
+<div class="prog band">
+  <div class="bar" id="bar"><i id="fill"></i></div>
+  <div class="ticks"><span>Rim</span><span>Jeruzalem · 1200 km</span></div>
+</div>
+<main class="band">
+  <section class="card" id="card" aria-live="polite"><p>Učitavam današnji put…</p></section>
+  <aside class="side"><h2 id="sideT">Postaje na putu</h2><ol id="log"></ol></aside>
+</main>
+<footer class="band foot">Rijetkost odgovora procjena je autora igre, a ne statistika igrača. Uz svaki odgovor stoji izvor: Sveto pismo, Katekizam Katoličke Crkve (KKC) ili liturgijske knjige. Svi crteži nacrtani su kodom. <a href="o-igri.html">O igri</a></footer>
+<div class="modal" id="how" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="howT">
+    <h2 class="px" id="howT">Kako se igra</h2>
+    <ul>
+      <li>Svaki dan 8 kategorija iz katoličke vjere, iste za sve igrače. Novi put počinje u ponoć.</li>
+      <li>Za svaku kategoriju imaš 33 sekunde. Ako pogriješiš, pokušaj ponovno koliko god puta želiš dok vrijeme ne istekne. Male tipfelere i padeže opraštamo.</li>
+      <li>Računa se prvi točan odgovor. Što je rjeđi, to brže vozilo dolazi po tebe. U svakom vozilu upravlja Isus.</li>
+      <li>Bonus za brzinu: točan odgovor do 7 sekundi vrijedi ×1,3, do 16 sekundi ×1,15, a nakon 26 sekundi ×0,9. Vrijeme teče od početka pitanja, zajedno s pogrešnim pokušajima.</li>
+      <li>Ako vrijeme istekne, za tu kategoriju nema kilometara. Cilj je Jeruzalem, 1200 km od Rima.</li>
+      <li>U vježbi su kategorije nasumične i možeš igrati koliko želiš.</li>
+    </ul>
+    <ol class="veh" id="howVeh"></ol>
+    <p class="ref" id="howNote"></p>
+    <div class="row"><button class="btn" id="howClose" type="button">Razumijem</button></div>
+  </div>
+</div>
+<script src="motor.js"></script>
+<script src="scena.js"></script>
+<script src="igra.js"></script>
+</body>
+</html>

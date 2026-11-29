@@ -1,0 +1,955 @@
+/* Hodočasnik: pikselna scena (put Rim–Jeruzalem, likovi, vozila). Sve je crtano kodom. Igra je upravlja preko window.Scena. */
+{
+
+/* ===== OSNOVE ===== */
+const H = 180, K = 12, GOAL = 1200, HOR = 122, CY = 116, GY = 132, RT = 134, RB = 148, FEET = 145, VG = 147, FG = 149;
+const OUT = '#231a26';
+const $ = s => document.querySelector(s);
+const rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647;
+const hsh = (x, y = 0) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => { const A = hx(a), B = hx(b); return toHex(A.map((v, i) => v + (B[i] - v) * t)); };
+const shade = (c, t) => mix(c, t < 0 ? '#14102a' : '#fff6e0', Math.abs(t));
+// autor je odlučio: igra je bez snijega (28. 11.); kod za zimu ostaje isključen
+const WINTER = false;
+
+/* Pikselni font za natpise */
+const GL = { A: '.#.|#.#|###|#.#|#.#', B: '##.|#.#|##.|#.#|##.', C: '.##|#..|#..|#..|.##', D: '##.|#.#|#.#|#.#|##.', E: '###|#..|##.|#..|###', F: '###|#..|##.|#..|#..', G: '.##|#..|#.#|#.#|.##', H: '#.#|#.#|###|#.#|#.#', I: '###|.#.|.#.|.#.|###', J: '..#|..#|..#|#.#|.#.', K: '#.#|#.#|##.|#.#|#.#', L: '#..|#..|#..|#..|###', M: '#...#|##.##|#.#.#|#...#|#...#', N: '#..#|##.#|#.##|#..#|#..#', O: '.#.|#.#|#.#|#.#|.#.', P: '##.|#.#|##.|#..|#..', R: '##.|#.#|##.|#.#|#.#', S: '.##|#..|.#.|..#|##.', T: '###|.#.|.#.|.#.|.#.', U: '#.#|#.#|#.#|#.#|###', V: '#.#|#.#|#.#|#.#|.#.', Z: '###|..#|.#.|#..|###', '0': '###|#.#|#.#|#.#|###', '1': '.#.|##.|.#.|.#.|###', '4': '#.#|#.#|###|..#|..#', '6': '.##|#..|###|#.#|###', '7': '###|..#|.#.|.#.|.#.', '8': '###|#.#|###|#.#|###', '9': '###|#.#|###|..#|##.', '2': '##.|..#|.#.|#..|###', '3': '##.|..#|.#.|..#|##.', '5': '###|#..|##.|..#|##.', '.': '.|.|.|.|#', ' ': '..|..|..|..|..', '?': '##.|..#|.#.|...|.#.', '!': '#|#|#|.|#', 'z': '###|..#|.#.|#..|###' };
+const textW = s => [...s].reduce((w, ch) => w + (GL[ch.normalize('NFD')[0]] || GL[' ']).split('|')[0].length + 1, 0) - 1;
+
+/* Graditelj sprajtova.
+   Nakon crtanja: sjenčanje (svjetlo odozgo i zdesna), tekstura (cigla ili lišće), snijeg na gornjim plohama, obrub u tamnijoj boji onoga što obrubljuje. */
+function mk(w, h, fn, o = {}) {
+  const [pl, pt, pr, pb] = o.pad || [0, 0, 0, 0];
+  const c = document.createElement('canvas'); c.width = w + 4 + pl + pr; c.height = h + 4 + pt + pb;
+  const g = c.getContext('2d'), X0 = 2 + pl, Y0 = 2 + pt, lights = [], smokes = [];
+  const P = {
+    R(x, y, w, h, col) { if (w <= 0 || h <= 0) return; g.fillStyle = col; g.fillRect(Math.round(x) + X0, Math.round(y) + Y0, Math.round(w), Math.round(h)); },
+    X(x, y, col) { P.R(x, y, 1, 1, col); },
+    E(cx, cy, rx, ry, col, top) { for (let dy = -ry; dy <= (top ? 0 : ry); dy++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + .5) * (ry + .5))))); P.R(cx - hw, cy + dy, hw * 2 + 1, 1, col); } },
+    O(cx, cy, rx, ry, col, top) { ry = ry ?? rx; for (let dy = -ry - 1; dy <= (top ? 0 : ry + 1); dy++) for (let dx = -rx - 1; dx <= rx + 1; dx++) { const d = Math.sqrt((dx / (rx + .5)) ** 2 + (dy / (ry + .5)) ** 2), d2 = Math.sqrt((dx / (rx - .5)) ** 2 + (dy / (ry - .5)) ** 2); if (d <= 1 && d2 > 1) P.X(cx + dx, cy + dy, col); } },
+    L(x0, y0, x1, y1, col, t = 1) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, k = Math.floor((t - 1) / 2);
+      for (;;) { P.R(x0 - k, y0 - k, t, t, col); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } },
+    T(pts, col) { const ys = pts.map(p => p[1]), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+      for (let y = y0; y < y1; y++) { const yc = y + .5, xs = []; for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax)); }
+        xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); P.R(a, y, b - a, 1, col); } } },
+    lit(x, y, w, h, col = '#3a2c24') { P.R(x, y, w, h, col); lights.push([x, y, w, h]); },
+    smoke(x, y) { smokes.push([x, y]); },
+    txt(x, y, s, col) { for (const ch of s) { const base = ch.normalize('NFD')[0], gl = (GL[base] || GL[' ']).split('|'), w = gl[0].length; gl.forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && P.X(x + xx, y + yy, col))); if (ch === 'Č' || ch === 'Š' || ch === 'Ž') { P.X(x, y - 2, col); P.X(x + 2, y - 2, col); P.X(x + 1, y - 1, col); } if (ch === 'Ć') P.X(x + 2, y - 2, col); x += w + 1; } }
+  };
+  fn(P);
+  const W = c.width, Hh = c.height, d = g.getImageData(0, 0, W, Hh), a = d.data, N = W * Hh;
+  const al = new Uint8Array(N); for (let i = 0; i < N; i++) al[i] = a[i * 4 + 3] > 0 ? 1 : 0;
+  const get = i => [a[i * 4], a[i * 4 + 1], a[i * 4 + 2]], set = (i, rgb, A = 255) => { a[i * 4] = rgb[0]; a[i * 4 + 1] = rgb[1]; a[i * 4 + 2] = rgb[2]; a[i * 4 + 3] = A; };
+  const scale = (rgb, f) => rgb.map(v => f > 0 ? v + (255 - v) * f : v * (1 + f));
+  const same = (i, j) => a[i * 4] === a[j * 4] && a[i * 4 + 1] === a[j * 4 + 1] && a[i * 4 + 2] === a[j * 4 + 2];
+  if (o.shade !== false || o.tex) {
+    const src = new Uint8ClampedArray(a);
+    for (let y = 1; y < Hh - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x; if (!al[i] || src[i * 4 + 3] < 250) continue;
+      let f = 0;
+      if (o.shade !== false) { if (!al[i - W]) f += .2; else if (!al[i + W]) f -= .18; if (!al[i + 1]) f += .08; else if (!al[i - 1]) f -= .1; }
+      if (o.tex === 'brick' && al[i - W] && al[i + W] && al[i - 1] && al[i + 1] && same(i, i - 1) && same(i, i + 1) && same(i, i - W) && same(i, i + W)) { const yy = y - Y0, xx = x - X0; if (yy % 4 === 0 || (xx + ((yy / 4) | 0) * 3) % 7 === 0) f -= .07; else if (hsh(xx, yy) < .08) f += .06; }
+      if (o.tex === 'leaf') { const r = hsh(x * 3 + 1, y * 7 + 2); if (r < .16) f += .16; else if (r > .86) f -= .14; if (al[i - W] && !al[i - 2 * W]) f += .06; }
+      if (f) set(i, scale([src[i * 4], src[i * 4 + 1], src[i * 4 + 2]], f), src[i * 4 + 3]);
+    }
+  }
+  if (o.snow) {
+    const tops = []; for (let y = 1; y < Hh; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (al[i] && !al[i - W]) tops.push(i); }
+    for (const i of tops) { const r = hsh(i, 9); set(i, r < .5 ? [223, 233, 246] : [235, 242, 252]); if (r < .85) { set(i - W, [248, 251, 255]); al[i - W] = 1; } }
+  }
+  if (o.ol !== false) {
+    const fixed = o.ol && o.ol !== true ? hx(o.ol) : null, base = hx(OUT), add = [];
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (al[i]) continue; const n = [x > 0 && i - 1, x < W - 1 && i + 1, y > 0 && i - W, y < Hh - 1 && i + W].find(j => j !== false && al[j]); if (n !== undefined) add.push([i, n]); }
+    for (const [i, n] of add) set(i, fixed || (o.sel ? get(n).map((v, k) => v * .38 + base[k] * .62) : base));
+  }
+  g.putImageData(d, 0, 0);
+  return { c, ox: X0, oy: Y0, w, h, lights, smokes };
+}
+const CACHE = {};
+const spr = (key, fn) => CACHE[key] || (CACHE[key] = fn());
+
+/* ===== LIKOVI ===== */
+const SK = '#f2c09a', SKs = '#d6946c', HAIR = '#4a2c1c', CAP = '#e0533a', CAPd = '#a83a2a', TEAL = '#24a0a0', TEALd = '#17706f', YEL = '#f2b134', YELd = '#c48618', JEAN = '#34406a', JEANd = '#232c4c', SHOE = '#f4f4f2';
+const ROBE = '#f4efe4', ROBEs = '#cfc6b4', RED = '#c0392f', REDd = '#8f2620', GOLD = '#f6c945', BRN = '#7a4a22';
+const HIP_P = [7, 21], HIP_J = [8, 21];
+function pilgrim(f = 0, seat = false, arm = 'down', helmet = false) {
+  const wi = WINTER && !helmet;
+  return spr(`p${f}${seat}${arm}${helmet}${wi}`, () => mk(16, 27, P => {
+    P.R(1, 13, 4, 7, YEL); P.R(1, 18, 4, 2, YELd); P.X(2, 14, '#ffd36b');
+    if (seat) { P.R(5, 19, 7, 2, JEAN); P.R(10, 21, 2, 4, JEAN); P.R(10, 25, 3, 1, wi ? '#6b4a2a' : SHOE); }
+    else {
+      const L = [[[5, 21, 5, 25], [8, 21, 8, 25], [4, 26], [8, 26]], [[6, 21, 4, 25], [8, 21, 10, 25], [2, 26], [10, 26]], [[5, 21, 5, 25], [8, 21, 8, 25], [4, 26], [8, 26]], [[6, 21, 9, 25], [8, 21, 6, 25], [9, 26], [4, 26]]][f % 4];
+      const swap = f % 4 === 2, sh = wi ? '#6b4a2a' : SHOE;
+      P.L(...L[0], swap ? JEAN : JEANd, 2); P.R(L[2][0], L[2][1], 3, 1, sh);
+      P.L(...L[1], swap ? JEANd : JEAN, 2); P.R(L[3][0], L[3][1], 3, 1, sh);
+    }
+    P.R(4, 13, 7, 8, TEAL); P.R(4, 13, 2, 8, TEALd);
+    if (wi) { P.R(4, 16, 7, 1, TEALd); P.R(4, 19, 7, 1, TEALd); } else { P.X(6, 14, YELd); P.X(6, 15, YELd); }
+    if (arm === 'down') { P.R(8, 14, 2, 5, TEALd); P.R(8, 19, 2, 1, wi ? '#c0392b' : SK); }
+    if (arm === 'fwd') { P.L(9, 15, 13, 16, TEALd, 2); P.R(13, 15, 2, 2, wi ? '#c0392b' : SK); }
+    if (arm === 'up') { P.L(10, 14, 13, 9, TEALd, 2); P.R(12, 7, 2, 2, wi ? '#c0392b' : SK); }
+    P.E(7, 8, 5, 5, SK); P.R(2, 7, 3, 5, HAIR); P.X(6, 10, SKs);
+    if (helmet) { P.E(7, 7, 6, 5, '#d23b3b', true); P.R(1, 6, 3, 4, '#d23b3b'); P.R(9, 7, 4, 2, '#5a1a1a'); }
+    else if (wi) { P.E(7, 6, 5, 4, '#c0392b', true); P.R(2, 6, 11, 2, '#f4f4f2'); P.E(7, 1, 2, 2, '#f4f4f2'); P.X(5, 4, '#e0533a'); P.X(9, 3, '#e0533a'); P.R(4, 13, 7, 2, '#e0533a'); P.X(6, 13, '#f4f4f2'); P.X(9, 14, '#f4f4f2'); P.L(5, 15, 4, 18, '#e0533a', 2); }
+    else { P.E(7, 7, 5, 4, CAP, true); P.R(9, 7, 5, 1, CAPd); P.X(5, 4, '#ff8a6a'); }
+    P.X(10, 9, OUT); P.X(11, 11, '#9a5a40'); P.X(12, 10, wi ? '#f07a6a' : '#f29b86');
+  }));
+}
+function jesus(f = 0, seat = false, arm = 'down') {
+  return spr(`j${f}${seat}${arm}`, () => mk(18, 29, P => {
+    P.O(8, 8, 7, 7, GOLD);
+    P.E(8, 9, 5, 6, HAIR); P.R(3, 9, 4, 7, HAIR);
+    if (seat) { P.T([[5, 15], [11, 15], [12, 22], [4, 22]], ROBE); P.R(6, 19, 7, 3, ROBE); P.R(11, 21, 2, 4, ROBE); P.R(11, 25, 3, 1, BRN); P.T([[3, 15], [6, 15], [5, 22], [2, 22]], RED); P.L(6, 15, 10, 19, RED, 2); }
+    else {
+      const F = [[[4, 28], [9, 28]], [[2, 28], [11, 28]], [[4, 28], [9, 28]], [[7, 28], [5, 28]]][f % 4];
+      P.R(F[0][0], F[0][1], 3, 1, BRN); P.R(F[1][0], F[1][1], 3, 1, BRN);
+      P.T([[5, 15], [11, 15], [13, 28], [3, 28]], ROBE); P.T([[10, 18], [12, 18], [13, 28], [11, 28]], ROBEs);
+      P.T([[3, 15], [6, 15], [5, 28], [1, 28]], RED); P.R(1, 26, 4, 2, REDd); P.L(6, 15, 10, 20, RED, 2); P.X(11, 21, REDd);
+    }
+    if (arm === 'down') { P.R(10, 16, 2, 6, ROBEs); P.R(10, 22, 2, 1, SK); }
+    if (arm === 'fwd') { P.L(10, 16, 14, 17, ROBE, 2); P.R(15, 16, 2, 2, SK); }
+    if (arm === 'back') { P.L(7, 16, 3, 20, ROBE, 2); P.R(1, 20, 2, 2, SK); }
+    if (arm === 'you') { P.L(7, 16, 0, 15, ROBE, 2); P.R(-2, 14, 2, 2, SK); }
+    P.E(9, 9, 4, 4, SK); P.R(5, 4, 7, 2, HAIR); P.X(5, 6, HAIR); P.X(4, 7, HAIR);
+    P.E(10, 12, 3, 2, HAIR); P.X(11, 11, '#e9c2a0'); P.X(11, 8, OUT); P.X(8, 9, SKs);
+  }, { pad: [3, 0, 0, 0] }));
+}
+
+/* ===== VOZILA: ručno sjenčana, s detaljima ===== */
+function wheel(P, cx, cy, r, f, thin) {
+  if (thin) { P.O(cx, cy, r, r, '#262626'); P.O(cx, cy, r - 1, r - 1, '#262626'); const a = f * Math.PI / 4; P.L(cx - Math.round(Math.cos(a) * (r - 2)), cy - Math.round(Math.sin(a) * (r - 2)), cx + Math.round(Math.cos(a) * (r - 2)), cy + Math.round(Math.sin(a) * (r - 2)), '#a0a0a0'); P.X(cx, cy, '#555'); }
+  else { P.E(cx, cy, r, r, '#262626'); P.E(cx, cy, Math.max(1, r - 2), Math.max(1, r - 2), '#c9ccd2'); P.X(cx, cy, '#8a8f99'); }
+}
+function carWheel(P, cx, cy, f) {
+  P.E(cx, cy, 6, 6, '#1e1e22'); P.O(cx, cy, 5, 5, '#2e2e36'); P.R(cx - 3, cy - 6, 3, 1, '#4a4a54');
+  P.E(cx, cy, 4, 4, '#6f747e');
+  for (let k = 0; k < 5; k++) { const a = f * Math.PI / 10 + k * 2 * Math.PI / 5; P.L(cx, cy, cx + Math.round(Math.cos(a) * 4), cy + Math.round(Math.sin(a) * 4), '#d9dce2'); }
+  P.O(cx, cy, 4, 4, '#c9ccd2'); P.X(cx, cy, '#5a5f6a'); P.X(cx - 2, cy - 3, '#ffffff');
+}
+function sportWheel(P, cx, cy, f, disc) {
+  P.E(cx, cy, 7, 7, '#1c1c22'); P.O(cx, cy, 6, 6, '#2c2c34'); P.R(cx - 3, cy - 7, 3, 1, '#4a4a54');
+  P.O(cx, cy, 5, 5, '#8a909a'); if (disc) P.O(cx, cy, 3, 3, '#d0d4dc');
+  for (let k = 0; k < 3; k++) { const a = f * Math.PI / 6 + k * 2 * Math.PI / 3; P.L(cx, cy, cx + Math.round(Math.cos(a) * 5), cy + Math.round(Math.sin(a) * 5), '#9aa0aa'); }
+  P.E(cx, cy, 1, 1, '#5a5f6a'); if (disc) P.R(cx + 3, cy - 5, 2, 3, '#d23a30');
+}
+const cutBlack = s => { const g = s.c.getContext('2d'), d = g.getImageData(0, 0, s.c.width, s.c.height); for (let i = 0; i < d.data.length; i += 4) if (d.data[i] === 0 && d.data[i + 1] === 0 && d.data[i + 2] === 0 && d.data[i + 3] === 255) d.data[i + 3] = 0; g.putImageData(d, 0, 0); return s; };
+// autorov potpis: vlastiti bijeli kupe s dvoja vrata u duhu ranih 2000-ih, bez znaka i oblika ijedne marke
+const CP_DLO = [[21, 10], [24, 7], [28, 4], [33, 3], [45, 3], [48, 4], [54, 9], [55, 10]];
+function cpWheel(P, cx, cy, f) {
+  P.E(cx, cy, 6, 6, '#26262c'); P.O(cx, cy, 5, 5, '#383840'); P.R(cx - 3, cy - 6, 4, 1, '#55555f'); P.X(cx - 5, cy - 3, '#4a4a54');
+  P.E(cx, cy, 4, 4, '#1e2127'); P.R(cx + 1, cy - 4, 2, 2, '#c8302a');
+  for (let k = 0; k < 8; k++) { const a = f * Math.PI / 16 + k * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); P.L(cx + Math.round(c * 1.5), cy + Math.round(s * 1.5), cx + Math.round(c * 3.6), cy + Math.round(s * 3.6), k % 2 ? '#e4e8ed' : '#a9b2bd'); }
+  P.O(cx, cy, 4, 4, '#d3d9e0'); P.X(cx - 2, cy - 4, '#ffffff'); P.X(cx - 3, cy - 3, '#ffffff'); P.X(cx + 3, cy + 3, '#8a939e');
+  P.E(cx, cy, 1, 1, '#7d8692'); P.X(cx, cy, '#eef1f4');
+}
+function carSprite(f) {
+  return cutBlack(mk(93, 27, P => {
+    const W0 = '#ffffff', W1 = '#f2f5f8', W2 = '#e3e8ee', W3 = '#cdd5de', W4 = '#b3bec9', W5 = '#97a3b0', LN = '#b7c1cc', K = '#1d2026', K2 = '#30343c';
+    // obris: zaobljeni krov, kratki prtljažnik, dugi poklopac motora
+    P.T([[3, 24], [1, 22], [1, 13], [2, 11], [4, 10], [13, 9], [17, 6], [21, 3], [26, 1], [33, 0], [42, 0], [47, 1], [52, 4], [58, 9], [61, 10], [75, 11], [85, 12], [89, 13], [91, 15], [92, 18], [92, 22], [90, 24]], W1);
+    P.T([[1, 12], [88, 12], [89, 13], [91, 15], [92, 18], [92, 22], [90, 24], [3, 24], [1, 22]], W2);
+    // sjenčanje boka: oštar rub, odraz obzora, tamniji prag
+    P.R(2, 13, 88, 1, W0); P.R(2, 14, 89, 1, '#d6dde5'); P.R(1, 17, 92, 1, '#c3ccd6'); P.R(1, 18, 92, 3, W3); P.R(1, 21, 92, 2, W4); P.R(2, 23, 90, 1, W5);
+    P.R(33, 0, 10, 1, W0); P.L(26, 1, 32, 1, W0); P.L(43, 1, 47, 1, W0); P.L(61, 10, 75, 11, W0); P.L(76, 11, 85, 12, W0); P.L(4, 10, 13, 9, W0);
+    // krilce na rubu prtljažnika
+    P.R(3, 9, 6, 1, W1); P.R(3, 8, 5, 1, W0); P.X(8, 9, LN);
+    // stakla: crni obrub, crno postaje prozirno
+    P.T([[19, 11], [23, 6], [27, 3], [33, 2], [46, 2], [49, 3], [56, 10], [57, 11]], K); P.T(CP_DLO, '#000'); P.R(37, 3, 2, 7, K);
+    P.T([[55, 8], [59, 8], [60, 10], [56, 10]], W2); P.R(55, 8, 4, 1, W0); P.R(56, 10, 3, 1, K2);
+    // vrata, kvaka, prag
+    P.L(38, 11, 38, 22, LN); P.L(60, 11, 60, 21, LN); P.R(41, 15, 4, 1, '#8b95a1'); P.R(41, 14, 4, 1, W0);
+    P.R(24, 22, 40, 1, W5); P.R(24, 23, 40, 1, '#7f8b98');
+    // naprijed: svjetlo, žmigavac, usisnik, maglenka, prednja usna
+    P.T([[77, 13], [88, 13], [91, 15], [91, 16], [81, 16]], '#d3e1ec'); P.L(78, 16, 90, 16, '#8fa1b3'); P.L(78, 13, 88, 13, '#ffffff'); P.R(86, 14, 3, 1, '#ffffff'); P.X(85, 15, '#b9c9d8'); P.R(78, 15, 3, 1, '#f2a33a');
+    P.R(87, 20, 5, 2, K); P.X(88, 20, '#4a505a'); P.X(90, 20, '#4a505a'); P.R(84, 19, 2, 1, '#e8eef3'); P.R(80, 24, 11, 1, K2);
+    // straga: svjetlo koje se nastavlja na bok, svjetlo za vožnju unatrag, difuzor, dvije ispušne cijevi
+    P.R(1, 13, 3, 3, '#c8302a'); P.X(1, 13, '#ff6a52'); P.R(4, 13, 5, 2, '#a4231f'); P.X(4, 13, '#d84a3a'); P.R(1, 16, 2, 1, '#eef2f5');
+    P.R(2, 22, 11, 2, K2); P.R(4, 23, 2, 1, '#b3bbc6'); P.R(7, 23, 2, 1, '#b3bbc6');
+    // blatobrani s naglašenim lukom i kotači
+    for (const cx of [20, 72]) {
+      P.E(cx, 20, 8, 8, '#0e0f12', true); P.R(cx - 8, 20, 17, 5, '#0e0f12');
+      for (let k = 0; k <= 40; k++) { const a = Math.PI * (1.08 + .84 * k / 40), x = cx + Math.round(Math.cos(a) * 9.4), y = 20 + Math.round(Math.sin(a) * 9); P.X(x, y, k < 22 ? W0 : '#d0d8e1'); }
+      cpWheel(P, cx, 20, f);
+    }
+  }, { pad: [0, 5, 0, 0], shade: false, sel: true }));
+}
+// unutrašnjost iza stakla: sjedala i ploča, da se kroz zatamnjena stakla ne vidi krajolik
+const carInside = () => mk(93, 27, P => {
+  P.T(CP_DLO, '#262a31'); P.R(39, 4, 3, 5, '#3c414b'); P.R(39, 4, 3, 1, '#4a505a'); P.R(24, 7, 3, 3, '#3c414b'); P.R(49, 8, 7, 2, '#1b1e23'); P.R(52, 6, 1, 3, '#15161a');
+}, { pad: [0, 5, 0, 0], ol: false, shade: false });
+const carGlass = () => mk(93, 27, P => {
+  P.T(CP_DLO, '#2f3d4c'); P.R(28, 3, 18, 1, '#8fa3b8'); P.R(26, 4, 22, 1, '#5d7189');
+  P.L(40, 9, 44, 4, '#ffffff'); P.L(42, 9, 45, 5, '#dfe9f2'); P.L(27, 9, 30, 5, '#dfe9f2');
+}, { pad: [0, 5, 0, 0], ol: false, shade: false });
+// vlastiti sportski motor
+function motoSprite(f) {
+  return mk(56, 31, P => {
+    const B = '#2a64c8', Bh = '#a8ccff', Bd = '#1a4290', D = '#1c1c22', G2 = '#3a3c44', SV = '#c8ccd4', GD = '#d9a23a';
+    P.L(11, 23, 25, 19, SV, 2); for (let t = 0; t <= 1; t += .1) P.X(Math.round(11 + 14 * t), Math.round(21 - 3 * t), '#55555e');
+    sportWheel(P, 11, 23, f); sportWheel(P, 46, 23, f, true);
+    P.L(46, 23, 41, 9, GD, 2); P.L(41, 10, 39, 4, SV, 2);
+    P.T([[21, 14], [33, 14], [35, 21], [23, 23]], G2); for (const y of [16, 18, 20]) P.L(24, y, 33, y, '#5a5e68');
+    P.L(30, 23, 16, 22, SV, 2); P.R(4, 16, 10, 3, SV); P.R(4, 16, 10, 1, '#eef0f4'); P.R(3, 16, 1, 3, D);
+    P.T([[1, 4], [10, 6], [16, 9], [15, 12], [8, 11], [3, 9]], B); P.L(2, 5, 10, 7, Bh); P.R(1, 4, 2, 2, '#ff4a3a'); P.T([[3, 9], [8, 11], [15, 12], [15, 13], [5, 11]], Bd);
+    P.T([[8, 7], [15, 8], [15, 10], [8, 9]], D); P.T([[15, 9], [26, 10], [26, 12], [16, 12]], D);
+    P.T([[24, 9], [31, 6], [37, 8], [36, 13], [25, 14]], B); P.L(27, 8, 34, 7, Bh); P.L(26, 13, 35, 12, Bd);
+    P.T([[34, 9], [41, 4], [49, 8], [52, 13], [49, 20], [40, 22], [35, 17]], B); P.T([[35, 17], [49, 17], [49, 20], [40, 22]], Bd); P.L(41, 5, 49, 9, Bh); P.L(37, 14, 50, 15, '#f2f4f8');
+    P.T([[49, 9], [52, 12], [51, 13], [48, 11]], '#fffbe0'); P.X(50, 11, '#ffffff');
+    P.T([[38, 4], [42, 0], [46, 1], [44, 5]], '#8fc8ee'); P.X(42, 1, '#ffffff');
+    P.R(18, 19, 3, 1, SV); P.R(12, 16, 3, 1, SV); P.L(40, 4, 38, 1, D);
+  }, { shade: false, sel: true });
+}
+// civilni helikopter: stražnji sloj (rep, staklo iznutra), prednji sloj (trup, okviri, elisa)
+const HR = '#d23a30', HRl = '#ee6a58', HRh = '#ffa08c', HRd = '#9a2620', HW = '#f2f4f8', HWd = '#c9ced8', HD = '#22222a', HG = '#6a707c';
+function heliBack(f) {
+  return mk(92, 40, P => {
+    P.T([[8, 14], [48, 12], [48, 21], [8, 18]], HR); P.L(8, 14, 48, 12, HRh); P.T([[8, 17], [48, 19], [48, 21], [8, 18]], HRd); P.L(10, 16, 48, 16, HW);
+    P.T([[2, 2], [8, 2], [12, 14], [10, 19], [4, 19]], HR); P.L(3, 2, 7, 2, HRh); P.L(9, 4, 11, 14, HRl);
+    P.T([[6, 18], [17, 18], [17, 20], [5, 21]], HWd);
+    const a = f * Math.PI / 4; P.L(6 - Math.round(Math.cos(a) * 6), 9 - Math.round(Math.sin(a) * 6), 6 + Math.round(Math.cos(a) * 6), 9 + Math.round(Math.sin(a) * 6), '#3a3a44', 2); P.E(6, 9, 1, 1, HG);
+    P.R(53, 37, 36, 1, '#4a4a52'); P.L(58, 30, 58, 37, '#4a4a52'); P.L(80, 30, 80, 37, '#4a4a52');
+    P.T([[60, 4], [76, 3], [86, 8], [90, 17], [60, 18]], '#bfe3f5'); P.T([[60, 4], [76, 3], [83, 6], [60, 7]], '#dff3fb'); P.T([[60, 14], [89, 14], [90, 17], [60, 18]], '#9fd0ea'); P.R(61, 12, 26, 1, '#8ab8d0');
+  }, { pad: [0, 0, 18, 0], shade: false, sel: true });
+}
+function heliFront(f) {
+  return mk(92, 40, P => {
+    P.T([[46, 8], [60, 4], [60, 18], [89, 18], [88, 26], [80, 30], [52, 30], [46, 24]], HR);
+    P.T([[46, 24], [88, 24], [80, 30], [52, 30]], HRd); P.L(47, 21, 88, 21, HW); P.L(47, 22, 88, 22, HWd); P.L(47, 19, 60, 19, HRl);
+    P.T([[48, 8], [52, 3], [74, 2], [76, 4], [60, 5], [56, 9]], HW); P.L(53, 3, 73, 2, '#ffffff'); P.L(50, 8, 56, 9, HWd);
+    for (let x = 58; x < 70; x += 3) P.R(x, 3, 1, 2, HG); P.R(44, 6, 4, 3, HD); P.X(43, 6, '#555');
+    P.L(60, 4, 76, 3, HD); P.L(76, 3, 86, 8, HD); P.L(86, 8, 90, 17, HD); P.L(74, 3, 72, 18, HD); P.R(60, 18, 31, 1, HD); P.L(60, 4, 60, 18, HD);
+    P.L(86, 10, 88, 15, 'rgba(255,255,255,.8)'); P.X(84, 8, '#ffffff'); P.X(64, 6, '#ffffff'); P.X(65, 6, '#ffffff');
+    P.L(62, 19, 62, 28, HRd); P.R(70, 24, 3, 1, HD); P.R(62, 31, 10, 1, HG);
+    P.X(30, 12, f % 2 ? '#ff3a2a' : '#7a1a14'); P.X(89, 22, '#7aff8a');
+    P.R(50, 39, 40, 1, HD); P.X(90, 38, HD); P.X(91, 37, HD); P.L(56, 30, 55, 39, HG); P.L(82, 30, 83, 39, HG);
+    P.R(66, -1, 3, 4, HG); P.R(64, -2, 7, 2, HD);
+    const w = [42, 28, 10, 28][f % 4]; P.R(67 - w, -3, w * 2, 1, '#2a2a32'); P.R(67 - w, -3, 2, 1, '#f2c14e'); P.R(67 + w - 2, -3, 2, 1, '#f2c14e');
+  }, { pad: [0, 4, 20, 0], shade: false, sel: true });
+}
+// mlažnjak za dvoje: stražnji sloj (daleko krilo, plamen, kotači, staklo), prednji sloj (trup, krila, okvir kabine)
+const JW = '#f4f6fa', JWl = '#ffffff', JWd = '#cdd4de', JWdd = '#a4aebc', JB = '#2f62c8', JBl = '#5a8ae8', JGd = '#e3b341', JD = '#22232c';
+function jetBack(f, gear, moving) {
+  return mk(118, 34, P => {
+    P.T([[52, 12], [36, 4], [29, 4], [42, 13]], JWdd); P.L(36, 4, 29, 4, JWd);
+    if (moving) { const fl = [16, 22, 12][f % 3]; P.T([[6, 15], [6 - fl, 17], [4 - fl, 18], [6 - fl, 19], [6, 21]], '#ff8a3a'); P.T([[6, 16], [6 - fl * .65, 18], [6, 20]], '#ffd36b'); P.T([[6, 17], [6 - fl * .3, 18], [6, 19]], '#fff6d0'); if (f % 2) { P.X(-fl - 4, 16, '#ffd36b'); P.X(-fl - 7, 20, '#ff8a3a'); } }
+    if (gear) { P.L(100, 22, 100, 29, '#8a8f99'); P.E(100, 30, 2, 2, JD); P.X(100, 30, '#8a8f99'); P.L(56, 23, 56, 28, '#8a8f99'); P.L(57, 23, 57, 28, '#6a6f79'); P.E(56, 30, 3, 3, JD); P.X(56, 30, '#8a8f99'); P.R(58, 23, 4, 5, JWd); }
+    P.E(82, 9, 21, 11, '#9fd0ee', true); P.E(82, 9, 19, 9, '#bfe3f5', true); P.E(78, 3, 10, 4, '#dff3fb', true);
+  }, { pad: [30, 8, 8, 0], shade: false, sel: true });
+}
+function jetFront(f) {
+  return mk(118, 34, P => {
+    P.T([[10, 14], [30, 10], [62, 9], [86, 10], [104, 14], [116, 18], [104, 21], [86, 23], [30, 22], [12, 20]], JW);
+    P.T([[12, 20], [30, 22], [86, 23], [104, 21], [104, 20], [30, 20]], JWd); P.L(30, 10, 86, 10, JWl); P.L(86, 10, 104, 14, JWl);
+    P.L(14, 16, 110, 18, JB); P.L(14, 17, 110, 19, JB); P.L(16, 18, 106, 20, JGd);
+    P.T([[104, 14], [116, 18], [104, 21]], '#e2e7ee'); P.L(116, 18, 121, 18, JD);
+    P.E(64, 16, 5, 3, '#2a2c36'); P.L(59, 13, 69, 13, JWl);
+    for (const x of [38, 52, 94]) P.L(x, 11, x, 21, JWd);
+    P.T([[10, 14], [2, -4], [10, -4], [26, 11]], JB); P.L(3, -4, 9, -4, JBl); P.L(4, -1, 12, -1, JGd); P.L(6, 2, 15, 2, JGd); P.L(9, -3, 22, 10, '#26509f');
+    P.T([[8, 18], [0, 24], [10, 24], [22, 19]], JWd); P.L(0, 24, 10, 24, JWdd);
+    P.R(4, 15, 6, 5, '#5a5f6a'); P.R(4, 16, 2, 3, '#2a2c36');
+    P.T([[50, 19], [70, 19], [44, 30], [34, 30]], JW); P.L(50, 19, 34, 30, JWl); P.L(70, 19, 44, 30, JWd); P.R(34, 30, 10, 1, JWdd); P.X(35, 29, f % 2 ? '#ff3a2a' : '#7a1a14');
+    P.O(82, 9, 21, 11, '#5f7f9a', true); P.R(81, -1, 1, 10, '#5f7f9a'); P.R(61, 10, 42, 1, JD); P.L(97, 3, 100, 7, 'rgba(255,255,255,.85)'); P.X(66, 3, '#ffffff'); P.X(67, 2, '#ffffff');
+  }, { pad: [30, 8, 8, 0], shade: false, sel: true });
+}
+// span: dio sprajta koji treba stati u sličicu; sh: širina sjene
+const VEH = {
+  donkey: { ax: 20, G: 27, hipP: [15, 4], jx: 46, span: [0, 52],
+    build: f => ({ back: spr('dk' + f, () => mk(42, 28, P => {
+      const off = [0, -2, 0, 2][f % 4], leg = (x, o, c) => { P.L(x, 16, x + o, 25, c, 2); P.R(x + o - 1, 25, 3, 2, '#3a302a'); };
+      P.L(5, 10, 2, 18, '#7a6e66'); P.R(1, 18, 3, 3, '#4a3f38');
+      leg(9, off, '#7d726a'); leg(23, -off, '#7d726a');
+      P.E(16, 12, 11, 6, '#9b8f86'); P.E(17, 15, 8, 2, '#c4b9ae');
+      P.T([[22, 10], [28, 1], [33, 3], [27, 14]], '#9b8f86'); P.L(23, 8, 28, 1, '#5a4e46', 2);
+      P.E(33, 4, 5, 3, '#9b8f86'); P.E(37, 6, 3, 2, '#d9d0c6'); P.X(39, 6, '#5a4e46'); P.X(33, 3, OUT);
+      P.R(28, -6, 2, 6, '#8a7e75'); P.R(31, -6, 2, 6, '#9b8f86'); P.X(31, -4, '#e6b9b0'); P.X(31, -3, '#e6b9b0');
+      P.R(9, 5, 12, 5, '#c8452f'); P.R(9, 9, 12, 1, YEL); P.X(11, 6, '#e8703a'); P.X(15, 7, '#e8703a');
+      leg(12, -off, '#9b8f86'); leg(26, off, '#9b8f86');
+    }, { pad: [0, 7, 0, 0] })), front: null }) },
+  bike: { ax: 23, G: 24, hipP: [13, 6], hipJ: [29, 6], ride: 'after', span: [0, 47],
+    build: f => ({ back: spr('bk' + f, () => mk(47, 24, P => {
+      wheel(P, 7, 17, 6, f, true); wheel(P, 39, 17, 6, f, true);
+      const B = '#2f7fbf'; P.L(7, 17, 15, 9, B); P.L(15, 9, 31, 9, B); P.L(31, 9, 39, 17, B); P.L(15, 9, 23, 17, B); P.L(23, 17, 31, 9, B); P.L(7, 17, 23, 17, B);
+      P.R(11, 7, 5, 1, '#333'); P.R(27, 7, 5, 1, '#333'); P.L(13, 8, 15, 9, '#333'); P.L(29, 8, 31, 9, '#333');
+      P.L(39, 15, 36, 4, '#333'); P.R(35, 3, 4, 1, '#333'); P.L(26, 8, 22, 4, '#333'); P.R(19, 4, 4, 1, '#333');
+      const a = f * Math.PI / 2; P.R(23 + Math.round(Math.cos(a) * 3) - 1, 17 + Math.round(Math.sin(a) * 3), 3, 1, '#555'); P.R(23 - Math.round(Math.cos(a) * 3) - 1, 17 - Math.round(Math.sin(a) * 3), 3, 1, '#555');
+    }, { shade: false })), front: null }) },
+  car: { ax: 46, G: 26, hipP: [31, 20], hipJ: [45, 20], ride: 'between', arm: 'fwd', span: [0, 93], glassA: .42,
+    build: f => ({ back: spr('cari', carInside), front: spr('car' + f, () => carSprite(f)), glass: spr('carg', carGlass) }) },
+  moto: { ax: 28, G: 30, hipP: [14, 8], hipJ: [29, 10], ride: 'after', helmet: true, span: [0, 56],
+    build: f => ({ back: spr('mt' + f, () => motoSprite(f)), front: null }) },
+  heli: { ax: 70, G: 39, hipP: [66, 23], hipJ: [80, 23], ride: 'between', fly: true, span: [0, 110],
+    build: f => ({ back: spr('hb' + f, () => heliBack(f)), front: spr('hf' + f, () => heliFront(f)) }) },
+  jet: { ax: 82, G: 33, hipP: [74, 16], hipJ: [88, 16], ride: 'between', fly: true, helmet: true, span: [-24, 121],
+    build: (f, gear, moving) => ({ back: spr(`jb${f % 3}${gear}${moving}`, () => jetBack(f, gear, moving)), front: spr('jf' + (f % 2), () => jetFront(f)) }) }
+};
+
+/* ===== REKVIZITI I POSTAJE ===== */
+const C2 = { s: '#e9dcc0', terra: '#c8643c', roof: '#c4513a', dome: '#93a7b8', door: '#5a4630', win: '#3a2c24', blue: '#2f6fb3', brick: '#c98e5f', brick2: '#e8d2b0', tile: '#a8502e', grey: '#8f9aa6' };
+const cross = (P, x, y, c = '#6b5a3a') => { P.R(x, y - 6, 1, 6, c); P.R(x - 2, y - 4, 5, 1, c); };
+const cren = (P, x, y, w, c) => { for (let i = 0; i < w; i += 4) P.R(x + i, y - 2, 2, 2, c); };
+const arch = (P, x, y, w, h, c) => { P.R(x, y + 1, w, h - 1, c); P.R(x + 1, y, w - 2, 1, c); };
+const litArch = (P, x, y, w, h) => { P.lit(x, y + 1, w, h - 1); P.R(x + 1, y, w - 2, 1, C2.win); };
+function house(P, x, w, h, wall, roof, pitch, o = {}) {
+  const y = o.base - h; P.R(x, y, w, h, wall); P.R(x + Math.round(w * .7), y, Math.round(w * .3), h, shade(wall, -.08));
+  if (pitch) { const cx = x + Math.round(w * .72), cy = y - Math.round(w * pitch * .45); P.R(cx, cy - 4, 2, 5, shade(wall, -.3)); P.R(cx - 1, cy - 5, 4, 1, shade(wall, -.4)); P.smoke(cx, cy - 7); P.T([[x - 2, y + 1], [x + w / 2, y - Math.round(w * pitch)], [x + w + 2, y + 1]], roof); } else P.R(x - 1, y - 2, w + 2, 2, roof);
+  P.lit(x + 2, y + 3, 3, 3); if (w > 18) P.lit(x + w - 6, y + 3, 3, 3); if (o.shut) { P.R(x + 1, y + 3, 1, 3, o.shut); P.R(x + 5, y + 3, 1, 3, o.shut); }
+  P.R(x + Math.round(w / 2) - 1, y + h - 6, 3, 6, o.door || C2.door);
+}
+// [širina, visina, crtež, tekstura]
+const PROPS = {
+  pine: [26, 30, P => { P.L(12, 29, 13, 9, '#6b4a2a', 2); P.E(13, 6, 12, 4, '#3f6b3a'); P.E(9, 4, 7, 2, '#4f7d45'); }, 'leaf'],
+  cypress: [8, 32, P => { P.R(3, 29, 2, 3, '#6b4a2a'); P.E(4, 15, 3, 14, '#2f5a34'); P.E(3, 13, 1, 9, '#3e7044'); }, 'leaf'],
+  olive: [24, 24, P => { P.L(11, 23, 10, 13, '#6b4a2a', 2); P.E(12, 9, 10, 6, '#7d9a5a'); P.E(8, 6, 5, 3, '#93ad72'); P.E(16, 11, 4, 3, '#6f8c4e'); }, 'leaf'],
+  palm: [26, 32, P => { P.L(12, 31, 14, 8, '#8a6a3e', 2); for (const [dx, dy] of [[-11, 4], [-8, -3], [0, -6], [8, -3], [11, 5]]) P.L(14, 7, 14 + dx, 7 + dy, '#4f7d3a', 2); }, 'leaf'],
+  houseIt: [26, 22, P => house(P, 2, 22, 16, '#e3b77a', C2.terra, .25, { base: 22, shut: '#5d8a5a' }), 'brick'],
+  aqueduct: [62, 26, P => { P.R(0, 0, 62, 5, '#d3b182'); for (let i = 0; i < 4; i++) { P.R(i * 16, 5, 16, 21, '#d9b98a'); P.E(i * 16 + 8, 14, 5, 4, '#7d6648', true); P.R(i * 16 + 3, 14, 11, 12, '#7d6648'); } }, 'brick'],
+  houseHr: [26, 24, P => house(P, 2, 22, 16, '#e9dfc8', C2.roof, .35, { base: 24, shut: '#4f6f8a' }), 'brick'],
+  chapelHr: [22, 30, P => { house(P, 2, 18, 16, '#e6dbc2', C2.roof, .45, { base: 30 }); P.R(8, 2, 6, 6, '#e6dbc2'); P.R(10, 4, 2, 3, '#8a6a2a'); cross(P, 11, 2); }, 'brick'],
+  suhozid: [40, 8, P => { P.R(0, 1, 40, 7, '#d6ccb6'); for (let i = 0; i < 10; i++) { P.R(i * 4 + (i % 2), 3, 3, 1, '#b5aa92'); P.R(i * 4 + 2, 6, 3, 1, '#b5aa92'); } }],
+  lavender: [32, 7, P => { for (let i = 0; i < 6; i++) { P.E(3 + i * 5, 4, 2, 3, '#8f79b8'); P.X(3 + i * 5, 1, '#b39ce0'); } }, 'leaf'],
+  rocks: [18, 7, P => { P.T([[0, 7], [3, 2], [8, 1], [11, 7]], '#a3a39b'); P.T([[9, 7], [12, 3], [17, 3], [18, 7]], '#8f8f88'); }],
+  milestone: [6, 14, P => { P.R(0, 2, 6, 12, '#d4cdbb'); P.E(3, 2, 3, 2, '#d4cdbb', true); P.R(1, 6, 4, 1, '#9a917c'); P.R(1, 9, 4, 1, '#9a917c'); }],
+  slateHouse: [26, 24, P => house(P, 2, 22, 17, '#d2c8b4', '#5e6066', .3, { base: 24 }), 'brick'],
+  poplar: [8, 36, P => { P.R(3, 33, 2, 3, '#6b4a2a'); P.E(4, 17, 3, 16, '#6f9a4e'); P.E(5, 15, 1, 10, '#86b062'); }, 'leaf'],
+  brickChapel: [22, 28, P => { P.R(2, 14, 18, 14, C2.brick); for (let y = 16; y < 28; y += 3) P.R(2, y, 18, 1, C2.brick2); P.T([[0, 15], [11, 9], [22, 15]], C2.tile); P.R(8, 4, 6, 6, C2.brick); P.T([[7, 5], [11, 0], [15, 5]], C2.tile); P.R(10, 22, 3, 6, '#5a3a24'); P.lit(5, 18, 2, 3); P.lit(15, 18, 2, 3); }],
+  houseGr: [22, 18, P => { P.R(2, 4, 18, 14, '#f6f4ee'); P.R(14, 4, 6, 14, '#e4e0d6'); P.R(1, 2, 20, 2, '#e9e5dc'); P.lit(4, 7, 3, 3); P.R(10, 12, 3, 6, C2.blue); P.R(3, 7, 1, 3, C2.blue); P.R(7, 7, 1, 3, C2.blue); }],
+  chapelGr: [18, 24, P => { P.R(1, 10, 16, 14, '#f6f4ee'); P.E(9, 10, 6, 5, C2.blue, true); cross(P, 9, 5, C2.blue); P.R(7, 17, 4, 7, C2.blue); }],
+  orange: [20, 24, P => { P.R(9, 15, 2, 9, '#6b4a2a'); P.E(10, 9, 9, 8, '#4f7d3a'); for (const [x, y] of [[6, 6], [13, 9], [9, 13], [15, 5], [5, 11]]) P.X(x, y, '#f29a2e'); }, 'leaf'],
+  houseTr: [28, 26, P => { P.R(3, 14, 22, 12, '#e0cfae'); P.R(1, 5, 26, 9, '#c98b52'); P.R(1, 13, 26, 1, '#8a5a32'); for (const x of [4, 11, 18]) P.lit(x, 7, 4, 4); P.T([[-1, 6], [14, 0], [29, 6]], C2.tile); P.R(12, 20, 4, 6, '#6b4a2a'); }],
+  ruins: [20, 22, P => { P.R(0, 20, 20, 2, '#d9cfbc'); P.R(2, 2, 4, 18, '#ece3d1'); P.R(1, 0, 6, 2, '#ddd2bd'); P.R(9, 10, 4, 10, '#ece3d1'); P.R(15, 15, 4, 5, '#ece3d1'); P.R(3, 4, 1, 14, '#d6ccb8'); }],
+  planeTree: [32, 34, P => { P.L(15, 33, 16, 18, '#7a5a3a', 3); P.E(16, 12, 15, 10, '#5f8f4a'); P.E(10, 8, 7, 5, '#73a35a'); }, 'leaf'],
+  carob: [28, 24, P => { P.L(13, 23, 14, 12, '#6b4a2a', 2); P.E(14, 8, 13, 7, '#3f5f34'); P.E(18, 5, 6, 3, '#4f7340'); }, 'leaf'],
+  houseHl: [24, 20, P => { P.R(2, 4, 20, 16, '#e6cf9f'); P.R(15, 4, 7, 16, '#d6bd8a'); P.R(1, 2, 22, 2, '#d9bf8c'); P.lit(4, 8, 5, 3); P.R(12, 14, 3, 6, '#6b4a2a'); }, 'brick'],
+  sheep: [28, 10, P => { for (const x of [0, 15]) { P.E(x + 5, 4, 5, 3, '#f4f1ea'); P.E(x + 10, 2, 2, 2, '#3a3330'); P.R(x + 2, 7, 1, 3, '#3a3330'); P.R(x + 7, 7, 1, 3, '#3a3330'); } }],
+  teaTable: [20, 10, P => { P.R(0, 4, 12, 1, '#8a5a32'); P.R(1, 5, 1, 5, '#6b4a2a'); P.R(10, 5, 1, 5, '#6b4a2a'); P.R(2, 1, 2, 3, '#c0392b'); P.R(7, 1, 2, 3, '#c0392b'); P.R(14, 6, 5, 4, '#8a5a32'); }]
+};
+const PSET = { it: ['pine', 'cypress', 'houseIt', 'cypress', 'aqueduct', 'pine', 'cypress'], hr: ['olive', 'houseHr', 'chapelHr', 'suhozid', 'lavender', 'cypress', 'houseHr', 'olive'], cg: ['cypress', 'houseHr', 'rocks', 'olive', 'cypress'],
+  al: ['milestone', 'slateHouse', 'olive', 'poplar', 'rocks'], mk: ['brickChapel', 'poplar', 'slateHouse', 'poplar', 'rocks'], gr: ['olive', 'houseGr', 'chapelGr', 'cypress', 'olive', 'houseGr'],
+  tr: ['orange', 'houseTr', 'ruins', 'planeTree', 'teaTable', 'cypress', 'orange'], cy: ['carob', 'houseGr', 'olive'], sz: ['olive', 'houseHl', 'palm', 'sheep', 'olive', 'houseHl'] };
+
+const SCN = {
+  Rim: [98, 54, P => {
+    P.R(0, 24, 18, 30, '#d6b688'); P.R(18, 30, 6, 24, '#d6b688'); P.R(24, 38, 5, 16, '#d6b688');
+    for (const [y, n] of [[46, 5], [38, 5], [29, 3]]) for (let i = 0; i < n; i++) arch(P, 2 + i * 5, y, 3, 6, '#8a6a42');
+    P.T([[33, 36], [61, 27], [89, 36]], '#e3d5b5'); P.R(35, 36, 52, 18, '#efe3c8'); for (let x = 37; x < 86; x += 6) P.R(x, 38, 2, 15, '#d3c39f'); P.lit(57, 44, 6, 10, '#6b5236');
+    P.E(61, 20, 12, 12, C2.dome, true); P.R(53, 12, 2, 8, '#7e93a6'); P.R(67, 12, 2, 8, '#7e93a6'); P.R(51, 20, 20, 9, '#e8dcc0'); for (const x of [54, 60, 66]) P.lit(x, 22, 2, 4);
+    P.R(59, 4, 4, 4, '#e8dcc0'); P.E(61, 4, 2, 1, C2.dome, true); cross(P, 61, 2);
+  }],
+  Asiz: [92, 52, P => {
+    P.E(46, 54, 46, 16, '#8fa266', true); P.R(20, 36, 52, 9, C2.s); for (let x = 22; x < 70; x += 6) arch(P, x, 39, 3, 6, '#b9a47e');
+    P.R(24, 20, 12, 16, '#efe2c6'); P.T([[22, 21], [30, 14], [38, 21]], C2.terra); P.O(30, 26, 2, 2, '#b9a47e'); P.lit(28, 30, 4, 6);
+    P.R(36, 24, 26, 12, '#e9dbbd'); P.R(35, 22, 28, 2, C2.terra); for (let x = 39; x < 60; x += 6) litArch(P, x, 27, 2, 5);
+    P.R(64, 8, 7, 28, '#efe2c6'); P.T([[63, 9], [67.5, 2], [72, 9]], C2.terra); arch(P, 66, 12, 3, 6, '#8a7458'); cross(P, 67, 2);
+  }],
+  Loreto: [76, 56, P => {
+    P.R(0, 30, 56, 26, '#efe6d6'); cren(P, 0, 30, 56, '#efe6d6'); for (let x = 4; x < 52; x += 9) litArch(P, x, 40, 4, 8);
+    P.E(41, 18, 9, 10, '#8fa6b8', true); P.R(32, 18, 18, 12, '#e8dcc6'); for (const x of [35, 40, 45]) P.lit(x, 21, 2, 4); P.R(39, 4, 4, 5, '#e8dcc6'); cross(P, 41, 4);
+    P.R(60, 10, 10, 46, '#efe6d6'); P.E(65, 10, 5, 4, '#8fa6b8', true); arch(P, 63, 16, 4, 8, '#8a7458'); arch(P, 63, 32, 4, 8, '#8a7458'); cross(P, 65, 6);
+  }],
+  Zadar: [86, 62, P => {
+    P.R(4, 30, 30, 32, '#e6d8bb'); P.R(26, 30, 8, 32, '#d6c6a4'); P.T([[2, 31], [19, 22], [36, 31]], '#b69f7c'); P.R(12, 16, 14, 8, '#e6d8bb'); P.T([[10, 17], [19, 10], [28, 17]], '#b69f7c');
+    P.E(36, 52, 5, 10, '#ddcfb0', true); P.R(31, 52, 10, 10, '#ddcfb0'); for (const x of [8, 16, 24]) litArch(P, x, 50, 3, 9);
+    P.R(46, 10, 10, 52, '#efe4cb'); for (const y of [16, 28, 40]) { P.R(46, y - 2, 10, 1, '#d3c3a0'); P.R(48, y, 2, 5, '#8a7458'); P.R(52, y, 2, 5, '#8a7458'); } P.T([[45, 11], [51, 2], [57, 11]], '#b69f7c'); cross(P, 51, 2);
+    house(P, 62, 20, 18, '#e9dfc8', C2.roof, .35, { base: 62, shut: '#4f6f8a' });
+  }],
+  Split: [98, 74, P => {
+    P.R(22, 38, 40, 14, '#e9dfcb'); P.E(42, 38, 16, 5, '#c9bca0', true);
+    P.R(8, 48, 68, 4, '#efe6d2'); for (let k = 0; k < 6; k++) P.R(10 + k * 13, 52, 3, 18, '#f3ecdb'); for (let k = 0; k < 5; k++) P.E(18 + k * 13, 52, 4, 2, '#efe6d2'); P.R(8, 70, 68, 4, '#e3d8bd');
+    P.R(80, 42, 14, 32, '#efe4cb'); P.R(81, 26, 12, 16, '#efe4cb'); P.R(82, 12, 10, 14, '#efe4cb'); P.R(84, 4, 6, 8, '#efe4cb'); P.T([[83, 5], [87, -4], [91, 5]], '#c9bca0');
+    for (const [x, y] of [[83, 48], [88, 48], [84, 30], [88, 30], [85, 15]]) litArch(P, x, y, 2, 6); cross(P, 87, -4);
+  }],
+  Dubrovnik: [112, 62, P => {
+    for (let x = 30; x < 110; x += 10) P.T([[x, 36], [x + 5, 28], [x + 10, 36]], C2.roof);
+    P.R(58, 22, 16, 14, '#efe4cb'); P.E(66, 22, 6, 6, C2.dome, true); cross(P, 66, 16); P.R(84, 16, 7, 20, '#efe4cb'); P.X(87, 20, '#8a7458'); P.E(87, 16, 3, 3, '#7f9a6a', true);
+    P.R(0, 34, 112, 28, '#e3d2ad'); cren(P, 0, 34, 112, '#e3d2ad'); arch(P, 40, 48, 7, 14, C2.door);
+    P.R(6, 16, 18, 46, '#dccaa2'); P.R(4, 12, 22, 5, '#d3bf95'); cren(P, 4, 12, 22, '#d3bf95'); P.R(10, 4, 10, 8, '#dccaa2'); cren(P, 10, 4, 10, '#dccaa2');
+    P.lit(12, 22, 1, 4); P.lit(17, 22, 1, 4); P.R(15, -4, 1, 6, '#6b5a3a'); P.R(16, -4, 6, 3, '#ffffff');
+  }],
+  Kotor: [112, 88, P => {
+    P.T([[0, 88], [14, 62], [36, 26], [52, 10], [72, 32], [92, 22], [112, 62], [112, 88]], '#8b9396'); P.T([[36, 26], [52, 10], [60, 20], [44, 34]], '#a2aaac');
+    for (const [a, b, c, d] of [[46, 76], [64, 62], [46, 50], [62, 38], [52, 26]].map((p, i, A) => i ? [...A[i - 1], ...p] : null).filter(Boolean)) P.L(a, b, c, d, '#e3d6b8');
+    P.R(48, 20, 8, 6, '#e3d6b8');
+    P.R(60, 46, 8, 42, '#efe3c8'); P.R(80, 46, 8, 42, '#efe3c8'); P.T([[59, 47], [64, 39], [69, 47]], '#b69f7c'); P.T([[79, 47], [84, 39], [89, 47]], '#b69f7c'); cross(P, 64, 39); cross(P, 84, 39);
+    P.R(68, 56, 12, 32, '#e9dcbf'); arch(P, 70, 64, 8, 8, '#7a6a50'); P.O(74, 59, 2, 2, '#a8946e'); litArch(P, 72, 80, 4, 8);
+  }],
+  'Drač': [88, 34, P => {
+    P.R(0, 10, 74, 24, '#cdb38c'); P.E(37, 10, 37, 4, '#cdb38c', true);
+    for (let x = 3; x < 70; x += 7) { arch(P, x, 25, 4, 9, '#7d6648'); arch(P, x + 2, 14, 4, 7, '#7d6648'); }
+    P.R(80, 20, 7, 14, '#d4cdbb'); P.E(83, 20, 3, 2, '#d4cdbb', true); P.R(81, 25, 5, 1, '#9a917c'); P.R(81, 28, 5, 1, '#9a917c');
+  }],
+  Ohrid: [82, 48, P => {
+    P.T([[14, 48], [18, 34], [26, 26], [62, 24], [74, 32], [80, 48]], '#a08c70'); P.L(20, 38, 32, 34, '#86745c'); P.L(56, 34, 72, 38, '#86745c');
+    P.R(32, 14, 24, 12, C2.brick); for (let y = 16; y < 26; y += 3) P.R(32, y, 24, 1, C2.brick2); P.T([[30, 15], [36, 10], [52, 10], [58, 15]], C2.tile); P.E(56, 20, 4, 6, C2.brick);
+    P.R(40, 4, 8, 7, C2.brick); P.R(40, 6, 8, 1, C2.brick2); P.T([[38, 5], [44, -2], [50, 5]], C2.tile); cross(P, 44, -2); litArch(P, 42, 19, 3, 7);
+  }],
+  Solun: [98, 60, P => {
+    P.R(8, 12, 24, 48, '#f3efe4'); P.R(26, 12, 6, 48, '#e0dbcc'); P.R(6, 8, 28, 4, '#e8e2d2'); cren(P, 6, 8, 28, '#e8e2d2'); P.R(14, 0, 12, 8, '#f3efe4'); cren(P, 14, 0, 12, '#f3efe4');
+    for (const y of [20, 34, 46]) for (const x of [12, 18, 24]) litArch(P, x, y, 2, 4);
+    P.R(50, 34, 46, 26, C2.brick); for (let x = 53; x < 94; x += 7) litArch(P, x, 46, 4, 9); P.E(73, 34, 22, 9, C2.tile, true); cross(P, 73, 25);
+  }],
+  Carigrad: [122, 76, P => {
+    const min = x => { P.R(x, 12, 3, 64, '#efe7da'); P.R(x - 1, 28, 5, 1, '#ddd3c2'); P.R(x - 1, 42, 5, 1, '#ddd3c2'); P.T([[x - .5, 12], [x + 1.5, 1], [x + 3.5, 12]], C2.grey); };
+    min(4); min(114); P.R(24, 50, 74, 26, '#d79c6a'); P.R(28, 42, 6, 34, '#cf9461'); P.R(88, 42, 6, 34, '#cf9461');
+    P.E(42, 50, 9, 7, C2.grey, true); P.E(80, 50, 9, 7, C2.grey, true); P.R(38, 42, 46, 5, '#d79c6a'); for (let x = 41; x < 82; x += 5) P.lit(x, 43, 2, 3);
+    P.E(61, 42, 22, 14, C2.grey, true); P.E(56, 34, 8, 4, '#a9b3bd', true); P.R(60, 24, 2, 5, '#c9a24a'); for (let x = 30; x < 94; x += 8) litArch(P, x, 64, 4, 10);
+    min(12); min(106);
+  }],
+  Nikeja: [94, 42, P => {
+    P.R(0, 18, 94, 24, '#cbb48c'); cren(P, 0, 18, 94, '#cbb48c'); P.R(22, 8, 12, 34, '#c2aa80'); cren(P, 22, 8, 12, '#c2aa80'); P.R(58, 8, 12, 34, '#c2aa80'); cren(P, 58, 8, 12, '#c2aa80');
+    P.R(39, 28, 14, 14, '#3a2a18'); P.E(46, 28, 7, 5, '#3a2a18', true); P.R(38, 13, 16, 9, '#f4e4c0'); P.txt(40, 15, '325.', '#3b2a18');
+  }],
+  Efez: [98, 52, P => {
+    P.R(6, 46, 70, 6, '#d8c7a8'); P.R(8, 32, 66, 3, '#e2d3b6'); for (let k = 0; k < 8; k++) P.R(10 + k * 9, 35, 2, 11, '#efe4cf');
+    P.R(10, 16, 62, 3, '#e2d3b6'); for (let k = 0; k < 7; k++) P.R(14 + k * 9, 19, 2, 13, '#efe4cf'); P.T([[10, 16], [17, 11], [24, 16]], '#e2d3b6'); P.E(41, 16, 7, 4, '#e2d3b6', true); P.T([[58, 16], [65, 11], [72, 16]], '#e2d3b6');
+    for (const x of [21, 39, 57]) arch(P, x, 38, 4, 8, '#6b5236');
+    P.R(80, 36, 16, 16, '#cdbfa5'); P.R(79, 34, 18, 2, '#b8a98d'); litArch(P, 86, 44, 4, 8); cross(P, 88, 34);
+  }],
+  Mira: [98, 52, P => {
+    P.T([[2, 52], [4, 16], [30, 8], [56, 10], [64, 18], [66, 52]], '#c7ab83'); P.L(6, 30, 62, 32, '#b0946c');
+    for (const [x, y] of [[8, 18], [26, 14], [44, 20], [16, 36], [38, 38]]) { P.R(x, y, 10, 9, '#d9c19b'); P.T([[x - 1, y], [x + 5, y - 4], [x + 11, y]], '#d9c19b'); P.R(x + 3, y + 3, 4, 6, C2.door); }
+    P.R(70, 32, 26, 20, '#c9a67a'); P.R(69, 30, 28, 2, C2.tile); for (const x of [74, 82, 90]) litArch(P, x, 38, 3, 6); P.E(74, 30, 4, 4, C2.tile, true); cross(P, 74, 26);
+  }],
+  Pafos: [82, 42, P => {
+    P.R(0, 36, 24, 6, '#cdb88f'); P.R(6, 34, 2, 2, '#6b5a3a'); P.R(16, 34, 2, 2, '#6b5a3a');
+    P.R(24, 12, 28, 30, '#d8c39a'); cren(P, 24, 12, 28, '#d8c39a'); arch(P, 34, 30, 8, 12, C2.door); P.lit(28, 18, 3, 5); P.lit(45, 18, 3, 5);
+    const MC = ['#c8643c', '#e3b341', '#2f6fb3', '#f1e9d6', '#5d8a5a']; for (let i = 0; i < 24; i++) P.R(56 + (i % 12) * 2, 38 + Math.floor(i / 12) * 2, 2, 2, MC[(i * 7) % 5]);
+  }],
+  Jafa: [84, 62, P => {
+    P.T([[0, 62], [16, 46], [32, 36], [64, 34], [84, 62]], '#d9c08e');
+    for (const [x, y, w, h] of [[10, 48, 14, 14], [26, 40, 14, 22], [62, 44, 14, 18], [52, 50, 10, 12]]) { P.R(x, y, w, h, '#e6cf9f'); P.R(x + w - 4, y, 4, h, '#d6bd8a'); P.lit(x + 3, y + 3, 2, 3); }
+    P.R(40, 10, 7, 52, '#efe0bd'); P.T([[39, 11], [43.5, 2], [48, 11]], C2.terra); litArch(P, 42, 16, 3, 6); cross(P, 43, 2); P.R(47, 28, 14, 34, '#e9d6ae'); P.T([[46, 29], [54, 23], [62, 29]], C2.terra);
+  }],
+  Jeruzalem: [152, 60, P => {
+    P.R(18, 14, 14, 12, '#e3d0a2'); P.E(25, 14, 9, 8, C2.grey, true); cross(P, 25, 6);
+    P.R(0, 28, 152, 32, '#e9d6a6'); cren(P, 0, 28, 152, '#e9d6a6'); P.R(0, 56, 152, 4, '#dcc796');
+    P.R(6, 18, 12, 42, '#efdcae'); cren(P, 6, 18, 12, '#efdcae'); P.R(136, 20, 12, 40, '#efdcae'); cren(P, 136, 20, 12, '#efdcae'); arch(P, 116, 42, 12, 18, C2.door); P.lit(10, 26, 2, 4); P.lit(140, 28, 2, 4);
+    P.T([[62, 60], [66, 50], [78, 46], [90, 50], [94, 60]], '#a99273'); arch(P, 72, 51, 7, 9, '#2a2218'); P.E(88, 54, 5, 5, '#bba582'); P.O(88, 54, 5, 5, '#8a7458');
+    for (const x of [98, 102, 106]) { P.R(x, 55, 1, 5, '#5f8a3e'); P.R(x - 1, 53, 3, 2, '#fbf7ee'); }
+  }]
+};
+const SEAP = {
+  ferry: [62, 20, P => { P.T([[0, 12], [62, 12], [56, 19], [5, 19]], '#f4f6f8'); P.R(0, 12, 62, 1, '#2f5f9f'); P.R(12, 6, 40, 6, '#f4f6f8'); P.R(22, 2, 22, 4, '#f4f6f8'); P.R(30, -2, 5, 4, '#e2573c'); for (let x = 14; x < 50; x += 4) P.lit(x, 8, 2, 2, '#3a5a7a'); }],
+  sail: [22, 24, P => { P.T([[0, 18], [22, 18], [19, 23], [3, 23]], '#8a5a32'); P.R(10, 1, 1, 17, '#5a3a1e'); P.T([[11, 2], [21, 17], [11, 17]], '#fbf7ee'); P.T([[9, 5], [2, 17], [9, 17]], '#f0e6d0'); }],
+  galley: [60, 30, P => { P.T([[0, 22], [60, 22], [54, 28], [6, 28]], '#7a4a22'); P.R(28, 4, 1, 18, '#5a3a1e'); P.T([[10, 12], [50, 0], [30, 20]], '#f4ead2'); for (let x = 10; x < 52; x += 6) P.L(x, 26, x - 2, 30, '#5a3a1e'); }],
+  whale: [16, 12, P => { P.T([[8, 12], [7, 6], [0, 1], [6, 2], [8, 4], [10, 2], [16, 1], [9, 6]], '#3e5a72'); P.R(3, 11, 10, 1, '#e8f6fd'); }],
+  dolphin: [18, 9, P => { P.T([[0, 8], [5, 2], [12, 1], [18, 6], [12, 4], [6, 5]], '#5f7f95'); P.T([[8, 1], [10, -2], [11, 1]], '#5f7f95'); }]
+};
+// oblaci s volumenom u tri rasvjete
+const CLP = { day: ['#ffffff', '#dfe8f3', '#b6c6da'], dusk: ['#ffe2c9', '#f4ad94', '#c98282'], night: ['#5f6a96', '#49527e', '#363d63'], winter: ['#f4f6fa', '#d3dbe6', '#a8b4c4'] };
+const cloud = (i, pal) => spr(`cl${i}${pal}`, () => { const r = rnd(31 + i * 7), w = 46 + (i % 3) * 16, h = 18 + (i % 2) * 6, [c1, c2, c3] = CLP[pal]; return mk(w, h, P => {
+  const n = 4 + (i % 3); for (let k = 0; k < n; k++) { const cx = 7 + k * (w - 14) / (n - 1), ry = 5 + Math.round(r() * (h / 2 - 5)); P.E(Math.round(cx), h - 5 - ry + 4, 6 + Math.round(r() * 5), ry, c1); }
+  P.R(3, h - 5, w - 6, 4, c2); P.R(5, h - 2, w - 10, 1, c2);
+}, { ol: c3 }); });
+
+/* ===== BILJE U PRVOM PLANU ===== */
+const FS = 162;
+const FGP = {
+  grass: [9, 8, (P, f) => { const o = f ? 1 : 0; P.L(1, 7, o, 1, '#5f8a3e'); P.L(3, 7, 2 + o, 0, '#7aa64e'); P.L(5, 7, 5 + o, 1, '#6f9a4e'); P.L(7, 7, 8 + o, 2, '#5f8a3e'); }],
+  bush: [13, 9, P => { P.E(6, 5, 6, 4, '#4f7d3a'); P.E(4, 3, 3, 2, '#6f9a4e'); P.X(8, 4, '#e2573c'); P.X(3, 6, '#e2573c'); P.X(10, 6, '#f4f1ea'); }, 'leaf'],
+  flowers: [10, 7, P => { for (const [x, c] of [[1, '#f2b134'], [4, '#f4f1ea'], [7, '#b39ce0']]) { P.L(x + 1, 6, x + 1, 3, '#5f8a3e'); P.R(x, 2, 3, 1, c); P.X(x + 1, 1, c); P.X(x + 1, 2, '#e8a030'); } }],
+  poppies: [10, 7, P => { for (const x of [1, 5, 8]) { P.L(x, 6, x, 3, '#5f8a3e'); P.R(x - 1, 1, 3, 2, '#e2402c'); P.X(x, 2, OUT); } }],
+  lavc: [10, 8, P => { for (const x of [1, 4, 7]) { P.L(x, 7, x, 4, '#6f8a5a'); P.R(x - 1, 0, 2, 4, '#8f79b8'); P.X(x, 0, '#b39ce0'); } }],
+  cactus: [14, 13, P => { P.E(7, 9, 4, 4, '#5f8f4a'); P.E(4, 4, 3, 3, '#6f9f55'); P.E(10, 4, 3, 3, '#6f9f55'); P.X(4, 1, '#f2c14e'); P.X(10, 1, '#e2573c'); for (const [x, y] of [[6, 8], [8, 11], [3, 5], [11, 5]]) P.X(x, y, '#e8f0c0'); }],
+  stone: [8, 4, P => { P.E(4, 2, 4, 2, '#9a9286'); P.R(2, 1, 3, 1, '#c3bcae'); }]
+};
+const FGSET = { it: ['grass', 'poppies', 'bush', 'grass', 'stone'], hr: ['grass', 'lavc', 'stone', 'bush', 'grass'], cg: ['grass', 'stone', 'bush', 'flowers'], al: ['grass', 'stone', 'bush', 'flowers'], mk: ['grass', 'flowers', 'stone', 'bush'], gr: ['grass', 'stone', 'flowers', 'bush'], tr: ['grass', 'stone', 'cactus', 'flowers'], cy: ['grass', 'cactus', 'stone'], sz: ['grass', 'cactus', 'stone', 'flowers'] };
+const fgSpr = (n, f) => spr('fg' + n + f, () => mk(FGP[n][0], FGP[n][1], P => FGP[n][2](P, f), { tex: FGP[n][3], sel: true }));
+
+/* ===== PUT ===== */
+const ST = [
+  { n: 'Rim', g: 'Rima', km: 0, off: 40, t: 'Grobovi apostola Petra i Pavla. Put počinje.' },
+  { n: 'Asiz', g: 'Asiza', km: 52, off: 20, t: 'Ovdje je živio sv. Franjo.' },
+  { n: 'Loreto', g: 'Loreta', km: 88, off: 10, t: 'Sveta kuća. Prema predaji je prije stajala na Trsatu.' },
+  { n: 'Zadar', g: 'Zadra', km: 147, off: 16, t: 'Grad sv. Šimuna i sv. Stošije.' },
+  { n: 'Split', g: 'Splita', km: 194, off: 16, t: 'Carev mauzolej postao je katedrala sv. Duje.' },
+  { n: 'Dubrovnik', g: 'Dubrovnika', km: 260, off: 10, t: 'Sv. Vlaho čuva grad na dlanu.' },
+  { n: 'Kotor', g: 'Kotora', km: 285, off: 40, t: 'Katedrala sv. Tripuna, posvećena 1166.' },
+  { n: 'Drač', g: 'Drača', km: 339, off: 16, t: 'Ovdje počinje rimska cesta Via Egnatia.' },
+  { n: 'Ohrid', g: 'Ohrida', km: 385, off: 16, t: 'Sv. Klement, učenik sv. Ćirila i Metoda.' },
+  { n: 'Solun', g: 'Soluna', km: 460, off: 16, t: 'Rodni grad Ćirila i Metoda. Pavao piše Solunjanima.' },
+  { n: 'Carigrad', g: 'Carigrada', km: 664, off: 10, t: 'Aja Sofija nad Bosporom.' },
+  { n: 'Nikeja', g: 'Nikeje', km: 700, off: 16, t: 'Prvi opći sabor 325. i Nicejsko vjerovanje.' },
+  { n: 'Efez', g: 'Efeza', km: 838, off: 16, t: 'Sabor 431. Mariju naziva Bogorodicom.' },
+  { n: 'Mira', g: 'Mire', km: 959, off: 10, t: 'Ovdje je biskup bio sv. Nikola.' },
+  { n: 'Pafos', g: 'Pafosa', km: 1052, off: -10, t: 'Pavao i Barnaba propovijedaju na Cipru.' },
+  { n: 'Jafa', g: 'Jafe', km: 1178, off: 20, t: 'Petar podiže Tabitu. Jona odavde bježi brodom.' },
+  { n: 'Jeruzalem', g: 'Jeruzalema', km: 1200, off: -20, t: 'Grob je prazan. Uskrsnuo je!' }];
+// sn: koliko snijega zimi; hill: boja šume i brežuljaka; city: stil gradova u daljini
+const ZONES = [
+  { a: -99, b: 100, n: 'Italija', d: 'rimski lukovi i pinije', gr: '#a7a86c', far: '#86a274', hill: '#5f8452', amp: 46, jag: .15, p: 'it', sn: .5, city: 'it', forest: 1 },
+  { a: 100, b: 145, n: 'Jadransko more', d: 'trajektnim putem do Zadra', sea: 1, far: '#93aebb', hill: '#7f9fb0', amp: 14, jag: 0, sn: .15 },
+  { a: 145, b: 272, n: 'Hrvatska', d: 'kamen, more i zvonici', gr: '#b4b296', far: '#8b9a88', hill: '#6a8460', amp: 40, jag: .3, p: 'hr', sn: .35, city: 'hr', forest: 1 },
+  { a: 272, b: 316, n: 'Crna Gora', d: 'planine nad zaljevom', gr: '#8e9768', far: '#5f6c76', hill: '#4f6a52', amp: 150, jag: .9, p: 'cg', sn: .9, city: 'hr', forest: 1 },
+  { a: 316, b: 366, n: 'Albanija', d: 'rimska cesta Via Egnatia', gr: '#9da266', far: '#6d806b', hill: '#57744f', amp: 105, jag: .6, p: 'al', sn: .7, city: 'al', forest: 1 },
+  { a: 366, b: 420, n: 'Sjeverna Makedonija', d: 'jezero i stare crkve', gr: '#90a46c', far: '#5f7c70', hill: '#4e7058', amp: 115, jag: .5, p: 'mk', sn: .9, city: 'al', forest: 1 },
+  { a: 420, b: 600, n: 'Grčka', d: 'masline i bizantske kupole', gr: '#bfb780', far: '#94a27c', hill: '#7f9160', amp: 62, jag: .3, p: 'gr', sn: .4, city: 'gr' },
+  { a: 600, b: 976, n: 'Turska', d: 'Bospor i Mala Azija', gr: '#c8ab77', far: '#ad9c7c', hill: '#968660', amp: 72, jag: .25, p: 'tr', sn: .6, city: 'tr' },
+  { a: 976, b: 1040, n: 'Sredozemno more', d: 'Pavlovim morskim putem', sea: 1, far: '#93aebb', hill: '#7f9fb0', amp: 10, jag: 0, sn: .1 },
+  { a: 1040, b: 1066, n: 'Cipar', d: 'otok apostola Barnabe', gr: '#ccb27f', far: '#a99a7c', hill: '#8f8460', amp: 34, jag: .2, p: 'cy', sn: .1, city: 'gr' },
+  { a: 1066, b: 1168, n: 'Sredozemno more', d: 'prema Svetoj Zemlji', sea: 1, far: '#93aebb', hill: '#7f9fb0', amp: 8, jag: 0, sn: .1 },
+  { a: 1168, b: 9999, n: 'Sveta Zemlja', d: 'masline i kamen boje meda', gr: '#d1b98a', far: '#c0a882', hill: '#a8946c', amp: 58, jag: .2, p: 'sz', sn: .3, city: 'sz' }];
+const BARC = ['#b9c08a', '#8cc0da', '#d7c9a6', '#a9b0a0', '#b8bf90', '#a8bc94', '#d3cf9e', '#ddc597', '#8cc0da', '#e0c99c', '#8cc0da', '#ead2a2'];
+const COAST = [[60, 100], [145, 300], [325, 345], [372, 398, 1], [445, 475], [645, 680], [690, 712, 1], [935, 976], [1040, 1066], [1168, 1186]];
+const ROMAN = [339, 664];
+const zoneAt = km => ZONES.find(z => km >= z.a && km < z.b) || ZONES[ZONES.length - 1];
+const TIERS = [
+  { v: 'walk', n: 'Hodanje', km: 12, d: [1.2, 10], say: 'Hajdemo zajedno.', cap: 'Isus im se približi i pođe s njima (Lk 24,15).' },
+  { v: 'donkey', n: 'Magarac', km: 30, d: [1.3, 20], say: 'Ti jaši, ja vodim.', cap: 'On drži uzde. I sam je na magarcu ušao u Jeruzalem (Mt 21,7).' },
+  { v: 'bike', n: 'Bicikl', km: 54, d: [1.3, 36], say: 'Ti pedaliraj, ja upravljam.', cap: 'Bicikl za dvoje: on sjedi naprijed i upravlja, a ti pedaliraš iza njega.' },
+  { v: 'car', n: 'Auto', km: 84, d: [1.3, 48], say: 'Sjedni, ja vozim.', cap: 'Ne boj se, ja sam s tobom (Iz 41,10).' },
+  { v: 'moto', n: 'Motor', km: 120, d: [1.3, 56], say: 'Drži se čvrsto!', cap: 'Ja sam s vama u sve dane (Mt 28,20).' },
+  { v: 'heli', n: 'Helikopter', km: 150, d: [1.8, 60], say: 'Ja te držim.', cap: 'I na kraju mora vodila bi me tvoja ruka (Ps 139,9-10).' },
+  { v: 'jet', n: 'Mlažnjak', km: 220, d: [1.8, 70], say: 'Poletimo!', cap: 'Koji se uzdaju u Gospodina, uzlijeću kao orlovi (Iz 40,31).' }];
+
+/* gradovi u daljini oko postaja, u stilu zemlje */
+const CITYC = { it: [['#e3b77a', '#e9c99a', '#d9b48c'], C2.terra], hr: [['#e9dfc8', '#ddd2b8', '#efe6d0'], C2.roof], al: [['#d2c8b4', '#c9bca2', '#ddd2bd'], '#8a5a42'], gr: [['#f6f4ee', '#ece8de', '#f2efe6'], '#e9e5dc'], tr: [['#e0cfae', '#d6c2a0', '#e8d9bc'], C2.tile], sz: [['#e6cf9f', '#dcc392', '#ecd8ad'], '#d9bf8c'] };
+function skyline(style, seed) {
+  return spr(`sky${style}${seed}${WINTER}`, () => mk(150, 34, P => {
+    const r = rnd(seed), [walls, roof] = CITYC[style]; let x = 0, n = 0;
+    while (x < 146) {
+      const w = 7 + Math.round(r() * 10), h = 7 + Math.round(r() * 14), wall = walls[n++ % 3], y = 34 - h, kind = r();
+      P.R(x, y, w, h, wall);
+      if (style === 'gr' || style === 'sz') { if (kind < .18) { P.E(x + w / 2, y, Math.max(2, w / 2 - 1), 3, style === 'gr' ? C2.blue : C2.grey, true); } else P.R(x, y - 1, w, 1, roof); }
+      else if (style === 'tr' && kind < .2) { P.E(x + w / 2, y, w / 2, 4, C2.grey, true); if (r() < .5) { P.R(x + w + 1, y - 14, 2, 14 + h, '#efe7da'); P.X(x + w + 1, y - 15, C2.grey); } }
+      else if (kind < .14) { P.R(x + 1, y - 12, 5, 12, wall); P.T([[x, y - 11], [x + 3.5, y - 17], [x + 7, y - 11]], roof); }
+      else P.T([[x - 1, y + 1], [x + w / 2, y - 4], [x + w + 1, y + 1]], roof);
+      for (let wy = y + 3; wy < 32; wy += 5) for (let wx = x + 2; wx < x + w - 2; wx += 4) if (r() < .55) P.lit(wx, wy, 1, 2);
+      x += w + (r() < .3 ? 2 : 0);
+    }
+  }, { tex: 'brick', sel: true, snow: WINTER }));
+}
+
+/* ===== GRADNJA SVIJETA ===== */
+let items = [];
+function buildItems() {
+  items = [];
+  const snow = WINTER;
+  const sceneX = ST.map(s => [s.km * K + s.off - 6, s.km * K + s.off + SCN[s.n][0] + 6]).concat(ST.map(s => [s.km * K - 50, s.km * K - 8]));
+  ST.forEach(s => {
+    const [w, h, fn] = SCN[s.n];
+    items.push({ x: s.km * K + s.off, s: spr('scn' + s.n + snow, () => mk(w, h, fn, { pad: [2, 8, 2, 0], tex: 'brick', sel: true, snow })), h });
+    if (s.n !== 'Jeruzalem') { const name = s.n.toUpperCase(), tw = textW(name) + 6; items.push({ x: s.km * K - 30 - tw / 2, h: 18, s: spr('sign' + s.n + snow, () => mk(tw, 18, P => { P.R(tw / 2 - 1, 8, 2, 10, '#6b4a2a'); P.R(0, 0, tw, 9, '#f4e4c0'); P.txt(3, 2, name, '#3b2a18'); }, { pad: [0, 3, 0, 0], snow })) }); }
+  });
+  // putokazi: koliko još do Jeruzalema
+  for (let km = 100; km < GOAL; km += 100) {
+    let k2 = km, tries = 0;
+    while (tries < 8 && (zoneAt(k2).sea || sceneX.some(([a, b]) => k2 * K + 46 > a && k2 * K < b))) { k2 += 4; tries++; }
+    if (tries >= 8) continue;
+    const left = String(GOAL - km), x = k2 * K;
+    items.push({ x, h: 24, s: spr('rs' + left, () => mk(43, 24, P => { P.R(20, 13, 2, 11, '#7a7f88'); P.R(0, 0, 43, 14, '#ffffff'); P.R(1, 1, 41, 12, '#2f5fa8'); P.txt(3, 2, 'JERUZALEM', '#ffffff'); P.txt(Math.round((43 - textW(left + ' KM')) / 2), 8, left + ' KM', '#ffffff'); }, { sel: true })) });
+    sceneX.push([x - 4, x + 47]);
+  }
+  // mačke, ribiči, pastiri i svjetionici
+  const npc = (x, key, w, h, fn, extra = {}) => { const fr = [0, 1].map(f => spr(key + f, () => mk(w, h, P => fn(P, f), { sel: true, pad: [0, 8, 0, 0] }))); items.push({ x, h, s: fr[0], fr, ...extra }); sceneX.push([x - 3, x + w + 3]); };
+  const cat = col => (P, f) => { P.E(4, 5, 3, 3, col); P.E(6, 2, 2, 2, col); P.X(5, 0, col); P.X(7, 0, col); P.X(7, 2, OUT); P.R(2, 7, 5, 1, col); P.L(1, 6, 0, f ? 2 : 4, col); };
+  const fisher = (P, f) => { P.R(7, 11, 7, 5, '#8a5a32'); P.R(7, 13, 7, 1, '#6b4228'); P.R(8, 4, 5, 7, '#3d6fa8'); P.E(10, 2, 2, 2, SK); P.R(8, 0, 5, 1, '#e3b341'); P.R(9, -1, 3, 1, '#e3b341'); P.R(11, 9, 4, 2, '#2e3a59'); P.L(13, 6, 20, -6 + f, '#6b4a2a'); P.L(20, -5 + f, 21, 3, '#e8e8e8'); };
+  const shep = (P, f) => { P.R(3, 6, 5, 9, '#8a6a42'); P.R(3, 6, 5, 2, '#c8b48a'); P.E(5, 3, 2, 2, SK); P.R(3, 0, 5, 2, '#e8e0cc'); P.R(2, 2, 2, 4, '#e8e0cc'); P.R(4, 15, 1, 3, '#5a3a24'); P.R(6, 15, 1, 3, '#5a3a24'); P.L(9, 17, 10, 0, '#6b4a2a'); P.X(9, -1, '#6b4a2a'); P.X(8, -1, '#6b4a2a');
+    for (const [x, o] of [[14, 0], [23, 1]]) { P.E(x + 4, 13, 4, 3, '#f4f1ea'); P.E(x + 8, 11 + (f ^ o), 1, 1, '#3a3330'); P.R(x + 1, 16, 1, 2, '#3a3330'); P.R(x + 6, 16, 1, 2, '#3a3330'); } };
+  const light = P => { P.T([[2, 36], [3, 10], [7, 10], [8, 36]], '#f4f2ec'); for (const y of [14, 22, 30]) P.T([[2.6, y], [7.4, y], [7.7, y + 4], [2.3, y + 4]], '#d23a30'); P.R(1, 8, 8, 2, '#3a3a44'); P.R(2, 3, 6, 5, '#ffe9a0'); P.R(4, 3, 2, 5, '#fff8d8'); P.R(1, 2, 8, 1, '#3a3a44'); P.T([[2, 2], [5, -2], [8, 2]], '#d23a30'); };
+  const stX = n => { const s = ST.find(q => q.n === n); return s.km * K + s.off; };
+  npc(stX('Kotor') + 30, 'catO', 9, 8, cat('#e8903a')); npc(stX('Dubrovnik') + 52, 'catG', 9, 8, cat('#8a8a90')); npc(stX('Split') + 62, 'catB', 9, 8, cat('#3a3440')); npc(stX('Carigrad') + 104, 'catW', 9, 8, cat('#f0ece4')); npc(stX('Carigrad') + 6, 'catO2', 9, 8, cat('#e8903a'));
+  npc(152 * K, 'fish', 22, 16, fisher); npc(203 * K + 4, 'fish', 22, 16, fisher); npc(1171 * K, 'fish', 22, 16, fisher);
+  npc(350 * K, 'shep', 32, 18, shep); npc(520 * K, 'shep', 32, 18, shep); npc(1189 * K, 'shep', 32, 18, shep);
+  for (const km of [99.2, 975, 1065.2, 1168.6]) { const x = Math.round(km * K) - 5; items.push({ x, h: 36, s: spr('lighthouse', () => mk(10, 36, light, { sel: true, pad: [0, 3, 0, 0] })), beam: [5, 5] }); sceneX.push([x - 3, x + 13]); }
+  ZONES.forEach((z, zi) => {
+    if (z.sea) return;
+    const r = rnd(101 + zi * 17), set = PSET[z.p];
+    let x = Math.max(z.a * K + 6, -260), end = Math.min(z.b * K - 6, GOAL * K + 500), k = Math.floor(r() * set.length);
+    while (x < end) {
+      const name = set[k++ % set.length], [w, h, fn, tex] = PROPS[name];
+      if (x + w < end && !sceneX.some(([a, b]) => x + w > a && x < b)) items.push({ x, h, s: spr('pr' + name + snow, () => mk(w, h, fn, { tex, sel: true, snow: snow && name !== 'teaTable' })) });
+      x += w + 6 + r() * 34;
+    }
+  });
+  items.sort((a, b) => a.x - b.x);
+}
+const seaItems = [];
+ZONES.filter(z => z.sea).forEach((z, i) => {
+  const a = z.a * K, b = z.b * K, S2 = n => spr('sea' + n, () => mk(SEAP[n][0], SEAP[n][1], SEAP[n][2], { pad: [0, 4, 0, 0], sel: true }));
+  const add = (n, x, y) => seaItems.push({ x, y, s: S2(n), n });
+  if (i === 0) { add('ferry', a + 140, 114); add('sail', a + 330, 116); add('dolphin', a + 440, 128); }
+  if (i === 1) { add('galley', a + 120, 108); add('dolphin', a + 380, 130); add('sail', a + 560, 116); }
+  if (i === 2) { add('sail', a + 200, 116); add('galley', a + 520, 108); add('dolphin', a + 820, 128); add('whale', b - 150, 122); }
+});
+const fgPlants = [];
+{ const r = rnd(77); for (let x = -300; x < GOAL * K + 600; x += 12 + Math.round(r() * 30)) { const z = zoneAt(x / K); if (z.sea || !z.p) continue; const set = FGSET[z.p], n = set[Math.floor(r() * set.length)]; fgPlants.push({ x, y: FG + 5 + Math.round(r() * (FS - FG - 7)), n, h: FGP[n][1], w: FGP[n][0] }); } }
+const STARS = (() => { const r = rnd(4); return Array.from({ length: 80 }, () => [r(), Math.round(r() * 104), r()]); })();
+
+/* ===== NEBO PO KILOMETRIMA ===== */
+const KEYS = [
+  { km: 0, top: '#7fb6e6', bot: '#ffe2bc', star: 0, sx: .8, sy: 98, sr: 13, sc: '#ffd889', gl: .75, dk: 0, wm: .06 },
+  { km: 150, top: '#5aa8e2', bot: '#d3edf7', star: 0, sx: .7, sy: 58, sr: 11, sc: '#fff2b0', gl: .45, dk: 0, wm: 0 },
+  { km: 450, top: '#5ea2da', bot: '#dff0ea', star: 0, sx: .48, sy: 56, sr: 11, sc: '#fff2b0', gl: .45, dk: 0, wm: 0 },
+  { km: 760, top: '#6a9ad0', bot: '#f6d8a8', star: 0, sx: .31, sy: 76, sr: 12, sc: '#ffd06b', gl: .55, dk: 0, wm: .07 },
+  { km: 935, top: '#3d4277', bot: '#ef8a62', star: .2, sx: .26, sy: 124, sr: 15, sc: '#ff8f55', gl: .9, dk: .14, wm: .2 },
+  { km: 1010, top: '#0f1d4a', bot: '#2c3c78', star: 1, sx: .32, sy: 66, sr: 9, sc: '#f4f1dc', gl: .3, dk: .42, wm: 0 },
+  { km: 1135, top: '#1a2a62', bot: '#5a4f86', star: .7, sx: .26, sy: 152, sr: 9, sc: '#f4f1dc', gl: .1, dk: .3, wm: .04 },
+  { km: 1165, top: '#3a4c8a', bot: '#f0a080', star: .3, sx: .8, sy: 156, sr: 18, sc: '#ffc48a', gl: .25, dk: .14, wm: .12 },
+  { km: 1200, top: '#8fd0ea', bot: '#ffe0a0', star: 0, sx: .74, sy: 58, sr: 18, sc: '#ffc94d', gl: 1, dk: 0, wm: .05 }];
+function palette(km) {
+  let i = 0; while (i < KEYS.length - 2 && km > KEYS[i + 1].km) i++;
+  const a = KEYS[i], b = KEYS[i + 1], t = Math.max(0, Math.min(1, (km - a.km) / (b.km - a.km))), o = {};
+  for (const k of Object.keys(a)) o[k] = typeof a[k] === 'number' ? a[k] + (b[k] - a[k]) * t : mix(a[k], b[k], t);
+  if (WINTER) { o.top = mix(o.top, '#9fb2c8', .2); o.bot = mix(o.bot, '#e3eaf2', .3); }
+  return o;
+}
+
+/* ===== PLATNO ===== */
+const cv = $('#cv'), vctx = cv.getContext('2d'), stage = $('#stage');
+const lo = document.createElement('canvas'), ctx = lo.getContext('2d');
+// SC: koliko CSS piksela ima jedan piksel igre; KD: koliko piksela uređaja (uvijek cijeli broj, zato je oštro)
+let Wi = 360, SC = 3, KD = 3, PX = 108, JX = 124, lastLay = '';
+function layout() {
+  const W = stage.clientWidth, dpr = window.devicePixelRatio || 1;
+  let want = W >= 1000 ? 3 : W >= 600 ? 2 : 5 / 3; want = Math.min(want, Math.max(1.25, innerHeight * .46 / H));
+  KD = Math.max(1, Math.round(want * dpr)); SC = KD / dpr; Wi = Math.ceil(W / SC);
+  const key = `${W}|${KD}|${dpr}`; if (key === lastLay) return; lastLay = key;
+  lo.width = Wi; lo.height = H; ctx.imageSmoothingEnabled = false;
+  cv.width = Wi * KD; cv.height = H * KD; cv.style.width = (Wi * KD / dpr) + 'px'; cv.style.height = (H * KD / dpr) + 'px'; stage.style.height = (H * KD / dpr) + 'px';
+  vctx.imageSmoothingEnabled = false; PX = Math.max(54, Math.min(124, Math.round(Wi * .3))); JX = PX + 16;
+}
+new ResizeObserver(layout).observe(stage); addEventListener('resize', layout); layout();
+const pat = {};
+function dith(c) { if (pat[c]) return pat[c]; const p = document.createElement('canvas'); p.width = p.height = 2; const g = p.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 1, 1); g.fillRect(1, 1, 1, 1); return (pat[c] = ctx.createPattern(p, 'repeat')); }
+const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+const draw = (s, x, y) => ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy);
+const drawFlip = (s, x, y) => { ctx.save(); ctx.translate(Math.round(x) + s.w, 0); ctx.scale(-1, 1); ctx.drawImage(s.c, -s.ox, Math.round(y) - s.oy); ctx.restore(); };
+const disc = (r, c) => spr(`d${r}${c}`, () => mk(r * 2 + 1, r * 2 + 1, P => P.E(r, r, r, r, c), { ol: false, shade: false }));
+function zoneCol(km, key, span = 5) {
+  const z = zoneAt(km), i = ZONES.indexOf(z), own = z[key] || (ZONES[i - 1] || z)[key]; let c = own;
+  const blend = (o, d) => { const oc = o && (o[key] || own); if (!oc || oc === own) return; const t = Math.round((.5 - d / span / 2) * 4) / 4; if (t > 0) c = mix(c, oc, t); };
+  if (km - z.a < span) blend(ZONES[i - 1], km - z.a); else if (z.b - km < span) blend(ZONES[i + 1], z.b - km);
+  return c;
+}
+function zoneNum(km, key, span = 7) {
+  const z = zoneAt(km), i = ZONES.indexOf(z); let v = z[key] || 0;
+  if (i > 0 && km - z.a < span) { const p = ZONES[i - 1]; v = (p[key] || 0) + (v - (p[key] || 0)) * (.5 + (km - z.a) / span / 2); }
+  if (i < ZONES.length - 1 && z.b - km < span) { const n = ZONES[i + 1]; v += ((n[key] || 0) - v) * (.5 - (z.b - km) / span / 2); }
+  return v;
+}
+function farH(u, km) {
+  const A = zoneNum(km, 'amp'), J = zoneNum(km, 'jag');
+  const n = .5 + .28 * Math.sin(u * .011 + 1) + .15 * Math.sin(u * .032 + 2) + J * .22 * Math.sin(u * .1 + 3) + J * .12 * Math.sin(u * .23);
+  return Math.max(0, Math.round(A * .36 * n));
+}
+// sloj planina: sjena po nagibu, kape snijega, pukotine u stijeni
+function mountains(cam, fk, colKey, hFn, haze, snowy, P2) {
+  let prev = null;
+  for (let x = -2; x < Wi + 2; x++) {
+    const u = x - PX + cam * fk, kf = u / (K * fk), h = hFn(u, kf); if (x < 0) { prev = h; continue; }
+    const nh = hFn(u + 2, (u + 2) / (K * fk)); if (!h) { prev = h; continue; }
+    let c = mix(zoneCol(kf, colKey), haze, .0); const lit = nh <= prev; c = lit ? shade(c, .08) : shade(c, -.1);
+    const top = HOR - h; R(x, top, 1, h, c); R(x, top, 1, 1, shade(c, .22));
+    if (hsh(Math.round(u), 3) < .12 && h > 10) R(x, top + 3, 1, Math.min(6, h - 4), shade(c, -.16));
+    if (snowy && h > 14) { const sn = Math.min(h - 6, Math.round(h * .32) + (hsh(Math.round(u), 5) < .5 ? 1 : 0)); R(x, top, 1, sn, lit ? '#f4f8ff' : '#cfdcec'); if (hsh(Math.round(u), 7) < .5) R(x, top + sn, 1, 1, lit ? '#dbe6f3' : '#b9c8da'); }
+    R(x, HOR - 4, 1, 4, mix(c, haze, .35)); prev = h;
+  }
+}
+let flakes = [];
+function scene(now, dt) {
+  const km = S.cam / K, cam = Math.round(S.cam), P2 = palette(km), w0 = cam - PX, sx = x => x - w0;
+  const night = P2.star > .5, dusk = P2.wm > .1 && !night;
+  // nebo u 14 traka s ditheringom
+  for (let i = 0; i < 14; i++) { const c = mix(P2.top, P2.bot, i / 13); R(0, i * 9, Wi, 9, c); if (i) { ctx.fillStyle = dith(c); ctx.fillRect(0, i * 9 - 2, Wi, 2); } }
+  if (P2.star > .05) for (const [x, y, tw] of STARS) { const a = P2.star * (.55 + .45 * Math.sin(now / 400 + tw * 20)); if (a > .3) { R(Math.round(x * Wi), y, 1, 1, `rgba(255,255,255,${a.toFixed(2)})`); if (tw > .93 && a > .8) { R(Math.round(x * Wi) - 1, y, 3, 1, 'rgba(255,255,255,.5)'); R(Math.round(x * Wi), y - 1, 1, 3, 'rgba(255,255,255,.5)'); } } }
+  const sxp = Math.round(P2.sx * Wi), syp = Math.round(P2.sy), sr = Math.round(P2.sr);
+  for (const [k, al] of [[14, .12], [9, .2], [5, .32]]) { ctx.globalAlpha = P2.gl * al; draw(disc(sr + k, night ? '#dfe6ff' : '#fff3c0'), sxp - sr - k, syp - sr - k); }
+  ctx.globalAlpha = 1; draw(disc(sr, P2.sc), sxp - sr, syp - sr);
+  if (night) { R(sxp - 3, syp - 2, 2, 2, shade(P2.sc, -.1)); R(sxp + 2, syp + 2, 3, 2, shade(P2.sc, -.12)); }
+  else { R(sxp - sr + 3, syp - sr + 4, 3, 2, shade(P2.sc, .3)); }
+  // zrake sunca kad je nisko
+  if (!night && syp > 80 && syp < HOR + 6) { ctx.fillStyle = 'rgba(255,236,170,.18)'; for (let k = -3; k <= 3; k++) { const ang = -Math.PI / 2 + k * .34; for (let s = sr + 4; s < sr + 40; s += 2) ctx.fillRect(Math.round(sxp + Math.cos(ang) * s), Math.round(syp + Math.sin(ang) * s), 1, 1); } }
+  // pruge oblaka na zalasku
+  if (P2.wm > .08) for (let i = 0; i < 9; i++) { const y = 64 + i * 6 + (i % 2) * 2, len = 30 + ((i * 37) % 60), x = ((i * 97 - cam * .04) % (Wi + 120) + Wi + 120) % (Wi + 120) - 60; R(Math.round(x), y, len, 1, i % 2 ? '#ffb48a' : '#f7d19a'); R(Math.round(x) + 6, y + 1, len - 12, 1, '#e88c78'); }
+  // oblaci: daleki i bliži
+  const pal = night ? 'night' : dusk ? 'dusk' : WINTER ? 'winter' : 'day';
+  for (let i = 0; i < 9; i++) { const near = i >= 5, cl = cloud(i % 6, pal), sp = near ? .07 : .03, x = ((i * 131 + 30 - cam * sp - now * (near ? .004 : .002)) % (Wi + 200) + Wi + 200) % (Wi + 200) - 100; draw(cl, x, near ? 18 + (i * 17) % 34 : 6 + (i * 13) % 26); }
+  // jata ptica
+  if (P2.star < .4) for (let i = 0; i < 3; i++) { const T = 16, t = ((now / 1000 + i * 6.3) % T) / T, bx = Wi + 30 - t * (Wi + 90), by = 26 + i * 17 + Math.round(Math.sin(now / 900 + i) * 3);
+    for (let b = 0; b < 4; b++) { const x = Math.round(bx + b * 7 + (b % 2) * 2), y = by + (Math.abs(b - 1.5) * 3 | 0), up = Math.floor(now / 160 + b + i) % 2, c = '#3a3a4a'; R(x, y, 1, 1, c); R(x - 1, y - up, 1, 1, c); R(x + 1, y - up, 1, 1, c); if (!up) { R(x - 2, y + 1, 1, 1, c); R(x + 2, y + 1, 1, 1, c); } } }
+  // tri sloja planina u izmaglici
+  const haze = mix(P2.bot, '#8a9cb4', .35), haze2 = mix(P2.bot, P2.top, .3);
+  ctx.globalAlpha = 1;
+  for (let x = 0; x < Wi; x++) { const u = x - PX + cam * .1, kf = u / (K * .1), A = zoneNum(kf, 'amp'), h = Math.round(10 + A * .14 + 8 * Math.sin(u * .018) + 5 * Math.sin(u * .047 + 1)); const c = mix(haze2, '#7d8fa6', .35); R(x, HOR - h - 4, 1, h + 4, c); if (WINTER && h > 18) R(x, HOR - h - 4, 1, 3, mix(c, '#ffffff', .55)); }
+  const hz = mix(haze, P2.bot, .15);
+  mountains(cam, .22, 'far', farH, hz, WINTER, P2);
+  // brežuljci i šuma
+  for (let x = 0; x < Wi; x++) {
+    const u = x - PX + cam * .45, kf = u / (K * .45), z = zoneAt(kf); if (z.sea) continue;
+    const forest = zoneNum(kf, 'forest', 4), base = 6 + Math.round(4 * Math.sin(u * .03) + 3 * Math.sin(u * .071 + 1));
+    const bump = forest > .3 ? Math.round(3 * Math.abs(Math.sin(u * .33)) + 2 * Math.abs(Math.sin(u * .71 + 1))) : Math.round(Math.abs(Math.sin(u * .19)) * 1.5);
+    const h = base + bump, c = zoneCol(kf, 'hill'), top = HOR - h;
+    R(x, top, 1, h, c); R(x, top, 1, 1, shade(c, .2)); if (bump > 2 && hsh(Math.round(u), 11) < .35) R(x, top + 2, 1, 2, shade(c, -.15));
+    if (WINTER && zoneNum(kf, 'sn', 4) > .3) { R(x, top, 1, 1, '#f4f8ff'); if (bump > 2) R(x, top + 1, 1, 1, '#dbe6f3'); }
+  }
+  // gradovi u daljini oko postaja
+  for (const s of ST) { s._sk = null; const z = zoneAt(s.km); if (!z.city) continue; const x = Math.round(PX + (s.km * K - cam) * .45) - 75; if (x > Wi || x < -160) continue; const sk = skyline(z.city, 900 + s.km); ctx.globalAlpha = .9; draw(sk, x, HOR - 34 + 2); ctx.globalAlpha = 1; s._sk = [x, sk]; }
+  // tlo do ceste: boja se stapa između zemalja, s mrljama i travkama
+  for (let x = 0; x < Wi; x++) {
+    const wx = x + w0, km2 = wx / K; let g = zoneCol(km2, 'gr', 4); if (WINTER) g = mix(g, '#eef3f8', .55 + zoneNum(km2, 'sn', 4) * .35);
+    R(x, HOR, 1, RT - HOR, g); R(x, HOR, 1, 1, shade(g, .18));
+    const r = hsh(wx, 1); if (r < .3) R(x, HOR + 2 + Math.floor(hsh(wx, 2) * (RT - HOR - 3)), r < .1 ? 2 : 1, 1, WINTER ? '#c9d6e4' : shade(g, r < .15 ? -.12 : .1));
+    if (!WINTER && r > .95) { R(x, HOR - 1, 1, 1, shade(g, -.06)); R(x, HOR - 2, 1, 1, shade(g, .06)); }
+    const zp = zoneAt(km2).p;
+    if ((zp === 'it' || zp === 'hr') && hsh(wx >> 5, 61) < .45) { if (wx % 3 === 0) for (const yy of [HOR + 2, HOR + 5, HOR + 8]) { R(x, yy, 1, 1, '#55703f'); R(x, yy - 1, 1, 1, '#6f8f52'); } }
+    else if (['gr', 'tr', 'cy', 'sz'].includes(zp) && hsh(wx >> 4, 62) < .55 && hsh(wx, 63) < .12) { const yy = HOR + 3 + Math.floor(hsh(wx, 64) * 7); R(x, yy, 2, 1, '#6f8458'); R(x, yy - 1, 2, 1, '#8fa46c'); R(x, yy + 1, 1, 1, '#6b4a2a'); }
+    else if ((zp === 'al' || zp === 'mk' || zp === 'cg') && hsh(wx >> 6, 65) < .45) { for (let yy = HOR + 3; yy < RT - 2; yy += 2) R(x, yy, 1, 1, shade(g, -.08)); }
+  }
+  for (const [a0, b0, lake] of COAST) { const a = sx(a0 * K), b = sx(b0 * K); if (b < 0 || a > Wi) continue; const wc = WINTER ? '#5f97bd' : lake ? '#5aa6c9' : '#4f9ccc'; R(a, CY, b - a, 6, wc); R(a, CY, b - a, 1, '#b9e0f2'); ctx.fillStyle = dith('#8cc8e6'); ctx.fillRect(a, CY + 2, b - a, 1); for (let wx = Math.ceil((a0 * K) / 9) * 9; wx < b0 * K; wx += 9) { const x = sx(wx) + Math.floor(now / 300 + wx) % 3; if (x > a && x < b - 3) R(x, CY + 3 + (wx % 2), 2, 1, '#d6f0fa'); } }
+  // rekviziti i postaje
+  for (const it of items) { const x = sx(it.x); if (x > Wi + 4) break; if (x + it.s.w < -4) continue; draw(it.fr ? it.fr[Math.floor(now / 650 + it.x) % 2] : it.s, x, GY - it.h + 1); }
+  // cesta s teksturom
+  const r0 = sx(ROMAN[0] * K), r1 = sx(ROMAN[1] * K), road = WINTER ? '#b6aa98' : '#c2ab86';
+  R(0, RT, Wi, RB - RT, road); R(0, RT, Wi, 1, '#8f7b5c'); R(0, RB - 1, Wi, 1, '#9a8566');
+  for (let wx = Math.floor(w0 / 2) * 2; wx < w0 + Wi; wx += 2) { const r = hsh(wx, 21); if (r < .35) R(sx(wx), RT + 1 + Math.floor(hsh(wx, 22) * 12), 1, 1, r < .17 ? '#b19a76' : '#d2bd98'); }
+  for (let wx = Math.floor(w0 / 16) * 16; wx < w0 + Wi; wx += 16) { const x = sx(wx); if (x >= r0 && x < r1) continue; R(x, 140, 8, 2, '#f5ead2'); R(x, 142, 8, 1, '#c9b48d'); }
+  if (r1 > 0 && r0 < Wi) { const a = Math.max(0, r0), b = Math.min(Wi, r1); R(a, RT + 1, b - a, RB - RT - 2, '#a69f90');
+    for (let row = 0; row < 3; row++) for (let wx = Math.floor(w0 / 7) * 7 - (row % 2) * 3; wx < w0 + Wi; wx += 7) { const x = sx(wx), y = RT + 1 + row * 4 + (row ? 1 : 0); if (x + 6 < a || x > b) continue; const v = hsh(wx, row); R(x, y, 6, 3, v < .33 ? '#b5ae9e' : v < .66 ? '#aaa393' : '#9e9787'); R(x, y, 6, 1, '#c6bfae'); R(x, y + 3, 6, 1, '#7f7868'); } }
+  if (WINTER) { for (let wx = Math.floor(w0 / 2) * 2; wx < w0 + Wi; wx += 2) { const x = sx(wx); R(x, RT, 1, hsh(wx, 31) < .6 ? 2 : 1, '#f2f6fb'); R(x, RB - 1, 1, hsh(wx, 32) < .5 ? 2 : 1, '#e8eef6'); } }
+  // prednji plan: polje trave ili snijega, ispod rub zemlje s kamenčićima
+  for (let x = 0; x < Wi; x++) {
+    const wx = x + w0, km2 = wx / K; if (zoneAt(km2).sea) continue;
+    const g = zoneCol(km2, 'gr', 4), field = WINTER ? mix(g, '#f0f5fa', .6 + zoneNum(km2, 'sn', 4) * .35) : shade(g, -.04), soil = mix(shade(g, -.45), '#6b4a32', .45);
+    const d = Math.floor(hsh(wx >> 1, 51) * 4);
+    R(x, FG - 1, 1, FS - FG + 1 + d, field); R(x, FG - 1, 1, 1, WINTER ? '#ffffff' : shade(g, .14)); R(x, FS + d, 1, H - FS - d, soil); R(x, FS + d, 1, 1, shade(soil, -.25));
+    const r = hsh(wx, 41); if (r < .22) R(x, FG + 1 + Math.floor(hsh(wx, 45) * (FS - FG - 2)), 1, r < .08 ? 2 : 1, WINTER ? '#cfdbe8' : shade(field, r < .11 ? -.14 : .12));
+    if ((wx + (FS + 6)) % 11 === 0) R(x, FS + 7 + (wx % 2), 3, 1, shade(soil, -.12));
+    const r2 = hsh(wx, 42); if (r2 < .06) { const y = FS + 5 + Math.floor(hsh(wx, 43) * 11); R(x, y, 3, 2, '#9a9286'); R(x, y, 2, 1, '#c3bcae'); }
+    if (!WINTER && r2 > .965) { R(x, FG - 3, 1, 3, '#5f8a3e'); R(x - 1, FG - 4, 3, 1, ['#f4f1ea', '#f2b134', '#e2573c', '#b39ce0'][Math.floor(r2 * 1000) % 4]); }
+    if (WINTER && r2 > .985) { R(x, FG - 2, 2, 2, '#ffffff'); R(x, FG - 1, 2, 1, '#dbe6f3'); }
+  }
+  for (const pl of fgPlants) { const x = sx(pl.x); if (x > Wi + 2) break; if (x + pl.w < -2) continue; draw(fgSpr(pl.n, pl.n === 'grass' ? Math.floor(now / 700 + pl.x) % 2 : 0), x, pl.y - pl.h + 1); }
+  // more s odrazima i mostom od svjetla
+  for (const z of ZONES) {
+    if (!z.sea) continue; const a = sx(z.a * K), b = sx(z.b * K); if (b < 0 || a > Wi) continue;
+    const A = Math.max(a, -4), Bx = Math.min(b, Wi + 4), wq = c => WINTER ? mix(c, '#7c90a8', .25) : night ? mix(c, '#20306a', .4) : c;
+    const bands = [[CY, 2, '#b9e2f4'], [CY + 2, 8, '#6cbde3'], [CY + 10, 10, '#4a9fd0'], [CY + 20, 16, '#3584bb'], [CY + 36, H - CY - 36, '#2a6aa0']];
+    for (const [y, h, c] of bands) R(A, y, Bx - A, h, wq(c));
+    for (const [y, c] of [[CY + 9, '#6cbde3'], [CY + 19, '#4a9fd0'], [CY + 35, '#3584bb']]) { ctx.fillStyle = dith(wq(c)); ctx.fillRect(A, y, Bx - A, 2); }
+    // odsjaj sunca ili mjeseca
+    if (sxp > A && sxp < Bx && syp < HOR + 4) for (let y = CY + 2; y < H; y += 3) { const w = 2 + Math.floor(hsh(y, Math.floor(now / 180)) * 6); if (hsh(y, Math.floor(now / 240) + 7) < .7) R(sxp - (w >> 1) + Math.floor((y - CY) / 12), y, w, 1, night ? 'rgba(230,236,255,.55)' : 'rgba(255,240,190,.75)'); }
+    const ph = Math.floor(now / 260) % 2;
+    for (const [y, step, c] of [[CY + 7, 19, '#d6f0fa'], [CY + 15, 27, '#bfe0f2'], [CY + 26, 23, '#9fd0ec'], [156, 31, '#8fc3e3'], [166, 37, '#8fc3e3'], [174, 29, '#7fb5dc']]) for (let wx = Math.floor(w0 / step) * step; wx < w0 + Wi; wx += step) { const x = sx(wx + (y * 7) % step) + ph; if (x < A + 2 || x > Bx - 5) continue; R(x, y, 3, 1, wq(c)); R(x + 1, y - 1, 1, 1, wq(c)); }
+    R(a - 3, CY, 4, H - CY, '#e2cf9a'); R(b - 1, CY, 4, H - CY, '#e2cf9a'); R(a - 3, CY, 4, 1, '#f2e3b8'); R(b - 1, CY, 4, 1, '#f2e3b8');
+    for (const it of seaItems) { const x = sx(it.x); if (x > Wi || x + it.s.w < 0) continue; const bob = Math.floor(now / 500 + it.x) % 2; draw(it.s, x, it.y + bob); if (it.n !== 'whale' && it.n !== 'dolphin') { ctx.globalAlpha = .25; ctx.save(); ctx.translate(0, 2 * (it.y + bob + it.s.h) + 2); ctx.scale(1, -1); draw(it.s, x, it.y + bob); ctx.restore(); ctx.globalAlpha = 1; } }
+    ctx.fillStyle = 'rgba(255,241,191,.55)'; ctx.fillRect(A, RT + 1, Bx - A, RB - RT - 2); R(A, RT, Bx - A, 1, '#ffe08a'); R(A, RB - 1, Bx - A, 1, '#ffe08a');
+    ctx.fillStyle = 'rgba(255,224,138,.25)'; for (let y = RB + 2; y < H; y += 3) ctx.fillRect(A, y, Bx - A, 1);
+    for (let wx = Math.ceil((z.a * K + 40) / 80) * 80; wx < z.b * K - 20; wx += 80) { const x = sx(wx); if (x < -4 || x > Wi + 4) continue; R(x, RT - 10, 1, 10, '#c9a24a'); R(x - 1, RT - 13, 3, 3, Math.floor(now / 400 + wx) % 3 ? '#fff3b0' : '#ffe08a'); ctx.fillStyle = 'rgba(255,243,176,.22)'; ctx.fillRect(x - 3, RT - 15, 7, 7); }
+  }
+  return P2;
+}
+
+/* ===== STANJE I TIJEK ===== */
+const banner = $('#banner'), zoneEl = $('#zone'), bub = $('#bub');
+let S;
+function showBanner(s) { banner.innerHTML = `${s.n}<small>${s.t}</small>`; banner.classList.add('on'); clearTimeout(S.bt); S.bt = setTimeout(() => banner.classList.remove('on'), 3600); }
+function resetState(km = 0) {
+  if (S) { clearTimeout(S.bt); if (S.resolve) S.resolve({}); }
+  S = { cam: km * K, km, prevKm: km, jIn: km > 0, veh: null, vx: 0, ph: 0, alt: 0, rid: false, steps: [], step: null, t0: 0, tier: null, jxs: JX, alpha: 1, spark: null, walking: false, zone: null, snowAmt: 0, lastCam: km * K, mood: null, moodUntil: 0, moodBase: null, say: '' };
+  const at = ST.filter(s => s.km <= km + .01).pop(); if (km === 0 || at) showBanner(at || ST[0]);
+}
+const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, eout = t => 1 - (1 - t) ** 3;
+const speed = reduce ? .25 : 1;
+// vožnja: vozilo po ključu (walk, donkey, bike, car, moto, heli, jet) i stvarni kilometri (s bonusom)
+function go(v, km, say) {
+  return new Promise(res => {
+    if (S.step || S.km >= GOAL || km <= 0) { res({}); return; }
+    const t = TIERS.find(x => x.v === v) || TIERS[0], dkm = Math.min(km, GOAL - S.km), dur = t.d[0] + dkm / t.d[1];
+    S.tier = t; S.say = say || t.say; S.resolve = res;
+    const st = [];
+    if (t.v === 'walk') { if (!S.jIn) st.push({ k: 'jin', d: 1.1 }); st.push({ k: 'say', d: .5 }, { k: 'walk', d: dur, dkm }, { k: 'rest', d: .2 }); }
+    else { if (S.jIn) st.push({ k: 'jout', d: .7 }); st.push({ k: 'varr', d: t.v === 'donkey' ? 1.6 : t.v === 'heli' ? 1.4 : 1.1 }, { k: 'board', d: .45 }, { k: 'ride', d: dur, dkm }, { k: 'unboard', d: .45 }, { k: 'vfade', d: .55 }); }
+    st.forEach(s => s.d *= speed); S.steps = st; next();
+  });
+}
+function next() {
+  S.step = S.steps.shift() || null; S.t0 = performance.now();
+  if (!S.step) { finish(); return; }
+  const k = S.step.k, t = S.tier; S.step.c0 = S.cam; S.step.km0 = S.km;
+  if (k === 'varr') { S.veh = t.v; S.vx = -90; S.stop = t.v === 'donkey' ? JX - 26 : PX + 12; S.alpha = 1; S.rid = false; }
+  if (k === 'unboard') { S.rid = false; S.hop = 1; }
+  if (k === 'vfade') S.jIn = true;
+}
+function finish() {
+  const before = S.prevKm, passed = ST.filter(s => s.km > before && s.km <= S.km + .01).pop();
+  S.prevKm = S.km; if (passed) showBanner(passed);
+  const r = S.resolve; S.resolve = null; if (r) r({ passed, km: S.km });
+}
+let lastT = performance.now();
+function tick(now) {
+  const dt = Math.max(0, Math.min(.05, (now - lastT) / 1000)); lastT = now;
+  const s = S.step;
+  if (s) {
+    const p = Math.min(1, (now - S.t0) / 1000 / s.d);
+    if (s.k === 'jin') { S.jxs = -20 + (JX + 20) * eout(p); S.walking = true; S.ph += .12; S.jIn = true; }
+    if (s.k === 'jout') { S.jxs = JX - (JX + 40) * p * p; S.walking = true; S.ph += .12; S.jFlip = true; }
+    if (s.k === 'varr') { S.vx = -90 + (S.stop + 90) * eout(p); S.jFlip = false; S.ph += S.veh === 'donkey' ? .1 : .3; if (S.veh === 'heli') S.alt = (Wi < 300 ? 30 : 40) * (1 - eout(p)); }
+    if (s.k === 'board') S.hop = p;
+    if (s.k === 'ride' || s.k === 'walk') {
+      const e = ease(p); S.cam = s.c0 + s.dkm * K * e; S.km = s.km0 + s.dkm * e; S.ph += s.k === 'walk' ? .12 : S.veh === 'donkey' ? .1 : .4;
+      if (S.veh === 'heli' && s.k === 'ride') S.alt = (Wi < 300 ? 28 : 44) * Math.min(1, p / .18, (1 - p) / .18) ** .7;
+      if (S.veh === 'jet' && s.k === 'ride') S.alt = (Wi < 300 ? 34 : 56) * Math.max(0, Math.min(1, (p - .06) / .3, (1 - p) / .26)) ** .9;
+      S.walking = s.k === 'walk'; if (s.k === 'ride') S.rid = true;
+    }
+    if (s.k === 'unboard') { S.hop = 1 - p; S.alt = 0; }
+    if (s.k === 'vfade') { S.alpha = 1 - p; S.spark = p; S.jxs = JX; }
+    if (p >= 1) {
+      if (s.k === 'board') { S.rid = true; S.hop = null; }
+      if (s.k === 'unboard') { S.hop = null; S.jxs = JX; }
+      if (s.k === 'vfade') { S.veh = null; S.spark = null; }
+      if (s.k === 'walk' || s.k === 'jin' || s.k === 'jout') S.walking = false;
+      next();
+    }
+  } else S.walking = false;
+  render(now, dt);
+  vctx.imageSmoothingEnabled = false; vctx.drawImage(lo, 0, 0, cv.width, cv.height);
+  placeLabels();
+  requestAnimationFrame(tick);
+}
+function drawVehicle(v, x, f, o) {
+  const V = VEH[v], moving = o.moving, gear = (o.alt || 0) < 6, L = V.build(f, gear, moving), ox = Math.round(x - V.ax), oy = Math.round(VG - V.G - (o.alt || 0));
+  const hp = V.hipP && [ox + V.hipP[0], oy + V.hipP[1]], hj = V.hipJ && [ox + V.hipJ[0], oy + V.hipJ[1]];
+  const riders = () => {
+    if (o.p && hp) draw(pilgrim(0, true, V.arm || (o.wave && !['bike', 'moto'].includes(v) ? 'up' : 'fwd'), !!V.helmet), hp[0] - HIP_P[0], hp[1] - HIP_P[1]);
+    if (o.j && hj) draw(jesus(0, true, 'fwd'), hj[0] - HIP_J[0], hj[1] - HIP_J[1]);
+  };
+  ctx.globalAlpha = o.alpha ?? 1;
+  if (V.ride === 'before') riders();
+  if (L.back) draw(L.back, ox, oy);
+  if (V.ride === 'after' || V.ride === 'between' || v === 'donkey') riders();
+  if (L.front) draw(L.front, ox, oy);
+  if (L.glass) { ctx.globalAlpha = (o.alpha ?? 1) * (V.glassA || .28); draw(L.glass, ox, oy); ctx.globalAlpha = o.alpha ?? 1; }
+  if (v === 'donkey' && o.j) { const jx = ox + V.jx, hand = [jx - 8 + 1, FEET - 28 + 20]; ctx.fillStyle = '#7a4a22'; line(ox + 39, oy + 7, hand[0], hand[1]); draw(jesus(o.walkF, false, 'back'), jx - 8, FEET - 28); }
+  ctx.globalAlpha = 1;
+  return { hp, hj, jStand: v === 'donkey' ? [ox + V.jx, FEET] : null };
+}
+function line(x0, y0, x1, y1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n + Math.sin(i / n * Math.PI) * 2), 1, 1); }
+function drawPos(v) { const V = VEH[v], ox = Math.round(S.vx - V.ax), oy = VG - V.G; return { hp: [ox + V.hipP[0], oy + V.hipP[1]], hj: V.hipJ ? [ox + V.hipJ[0], oy + V.hipJ[1]] : null, jStand: v === 'donkey' ? [ox + V.jx, FEET] : null }; }
+function sparkles(x, y, t) { for (let i = 0; i < 8; i++) { const a = i * .8 + t * 2, rr = 8 + t * 26, X = Math.round(x + Math.cos(a) * rr), Y = Math.round(y + Math.sin(a) * rr * .6), k = t < .5 ? 2 : 1; ctx.fillStyle = t < .7 ? '#f7d36a' : '#fff3c0'; ctx.fillRect(X - k, Y, k * 2 + 1, 1); ctx.fillRect(X, Y - k, 1, k * 2 + 1); } }
+function shadowAt(x, w, alt = 0) { ctx.fillStyle = `rgba(30,20,40,${(.22 - Math.min(.16, alt / 300)).toFixed(3)})`; const ww = Math.max(6, w - alt / 2); ctx.fillRect(Math.round(x - ww / 2), VG, Math.round(ww), 2); }
+function render(now, dt) {
+  const P2 = scene(now, dt);
+  const st = S.step ? S.step.k : '', wf = Math.floor(S.ph) % 4;
+  let anchor = null;
+  const fast = S.veh && st === 'ride' && ['moto', 'heli', 'jet'].includes(S.veh);
+  if (fast) { for (let i = 0; i < (S.veh === 'jet' ? 12 : 6); i++) { const r = rnd(11 + i)(), y = 10 + Math.round(r * 100), x = Wi - ((now * (S.veh === 'jet' ? .3 : .18) + r * 900) % (Wi + 60)); R(Math.round(x), y, 10 + Math.round(r * 18), 1, 'rgba(255,255,255,.6)'); } }
+  if (S.veh) {
+    const v = S.veh, inside = st === 'ride' || (S.rid && st !== 'unboard' && st !== 'vfade'), jOn = !(st === 'unboard' || st === 'vfade');
+    const moving = st === 'ride' || (st === 'varr' && (v === 'donkey' || v === 'heli'));
+    const fr = v === 'donkey' ? (moving ? Math.floor(S.ph * 1.6) % 4 : 0) : (moving || st === 'varr' ? Math.floor(S.ph) % 4 : 0);
+    { const V = VEH[v], c = S.vx - V.ax + (V.span[0] + V.span[1]) / 2; shadowAt(v === 'heli' ? S.vx : c, (V.span[1] - V.span[0]) * (v === 'heli' ? .45 : .7), S.alt); }
+    const seat = drawVehicle(v, S.vx, fr, { alt: S.alt, alpha: S.alpha, moving, j: jOn, p: inside, wave: st === 'ride', walkF: moving ? Math.floor(S.ph * 1.6) % 4 : 0 });
+    const hp0 = drawPos(v);
+    if (st === 'varr') draw(pilgrim(0), PX - 7, FEET - 26);
+    if (st === 'board') { const h = S.hop || 0, [hx2, hy2] = hp0.hp, x = PX + (hx2 - PX) * eout(h), fy = FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 10; draw(pilgrim(1), x - 7, fy - 26); }
+    if (st === 'unboard' || st === 'vfade') {
+      const h = S.hop ?? 0, [hx2, hy2] = hp0.hp; draw(pilgrim(0), PX + (hx2 - PX) * h - 7, FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 8 - 26);
+      if (hp0.jStand) draw(jesus(0), JX - 8, FEET - 28); else { const [jx, jy] = hp0.hj; draw(jesus(0), JX + (jx - JX) * h - 8, FEET + (jy + 7 - FEET) * h - Math.sin(Math.PI * h) * 6 - 28); }
+      if (S.spark != null) sparkles(S.vx, FEET - 14, S.spark);
+    }
+    if (seat.jStand) anchor = [seat.jStand[0], FEET - 30]; else if (seat.hj) anchor = [seat.hj[0] + 1, seat.hj[1] - 22];
+  } else {
+    const walkJ = S.walking && st === 'walk';
+    const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;
+    shadowAt(PX, 12); draw(pilgrim(walkJ ? wf : 0, false, mm === 'yay' ? 'up' : 'down'), PX - 7 + shk, FEET - 26 + jump);
+    if (S.jIn || st === 'jin') { shadowAt(S.jxs, 14); const js = jesus(S.walking ? (wf + 2) % 4 : 0, false, walkJ ? 'you' : 'down'); if (S.jFlip && st === 'jout') drawFlip(js, S.jxs - 8, FEET - 28); else draw(js, S.jxs - 8, FEET - 28); anchor = [S.jxs + 1, FEET - 30]; }
+  }
+  // raspoloženje hodočasnika dok odgovara
+  if (!S.veh && !S.step) {
+    const m = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, hx = PX - 1, hy = FEET - 27;
+    const pt = (x, y, s, c, k = 1) => { for (const ch of s) { const gl = (GL[ch] || GL[' ']).split('|'); gl.forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(x + xx * k, y + yy * k, k, k, c))); x += (gl[0].length + 1) * k; } };
+    const bubble = (x, y, w, h) => { R(x, y, w, h, OUT); R(x + 1, y + 1, w - 2, h - 2, '#ffffff'); R(x + w - 4, y + h, 3, 2, OUT); R(x + w - 3, y + h - 1, 1, 2, '#ffffff'); };
+    const drop = (x, y) => { R(x - 1, y - 1, 4, 5, OUT); R(x, y, 2, 3, '#7fc4f0'); R(x, y, 1, 1, '#e6f6ff'); };
+    if (m === 'think') { const b = Math.floor(now / 500) % 2; R(hx - 5, hy - 2, 4, 4, OUT); R(hx - 4, hy - 1, 2, 2, '#ffffff'); bubble(hx - 27, hy - 22 - b, 20, 14); pt(hx - 24, hy - 20 - b, '?', '#c0392f', 2); pt(hx - 16, hy - 20 - b, '?', OUT, 2); }
+    if (m === 'hurry') { const d = Math.floor(now / 110) % 7, bl = Math.floor(now / 250) % 2; bubble(hx - 20, hy - 22, 10, 14); if (bl) pt(hx - 16, hy - 20, '!', '#c0392f', 2); drop(hx - 4, hy + 2 + d); drop(hx + 13, hy + 5 + ((d + 3) % 7)); }
+    if (m === 'no') { bubble(hx - 22, hy - 22, 14, 14); for (let k = 0; k < 5; k++) { R(hx - 20 + 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); R(hx - 12 - 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); } }
+    if (m === 'sleep') for (let k = 0; k < 3; k++) { const ph = ((now / 1600) + k / 3) % 1, z = ph < .4 ? 1 : 2, x = Math.round(hx - 6 - ph * 16), y = Math.round(hy - 4 - ph * 22); ctx.globalAlpha = Math.min(1, (1 - ph) * 1.6); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pt(x + dx, y + dy, 'z', OUT, z); pt(x, y, 'z', '#ffffff', z); ctx.globalAlpha = 1; }
+  }
+  if (CONF.length) { for (const c of CONF) { c.vy += dt * 90; c.x += c.vx * dt; c.y += c.vy * dt; c.l -= dt; if (c.l > 0) R(Math.round(c.x), Math.round(c.y), c.s, c.s, c.c); } CONF = CONF.filter(c => c.l > 0 && c.y < H); }
+  // snijeg koji pada
+  const want = WINTER ? zoneNum(S.cam / K, 'sn', 6) : 0; S.snowAmt += (want - S.snowAmt) * Math.min(1, dt * 2);
+  const target = Math.max(0, Math.round(S.snowAmt * 140)) || 0;
+  while (flakes.length < target) flakes.push({ x: Math.random() * Wi, y: Math.random() * H, z: Math.random() < .35 ? 2 : 1, ph: Math.random() * 6 });
+  if (flakes.length > target) flakes.length = target;
+  const dcam = S.cam - S.lastCam; S.lastCam = S.cam;
+  for (const fl of flakes) {
+    fl.y += dt * (fl.z === 2 ? 26 : 14); fl.x += Math.sin(now / 700 + fl.ph) * dt * 6 - dcam * (fl.z === 2 ? 1 : .5);
+    if (fl.y > H) { fl.y = -2; fl.x = Math.random() * Wi; } if (fl.x < -4) fl.x += Wi + 8; if (fl.x > Wi + 4) fl.x -= Wi + 8;
+    R(Math.round(fl.x), Math.round(fl.y), fl.z, fl.z, fl.z === 2 ? '#ffffff' : 'rgba(255,255,255,.75)');
+  }
+  const w0r = Math.round(S.cam) - PX;
+  for (const it of items) { const x = it.x - w0r; if (x > Wi + 4) break; if (!it.s.smokes || !it.s.smokes.length || x + it.s.w < -4 || hsh(it.x, 71) > .55) continue; const y0 = GY - it.h + 1;
+    for (const [sx2, sy2] of it.s.smokes) for (let k = 0; k < 5; k++) { const ph = ((now / 1000) * .45 + k / 5 + hsh(it.x, k)) % 1, px = Math.round(x + sx2 + ph * 5 + Math.sin(ph * 6 + k) * 1.5), py = Math.round(y0 + sy2 - ph * 16), sz = 1 + Math.round(ph * 2); ctx.fillStyle = `rgba(228,228,234,${(.7 * (1 - ph)).toFixed(2)})`; ctx.fillRect(px, py, sz, sz); } }
+  if (P2.star < .2 && !zoneAt(S.cam / K).sea) for (let i = 0; i < 3; i++) { const bx = Math.round(((PX + 40 + i * 70 + Math.sin(now / 1700 + i * 2) * 30) % Wi + Wi) % Wi), by = Math.round(FG + 4 + Math.sin(now / 500 + i * 3) * 4 - i * 2), up = Math.floor(now / 120 + i) % 2, c = ['#ffffff', '#f2c14e', '#f28ab0'][i];
+    R(bx, by, 1, 2, '#3a3a4a'); if (up) { R(bx - 2, by - 2, 2, 2, c); R(bx + 1, by - 2, 2, 2, c); } else { R(bx - 2, by, 2, 1, c); R(bx + 1, by, 2, 1, c); } }
+  if (P2.dk > .01) { ctx.fillStyle = `rgba(10,18,54,${P2.dk.toFixed(3)})`; ctx.fillRect(0, 0, Wi, H); }
+  if (P2.dk > .08 || P2.wm > .12) for (const it of items) { if (!it.beam) continue; const x = it.x - w0r + it.beam[0], y = GY - it.h + 1 + it.beam[1]; if (x < -90 || x > Wi + 90) continue; const c = Math.cos(now / 700), len = 80 * Math.abs(c), dir = Math.sign(c) || 1; ctx.fillStyle = 'rgba(255,240,170,.22)'; for (let i = 2; i < len; i++) { const hg = 1 + Math.floor(i * .22); ctx.fillRect(Math.round(x + dir * i), Math.round(y - hg / 2), 1, hg); } ctx.fillStyle = 'rgba(255,250,210,.95)'; ctx.fillRect(x - 1, y - 1, 3, 3); }
+  if (P2.wm > .01) { ctx.fillStyle = `rgba(255,122,60,${P2.wm.toFixed(3)})`; ctx.fillRect(0, 0, Wi, H); }
+  // upaljeni prozori noću
+  if (P2.dk > .12) {
+    const a = Math.min(1, (P2.dk - .12) * 4), w0 = Math.round(S.cam) - PX;
+    ctx.fillStyle = `rgba(255,214,110,${a.toFixed(2)})`;
+    for (const it of items) { const x = it.x - w0; if (x > Wi + 4) break; if (x + it.s.w < -4) continue; const y = GY - it.h + 1; for (const [lx, ly, lw, lh] of it.s.lights) ctx.fillRect(Math.round(x) + lx, y + ly, lw, lh); }
+    for (const s of ST) if (s._sk) { const [x, sk] = s._sk; if (x > Wi || x < -160) continue; for (const [lx, ly, lw, lh] of sk.lights) if (hsh(lx, ly) < .6) ctx.fillRect(x + lx, HOR - 34 + 2 + ly, lw, lh); }
+    for (const it of seaItems) { const x = it.x - w0; if (x > Wi || x + it.s.w < 0) continue; for (const [lx, ly, lw, lh] of it.s.lights) ctx.fillRect(Math.round(x) + lx, it.y + ly, lw, lh); }
+  }
+  // oblačić, zona, ploča
+  const showB = S.tier && ['say', 'walk', 'board', 'ride', 'rest'].includes(st) && anchor;
+  if (showB) { if (bub.textContent !== S.say) bub.textContent = S.say; bub.style.display = 'block'; const bw = bub.offsetWidth; let x = anchor[0] * SC; x = Math.min(Math.max(x, 22), stage.clientWidth - bw + 6); bub.style.left = x + 'px'; bub.style.top = Math.max(bub.offsetHeight + 16, anchor[1] * SC) + 'px'; }
+  else bub.style.display = 'none';
+  const z = zoneAt(S.cam / K);
+  if (z !== S.zone) { S.zone = z; zoneEl.innerHTML = `${z.n}<span>${z.d}</span>`; zoneEl.classList.remove('pulse'); void zoneEl.offsetWidth; zoneEl.classList.add('pulse'); }
+  if (API.onFrame) API.onFrame(S.km, z);
+}
+
+/* ===== NATPISI ISPOD GRAĐEVINA (pravi tekst, uvijek oštar) ===== */
+// [postaja, položaj u crtežu, natpis, red]
+const LABELS = [['Rim', 14, 'Koloseum', 1], ['Rim', 61, 'Bazilika sv. Petra', 0], ['Asiz', 45, 'Bazilika sv. Franje', 0], ['Loreto', 38, 'Bazilika Svete kuće', 0],
+  ['Zadar', 19, 'Sv. Donat', 1], ['Zadar', 51, 'Katedrala sv. Stošije', 0], ['Split', 42, 'Peristil i katedrala sv. Duje', 0], ['Dubrovnik', 15, 'Zidine i Minčeta', 1], ['Dubrovnik', 66, 'Crkva sv. Vlaha', 0],
+  ['Kotor', 74, 'Katedrala sv. Tripuna', 0], ['Drač', 37, 'Rimski amfiteatar', 0], ['Drač', 83, 'Via Egnatia', 1], ['Ohrid', 44, 'Sv. Ivan Kaneo', 0], ['Solun', 20, 'Bijeli toranj', 1], ['Solun', 73, 'Rotonda sv. Jurja', 0],
+  ['Carigrad', 61, 'Aja Sofija', 0], ['Nikeja', 46, 'Vrata Nikeje', 0], ['Efez', 41, 'Celzijeva knjižnica', 1], ['Efez', 88, 'Kuća Majke Božje', 0], ['Mira', 34, 'Likijski grobovi', 1], ['Mira', 83, 'Crkva sv. Nikole', 0],
+  ['Pafos', 38, 'Lučka utvrda', 0], ['Jafa', 44, 'Crkva sv. Petra', 0], ['Jeruzalem', 25, 'Bazilika Svetoga groba', 1], ['Jeruzalem', 80, 'Prazan grob', 0]];
+const lblWrap = document.createElement('div'); lblWrap.className = 'labels'; stage.insertBefore(lblWrap, $('#zone'));
+const LBL = LABELS.map(([n, dx, t, row]) => { const s = ST.find(q => q.n === n), el = document.createElement('span'); el.className = 'lbl'; el.textContent = t; el.style.display = 'none'; lblWrap.append(el); return { wx: s.km * K + s.off + dx, el, row, on: false }; });
+function placeLabels() {
+  const w0 = Math.round(S.cam) - PX, W = stage.clientWidth;
+  for (const L of LBL) { const x = (L.wx - w0) * SC, vis = x > -160 && x < W + 160; if (vis !== L.on) { L.el.style.display = vis ? 'block' : 'none'; L.on = vis; } if (vis) L.el.style.transform = `translate(${Math.round(x)}px,${Math.round((FG + 2) * SC + L.row * (SC < 2.5 ? 22 : 26))}px) translateX(-50%)`; }
+}
+
+/* ===== JAVNO SUČELJE ZA IGRU ===== */
+let CONF = [];
+function tileCanvas(w, h, z = 3) { const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(z * dpr)), c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; c.style.width = (w * Z / dpr) + 'px'; const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false; return [c, g]; }
+function paintVehicle(g, v, f, w, h, riders) {
+  g.clearRect(0, 0, w, h);
+  const put = (s, x, y) => g.drawImage(s.c, x - s.ox, y - s.oy);
+  if (v === 'walk') { put(pilgrim(riders ? f : 0), 4, h - 28); put(jesus(riders ? (f + 2) % 4 : 0, false, riders ? 'you' : 'down'), 20, h - 30); return; }
+  const V = VEH[v], L = V.build(f, true, riders && v === 'jet'), ox = Math.round(w / 2 - (V.span[0] + V.span[1]) / 2), oy = h - V.G - 2;
+  const rid = () => { if (!riders) return; if (V.hipP) put(pilgrim(0, true, V.arm || (['bike', 'moto'].includes(v) ? 'fwd' : 'up'), !!V.helmet), ox + V.hipP[0] - HIP_P[0], oy + V.hipP[1] - HIP_P[1]); if (V.hipJ) put(jesus(0, true, 'fwd'), ox + V.hipJ[0] - HIP_J[0], oy + V.hipJ[1] - HIP_J[1]); };
+  if (V.ride === 'before') rid(); if (L.back) put(L.back, ox, oy); if (V.ride !== 'before') rid(); if (L.front) put(L.front, ox, oy);
+  if (L.glass) { g.globalAlpha = V.glassA || .28; put(L.glass, ox, oy); g.globalAlpha = 1; }
+  if (v === 'donkey' && riders) put(jesus(f, false, 'back'), ox + V.jx - 8, h - 2 - 28 - 2);
+}
+const TILE = { walk: [44, 36], donkey: [60, 46], bike: [54, 44], car: [99, 40], moto: [62, 44], heli: [116, 56], jet: [150, 56] };
+const overlay = (id, html, ms, cls) => { const el = $(id); if (!el) return; el.innerHTML = html; el.className = cls; void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t); if (ms) el._t = setTimeout(() => el.classList.remove('on'), ms); };
+const API = {
+  ST, TIERS, GOAL, onFrame: null,
+  get km() { return S.km; }, get busy() { return !!S.step; },
+  ride: (v, km, say) => go(v, km, say),
+  reset: km => resetState(km || 0),
+  mood(m, ms) { if (ms) { S.mood = m; S.moodUntil = performance.now() + ms; } else { S.moodBase = m; S.mood = null; } },
+  confetti(n = 46) { const cols = ['#f2b134', '#e2573c', '#24a0a0', '#ffffff', '#b39ce0', '#5f8a3e']; for (let i = 0; i < n; i++) CONF.push({ x: PX + 8 + (Math.random() - .5) * 20, y: FEET - 30, vx: (Math.random() - .5) * 110, vy: -50 - Math.random() * 70, c: cols[i % cols.length], s: Math.random() < .3 ? 2 : 1, l: 1.2 + Math.random() * .8 }); },
+  toast(text, ms = 4200) { overlay('#toast', text, ms, 'toast'); },
+  stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
+  hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
+  thumb(v, riders = false, z = 1) { const [w, h] = TILE[v], [c, g] = tileCanvas(w, h, z); paintVehicle(g, v, 0, w, h, riders); return c; },
+  zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01)
+};
+buildItems();
+resetState();
+requestAnimationFrame(tick);
+window.Scena = API;
+window.SUP = { go, get S() { return S; }, jump(km) { if (S.step) return; S.km = S.prevKm = km; S.cam = km * K; S.lastCam = S.cam; S.jIn = true; } };
+}

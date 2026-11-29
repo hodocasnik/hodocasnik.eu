@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O igri Hodočasnik</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%230e4c58%22/%3E%3Cpath d=%22M32 14v36M20 26h24%22 stroke=%22%23e6a92e%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+
+<style>
+:root{color-scheme:dark;--lake:#0e4c58;--stone:#f6efe0;--ink:#16262b;--muted:#5d6b6e;--gold:#e6a92e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--lake);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) 40px}
+h1{font:700 clamp(30px,5vw,44px)/1.1 Cinzel,Georgia,serif;color:#fbf3e2;margin:0 0 18px}
+.card{background:var(--stone);border-radius:16px;padding:clamp(18px,3vw,32px)}
+h2{font:800 21px/1.25 Nunito,sans-serif;margin:24px 0 6px}
+h2:first-child{margin-top:0}
+p,li{margin:0 0 10px}
+ul{padding-left:20px}
+a{color:#7a5a10;font-weight:700}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#fbf3e2;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>O igri Hodočasnik</h1>
+<div class="card">
+<h2>Što je Hodočasnik</h2>
+<p>Besplatni dnevni kviz o katoličkoj vjeri na hrvatskom jeziku. Svaki dan donosi osam kategorija, iste za sve igrače: od Isusova života i Biblije do sakramenata, liturgije, Blažene Djevice Marije i svetaca. Odgovor upisuješ sam i možeš pokušavati dok ne istekne 33 sekunde. Brži točan odgovor donosi bonus kilometre. Računa se prvi točan odgovor: što je rjeđi, to brže vozilo dolazi po tebe na putu od Rima do Jeruzalema. U svakom vozilu upravlja Isus.</p>
+
+<h2>Bodovanje</h2>
+<ul>
+<li>Hodanje: 12 km za najčešće odgovore</li>
+<li>Magarac: 30 km</li>
+<li>Bicikl za dvoje: 54 km</li>
+<li>Auto: 84 km</li>
+<li>Motor: 120 km</li>
+<li>Helikopter: 150 km</li>
+<li>Mlažnjak: 220 km za najrjeđe odgovore</li>
+</ul>
+<p>Kilometri vozila preuzeti su iz hrvatske igre Dokle. Cijeli put od Rima do Jeruzalema u igri ima 1200 km.</p>
+<p>Koliko je koji odgovor rijedak, procjena je autora igre, a ne statistika igrača.</p>
+
+<h2>Izvori</h2>
+<p>Uz svaki odgovor stoji izvor: Sveto pismo, Katekizam Katoličke Crkve (KKC), Opća uredba Rimskoga misala (OURM), Opće norme o liturgijskoj godini i kalendaru te dokumenti Crkve. Ono što ne dolazi iz Svetoga pisma nego iz predaje ili pobožnosti (npr. imena mudraca ili sv. Veronika) u igri je tako i označeno.</p>
+
+<h2>Tko priprema pitanja</h2>
+<p>Pitanja, crteže i animacije priprema umjetna inteligencija (Claude), a prije objave svaki ih tjedan pregledava i odobrava katolički svećenik i vjeroučitelj.</p>
+
+<h2>Privatnost</h2>
+<p>Igra ne traži ime, prijavu ni e-poštu. Nema oglasa ni kolačića za praćenje. Pitanja dolaze iz baze igre (Supabase, poslužitelj u Frankfurtu), a kad baza ne odgovori, iz datoteka na ovoj stranici.</p>
+<p>Da bismo popravljali pitanja, igra u bazu sprema što si upisao kao odgovor, je li igra taj odgovor prepoznala, koliko ti je trebalo i koliko si kilometara prešao. Uz to ide slučajna oznaka koja vrijedi samo za taj dan, pa se u bazi tvoji dani ne mogu povezati. U polje za odgovor ne upisuj svoje ime ni druge osobne podatke.</p>
+<p>Poslužitelj baze, kao i svaki poslužitelj, vodi tehničke zapise o pristupu (na primjer IP-adresu i vrstu preglednika). Igra te zapise ne sprema u svoju bazu.</p>
+<p>Tvoj današnji napredak sprema se u tvom pregledniku, da se isti dan ne bi igrao dvaput. Možeš ga obrisati brisanjem podataka preglednika za ovu stranicu.</p>
+</div>
+<a class="back" href="./">← Natrag na igru</a>
+</div>
+</body>
+</html>

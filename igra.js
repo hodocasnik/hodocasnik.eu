@@ -1,0 +1,396 @@
+/* Hodočasnik: tijek igre. Pitanja, raspored i šale dolaze iz baze (Supabase), a pričuva su data/kategorije.json, data/raspored.json i data/humor.json.
+   Pikselna scena (scena.js) crta put i vozila; ovdje se pita, ocjenjuje i javlja sceni što da animira. */
+{
+const M = window.Motor, SCN = window.Scena;
+const START = '2026-11-29';           // prvi dnevni put: 1. nedjelja došašća
+const N = 8, SECS = 33, GOAL = SCN.GOAL, ST = SCN.ST;
+// bonus za brzinu po uzoru na Dokle (25 s: do 5 s ×1,3, do 12 s ×1,15, preko 20 s ×0,9), razmjerno preračunat na 33 s
+const BONUS = s => s <= 7 ? 1.3 : s <= 16 ? 1.15 : s > 26 ? .9 : 1;
+const XL = x => String(x).replace('.', ',');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Rijetkost odgovora određuje vozilo. Banka pitanja zasad ima 4 razine (1 najčešći, 4 najrjeđi).
+   Kategorija s "razine": 7 koristi svih sedam vozila. */
+const MAP4 = [null, 'walk', 'bike', 'moto', 'heli'], MAP7 = [null, 'walk', 'donkey', 'bike', 'car', 'moto', 'heli', 'jet'];
+const ORDER = MAP7.slice(1);
+const T = Object.fromEntries(SCN.TIERS.map(t => [t.v, t]));
+const NAME = { walk: 'Hodanje', donkey: 'Magarac', bike: 'Bicikl za dvoje', car: 'Auto', moto: 'Motor', heli: 'Helikopter', jet: 'Mlažnjak' };
+const RAR = { walk: 'Čest odgovor', donkey: 'Prilično čest odgovor', bike: 'Dobar odgovor', car: 'Neobičan odgovor', moto: 'Rijedak odgovor!', heli: 'Vrlo rijedak odgovor!', jet: 'Najrjeđi odgovor!' };
+const EMO = { walk: '🚶', donkey: '🐴', bike: '🚲', car: '🚗', moto: '🏍️', heli: '🚁', jet: '✈️' };
+const vOf = (c, t) => t ? (c.razine === 7 ? MAP7 : MAP4)[t] || null : null;
+const kmOf = v => v ? T[v].km : 0;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const DAYS = ['nedjelja', 'ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota'];
+const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 150) : ms));
+
+/* Datum igre: današnji, ili zadan u adresi kao #dan-2026-11-29 (za pregled). */
+const hashDay = (location.hash.match(/^#dan-(\d{4}-\d{2}-\d{2})$/) || [])[1];
+const today = hashDay ? new Date(hashDay + 'T12:00:00') : new Date();
+const dKey = keyOf(today);
+const preview = !!hashDay;
+const dayNo = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(2026, 10, 29)) / 864e5) + 1;
+const dLabel = `${DAYS[today.getDay()]}, ${today.getDate()}. ${today.getMonth() + 1}. ${today.getFullYear()}.`;
+const beforeStart = dKey < START;
+/* Baza igre (Supabase, Frankfurt): današnji put, vježba i anonimni upisi.
+   Ako baza ne odgovori (ili je stranica u okruženju koje je ne dopušta), igra radi iz datoteka u data/. */
+const DB = { url: 'https://tmpfbnpftxolfasczxed.supabase.co', key: 'sb_publishable_ufx6n1lR9Zxmdm0ZQWVnLg_s8kXQPXM' };
+let SRC = 'datoteke', DBOK = false; // DBOK: baza je odgovorila pri pokretanju, pa ima smisla slati upise
+function rpc(fn, args, ms) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = ctl ? setTimeout(() => ctl.abort(), ms || 5000) : 0;
+  const send = fn === 'zabiljezi' || fn === 'zavrsi_put';
+  return fetch(DB.url + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: send, signal: ctl ? ctl.signal : undefined,
+    headers: { apikey: DB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
+    .then(x => { if (!x.ok) throw new Error('baza ' + x.status); return x.status === 204 ? null : x.json(); })
+    .finally(() => { if (t) clearTimeout(t); });
+}
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+const SKEY = 'hodocasnik2:' + dKey + (preview ? ':pregled' : '');
+/* Slučajna oznaka igre vrijedi jedan dan na jednom uređaju: upisi se ne mogu povezati s drugim danima. */
+function dayId() { const k = 'hodocasnik2:igra:' + dKey; let v = store.get(k); if (!v) { v = newId(); store.set(k, v); } return v; }
+function logTries(c, r, timeout) {
+  if (preview || !DBOK || !c) return;
+  const L = (r.tries || []).map(t => { const m = M.judge(c, t); return { u: t.slice(0, 80), i: m && m.kind === 'w' ? 'krivo_poznato' : 'nepoznato' }; });
+  L.push(r.v ? { u: (r.inp || '').slice(0, 80), i: 'tocno', o: r.a, r: r.t, s: Math.min(60, r.s), km: r.km } : { u: '', i: timeout ? 'isteklo' : 'preskoceno' });
+  rpc('zabiljezi', { p: { dan: dKey, nacin: S.mode === 'daily' ? 'dnevni' : 'vjezba', igra: S.mode === 'daily' ? dayId() : S.igra, kategorija: c.id, pokusaji: L.slice(-40) } }).catch(() => {});
+}
+function logEnd() {
+  if (preview || !DBOK) return;
+  rpc('zavrsi_put', { p: { dan: dKey, nacin: S.mode === 'daily' ? 'dnevni' : 'vjezba', igra: S.mode === 'daily' ? dayId() : S.igra,
+    km: S.km, tocnih: S.res.filter(r => r && r.v).length, pokusaja: S.res.reduce((s, r) => s + attempts(r), 0) } }).catch(() => {});
+}
+
+let CATS = [], byId = {}, RASP = {}, HUM = null, USED = new Set(['walk', 'bike', 'moto', 'heli']);
+let S = { mode: 'daily', phase: 'start', cats: [], i: 0, res: [], km: 0 };
+let timer = null, tStart = 0, tries = [], hurried = false, rideP = null, fbJoke = '', rush = false;
+let seen = new Set();                 // šale i vozila koji su se danas već pojavili
+
+const stationAt = km => SCN.stationAt(km) || ST[0];
+const nextSt = km => SCN.nextStation(km);
+const SUP = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+const attempts = r => r ? (r.tries ? r.tries.length : 0) + (r.v ? 1 : 0) : 0;
+const thumb = (v, z = 1) => { const c = SCN.thumb(v, true, z); c.setAttribute('aria-hidden', 'true'); return c; };
+
+/* ===== ŠALE: svaka se u danu pojavi najviše jednom ===== */
+const bags = {};
+function joke(kind, ok) {
+  const L = (HUM && HUM[kind]) || [], key = kind + (ok ? '+' : '');
+  if (!bags[key]) bags[key] = M.shuffle(ok ? L.filter(ok) : L, M.rng(M.seedOf(dKey + key)));
+  while (bags[key].length) { const j = bags[key].pop(); if (!seen.has(j)) { seen.add(j); return j; } }
+  return '';
+}
+const once = (id, text) => { if (!text || seen.has(id)) return ''; seen.add(id); return text; };
+/* Šale uz put: kad vožnja prođe pokraj nečega što se vidi u sceni. */
+const ROADSIDE = [[100, 'more'], [152, 'ribic'], [194, 'galeb'], [976, 'more'], [1066, 'more'], [1155, 'jafa'], [1171, 'ribic']];
+function roadJoke(from, to) {
+  for (const [km, id] of ROADSIDE) if (km > from && km <= to) {
+    const t = id === 'more' ? HUM && HUM.vozilo && HUM.vozilo.more && HUM.vozilo.more[0] : HUM && HUM.usput && HUM.usput[id];
+    const j = once('u:' + id, t); if (j) return j;
+  }
+  return '';
+}
+const jokeHTML = j => j ? `<p class="joke">${esc(j)}</p>` : '';
+
+/* ===== PRIKAZ ===== */
+let shownKm = -1;
+SCN.onFrame = km => {
+  const k = Math.round(km); if (k === shownKm) return; shownKm = k;
+  $('#kmNow').innerHTML = `${k}<span> / ${GOAL} km</span>`;
+  const nx = nextSt(km);
+  $('#kmNext').textContent = nx ? `Sljedeća postaja: ${nx.n}, još ${Math.round(nx.km - km)} km` : 'Cilj: Jeruzalem!';
+  $('#fill').style.width = `${Math.min(100, km / GOAL * 100)}%`;
+};
+$('#bar').insertAdjacentHTML('beforeend', ST.slice(1, -1).map(s => `<u style="left:${s.km / GOAL * 100}%"></u>`).join(''));
+
+function renderTop() {
+  $('#sub').textContent = S.mode === 'practice' ? 'Vježba · nasumične kategorije'
+    : beforeStart && !preview ? 'Dnevni kviz o katoličkoj vjeri'
+    : `Dnevni kviz o katoličkoj vjeri · #${dayNo} · ${dLabel}${preview ? ' · pregled' : ''}`;
+}
+function renderLog() {
+  const L = $('#log');
+  if (S.phase === 'start' || S.phase === 'wait') {
+    $('#sideT').textContent = 'Postaje na putu';
+    L.innerHTML = ST.map(s => `<li class="${s.km <= S.km ? 'on' : ''}"><span class="k">${s.km} km</span><span class="a">${s.n}</span><span class="v"></span><span class="k" style="grid-column:1">${esc(s.t)}</span></li>`).join('');
+    return;
+  }
+  $('#sideT').textContent = 'Tvoje putovanje';
+  L.innerHTML = S.cats.map((id, k) => {
+    const c = byId[id], r = S.res[k], cur = k === S.i && (S.phase === 'q' || S.phase === 'cd');
+    if (!r) return `<li class="${cur ? 'now ' : ''}todo"><span class="k">${k + 1}. ${cur && S.phase === 'cd' ? 'kategorija' : esc(c.k)}</span><span class="a">${cur ? 'sada' : '…'}</span><span class="v"></span></li>`;
+    const a = attempts(r);
+    return `<li class="${r.v ? '' : 'miss'}"><span class="k">${k + 1}. ${esc(c.k)}${a > 1 ? (r.v ? ` · ${a}. pokušaj` : ` · ${a} pokušaja`) : ''}</span><span class="a">${r.v ? esc(r.a) : (r.inp ? esc(r.inp) : 'bez odgovora')}</span><span class="v">${r.v ? `${EMO[r.v]} +${r.km}` : '0 km'}</span></li>`;
+  }).join('');
+}
+function vehList(el) {
+  el.innerHTML = '';
+  ORDER.forEach(v => {
+    const li = document.createElement('li'); if (!USED.has(v)) li.style.opacity = '.5';
+    li.append(thumb(v, 2)); li.insertAdjacentHTML('beforeend', `<b>${T[v].km} km</b><span>${NAME[v]}${USED.has(v) ? '' : ' · uskoro'}</span>`);
+    el.append(li);
+  });
+}
+const vehHTML = () => '<ol class="veh"></ol>';
+function finalOverlay(on) {
+  const f = $('#final');
+  if (!on) { f.classList.remove('on'); return; }
+  const at = stationAt(S.km);
+  f.innerHTML = `<h2>${S.km >= GOAL ? 'Stigli ste u Jeruzalem!' : `Danas ste stigli do ${at.g}`}</h2><p class="q">Tko je cijelo vrijeme upravljao?</p><p>Uzdaj se u Gospodina svim srcem i on će ravnati tvoje staze (usp. Izr 3,5-6).</p>`;
+  f.classList.add('on');
+}
+function renderCard() {
+  const C = $('#card');
+  if (S.phase === 'wait') {
+    C.innerHTML = `<div class="in"><div class="meta"><span>Uskoro</span><span>${N} kategorija · ${SECS} s</span></div>
+    <h2 class="px">Prvi dnevni put kreće u nedjelju, 29. studenoga</h2>
+    <p>Na prvu nedjelju došašća. Svaki dan osam pitanja iz katoličke vjere, iste za sve igrače. Do tada možeš vježbati.</p>
+    ${vehHTML()}<div class="row"><button class="btn gold" id="prac" type="button">Vježbaj</button></div></div>`;
+    vehList(C.querySelector('.veh')); $('#prac').onclick = startPractice; return;
+  }
+  if (S.phase === 'start') {
+    C.innerHTML = `<div class="in"><div class="meta"><span>${S.mode === 'daily' ? 'Današnji put' : 'Vježba'}</span><span>${N} kategorija · ${SECS} s</span></div>
+    <h2 class="px">${S.i ? `Nastavi put iz ${stationAt(S.km).g}` : 'Osam pitanja, od Rima do Jeruzalema'}</h2>
+    <p>U svakoj kategoriji upiši jedan točan odgovor. Ako pogriješiš, pokušaj ponovno dok ne istekne vrijeme. Što je odgovor rjeđi, to brže vozilo dolazi po tebe. Upravlja uvijek Isus.</p>
+    ${vehHTML()}
+    ${S.i ? '' : jokeHTML(HUM && HUM.usput && HUM.usput.rim)}
+    <div class="row"><button class="btn gold" id="go" type="button">${S.i ? 'Nastavi put' : 'Kreni na put'}</button>${S.mode === 'daily' ? '<button class="btn line" id="prac" type="button">Vježbaj</button>' : ''}</div></div>`;
+    vehList(C.querySelector('.veh'));
+    $('#go').onclick = begin;
+    const p = $('#prac'); if (p) p.onclick = startPractice; return;
+  }
+  if (S.phase === 'end') {
+    const at = stationAt(S.km);
+    C.innerHTML = `<div class="in"><div class="meta"><span>${S.mode === 'daily' ? `Hodočasnik #${dayNo}` : 'Vježba'}</span><span>${S.res.filter(r => r && r.v).length} od ${N} točno · ${S.res.reduce((s, r) => s + attempts(r), 0)} pokušaja</span></div>
+    <h2 class="px">${S.km >= GOAL ? 'Cilj je Jeruzalem. Krist je uskrsnuo!' : `Današnji put vodi do ${at.g}`}</h2>
+    <p class="big">${S.km} km</p>
+    <p class="arrive"><b>${at.n}:</b> ${esc(at.t)}</p>
+    ${jokeHTML(HUM && HUM.kraj && HUM.kraj[0])}
+    <pre class="share">${esc(shareText())}</pre>
+    <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
+    <div id="cpMsg"></div>
+    ${S.mode === 'daily' && !preview ? '<p class="ref" style="margin-top:12px">Novi put čeka te sutra nakon ponoći.</p>' : ''}
+    <h2 style="font-size:22px;margin-top:24px">Svi točni odgovori</h2>
+    ${S.cats.map((id, k) => {
+      const cc = byId[id], r = S.res[k];
+      return `<details><summary>${k + 1}. ${esc(cc.k)}: ${r && r.v ? esc(r.a) : 'bez kilometara'}</summary><p>${esc(cc.q)}</p>${[7, 6, 5, 4, 3, 2, 1].map(t => {
+        const L = cc.A.filter(e => e.t === t), v = vOf(cc, t);
+        return L.length && v ? `<p><b>${EMO[v]} ${NAME[v]} (${T[v].km} km):</b> ${L.map(e => `${esc(e.n)} <span class="ref">${esc(e.r)}</span>`).join(', ')}</p>` : '';
+      }).join('')}</details>`;
+    }).join('')}</div>`;
+    $('#cp').onclick = copyShare; $('#prac').onclick = startPractice; return;
+  }
+  const c = byId[S.cats[S.i]], head = `<div class="meta"><span>Kategorija ${S.i + 1} od ${N}${S.phase === 'cd' ? '' : `<span class="chip">${esc(c.k)}</span>`}</span>`;
+  if (S.phase === 'cd') {
+    C.innerHTML = `${head}<span>Pripremi se</span></div><p class="cd" id="cd" aria-live="assertive"></p><p class="ref" style="text-align:center">Vrijeme kreće kad se pojavi pitanje.</p>`; return;
+  }
+  if (S.phase === 'q') {
+    C.innerHTML = `<div class="in">${head}<span class="clock"><span class="boost" id="boost">⚡×1,3</span><span class="secs" id="secs">${SECS}</span></span></div>
+    <div class="tbar" id="tbar"><i></i>${[26, 17, 7].map(s => `<u style="left:${s / SECS * 100}%"></u>`).join('')}</div>
+    <p class="q">${esc(c.q)}</p>
+    <form id="f" autocomplete="off"><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="Upiši odgovor" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
+    <p class="err" id="err" role="status" aria-live="assertive"></p>
+    <div id="jk"></div>
+    <ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>
+    <button class="skip" id="skip" type="button">Ne znam, idem dalje</button></div>`;
+    $('#f').onsubmit = e => { e.preventDefault(); submit($('#ans').value); };
+    $('#skip').onclick = () => submit('', true);
+    $('#ans').focus({ preventScroll: matchMedia('(min-width:900px)').matches }); return;
+  }
+  if (S.phase === 'fb') {
+    const r = S.res[S.i], others = c.A.filter(e => e.n !== r.a);
+    const pick = t => others.filter(e => e.t === t);
+    const sample = [...pick(1).slice(0, 2), ...pick(3).slice(0, 1), ...pick(4).slice(0, 2), ...[5, 6, 7].flatMap(t => pick(t).slice(0, 1))];
+    const bn = r.x > 1 ? `Odgovor za ${XL(r.s)} s: bonus za brzinu ×${XL(r.x)} (${kmOf(r.v)} km postaje ${r.km} km).` : r.x < 1 ? `Odgovor za ${XL(r.s)} s: sporiji odgovor ×0,9 (${kmOf(r.v)} km postaje ${r.km} km).` : r.s != null ? `Odgovor za ${XL(r.s)} s.` : '';
+    C.innerHTML = `<div class="in">${head}<span></span></div>
+    <div class="fbtop">${r.v ? `<div class="hit" id="hit"><div><p class="res">${esc(r.a)}</p><p class="gain">${NAME[r.v]} · +${r.km} km${r.x > 1 ? ' ⚡' : ''}<small>${RAR[r.v]} ${bn}</small></p></div></div>`
+      : `<div><p class="res miss">${r.why}</p><p class="ref" style="margin:0">Za ovu kategoriju nema kilometara.</p></div>`}<button class="btn gold" id="nx" type="button">${S.i + 1 < N ? 'Dalje' : 'Vidi rezultat'}</button></div>
+    ${r.v ? `<p class="ref">Izvor: ${esc(r.r)}</p>` : ''}
+    ${r.inp && !r.v ? `<p class="you">Tvoj odgovor: ${esc(r.inp)}</p>` : ''}
+    ${r.tries && r.tries.length ? `<p class="you">${r.v ? 'Prije toga' : 'Pokušaji'}: ${r.tries.map(esc).join(', ')}</p>` : ''}
+    ${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
+    <div id="arr"></div>${jokeHTML(fbJoke)}
+    <p class="others"><b>${r.v ? 'Još neki točni odgovori' : 'Točni odgovori bili bi npr.'}:</b> ${sample.map(e => `${esc(e.n)} <span class="ref">(${(NAME[vOf(c, e.t)] || '').toLowerCase()})</span>`).join(', ')}</p></div>`;
+    if (r.v) $('#hit').prepend(thumb(r.v, 2));
+    $('#nx').onclick = onNext;
+  }
+}
+function render() { renderTop(); renderLog(); renderCard(); }
+
+/* ===== TIJEK IGRE ===== */
+const toTop = () => { if (scrollY > 0) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
+async function begin() {
+  finalOverlay(false); toTop();
+  if (S.i === 0 && !reduce) {
+    S.phase = 'cd'; render();
+    for (const n of ['3', '2', '1', 'Kreni!']) { const el = $('#cd'); if (!el || S.phase !== 'cd') return; el.textContent = n; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; await wait(n === 'Kreni!' ? 480 : 600); }
+    if (S.phase !== 'cd') return;
+  }
+  ask();
+}
+function ask() { S.phase = 'q'; tries = []; if (innerWidth >= 900 && $('#stage').getBoundingClientRect().top < 0) toTop(); render(); SCN.mood('think'); startTimer(); }
+function startTimer() {
+  stopTimer(); tStart = performance.now(); hurried = false;
+  const tick = () => {
+    const el = (performance.now() - tStart) / 1000, left = Math.max(0, SECS - el);
+    const bar = $('#tbar'), sec = $('#secs'), bo = $('#boost');
+    if (bar) { bar.firstElementChild.style.clipPath = `inset(0 ${(1 - Math.ceil(left) / SECS) * 100}% 0 0)`; bar.classList.toggle('low', left < 8); }
+    if (sec) { sec.textContent = Math.ceil(left); sec.classList.toggle('low', left < 8); }
+    if (bo) { const x = BONUS(el); bo.textContent = x > 1 ? `⚡×${XL(x)}` : `×${XL(x)}`; bo.className = 'boost' + (x === 1.15 ? ' mid' : x === 1 ? ' none' : x < 1 ? ' slow' : ''); }
+    if (left < 8 && !hurried) { hurried = true; SCN.mood('hurry'); }
+    if (left <= 0) { timer = null; submit('', true, true); return; }
+    timer = requestAnimationFrame(tick);
+  };
+  timer = requestAnimationFrame(tick);
+}
+function stopTimer() { if (timer) cancelAnimationFrame(timer); timer = null; }
+/* Krivi pokušaj ne zatvara pitanje: igrač pokušava dok ne pogodi, ne odustane ili ne istekne vrijeme. */
+function wrongTry(text, msg) {
+  tries.push(text);
+  const err = $('#err'), inp = $('#ans'), list = $('#tried');
+  err.textContent = msg;
+  list.innerHTML = tries.map(t => `<li>${esc(t)}</li>`).join('');
+  if (tries.length === 1) { const j = joke('krivo'); if (j) $('#jk').innerHTML = jokeHTML(j); }
+  inp.value = ''; inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus();
+  SCN.mood('no', 900);
+}
+function submit(text, skip, timeout) {
+  if (S.phase !== 'q') return;
+  const c = byId[S.cats[S.i]]; let r;
+  if (skip) r = { v: null, km: 0, inp: '', why: timeout ? 'Vrijeme je isteklo.' : 'Preskočeno.' };
+  else {
+    const clean = text.trim();
+    if (!clean) return;
+    if (tries.some(t => M.norm(t) === M.norm(clean))) { wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); return; }
+    const m = M.judge(c, clean);
+    if (!m || m.kind === 'none') { wrongTry(clean, 'Toga nema na našem popisu. Pokušaj ponovno!'); return; }
+    if (m.kind === 'w') { wrongTry(clean, m.m + ' Pokušaj ponovno!'); return; }
+    const sec = Math.round((performance.now() - tStart) / 100) / 10, x = BONUS(sec), v = vOf(c, m.e.t);
+    r = { v, t: m.e.t, a: m.e.n, r: m.e.r, note: (m.multi ? 'U odgovoru je više pojmova, pa brojimo najčešći. ' : '') + m.e.note, inp: clean, s: sec, x, km: Math.round(kmOf(v) * x) };
+  }
+  r.tries = tries.slice(); tries = [];
+  logTries(c, r, timeout);
+  stopTimer(); SCN.mood(null);
+  const old = S.km; S.res[S.i] = r; S.km = Math.min(GOAL, S.km + r.km);
+  // šala za ovaj odgovor: najviše jedna
+  fbJoke = !r.v ? joke('isteklo', timeout ? null : j => !/isteklo|sekund/i.test(j))
+    : roadJoke(old, S.km) || once('v:' + r.v, HUM && HUM.vozilo && HUM.vozilo[r.v] && HUM.vozilo[r.v][0]) || (r.x > 1.2 ? joke('brzo') : '');
+  S.phase = 'fb'; save();
+  const a = document.activeElement; if (a && a.blur) a.blur();
+  render();
+  if (!r.v) { SCN.mood(timeout ? 'sleep' : null); if (!timeout) SCN.mood('no', 700); rideP = null; $('#nx').focus({ preventScroll: true }); return; }
+  rideP = celebrate(r, old);
+}
+async function celebrate(r, old) {
+  const st = $('#stage').getBoundingClientRect();
+  if (st.top < -20 || st.bottom > innerHeight + 20) setTimeout(() => $('#stage').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 120);
+  const hot = ['moto', 'heli', 'jet'].includes(r.v);
+  SCN.stamp(`<b>${RAR[r.v]}</b><span>${NAME[r.v]} +${r.km} km${r.x > 1 ? ` ⚡×${XL(r.x)}` : ''}</span>`, 1700);
+  $('#stamp').classList.toggle('hot', hot);
+  SCN.mood('yay', 1250); SCN.confetti(hot ? 70 : 40);
+  for (let t = 0; t < 1300 && !rush; t += 100) await wait(100);
+  const ride = SCN.ride(r.v, r.km, T[r.v].say); if (rush) SCN.hurry(5);
+  const res = await ride;
+  const at = $('#arr');
+  if (res && res.passed && at && S.phase === 'fb') at.innerHTML = `<p class="arrive in"><b>Nova postaja: ${res.passed.n}.</b> ${esc(res.passed.t)}</p>`;
+  const nx = $('#nx'); if (nx && (document.activeElement === document.body || !document.activeElement)) nx.focus({ preventScroll: true });
+}
+async function onNext() {
+  const b = $('#nx'); if (b) b.disabled = true;
+  if (rideP) { rush = true; if (SCN.busy) SCN.hurry(5); await rideP; }
+  rideP = null; rush = false;
+  S.i++;
+  if (S.i >= N) { S.phase = 'end'; SCN.mood(null); save(); render(); finalOverlay(true); logEnd(); }
+  else { save(); ask(); }
+}
+async function practiceCats() {
+  if (SRC === 'baza') {
+    try {
+      const d = await rpc('vjezba', { p_broj: N });
+      const L = ((d && d.kategorije) || []).map(M.parse);
+      if (L.length >= N) { L.forEach(c => { if (!byId[c.id]) CATS.push(c); byId[c.id] = c; }); return L.slice(0, N).map(c => c.id); }
+    } catch (e) { }
+    if (await loadFiles()) SRC = 'datoteke';
+  }
+  return M.shuffle(CATS.map(c => c.id), Math.random).slice(0, N);
+}
+let practiceBusy = false;
+async function startPractice() {
+  if (practiceBusy) return; practiceBusy = true;
+  stopTimer(); finalOverlay(false);
+  const cats = await practiceCats(); practiceBusy = false;
+  S = { mode: 'practice', phase: 'start', cats, i: 0, res: [], km: 0, igra: newId() };
+  seen = new Set(); for (const k in bags) delete bags[k];
+  SCN.reset(0); SCN.mood(null); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  begin();
+}
+function save() { if (S.mode === 'daily') store.set(SKEY, { cats: S.cats, i: S.phase === 'fb' ? S.i + 1 : S.i, res: S.res, km: S.km, phase: S.phase === 'end' ? 'end' : 'mid' }); }
+function shareText() {
+  const head = S.mode === 'daily' ? `Hodočasnik #${dayNo} · ${today.getDate()}. ${today.getMonth() + 1}. ${today.getFullYear()}.` : 'Hodočasnik · vježba';
+  const row = S.cats.map((_, k) => { const r = S.res[k], a = attempts(r); return (r && r.v ? EMO[r.v] : '❌') + (a > 1 || (r && !r.v && a) ? SUP(a) : ''); }).join(' ');
+  const total = S.res.reduce((s, r) => s + attempts(r), 0);
+  return `${head}\n${row}\n${S.km} / ${GOAL} km · ${stationAt(S.km).n} · pokušaja: ${total}\n${location.origin}${location.pathname}`;
+}
+async function copyShare() {
+  const txt = shareText(), msg = $('#cpMsg');
+  try { await navigator.clipboard.writeText(txt); msg.innerHTML = '<p class="ref">Kopirano. Zalijepi gdje želiš.</p>'; }
+  catch (e) { msg.innerHTML = '<p class="ref">Kopiranje ovdje nije dopušteno. Označi tekst i kopiraj ga ručno:</p><textarea rows="5" id="cpTa"></textarea>'; const ta = $('#cpTa'); ta.value = txt; ta.select(); }
+}
+
+/* ===== POKRETANJE ===== */
+const how = $('#how');
+$('#howBtn').onclick = () => { vehList($('#howVeh')); $('#howNote').textContent = USED.size < 7 ? 'Vozila označena s "uskoro" pojavit će se kad pitanja razvrstamo u sedam razina rijetkosti.' : ''; how.hidden = false; $('#howClose').focus(); };
+$('#howClose').onclick = () => { how.hidden = true; };
+how.onclick = e => { if (e.target === how) how.hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') how.hidden = true; });
+window.addEventListener('hashchange', () => location.reload());
+
+/* Cijela banka iz datoteka u data/ (pričuva kad baza ne odgovori). Zadrži kategorije koje su već učitane. */
+async function loadFiles() {
+  try {
+    const [k, r, h] = await Promise.all([
+      fetch('data/kategorije.json', { cache: 'no-cache' }).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); }),
+      fetch('data/raspored.json', { cache: 'no-cache' }).then(x => x.ok ? x.json() : {}).catch(() => ({})),
+      fetch('data/humor.json', { cache: 'no-cache' }).then(x => x.ok ? x.json() : null).catch(() => null)]);
+    const loaded = k.map(M.parse), had = byId;
+    CATS = loaded.map(c => had[c.id] || c); byId = Object.fromEntries(CATS.map(c => [c.id, c]));
+    if (SRC !== 'baza') { RASP = r; HUM = h; }
+    USED = new Set(CATS.flatMap(c => c.A.map(e => vOf(c, e.t))).filter(Boolean));
+    return true;
+  } catch (e) { return false; }
+}
+async function loadDb() {
+  if (preview) return false;
+  try {
+    const d = await rpc('dnevni_put', { p_dan: dKey }, 4000);
+    if (!d || !Array.isArray(d.kategorije) || d.kategorije.length < N) return false;
+    CATS = d.kategorije.map(M.parse); byId = Object.fromEntries(CATS.map(c => [c.id, c]));
+    RASP = { [dKey]: CATS.map(c => c.id) }; HUM = d.humor || null;
+    USED = new Set((d.razine_banke || []).map(p => vOf({ razine: p[0] }, p[1])).filter(Boolean));
+    SRC = 'baza'; DBOK = true; return true;
+  } catch (e) { return false; }
+}
+async function boot() {
+  if (!(await loadDb()) && !(await loadFiles())) {
+    $('#card').innerHTML = '<h2>Pitanja se nisu učitala</h2><p>Provjeri internetsku vezu i osvježi stranicu.</p>'; return;
+  }
+  S.cats = M.dayCats(dKey, CATS, RASP, N);
+  if (beforeStart && !preview) { S.phase = 'wait'; render(); return; }
+  const sv = store.get(SKEY);
+  if (sv && Array.isArray(sv.res) && JSON.stringify(sv.cats) === JSON.stringify(S.cats)) {
+    S.res = sv.res; S.km = sv.km || 0; S.i = Math.min(N, sv.i ?? sv.res.length);
+    S.phase = sv.phase === 'end' || S.i >= N ? 'end' : 'start';
+    S.res.forEach(x => x && x.v && seen.add('v:' + x.v));
+    SCN.reset(S.km);
+  }
+  render();
+  if (S.phase === 'end') finalOverlay(true);
+}
+window.HOD = { judge: (id, s) => M.judge(byId[id], s), get CATS() { return CATS; }, get S() { return S; }, get SRC() { return SRC; } };
+boot();
+}
