@@ -312,22 +312,36 @@ async function onNext() {
   if (S.i >= N) { S.phase = 'end'; SCN.mood(null); save(); render(); finalOverlay(true); logEnd(); }
   else { save(); ask(); }
 }
+/* Vježba bez ponavljanja: uređaj pamti viđene kategorije (od najstarije prema najnovijoj).
+   Baza najprije daje neviđene, i to one s najmanje podataka; kad su sve viđene, kreće od najdavnije viđenih. */
+const SEENKEY = 'hodocasnik2:vidjeno';
+const seenGet = () => { const v = store.get(SEENKEY); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; };
+function seenAdd(ids) {
+  if (preview || !ids || !ids.length) return;
+  const set = new Set(ids), L = seenGet().filter(x => !set.has(x)).concat(ids);
+  store.set(SEENKEY, L.slice(-500));
+}
+function freshPick(ids, n) {
+  const seen = seenGet(), pos = new Map(seen.map((x, i) => [x, i])), today = new Set(RASP && RASP[dKey] || []);
+  const unseen = M.shuffle(ids.filter(x => !pos.has(x)), Math.random), old = ids.filter(x => pos.has(x)).sort((a, b) => pos.get(a) - pos.get(b));
+  return unseen.filter(x => !today.has(x)).concat(unseen.filter(x => today.has(x)), old).slice(0, n);
+}
 async function practiceCats() {
   if (SRC === 'baza') {
     try {
-      const d = await rpc('vjezba', { p_broj: N });
+      const d = await rpc('nova_vjezba', { p_broj: N, p_izbjegni: seenGet() });
       const L = ((d && d.kategorije) || []).map(M.parse);
       if (L.length >= N) { L.forEach(c => { if (!byId[c.id]) CATS.push(c); byId[c.id] = c; }); return L.slice(0, N).map(c => c.id); }
     } catch (e) { }
     if (await loadFiles()) SRC = 'datoteke';
   }
-  return M.shuffle(CATS.map(c => c.id), Math.random).slice(0, N);
+  return freshPick(CATS.map(c => c.id), N);
 }
 let practiceBusy = false;
 async function startPractice() {
   if (practiceBusy) return; practiceBusy = true;
   stopTimer(); finalOverlay(false);
-  const cats = await practiceCats(); practiceBusy = false;
+  const cats = await practiceCats(); practiceBusy = false; seenAdd(cats);
   S = { mode: 'practice', phase: 'start', cats, i: 0, res: [], km: 0, igra: newId() };
   seen = new Set(); for (const k in bags) delete bags[k];
   SCN.reset(0); SCN.mood(null); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -450,6 +464,7 @@ async function boot() {
     $('#card').innerHTML = '<h2>Pitanja se nisu učitala</h2><p>Provjeri internetsku vezu i osvježi stranicu.</p>'; return;
   }
   S.cats = M.dayCats(dKey, CATS, RASP, N);
+  seenAdd(S.cats);
   if (beforeStart && !preview) { S.phase = 'wait'; render(); return; }
   const won = await naknadno();
   const sv = store.get(SKEY);
