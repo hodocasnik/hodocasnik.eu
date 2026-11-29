@@ -33,6 +33,12 @@ h1{font:700 clamp(28px,4vw,40px)/1 var(--px);margin:0;color:#ffe9b0;text-shadow:
 @media(max-width:600px){.top{gap:4px 12px}.km{order:3;flex:1 1 100%;flex-flow:row wrap;align-items:baseline;gap:2px 12px;text-align:left}#sub{font-size:14px}}
 .ghost{min-height:44px;border:3px solid var(--ink);background:#fffaf0;box-shadow:3px 3px 0 #0a1a20;font:800 15px Nunito,system-ui,sans-serif;padding:0 14px;color:var(--ink);cursor:pointer}
 .ghost:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a1a20}
+.putb{position:relative;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.putb.new::after{content:"";position:absolute;top:-8px;right:-8px;width:14px;height:14px;background:var(--gold);border:3px solid var(--ink);animation:blink 1s steps(1) 4}
+.ormb,.howb{position:relative;display:inline-flex;align-items:center;gap:7px}
+.ormb.new::after{content:"";position:absolute;top:-8px;right:-8px;width:14px;height:14px;background:var(--gold);border:3px solid var(--ink);animation:blink 1s steps(1) 4}
+.howb .qm{display:none;font:700 22px/1 var(--px)}
+@media(max-width:600px){.brand{flex-basis:140px}.putb,.ormb,.howb{padding:0 9px;min-width:44px;justify-content:center}.putb .t,.ormb .t,.howb .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.howb .qm{display:block}}
 
 /* scena */
 .stage{position:relative;overflow:hidden;background:#000;height:360px;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
@@ -160,6 +166,68 @@ details p{font-size:15px;margin:6px 0}
 .modal .card{max-width:620px;max-height:90vh;overflow:auto}
 .modal ul{padding-left:20px;margin:0 0 12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ormar */
+.modal .card.orm{max-width:820px;width:100%}
+.ohd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.ohd h2{margin:0}
+.otop{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.ofig{height:200px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#8fc3e0 0 64%,#c9b98d 64% 71%,#7d7f86 71% 92%,#5d6066 92%);border:3px solid var(--ink);padding-bottom:12px}
+.ofig .olik{width:120px;height:auto}
+.olik{image-rendering:pixelated;display:block}
+.olik.proba{opacity:.92;filter:drop-shadow(0 0 0 var(--gold))}
+.ostat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.ostat div{background:#efe4cc;border:2px solid #d8c9a6;padding:6px 9px}
+.ostat dt{font-size:13px;color:var(--muted);font-weight:800}
+.ostat dd{margin:0;font:800 20px/1.2 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ostat dd small{font-size:12px;color:var(--muted)}
+.omsg{margin:10px 0 0;font-weight:700;min-height:1.6em}
+.otabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.otab{min-height:44px;padding:0 16px;border:3px solid var(--ink);background:#fffaf0;color:var(--ink);font:800 16px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #0a1a20}
+.otab[aria-selected=true]{background:var(--ink);color:#ffe9b0;box-shadow:3px 3px 0 var(--gold)}
+.modal .ogrid,.modal .ochips{padding-left:0}
+.ogrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.otile{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px 9px;background:#efe4cc;border:3px solid #d8c9a6;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.otile .ofr{height:96px;display:flex;align-items:flex-end}
+.otile .olik{width:60px;height:auto}
+.otile b{font:800 15px/1.2 Nunito,system-ui,sans-serif}
+.otile small{font-size:13px;color:var(--muted);font-weight:700}
+.otile.on{border-color:var(--ink);background:#fbf1d6;box-shadow:inset 0 0 0 2px var(--gold)}
+.otile.lock .olik{filter:grayscale(1) brightness(.5)}
+.otile.lock b{color:#5d5560}
+.otile:focus-visible,.otab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.onew{position:absolute;top:6px;right:6px;background:var(--pom);color:#fff;font:800 12px/1 Nunito,system-ui,sans-serif;padding:3px 6px}
+.oh3{font:700 22px/1.2 var(--px);margin:22px 0 10px}
+.oputovi{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.oput{background:#efe4cc;border:2px solid #d8c9a6;padding:10px 12px}
+.oputh{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.oputh span{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.obar{height:10px;border:2px solid var(--ink);background:#fffaf0;margin:6px 0}
+.obar i{display:block;height:100%;background:var(--gold)}
+.osub{font-size:14px;margin:0 0 6px}
+.ochips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.ochips li{font-size:12px;font-weight:700;padding:2px 6px;border:1px solid #c9b78f;color:var(--muted)}
+.ochips li.on{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.owon{margin:14px 0 0;background:#fbf1d6;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--gold);padding:12px 14px}
+.owon>b{display:block;font:700 20px/1.2 var(--px);margin-bottom:6px}
+.owon ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.owon li{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;text-align:center;max-width:120px}
+.owon .olik{width:48px;height:auto}
+.ostep .skip{margin:0;min-height:0;padding:0}
+.olikovi{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.olikovi .otab[aria-pressed=true]{background:var(--ink);color:#ffe9b0;box-shadow:3px 3px 0 var(--gold)}
+.modal .card.likc{max-width:560px;width:100%;text-align:center}
+.likc h2{margin:0 0 6px}
+.likc p{margin:0 auto 16px;max-width:30em}
+.likovi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.likb{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 10px 12px;background:#efe4cc;border:3px solid var(--ink);box-shadow:5px 5px 0 #0a1a20;color:var(--ink);font:inherit;cursor:pointer}
+.likb:hover{background:#fbf1d6}
+.likb:active{transform:translate(2px,2px);box-shadow:3px 3px 0 #0a1a20}
+.likb:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.likf{height:170px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#8fc3e0 0 64%,#c9b98d 64% 71%,#7d7f86 71% 92%,#5d6066 92%);border:2px solid var(--ink);padding-bottom:10px}
+.likf .olik{width:96px;height:auto}
+.likb b{font:700 22px/1.1 var(--px)}
+@media(max-width:600px){.likf{height:140px}.likf .olik{width:76px}.likb b{font-size:18px}}
+@media(max-width:600px){.otop{grid-template-columns:minmax(0,1fr);gap:10px}.ofig{height:150px;padding-bottom:8px}.ofig .olik{width:84px}.ostat{gap:6px}.ostat div{padding:4px 7px}.ostat dt{font-size:12px}.ostat dd{font-size:17px}.otabs{gap:6px;margin-top:12px}.otab{padding:0 11px;font-size:15px}.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}.modal .card.orm{padding:14px}.ohd{margin-bottom:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stamp.on{opacity:1}}
 </style>
 </head>
@@ -167,7 +235,9 @@ details p{font-size:15px;margin:6px 0}
 <header class="top band">
   <div class="brand"><h1>Hodočasnik</h1><p id="sub">Dnevni kviz o katoličkoj vjeri</p></div>
   <div class="km"><b id="kmNow">0<span> / 1200 km</span></b><small id="kmNext">Sljedeća postaja: Asiz</small></div>
-  <button class="ghost" id="howBtn" type="button">Kako se igra</button>
+  <a class="ghost putb" id="putBtn" href="put.html"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="1" width="9" height="1" fill="#1f1724"/><rect x="0" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="2" width="9" height="1" fill="#fff8e6"/><rect x="10" y="2" width="1" height="1" fill="#1f1724"/><rect x="0" y="3" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="10" height="1" fill="#fff8e6"/><rect x="11" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="2" height="1" fill="#fff8e6"/><rect x="3" y="4" width="6" height="1" fill="#c48618"/><rect x="9" y="4" width="3" height="1" fill="#fff8e6"/><rect x="12" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="10" height="1" fill="#fff8e6"/><rect x="11" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="9" height="1" fill="#fff8e6"/><rect x="10" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="3" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="7" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="7" width="4" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="8" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="9" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="10" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="11" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="11" width="1" height="1" fill="#1f1724"/><rect x="2" y="12" width="1" height="1" fill="#5aa564"/><rect x="3" y="12" width="1" height="1" fill="#1f1724"/><rect x="4" y="12" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="12" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="12" width="1" height="1" fill="#1f1724"/><rect x="7" y="12" width="1" height="1" fill="#5aa564"/><rect x="2" y="13" width="2" height="1" fill="#357a42"/><rect x="4" y="13" width="2" height="1" fill="#1f1724"/><rect x="6" y="13" width="3" height="1" fill="#357a42"/></svg><span class="t">Stanje na putu</span></a>
+  <button class="ghost ormb" id="ormBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="3" y="1" width="3" height="1" fill="#1f1724"/><rect x="8" y="1" width="3" height="1" fill="#1f1724"/><rect x="2" y="2" width="1" height="1" fill="#1f1724"/><rect x="3" y="2" width="3" height="1" fill="#24a0a0"/><rect x="6" y="2" width="2" height="1" fill="#1f1724"/><rect x="8" y="2" width="3" height="1" fill="#24a0a0"/><rect x="11" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="3" width="4" height="1" fill="#24a0a0"/><rect x="6" y="3" width="1" height="1" fill="#f2b134"/><rect x="7" y="3" width="5" height="1" fill="#24a0a0"/><rect x="12" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="5" height="1" fill="#24a0a0"/><rect x="6" y="4" width="1" height="1" fill="#f2b134"/><rect x="7" y="4" width="6" height="1" fill="#24a0a0"/><rect x="13" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="5" height="1" fill="#24a0a0"/><rect x="6" y="5" width="1" height="1" fill="#f2b134"/><rect x="7" y="5" width="6" height="1" fill="#24a0a0"/><rect x="13" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="4" height="1" fill="#1f1724"/><rect x="4" y="6" width="2" height="1" fill="#24a0a0"/><rect x="6" y="6" width="1" height="1" fill="#f2b134"/><rect x="7" y="6" width="3" height="1" fill="#24a0a0"/><rect x="10" y="6" width="4" height="1" fill="#1f1724"/><rect x="3" y="7" width="1" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#17706f"/><rect x="5" y="7" width="1" height="1" fill="#24a0a0"/><rect x="6" y="7" width="1" height="1" fill="#f2b134"/><rect x="7" y="7" width="3" height="1" fill="#24a0a0"/><rect x="10" y="7" width="1" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#17706f"/><rect x="5" y="8" width="5" height="1" fill="#24a0a0"/><rect x="10" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#17706f"/><rect x="5" y="9" width="5" height="1" fill="#24a0a0"/><rect x="10" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#17706f"/><rect x="5" y="10" width="5" height="1" fill="#24a0a0"/><rect x="10" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="6" height="1" fill="#17706f"/><rect x="10" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="8" height="1" fill="#1f1724"/></svg><span class="t">Ormar</span></button>
+  <button class="ghost howb" id="howBtn" type="button"><span class="qm" aria-hidden="true">?</span><span class="t">Kako se igra</span></button>
 </header>
 <div class="stage" id="stage">
   <canvas id="cv" role="img" aria-label="Pikselna animacija: hodočasnik i Isus putuju od Rima do Jeruzalema"></canvas>
@@ -185,7 +255,8 @@ details p{font-size:15px;margin:6px 0}
   <section class="card" id="card" aria-live="polite"><p>Učitavam današnji put…</p></section>
   <aside class="side"><h2 id="sideT">Postaje na putu</h2><ol id="log"></ol></aside>
 </main>
-<footer class="band foot">Rijetkost odgovora procjena je autora igre, a ne statistika igrača. Uz svaki odgovor stoji izvor: Sveto pismo, Katekizam Katoličke Crkve (KKC) ili liturgijske knjige. Svi crteži nacrtani su kodom. <a href="o-igri.html">O igri</a></footer>
+<footer class="band foot">Rijetkost odgovora procjena je autora igre, a ne statistika igrača. Uz svaki odgovor stoji izvor: Sveto pismo, Katekizam Katoličke Crkve (KKC) ili liturgijske knjige. Svi crteži nacrtani su kodom. <a href="o-igri.html">O igri</a> · <a href="put.html">Stanje na putu</a></footer>
+<div class="modal" id="ormar" hidden></div>
 <div class="modal" id="how" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="howT">
     <h2 class="px" id="howT">Kako se igra</h2>
@@ -203,7 +274,9 @@ details p{font-size:15px;margin:6px 0}
   </div>
 </div>
 <script src="motor.js?v=2"></script>
-<script src="scena.js?v=2"></script>
-<script src="igra.js?v=2"></script>
+<script src="scena.js?v=4"></script>
+<script src="ormar.js?v=2"></script>
+<script src="igra.js?v=4"></script>
+<script src="vijesti.js?v=1"></script>
 </body>
 </html>

@@ -75,10 +75,20 @@ const spr = (key, fn) => CACHE[key] || (CACHE[key] = fn());
 const SK = '#f2c09a', SKs = '#d6946c', HAIR = '#4a2c1c', CAP = '#e0533a', CAPd = '#a83a2a', TEAL = '#24a0a0', TEALd = '#17706f', YEL = '#f2b134', YELd = '#c48618', JEAN = '#34406a', JEANd = '#232c4c', SHOE = '#f4f4f2';
 const ROBE = '#f4efe4', ROBEs = '#cfc6b4', RED = '#c0392f', REDd = '#8f2620', GOLD = '#f6c945', BRN = '#7a4a22';
 const HIP_P = [7, 21], HIP_J = [8, 21];
-function pilgrim(f = 0, seat = false, arm = 'down', helmet = false) {
+/* Odjeća hodočasnika iz ormara (ormar.js). Mijenja se samo hodočasnik, Isus nikad.
+   Kaciga na motoru prekrije kapu, a štap i svjetiljka idu u ruksak kad hodočasnik sjedne. */
+let ODJ = {};
+const SAL = { zeleni: ['#3f9a5a', '#2c7344'], plavi: ['#3a78c8', '#2a5a9a'], crveni: ['#d2443a', '#9e2f28'], mornarski: ['#f4f4f2', '#2f4a78'], zlatni: ['#f2c84a', '#c9962a'] };
+const ODJECA = { majica: [TEAL, TEALd], kabanica: ['#c8443a', '#932f28'], jakna: ['#6f7f3a', '#4f5c26'], plast: ['#8a6a44', '#6a4e30'], ribarska: ['#f4f1ea', '#d6d0c2'] };
+const odjSig = o => [o.lik, o.kapa, o.sal, o.odjeca, o.oprema].join('.');
+/* Hodočasnica (lik 'z'): kestenjasta kosa do ramena, rep ispod kape i šiške. Sve ostalo dijeli s hodočasnikom. */
+const KOSA = ['#8a4526', '#5e2c17', '#b0633a'];
+function pilgrim(f = 0, seat = false, arm = 'down', helmet = false, O = ODJ) {
   const wi = WINTER && !helmet;
-  return spr(`p${f}${seat}${arm}${helmet}${wi}`, () => mk(16, 27, P => {
+  return spr(`p${f}${seat}${arm}${helmet}${wi}${odjSig(O)}`, () => mk(16, 27, P => {
+    const coat = wi ? [TEAL, TEALd] : (ODJECA[O.odjeca] || ODJECA.majica), ruka = O.odjeca === 'ribarska' ? '#d6d0c2' : coat[1];
     P.R(1, 13, 4, 7, YEL); P.R(1, 18, 4, 2, YELd); P.X(2, 14, '#ffd36b');
+    if (O.oprema === 'skoljka') { const y = O.lik === 'z' ? 16 : 14; P.R(1, y, 3, 3, '#f6e7c8'); P.X(1, y + 2, '#d9c39a'); P.X(3, y + 2, '#d9c39a'); P.X(2, y + 1, '#d9c39a'); P.X(2, y + 3, '#e0533a'); }
     if (seat) { P.R(5, 19, 7, 2, JEAN); P.R(10, 21, 2, 4, JEAN); P.R(10, 25, 3, 1, wi ? '#6b4a2a' : SHOE); }
     else {
       const L = [[[5, 21, 5, 25], [8, 21, 8, 25], [4, 26], [8, 26]], [[6, 21, 4, 25], [8, 21, 10, 25], [2, 26], [10, 26]], [[5, 21, 5, 25], [8, 21, 8, 25], [4, 26], [8, 26]], [[6, 21, 9, 25], [8, 21, 6, 25], [9, 26], [4, 26]]][f % 4];
@@ -86,16 +96,46 @@ function pilgrim(f = 0, seat = false, arm = 'down', helmet = false) {
       P.L(...L[0], swap ? JEAN : JEANd, 2); P.R(L[2][0], L[2][1], 3, 1, sh);
       P.L(...L[1], swap ? JEANd : JEAN, 2); P.R(L[3][0], L[3][1], 3, 1, sh);
     }
-    P.R(4, 13, 7, 8, TEAL); P.R(4, 13, 2, 8, TEALd);
-    if (wi) { P.R(4, 16, 7, 1, TEALd); P.R(4, 19, 7, 1, TEALd); } else { P.X(6, 14, YELd); P.X(6, 15, YELd); }
-    if (arm === 'down') { P.R(8, 14, 2, 5, TEALd); P.R(8, 19, 2, 1, wi ? '#c0392b' : SK); }
-    if (arm === 'fwd') { P.L(9, 15, 13, 16, TEALd, 2); P.R(13, 15, 2, 2, wi ? '#c0392b' : SK); }
-    if (arm === 'up') { P.L(10, 14, 13, 9, TEALd, 2); P.R(12, 7, 2, 2, wi ? '#c0392b' : SK); }
-    P.E(7, 8, 5, 5, SK); P.R(2, 7, 3, 5, HAIR); P.X(6, 10, SKs);
+    P.R(4, 13, 7, 8, coat[0]); P.R(4, 13, 2, 8, coat[1]);
+    if (wi) { P.R(4, 16, 7, 1, TEALd); P.R(4, 19, 7, 1, TEALd); }
+    else if (O.odjeca === 'plast') { P.T([[2, 12], [11, 12], [12, 20], [1, 20]], coat[0]); P.R(1, 19, 11, 1, coat[1]); P.R(3, 12, 8, 1, coat[1]); P.X(9, 14, '#f6e7c8'); }
+    else if (O.odjeca === 'kabanica') { P.R(4, 20, 7, 1, coat[0]); P.R(3, 12, 3, 2, coat[1]); P.X(9, 15, '#2a1a1a'); P.X(9, 18, '#2a1a1a'); }
+    else if (O.odjeca === 'jakna') { P.R(8, 13, 3, 1, '#efe3c8'); P.X(10, 15, '#efe3c8'); P.X(10, 18, '#efe3c8'); P.R(4, 20, 7, 1, coat[1]); }
+    else if (O.odjeca === 'ribarska') { [14, 16, 18, 20].forEach(y => P.R(4, y, 7, 1, '#2f4a78')); }
+    else { P.X(6, 14, YELd); P.X(6, 15, YELd); }
+    if (arm === 'down') { P.R(8, 14, 2, 5, ruka); P.R(8, 19, 2, 1, wi ? '#c0392b' : SK); }
+    if (arm === 'fwd') { P.L(9, 15, 13, 16, ruka, 2); P.R(13, 15, 2, 2, wi ? '#c0392b' : SK); }
+    if (arm === 'up') { P.L(10, 14, 13, 9, ruka, 2); P.R(12, 7, 2, 2, wi ? '#c0392b' : SK); }
+    const zen = O.lik === 'z';
+    P.E(7, 8, 5, 5, SK); P.R(2, 7, 3, 5, zen ? KOSA[0] : HAIR); P.X(6, 10, SKs);
+    if (zen) {
+      P.R(2, 7, 4, 6, KOSA[0]); P.R(5, 8, 1, 4, KOSA[0]); P.X(5, 11, KOSA[1]);
+      P.R(0, 9, 3, 6, KOSA[0]); P.R(1, 15, 2, 1, KOSA[0]); P.R(0, 12, 1, 3, KOSA[1]); P.X(2, 14, KOSA[1]); P.X(1, 10, KOSA[2]); P.X(3, 9, KOSA[2]);
+      P.R(1, 8, 2, 1, '#e0533a');
+      P.R(8, 8, 2, 1, KOSA[0]);
+    }
+    const sal = !wi && SAL[O.sal];
+    if (sal) {
+      const [m, md] = sal; P.R(4, 12, 8, 2, m); P.R(4, 13, 8, 1, md); P.R(9, 14, 2, 4, m); P.X(9, 14, md); P.X(10, 17, md);
+      if (O.sal === 'mornarski') { [5, 7, 9, 11].forEach(x => P.X(x, 12, md)); P.X(9, 16, md); P.X(10, 15, '#f4f4f2'); }
+    }
+    const kapa = O.kapa && O.kapa !== 'kacket' ? O.kapa : null;
     if (helmet) { P.E(7, 7, 6, 5, '#d23b3b', true); P.R(1, 6, 3, 4, '#d23b3b'); P.R(9, 7, 4, 2, '#5a1a1a'); }
     else if (wi) { P.E(7, 6, 5, 4, '#c0392b', true); P.R(2, 6, 11, 2, '#f4f4f2'); P.E(7, 1, 2, 2, '#f4f4f2'); P.X(5, 4, '#e0533a'); P.X(9, 3, '#e0533a'); P.R(4, 13, 7, 2, '#e0533a'); P.X(6, 13, '#f4f4f2'); P.X(9, 14, '#f4f4f2'); P.L(5, 15, 4, 18, '#e0533a', 2); }
+    else if (kapa === 'slamnati') { P.R(4, 2, 7, 4, '#ecc96a'); P.R(4, 4, 7, 1, '#c0392f'); P.R(2, 5, 12, 1, '#ecc96a'); P.R(1, 6, 14, 1, '#d9b04e'); }
+    else if (kapa === 'vunena') { P.E(7, 6, 5, 4, '#3f8f5a', true); P.R(2, 6, 11, 2, '#2f6b44'); P.X(5, 4, '#6bbf86'); P.X(9, 3, '#6bbf86'); P.E(7, 1, 2, 2, '#f4f4f2'); }
+    else if (kapa === 'ribarska') { P.E(7, 6, 5, 4, '#2f4a78', true); P.R(2, 6, 11, 2, '#22365a'); P.X(4, 4, '#4a6aa0'); P.X(8, 3, '#4a6aa0'); }
+    else if (kapa === 'hodocasnicki') { P.E(7, 5, 4, 3, '#7a5432', true); P.R(1, 6, 14, 2, '#5e3f22'); P.R(3, 5, 9, 1, '#5e3f22'); P.R(8, 2, 3, 3, '#f6e7c8'); P.X(9, 3, '#d9c39a'); P.X(9, 4, '#d9c39a'); }
+    else if (kapa === 'pastirska') { P.E(7, 6, 6, 4, '#efe3c8', true); P.R(1, 6, 5, 7, '#efe3c8'); P.R(1, 10, 4, 3, '#d9c9a6'); P.R(2, 6, 11, 1, '#8a5a2c'); P.X(4, 4, '#fff8ec'); }
+    else if (kapa === 'pilotska') { P.E(7, 7, 6, 5, '#7a4a22', true); P.R(3, 7, 3, 4, '#7a4a22'); P.R(3, 10, 3, 1, '#5e3b1a'); P.R(5, 4, 8, 1, '#3a2c24'); P.R(7, 3, 2, 2, '#8cc0da'); P.R(10, 3, 2, 2, '#8cc0da'); P.X(7, 3, '#d8eef8'); P.X(10, 3, '#d8eef8'); }
     else { P.E(7, 7, 5, 4, CAP, true); P.R(9, 7, 5, 1, CAPd); P.X(5, 4, '#ff8a6a'); }
-    P.X(10, 9, OUT); P.X(11, 11, '#9a5a40'); P.X(12, 10, wi ? '#f07a6a' : '#f29b86');
+    P.X(10, 9, OUT); if (zen) P.X(11, 8, OUT); P.X(11, 11, zen ? '#c4505a' : '#9a5a40'); P.X(12, 10, wi ? '#f07a6a' : zen ? '#f0857a' : '#f29b86');
+    if (!seat && !wi && O.oprema === 'stap') {
+      P.R(11, 7, 1, 20, '#8a5a2c'); P.X(11, 7, '#5e3b1a'); P.R(10, 6, 3, 1, '#5e3b1a');
+      P.R(12, 9, 2, 3, '#d98a3a'); P.X(12, 8, '#5e3b1a'); P.X(13, 11, '#a85f22');
+      if (arm === 'down') P.R(10, 18, 2, 2, SK);
+    }
+    if (!seat && !wi && O.oprema === 'svjetiljka' && arm === 'down') { P.X(9, 20, '#4a3a2a'); P.R(8, 21, 3, 4, '#4a3a2a'); P.R(9, 21, 1, 2, '#ffe27a'); P.X(9, 23, '#f6c945'); P.R(8, 20, 3, 1, '#4a3a2a'); }
   }));
 }
 function jesus(f = 0, seat = false, arm = 'down') {
@@ -944,6 +984,8 @@ const API = {
   toast(text, ms = 4200) { overlay('#toast', text, ms, 'toast'); },
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
+  odjeca(o) { ODJ = Object.assign({}, o || {}); },
+  lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
   thumb(v, riders = false, z = 1) { const [w, h] = TILE[v], [c, g] = tileCanvas(w, h, z); paintVehicle(g, v, 0, w, h, riders); return c; },
   zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01)
 };

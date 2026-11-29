@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stanje na putu · Hodočasnik</title>
+<meta name="description" content="Što je novo u igri Hodočasnik: nove dionice, uklonjeno kamenje, poravnane staze, novi putokazi i kruh za put.">
+<meta property="og:title" content="Stanje na putu · Hodočasnik">
+<meta property="og:description" content="Kako se put od Rima do Jeruzalema gradi i popravlja. Najnovije je na vrhu.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%2314323d%22/%3E%3Crect x=%227%22 y=%222%22 width=%222%22 height=%2212%22 fill=%22%23f2b134%22/%3E%3Crect x=%224%22 y=%225%22 width=%228%22 height=%222%22 fill=%22%23f2b134%22/%3E%3C/svg%3E">
+<style>
+/* VOICE a pilgrim's road report: what changed on the way from Rome to Jerusalem, told in the game's own words
+   IDEA the changelog is the road itself: each day a milestone stone on a strip of asphalt, each change a card beside it
+   PICTURE same night-teal housing, parchment cards with ink outline and hard shadow, pixel icons drawn from strings
+   TYPE Pixelify Sans for words only (title, logo, "Priprema"), Nunito for text and every number, as in the game */
+:root{color-scheme:dark;--deep:#14323d;--deeper:#0f2830;--panel:#f7efdc;--ink:#1f1724;--gold:#f2b134;--pom:#c0392f;--muted:#5d5560;--mist:#e8f2ef;--soft:#a8cbc6;--asph:#4d535b;--px:'Pixelify Sans',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--deep);color:var(--mist);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;max-width:980px;margin:0 auto;border-bottom:4px solid var(--ink)}
+.logo{font:700 clamp(26px,4vw,34px)/1 var(--px);color:#ffe9b0;text-shadow:3px 3px 0 #0a1a20;text-decoration:none}
+.ghost{display:inline-flex;align-items:center;min-height:44px;border:3px solid var(--ink);background:#fffaf0;box-shadow:3px 3px 0 #0a1a20;font:800 15px Nunito,system-ui,sans-serif;padding:0 14px;color:var(--ink);text-decoration:none;cursor:pointer}
+.ghost:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a1a20}
+.wrap{max-width:980px;margin:0 auto;padding-top:26px;padding-bottom:30px}
+.px{display:inline-block;image-rendering:pixelated;flex:none}
+.kick{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 16px/1 Nunito,system-ui,sans-serif;color:var(--gold)}
+h1{font:700 clamp(32px,5vw,46px)/1.05 var(--px);color:#fff4d8;margin:0 0 10px;text-shadow:3px 3px 0 #0a1a20}
+.lead{margin:0 0 18px;color:var(--soft);font-size:17px;max-width:46em}
+
+/* filteri */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.f{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border:3px solid var(--ink);background:#fffaf0;color:var(--ink);box-shadow:3px 3px 0 #0a1a20;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.f small{font:800 13px Nunito,system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.f[aria-pressed=true]{background:var(--ink);color:#ffe9b0;box-shadow:3px 3px 0 var(--gold)}
+.f[aria-pressed=true] small{color:#bfe0da}
+.f:active{transform:translate(2px,2px)}
+.f:focus-visible,.ghost:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.why{margin:0 0 26px;color:var(--soft);font-size:15px;max-width:46em}
+.why summary{cursor:pointer;font-weight:800;color:#d9ece9;min-height:32px;display:inline-flex;align-items:center}
+.why p{margin:6px 0 0}
+
+/* cesta s miljokazima */
+.road{list-style:none;margin:0;padding:0;position:relative}
+.road::before{content:"";position:absolute;left:31px;top:8px;bottom:0;width:22px;background:var(--asph);border-left:3px solid #0a1a20;border-right:3px solid #0a1a20}
+.road::after{content:"";position:absolute;left:40px;top:8px;bottom:0;width:4px;background:repeating-linear-gradient(180deg,#f4efe4 0 12px,transparent 12px 24px)}
+.day{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 18px;padding-bottom:26px;z-index:1}
+.ms{position:sticky;top:10px;align-self:start;width:84px;background:#f4efe4;color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 #0a1a20;text-align:center;padding:12px 4px 6px;margin-top:4px}
+.ms::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--pom);border-bottom:3px solid var(--ink)}
+.ms b{display:block;font:800 24px/1.1 Nunito,system-ui,sans-serif;margin-top:4px}
+.ms span{display:block;font:800 14px/1.3 Nunito,system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.ms.prep::before{background:repeating-linear-gradient(135deg,var(--gold) 0 6px,var(--ink) 6px 12px)}
+.ms.prep b{font:700 14px/1.3 var(--px);margin-top:6px}
+.dlbl{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:#d9ece9;margin:6px 0 10px}
+.dlbl::first-letter{text-transform:uppercase}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;background:var(--panel);color:var(--ink);border:4px solid var(--ink);border-left-width:10px;box-shadow:6px 6px 0 #0a1a20;padding:14px 18px 14px 14px}
+.it .ic{grid-row:1/4;width:52px;height:52px;display:grid;place-items:center;background:#fffaf0;border:3px solid var(--ink)}
+.tag{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:800 13px/1 Nunito,system-ui,sans-serif}
+.tag span{padding:4px 8px 5px;border:2px solid var(--ink)}
+.tag .new{background:var(--pom);color:#fff;border-color:var(--ink)}
+.it h2{font:800 19px/1.25 Nunito,system-ui,sans-serif;margin:4px 0 0;text-wrap:balance}
+.it p{margin:2px 0 0;font-size:16px;color:#3a3138}
+.t-dionica{border-left-color:var(--gold)}.t-dionica .tag span:first-child{background:var(--gold)}
+.t-kamen{border-left-color:var(--pom)}.t-kamen .tag span:first-child{background:#f1dcd6;color:#7a2a20}
+.t-staza{border-left-color:#24a0a0}.t-staza .tag span:first-child{background:#cfe8e4;color:#17504f}
+.t-putokaz{border-left-color:#8a5a2c}.t-putokaz .tag span:first-child{background:#ead9c0;color:#5e3b1a}
+.t-kruh{border-left-color:#d68f3e}.t-kruh .tag span:first-child{background:#f8e2b8;color:#7a4a12}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.msg{background:var(--panel);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 #0a1a20;padding:14px 18px;margin-left:102px;position:relative;z-index:1;font-weight:700}
+.in{animation:cin .36s steps(4) both}
+@keyframes cin{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.foot{max-width:980px;margin:0 auto;padding-top:6px;padding-bottom:30px;font-size:15px;color:#9cc3be;display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot a{color:#d9ece9;font-weight:700}
+@media(max-width:600px){
+  .lead{font-size:16px}
+  .road::before{left:19px;width:18px}.road::after{left:26px}
+  .day{grid-template-columns:58px minmax(0,1fr);gap:0 12px}
+  .ms{width:58px;padding:11px 2px 5px}.ms b{font-size:19px}.ms span{font-size:12px}.ms.prep b{font-size:12px}
+  .it{grid-template-columns:minmax(0,1fr);padding:12px 14px 13px 12px;border-left-width:8px}
+  .it .ic{display:none}
+  .it h2{font-size:18px}.it p{font-size:15px}
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1 * max(4vw,16px)) 10px;padding:0 max(4vw,16px) 8px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .f{flex:none;padding:0 10px;font-size:14px}
+  .msg{margin-left:70px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <a class="logo" href="./">Hodočasnik</a>
+  <a class="ghost" href="./">← Natrag na put</a>
+</header>
+<main class="wrap band">
+  <p class="kick"><span data-ik="svitak" data-s="18"></span>Vijesti s puta</p>
+  <h1>Stanje na putu</h1>
+  <p class="lead">Ovdje bilježimo kako se put od Rima do Jeruzalema gradi i popravlja: nove dionice, uklonjeno kamenje, poravnane staze, novi putokazi i kruh za put. Najnovije je na vrhu.</p>
+  <div class="filters" id="filters" role="group" aria-label="Prikaži samo jednu vrstu promjene"></div>
+  <details class="why">
+    <summary>Zašto kamenje i kruh?</summary>
+    <p>Prorok Izaija poziva da se put pripravi: doline se podižu, neravno se poravnava, a s ceste se uklanja kamenje (usp. Iz 40,3-4 i Iz 62,10). Kad je Ilija klonuo, anđeo mu je donio kruh jer mu je put bio još dalek (usp. 1 Kr 19,7-8). Popravke zato zovemo uklonjenim kamenjem, a nova pitanja kruhom za put.</p>
+  </details>
+  <ol class="road" id="road" aria-live="polite"><li class="msg">Učitavam…</li></ol>
+</main>
+<footer class="foot band"><a href="./">Igraj današnji put</a><a href="o-igri.html">O igri</a></footer>
+<script>
+/* Stanje na putu: popis promjena iz data/promjene.json, najnovije gore.
+   Unos: { id, d: 'GGGG-MM-DD', tip: dionica | kamen | staza | putokaz | kruh, naslov, opis }.
+   Novi unos ide na vrh datoteke, s novim id-om; igra po id-ovima zna što igrač još nije vidio. */
+(() => {
+const START = '2026-11-29';                 // dan #1, isto kao START u igra.js
+const SEEN = 'hodocasnik2:put-vidjeno';     // isti ključ čita vijesti.js u igri
+const TIP = {
+  dionica: { n: 'Nova dionica', m: 'Nove dionice' },
+  kamen: { n: 'Uklonjen kamen', m: 'Uklonjeno kamenje' },
+  staza: { n: 'Poravnana staza', m: 'Poravnane staze' },
+  putokaz: { n: 'Novi putokaz', m: 'Novi putokazi' },
+  kruh: { n: 'Kruh za put', m: 'Kruh za put' }
+};
+/* Pikselne ikone 14 × 14: svaki znak je jedna boja iz PAL, točka je prozirna. */
+const IK = {"dionica":"..............|OOOOOOOOOOOOOO|eeeeaAAAAaeeee|EEEaAAWWAAaEEE|EEEaAAWWAAaEEE|EEaAAAAAAAAaEE|EEaAAAAAAAAaEE|EEAAAAWWAAAAEE|EaAAAAWWAAAAaE|EaAAAAAAAAAAaE|aAAAAAAAAAAAAa|aAAAAAWWAAAAAa|AAAAAAWWAAAAAA|AAAAAAAAAAAAAA","kamen":"..............|..............|..............|..............|......OOOOO...|mmm..OLLLSSOO.|....OLLSSSSSSO|...OSSSSSSSSSO|mm.OSSSSSSSSsO|...OSSSSSSSsSO|.mm.OSSSssssSO|.....OSSSSSOO.|......OOOOO...|..............","staza":"..............|.........OOOO.|........OGGGGO|........OGWWGO|........OGWWGO|...OOO..OGGGGO|..OsssOOGGGGGG|.OssSssOGGGGGG|OsSSSggggGGGGG|OsSSaSSsGGGGGG|OsSSaSSsGGGGGG|OsSSSSSsgggggg|.OssSssOOOaaOO|..OsssO..OaaO.","putokaz":"..............|.OOOOOOOOO....|OWWWWWWWWWO...|OWWWWWWWWWWO..|OWWggggggWWWO.|OWWWWWWWWWWO..|OWWWWWWWWWO...|.OOOBbOOOO....|...OBbO.......|...OBbO.......|...OBbO.......|...OBbO.......|..EOBbOE......|..eeOOeee.....","kruh":"..............|..............|..............|..............|....OOOOOO....|..OOKKKKKKOO..|.OKKKKKKCKKKO.|.OKKKCKCKKKCO.|OkKKCKCKKKCKKO|OkKCKKKKKCKKkO|.OKkKKKKKKKkO.|.OkkkkkkkkkkO.|..OOOOOOOOOO..|..............","svitak":"OOOOOOOOOOOOO.|gGGGGGGGGGGGGO|OOwWWWWWWWWwO.|.OwWWWWWWWWwO.|.OwWggggggWwO.|.OwWWWWWWWWwO.|.OwWggggggWwO.|.OwWWWWWWWWwO.|.OwWggggWWWwO.|.OwWWWWWWWWwO.|.OwWWWWWWWWwO.|.OwWWWWWWWWwOO|OGGGGGGGGGGGGg|.OOOOOOOOOOOOO"};
+const PAL = {"O":"#1f1724","W":"#fff8e6","G":"#f2b134","g":"#c48618","A":"#5d636b","a":"#43484f","S":"#a9b2ba","s":"#77808a","L":"#d6dce1","B":"#8a5a2c","b":"#5e3b1a","K":"#d68f3e","k":"#9a5a22","C":"#f5d38f","E":"#5aa564","e":"#357a42","R":"#c0392f","m":"#bfe0da","w":"#e9dcc0"};
+const ikona = (k, s) => {
+  const rows = (IK[k] || '').split('|'); let r = '';
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`; }));
+  return `<svg class="px" width="${s}" height="${s}" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${r}</svg>`;
+};
+document.querySelectorAll('[data-ik]').forEach(e => { e.outerHTML = ikona(e.dataset.ik, +e.dataset.s || 18); });
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const MJ = ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'prosinca'];
+const DANI = ['nedjelja', 'ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota'];
+const ut = d => Date.parse(d + 'T12:00:00Z');
+const danas = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zagreb' }).format(new Date());
+const dayNo = d => Math.round((ut(d) - ut(START)) / 864e5) + 1;
+function oznaka(d) {
+  const n = Math.round((ut(danas) - ut(d)) / 864e5);
+  return n === 0 ? 'Danas' : n === 1 ? 'Jučer' : DANI[new Date(ut(d)).getUTCDay()];
+}
+const datum = d => { const x = new Date(ut(d)); return `${x.getUTCDate()}. ${MJ[x.getUTCMonth()]} ${x.getUTCFullYear()}.`; };
+const kratko = d => { const x = new Date(ut(d)); return `${x.getUTCDate()}. ${x.getUTCMonth() + 1}.`; };
+
+let ALL = [], NEW = new Set(), filt = 'sve';
+
+function filters() {
+  const cnt = { sve: ALL.length };
+  ALL.forEach(e => { cnt[e.tip] = (cnt[e.tip] || 0) + 1; });
+  const b = (k, label, ic) => `<button type="button" class="f" data-f="${k}" aria-pressed="${filt === k}">${ic ? ikona(ic, 18) : ''}${label}<small>${cnt[k]}</small></button>`;
+  $('#filters').innerHTML = b('sve', 'Sve') + Object.keys(TIP).filter(k => cnt[k]).map(k => b(k, TIP[k].m, k)).join('');
+}
+
+function render() {
+  const L = ALL.filter(e => filt === 'sve' || e.tip === filt);
+  if (!L.length) { $('#road').innerHTML = '<li class="msg">Ovdje još nema ničega.</li>'; return; }
+  const days = [];
+  L.forEach(e => { const last = days[days.length - 1]; if (last && last.d === e.d) last.L.push(e); else days.push({ d: e.d, L: [e] }); });
+  let k = 0;
+  $('#road').innerHTML = days.map(({ d, L }) => {
+    const live = d >= START;
+    const ms = live
+      ? `<div class="ms" aria-hidden="true"><b>#${dayNo(d)}</b><span>${kratko(d)}</span></div>`
+      : `<div class="ms prep" aria-hidden="true"><b>Priprema</b><span>${kratko(d)}</span></div>`;
+    const items = L.map(e => {
+      const t = TIP[e.tip] || TIP.dionica, delay = Math.min(k++, 8) * 60;
+      return `<li class="it t-${esc(e.tip)} in" style="animation-delay:${delay}ms" id="${esc(e.id)}">
+        <div class="ic">${ikona(e.tip, 36)}</div>
+        <div class="tag"><span>${t.n}</span>${NEW.has(e.id) ? '<span class="new">Novo</span>' : ''}</div>
+        <h2>${esc(e.naslov)}</h2>
+        <p>${esc(e.opis)}</p></li>`;
+    }).join('');
+    const sr = live ? `Dan #${dayNo(d)}, ` : 'Priprema puta, ';
+    return `<li class="day">${ms}<div><p class="dlbl"><span class="sr">${sr}</span>${oznaka(d)} · ${datum(d)}</p><ul class="items">${items}</ul></div></li>`;
+  }).join('');
+}
+
+$('#filters').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-f]'); if (!b) return;
+  filt = b.dataset.f; filters(); render();
+  try { history.replaceState(null, '', filt === 'sve' ? location.pathname + location.search : '#' + filt); } catch (e) {}
+});
+
+fetch('data/promjene.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(L => {
+    ALL = (Array.isArray(L) ? L : []).filter(e => e && e.id && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.naslov)
+      .map((e, i) => ({ ...e, i })).sort((a, b) => b.d.localeCompare(a.d) || a.i - b.i);
+    const seen = store.get(SEEN);
+    if (Array.isArray(seen)) ALL.forEach(e => { if (!seen.includes(e.id)) NEW.add(e.id); });
+    store.set(SEEN, ALL.map(e => e.id));
+    const h = location.hash.slice(1);
+    if (TIP[h]) filt = h;
+    filters(); render();
+    const el = h && !TIP[h] && document.getElementById(h);
+    if (el && el.classList.contains('it')) el.scrollIntoView({ block: 'center' });
+  })
+  .catch(() => { $('#road').innerHTML = '<li class="msg">Vijesti s puta trenutno ne stižu. Osvježi stranicu za koji trenutak.</li>'; });
+})();
+</script>
+</body>
+</html>

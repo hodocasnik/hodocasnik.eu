@@ -1,0 +1,142 @@
+[
+  {
+    "id": "hodocasnica",
+    "d": "2026-11-29",
+    "tip": "dionica",
+    "naslov": "Hodočasnica",
+    "opis": "Na put sada može krenuti i hodočasnica, s dugom kosom i crvenom gumicom ispod kape. Lik biraš pri prvom dolasku, a promijeniti ga možeš kad god želiš u Ormaru. Svaki lik pamti svoju odjeću, a osvojeni predmeti vrijede za oba."
+  },
+  {
+    "id": "ormar-hodocasnika",
+    "d": "2026-11-29",
+    "tip": "dionica",
+    "naslov": "Ormar hodočasnika",
+    "opis": "Hodočasnik se sada može presvući. Igrom osvajaš kape, šalove, odjeću i opremu: slamnati šešir, Petrovu ribarsku kapu, štap s tikvicom, hodočasnički plašt i još 14 predmeta. Ormar je gore desno, a računa i putove koje si već prešao. Isus se ne presvlači."
+  },
+  {
+    "id": "upitnik-na-mobitelu",
+    "d": "2026-11-29",
+    "tip": "putokaz",
+    "naslov": "Upute iza upitnika",
+    "opis": "Na mobitelu su gumbi u zaglavlju sada samo sličice: putokaz za Stanje na putu, majica za Ormar i upitnik za upute, da stanu u jedan red."
+  },
+  {
+    "id": "stanje-na-putu",
+    "d": "2026-11-29",
+    "tip": "dionica",
+    "naslov": "Stanje na putu",
+    "opis": "Nova stranica na kojoj bilježimo što se na putu promijenilo. Kad se ovdje pojavi nešto novo, u igri na gumbu s putokazom zasvijetli zlatna točkica."
+  },
+  {
+    "id": "naknadno-priznati",
+    "d": "2026-11-29",
+    "tip": "dionica",
+    "naslov": "Naknadno priznati odgovori",
+    "opis": "Ako igra nije prepoznala tvoj točan odgovor, a mi ga poslije dodamo na popis, kilometre dobivaš kad sljedeći put otvoriš igru na istom uređaju. Vrijedi za zadnjih 7 dana, a bonus za brzinu računa se prema trenutku kad je odgovor upisan."
+  },
+  {
+    "id": "prosinacke-kategorije",
+    "d": "2026-11-29",
+    "tip": "kruh",
+    "naslov": "Kategorije za došašće i blagdane",
+    "opis": "Stigla je prosinačka serija od 8 kategorija. Blagdanske kategorije dolaze točno na svoj dan, sve do Bogojavljenja."
+  },
+  {
+    "id": "pitanja-s-posluzitelja",
+    "d": "2026-11-29",
+    "tip": "staza",
+    "naslov": "Pitanja stižu s poslužitelja",
+    "opis": "Krivo pitanje sada možemo popraviti bez nove verzije igre. Ako poslužitelj ne odgovori, igra radi iz pričuvnih datoteka, pa put ne staje."
+  },
+  {
+    "id": "sedam-vozila",
+    "d": "2026-11-28",
+    "tip": "dionica",
+    "naslov": "Svih sedam vozila na putu",
+    "opis": "Uz hodanje, bicikl za dvoje, motor i helikopter po tebe sada dolaze i magarac, auto i mlažnjak, od 12 km pješice do 220 km mlažnjakom. Nova vozila voze u kategorijama koje imaju svih sedam razina rijetkosti, a ostale kategorije prebacujemo postupno."
+  },
+  {
+    "id": "bijeli-kupe",
+    "d": "2026-11-28",
+    "tip": "staza",
+    "naslov": "Bijeli kupe umjesto crvenog auta",
+    "opis": "Auto je sada bijeli kupe s dvoja vrata, u duhu ranih 2000-ih. Za volanom je i dalje Isus."
+  },
+  {
+    "id": "scena-i-pitanja",
+    "d": "2026-11-28",
+    "tip": "dionica",
+    "naslov": "Pitanja na pikselnoj sceni",
+    "opis": "Prije pitanja ide odbrojavanje. Štoperica pokazuje trenutni bonus, hodočasnik se znoji kad vrijeme curi, a točan odgovor dobiva pečat rijetkosti, konfete i vožnju."
+  },
+  {
+    "id": "trideset-sala",
+    "d": "2026-11-28",
+    "tip": "kruh",
+    "naslov": "30 šala za put",
+    "opis": "Uz krivi odgovor, isteklo vrijeme i usput na sceni stiže poneka šala. Smijemo se ljudima i situacijama, nikad Kristu, Mariji ni sakramentima."
+  },
+  {
+    "id": "ostri-pikseli",
+    "d": "2026-11-28",
+    "tip": "kamen",
+    "naslov": "Pikseli više nisu mutni",
+    "opis": "Scena se crta u rezoluciji tvog zaslona, pa je oštra i na mobitelu, uspravno i položeno."
+  },
+  {
+    "id": "citljive-brojke",
+    "d": "2026-11-28",
+    "tip": "kamen",
+    "naslov": "Brojke 2, 5 i 8 se više ne miješaju",
+    "opis": "Pikselne znamenke na malom zaslonu teško su se razlikovale, pa su sve brojke sada u čitljivijem pismu."
+  },
+  {
+    "id": "natpisi-gradevina",
+    "d": "2026-11-28",
+    "tip": "putokaz",
+    "naslov": "Natpisi ispod građevina",
+    "opis": "Ispod Bazilike sv. Petra, Aja Sofije i ostalih građevina stoje natpisi kao pravi tekst, jasni na svakom zaslonu."
+  },
+  {
+    "id": "bonus-za-brzinu",
+    "d": "2026-11-28",
+    "tip": "dionica",
+    "naslov": "Bonus za brzinu",
+    "opis": "Za svaku kategoriju imaš 33 sekunde. Točan odgovor do 7 sekundi vrijedi ×1,3, do 16 sekundi ×1,15, a nakon 26 sekundi ×0,9."
+  },
+  {
+    "id": "rim-jeruzalem",
+    "d": "2026-11-28",
+    "tip": "dionica",
+    "naslov": "Novi put: od Rima do Jeruzalema",
+    "opis": "1200 km kroz devet kulturnih zona i 17 postaja, od Asiza i Zadra do Carigrada, Efeza i Jeruzalema. Nebo ide od jutra u Rimu do uskrsnog svitanja."
+  },
+  {
+    "id": "zivot-uz-put",
+    "d": "2026-11-28",
+    "tip": "staza",
+    "naslov": "Život uz put",
+    "opis": "Planine u slojevima, gradovi u daljini i odrazi na moru. Uz cestu su ribiči, pastiri, mačke, galebovi i svjetionici."
+  },
+  {
+    "id": "vise-pokusaja",
+    "d": "2026-11-25",
+    "tip": "dionica",
+    "naslov": "Više pokušaja",
+    "opis": "Krivi odgovor više ne završava kategoriju. Pokušavaš dok ne istekne vrijeme, a broj pokušaja vidi se u rezultatu."
+  },
+  {
+    "id": "cijela-vjera",
+    "d": "2026-11-25",
+    "tip": "kruh",
+    "naslov": "Pitanja iz cijele katoličke vjere",
+    "opis": "Uz Krista stigli su Biblija, Marija, sakramenti, liturgija, sveci i Crkva: 56 kategorija i dnevni raspored."
+  },
+  {
+    "id": "prvi-koraci",
+    "d": "2026-11-25",
+    "tip": "dionica",
+    "naslov": "Prvi koraci",
+    "opis": "Prva verzija igre: 15 kategorija o Kristu i put od Betlehema do Jeruzalema."
+  }
+]
