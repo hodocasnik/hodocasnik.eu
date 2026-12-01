@@ -1,5 +1,12 @@
 [
   {
+    "id": "helikopteri-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Helikopteri u ormaru",
+    "opis": "U Ormaru je nova kartica Helikopter. Uz crveni helikopter igrom osvajaš još sedam: zelenog izviđača, maslinasti helikopter, noćni plavi, tamni transportni, sivi i pješčani jurišni te dvorotorni teretni. Odabrani helikopter slijeće po tebe na dionici Helikopter, a pilotira, kao i uvijek, Isus. U noćnom plavom sjediš na otvorenim vratima i mašeš."
+  },
+  {
     "id": "auti-u-ormaru",
     "d": "2026-12-01",
     "tip": "dionica",
