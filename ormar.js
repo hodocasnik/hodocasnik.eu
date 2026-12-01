@@ -116,6 +116,12 @@ function brojac() {
   return st;
 }
 const otkljucan = (x, st) => !x.put || (st[x.put] || 0) >= x.p;
+/* TESTNA FAZA: sva vozila (auti, helikopteri i avioni) su otključana, da ih se može isprobati.
+   Uvjeti (put i p) ostaju zapisani u PREDMETI. Za pravu igru stavi TEST_VOZILA = false i vozila se opet osvajaju igrom.
+   Testno otključavanje ne pali oznaku „Novo” ni najave na kraju dana, pa se prave nagrade poslije javljaju kako treba. */
+const TEST_VOZILA = true;
+const VOZILA = ['auto', 'heli', 'avion'];
+const dostupan = (x, st) => otkljucan(x, st) || (TEST_VOZILA && VOZILA.includes(x.m));
 
 /* ===== STANJE ORMARA ===== */
 function ucitaj() {
@@ -132,7 +138,7 @@ function ucitaj() {
 const likOd = o => o.lik || 'm';
 function obuceno(st, o) {
   const n = { lik: likOd(o) }, nosi = o.nosiLik[n.lik];
-  MJESTA.forEach(({ id }) => { const x = byId[id + ':' + nosi[id]]; n[id] = x && otkljucan(x, st) ? x.v : POCETNO[id]; });
+  MJESTA.forEach(({ id }) => { const x = byId[id + ':' + nosi[id]]; n[id] = x && dostupan(x, st) ? x.v : POCETNO[id]; });
   n.avionBoja = BOJE.some(([k]) => k === nosi.avionBoja) ? nosi.avionBoja : POCETNO.avionBoja;
   return n;
 }
@@ -196,7 +202,7 @@ let mjesto = 'kapa', proba = null, anim = null, fr = 0;
 function slika() {
   const fig = $('#ormFig'); if (!fig) return;
   const o = proba ? saPredmetom(proba, obuceno(ST, O)) : obuceno(ST, O);
-  const cls = proba && !otkljucan(proba, ST) ? 'proba' : '';
+  const cls = proba && !dostupan(proba, ST) ? 'proba' : '';
   const ff = reduce ? 0 : fr;
   fig.classList.toggle('zrak', mjesto === 'avion');
   fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : mjesto === 'avion' ? avionSlika(o.avion, o.avionBoja, ff, cls) : lik(o, ff, cls));
@@ -210,7 +216,7 @@ function statHTML() {
 function gridHTML() {
   const nos = obuceno(ST, O);
   return PREDMETI.filter(x => x.m === mjesto).map(x => {
-    const ok = otkljucan(x, ST), on = nos[x.m] === x.v, nov = ok && x.put && !O.vidjeno.includes(x.id);
+    const ok = dostupan(x, ST), on = nos[x.m] === x.v, nov = otkljucan(x, ST) && x.put && !O.vidjeno.includes(x.id);
     const voz = x.m === 'auto' || x.m === 'heli' || x.m === 'avion', sub = on ? (voz ? 'Na putu' : 'Nosiš') : ok ? (voz ? 'Odaberi' : 'Obuci') : `Zaključano: ${PUT[x.put].u(x.p)}`;
     return `<li><button type="button" class="otile${on ? ' on' : ''}${ok ? '' : ' lock'}" data-id="${x.id}" aria-pressed="${on}">
       <span class="ofr" data-lik="${x.id}"></span><b>${esc(x.n)}</b><small>${esc(sub)}</small>${nov ? '<span class="onew">Novo</span>' : ''}</button></li>`;
@@ -236,6 +242,7 @@ function crtajPlocu() {
       <dl class="ostat">${statHTML()}</dl>
       <p class="omsg" id="ormMsg" aria-live="polite">${prazno ? 'Prvi predmet stiže kad završiš prvi dnevni put.' : 'Odaberi predmet. Zaključane možeš probati.'}</p></div></div>
     <div class="otabs" role="tablist" aria-label="Mjesta na liku">${MJESTA.map(m => `<button type="button" role="tab" class="otab" data-m="${m.id}" aria-selected="${m.id === mjesto}">${m.n}</button>`).join('')}</div>
+    <p class="note otest" id="ormTest" hidden>Testna faza: sva vozila su otključana. U pravoj igri osvajat će se putovima ispod.</p>
     <ul class="ogrid" id="ormGrid" role="tabpanel"></ul>
     <div class="oboje" id="ormBoje" role="group" aria-label="Boja aviona" hidden></div>
     <h3 class="oh3">Putovi</h3>
@@ -254,13 +261,14 @@ function crtajPlocu() {
 }
 function crtajMjesto() {
   const g = $('#ormGrid'); g.innerHTML = gridHTML();
+  const tn = $('#ormTest'); if (tn) tn.hidden = !(TEST_VOZILA && VOZILA.includes(mjesto));
   const nos = obuceno(ST, O);
   g.querySelectorAll('[data-lik]').forEach(el => el.appendChild(slicica(byId[el.dataset.lik], nos)));
   crtajBoje(nos);
   g.onclick = e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const x = byId[b.dataset.id];
-    if (otkljucan(x, ST)) {
+    if (dostupan(x, ST)) {
       O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni(); crtajMjesto(); slika();
       poruka(x.m === 'auto' ? `Na put idete autom: ${x.n}. Isus vozi.` : x.m === 'heli' ? `Letite helikopterom: ${x.n}. Isus pilotira.` : x.m === 'avion' ? `Letite avionom: ${x.n}. Isus pilotira.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
       const nb = $(`#ormGrid [data-id="${x.id}"]`); if (nb) nb.focus();
