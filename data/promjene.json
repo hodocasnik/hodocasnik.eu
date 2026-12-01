@@ -1,5 +1,12 @@
 [
   {
+    "id": "vatrice-profil",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Vatrice i prijatelji",
+    "opis": "Svaki završeni dnevni put pali vatricu, a dani zaredom čine niz. Vatrice su gore uz kilometre. Novo je i profil hodočasnika: samo nadimak, bez e-pošte. S njim tvoj put ostaje spremljen, igraš na mobitelu i računalu, a prijatelje pratiš njihovim kodom ili poveznicom i vidiš njihove vatrice."
+  },
+  {
     "id": "gospa-pomaze",
     "d": "2026-11-29",
     "tip": "dionica",

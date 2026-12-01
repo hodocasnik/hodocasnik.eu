@@ -1,5 +1,6 @@
 /* Hodočasnik: Ormar. Predmeti za hodočasnika osvajaju se igrom, a sve se računa iz dnevnih rezultata
-   koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa ne ide u bazu i ništa se ne prodaje.
+   koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa se ne prodaje. Bez profila ništa ne ide u bazu;
+   s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil, a dani se vraćaju na drugom uređaju.
    Mijenja se samo igračev lik (hodočasnik ili hodočasnica), Isus nikad. Crtež predmeta je u scena.js (pilgrim),
    a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću, a osvojeni predmeti vrijede za oba. */
 {
@@ -113,7 +114,7 @@ function rod(t) {
 let ST = brojac(), O = ucitaj();
 const novi = () => PREDMETI.filter(x => x.put && otkljucan(x, ST) && !O.vidjeno.includes(x.id));
 if (!O.najavljeno) { O.najavljeno = PREDMETI.filter(x => x.put && otkljucan(x, ST)).map(x => x.id); delete O.prvi; store.set(KEY, O); }
-const spremi = () => store.set(KEY, O);
+const spremi = () => { store.set(KEY, O); if (window.Profil && Profil.ormar) Profil.ormar(); };
 const primijeni = () => {
   if (SCN && SCN.odjeca) SCN.odjeca(obuceno(ST, O));
   const cv = $('#cv'); if (cv) cv.setAttribute('aria-label', `Pikselna animacija: ${likOd(O) === 'z' ? 'hodočasnica' : 'hodočasnik'} i Isus putuju od Rima do Jeruzalema`);
@@ -185,7 +186,7 @@ function crtajPlocu() {
     <ul class="ogrid" id="ormGrid" role="tabpanel"></ul>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
-    <p class="ref">Ormar se računa iz tvojih dnevnih putova spremljenih u ovom pregledniku. Ako obrišeš podatke preglednika ili prijeđeš na drugi uređaj, ormar kreće ispočetka. Svaki lik pamti svoju odjeću. Isus se ne presvlači: mijenja se samo tvoj lik.</p></div>`;
+    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Svaki lik pamti svoju odjeću. Isus se ne presvlači: mijenja se samo tvoj lik.</p></div>`;
   crtajMjesto();
   slika();
   box.querySelector('#ormX').onclick = zatvori;
@@ -268,6 +269,7 @@ function izborLika() {
     b.querySelector('.likf').replaceChildren(lik(o, reduce ? 0 : f));
   });
   crtaj(); if (!reduce) t = setInterval(() => { f = (f + 1) % 4; crtaj(); }, 240);
+  el._stop = () => clearInterval(t);
   const izaberi = k => {
     O.lik = k; spremi(); primijeni(); clearInterval(t); el.remove();
     const go = $('#go'); if (go) go.focus({ preventScroll: true });
@@ -280,5 +282,13 @@ function izborLika() {
 if (!O.lik) izborLika();
 
 tockica();
-window.Ormar = { otvori, kraj, rod, lik: () => likOd(O), brojac: () => brojac(), PREDMETI, PUTOVI };
+/* Za profil hodočasnika: izgled lika (za prijatelje), stanje ormara i vraćanje s drugog uređaja. */
+function osvjezi() { ST = brojac(); O = ucitaj(); primijeni(); tockica(); }
+function vrati(o) {
+  if (!o || typeof o !== 'object') return;
+  store.set(KEY, o); osvjezi();
+  const lb = document.getElementById('likBox'); if (lb && O.lik) { if (lb._stop) lb._stop(); lb.remove(); }
+}
+window.Ormar = { otvori, kraj, rod, lik: () => likOd(O), brojac: () => brojac(), PREDMETI, PUTOVI,
+  izgled: () => obuceno(ST, O), stanje: () => JSON.parse(JSON.stringify(O)), vrati, osvjezi };
 }
