@@ -160,6 +160,7 @@ function renderCard() {
     <p>U svakoj kategoriji upiši jedan točan odgovor. Ako pogriješiš, pokušaj ponovno dok ne istekne vrijeme. Što je odgovor rjeđi, to brže vozilo dolazi po tebe. Upravlja uvijek Isus.</p>
     ${vehHTML()}
     ${S.i ? '' : jokeHTML(HUM && HUM.usput && HUM.usput.rim)}
+    ${S.mode === 'daily' && !preview && window.Profil ? Profil.poticaj() : ''}
     <div class="row"><button class="btn gold" id="go" type="button">${S.i ? 'Nastavi put' : 'Kreni na put'}</button>${S.mode === 'daily' ? '<button class="btn line" id="prac" type="button">Vježbaj</button>' : ''}</div></div>`;
     vehList(C.querySelector('.veh'));
     $('#go').onclick = begin;
@@ -175,6 +176,7 @@ function renderCard() {
     <pre class="share">${esc(shareText())}</pre>
     <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
     <div id="cpMsg"></div>
+    <div id="vatraKraj"></div>
     <div id="ormarKraj"></div>
     ${S.mode === 'daily' && !preview ? '<p class="ref" style="margin-top:12px">Novi put čeka te sutra nakon ponoći.</p>' : ''}
     <h2 style="font-size:22px;margin-top:24px">Svi točni odgovori</h2>
@@ -186,6 +188,7 @@ function renderCard() {
       }).join('')}</details>`;
     }).join('')}</div>`;
     $('#cp').onclick = copyShare; $('#prac').onclick = startPractice;
+    if (window.Profil) Profil.kraj($('#vatraKraj'), S.mode === 'daily' && !preview);
     if (window.Ormar) Ormar.kraj($('#ormarKraj'), S.mode === 'daily' && !preview, dKey);
     return;
   }
@@ -452,7 +455,10 @@ async function boot() {
     $('#card').innerHTML = '<h2>Pitanja se nisu učitala</h2><p>Provjeri internetsku vezu i osvježi stranicu.</p>'; return;
   }
   S.cats = M.dayCats(dKey, CATS, RASP, N);
-  if (beforeStart && !preview) { S.phase = 'wait'; render(); return; }
+  /* Profil hodočasnika usklađuje putove s bazom tek kad je dan učitan. Ako s drugog uređaja stigne
+     današnji završeni put, stranica se smije ponovno učitati samo dok igrač nije usred pitanja. */
+  const profil = () => { if (window.Profil) Profil.pokreni({ mozeOsvjeziti: () => ['start', 'end', 'wait'].includes(S.phase) && S.mode === 'daily' }); };
+  if (beforeStart && !preview) { S.phase = 'wait'; render(); profil(); return; }
   const won = await naknadno();
   const sv = store.get(SKEY);
   if (sv && Array.isArray(sv.res) && JSON.stringify(sv.cats) === JSON.stringify(S.cats)) {
@@ -464,6 +470,7 @@ async function boot() {
   render();
   if (S.phase === 'end') finalOverlay(true);
   if (won.length) lateToast(won);
+  profil();
 }
 window.HOD = { judge: (id, s) => M.judge(byId[id], s), get CATS() { return CATS; }, get S() { return S; }, get SRC() { return SRC; }, get DBVER() { return DBVER; } };
 boot();

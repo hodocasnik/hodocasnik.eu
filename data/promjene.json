@@ -3,8 +3,29 @@
     "id": "avioni-u-ormaru",
     "d": "2026-12-01",
     "tip": "dionica",
-    "naslov": "Avioni u Ormaru",
-    "opis": "Ormar ima novo mjesto: Avion. Mlažnjacima otključavaš osam aviona, od dvokrilca i hidroaviona do letećeg krila, a boju biraš među šest. Odabrani avion poleti kad osvojiš mlažnjak, s tobom i Isusom u kabini."
+    "naslov": "Avioni u ormaru",
+    "opis": "Uz aute i helikoptere Ormar sada ima i avione. Mlažnjacima otključavaš osam aviona, od dvokrilca i hidroaviona do letećeg krila, a boju biraš među šest. Kad osvojiš mlažnjak, Isus dolazi po tebe odabranim avionom i pilotira."
+  },
+  {
+    "id": "helikopteri-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Helikopteri u ormaru",
+    "opis": "U Ormaru je nova kartica Helikopter. Uz crveni helikopter igrom osvajaš još sedam: zelenog izviđača, maslinasti helikopter, noćni plavi, tamni transportni, sivi i pješčani jurišni te dvorotorni teretni. Odabrani helikopter slijeće po tebe na dionici Helikopter, a pilotira, kao i uvijek, Isus. U noćnom plavom sjediš na otvorenim vratima i mašeš."
+  },
+  {
+    "id": "auti-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Auti u ormaru",
+    "opis": "U Ormaru je nova kartica Auto. Uz bijeli kupe igrom osvajaš još šest auta: žuti hatchback, sivoplavi kupe, sivi oldtimer, crveni GT, crnu limuzinu i policijski auto. Odabrani auto dolazi po tebe na dionici Auto, a vozi ga, kao i uvijek, Isus. Početni bijeli kupe dobio je novi, niži i dulji oblik i veće srebrne kotače."
+  },
+  {
+    "id": "vatrice-profil",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Vatrice i prijatelji",
+    "opis": "Svaki završeni dnevni put pali vatricu, a dani zaredom čine niz. Vatrice su gore uz kilometre. Novo je i profil hodočasnika: samo nadimak, bez e-pošte. S njim tvoj put ostaje spremljen, igraš na mobitelu i računalu, a prijatelje pratiš njihovim kodom ili poveznicom i vidiš njihove vatrice."
   },
   {
     "id": "gospa-pomaze",
