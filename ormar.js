@@ -1,8 +1,8 @@
 /* Hodočasnik: Ormar. Predmeti za hodočasnika osvajaju se igrom, a sve se računa iz dnevnih rezultata
    koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa se ne prodaje. Bez profila ništa ne ide u bazu;
    s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil, a dani se vraćaju na drugom uređaju.
-   Mijenja se samo igračev lik (hodočasnik ili hodočasnica), Isus nikad. Crtež predmeta je u scena.js (pilgrim),
-   a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću, a osvojeni predmeti vrijede za oba. */
+   Mijenja se samo igračev lik (hodočasnik ili hodočasnica), Isus nikad. Crtež predmeta je u scena.js (pilgrim, a auti u AUTI),
+   a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću i auto, a osvojeni predmeti vrijede za oba. */
 {
 const SCN = window.Scena;
 const $ = s => document.querySelector(s);
@@ -14,8 +14,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
 const ZENSKI = [['Ti si izgubio', 'Ti si izgubila'], ['ti si brzo odgovorio', 'ti si brzo odgovorila'], ['Brži od Petra', 'Brža od Petra']];
-const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odjeca', n: 'Odjeća' }, { id: 'oprema', n: 'Oprema' }];
-const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez' };
+const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odjeca', n: 'Odjeća' }, { id: 'oprema', n: 'Oprema' }, { id: 'auto', n: 'Auto' }];
+const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez', auto: 'kupe' };
 /* Predmet bez puta je početni i uvijek otključan. p = prag na tom putu. */
 const PREDMETI = [
   { m: 'kapa', v: 'kacket', n: 'Crvena šilterica' },   // id 'kacket' ostaje zbog spremljene odjeće
@@ -39,7 +39,15 @@ const PREDMETI = [
   { m: 'oprema', v: 'bez', n: 'Bez opreme' },
   { m: 'oprema', v: 'stap', n: 'Štap s tikvicom', put: 'dani', p: 7 },
   { m: 'oprema', v: 'svjetiljka', n: 'Svjetiljka', put: 'niz', p: 14, navod: 'usp. Ps 119,105' },
-  { m: 'oprema', v: 'skoljka', n: 'Školjka na ruksaku', put: 'dani', p: 100 }
+  { m: 'oprema', v: 'skoljka', n: 'Školjka na ruksaku', put: 'dani', p: 100 },
+  // auto kojim Isus vozi na dionici „Auto”; bijeli kupe je početni
+  { m: 'auto', v: 'kupe', n: 'Bijeli kupe' },
+  { m: 'auto', v: 'zuti', n: 'Žuti hatchback', put: 'dani', p: 5 },
+  { m: 'auto', v: 'plavi', n: 'Sivoplavi kupe', put: 'niz', p: 10 },
+  { m: 'auto', v: 'sivi', n: 'Sivi oldtimer', put: 'izprve', p: 25 },
+  { m: 'auto', v: 'crveni', n: 'Crveni GT', put: 'munja', p: 25 },
+  { m: 'auto', v: 'crni', n: 'Crna limuzina', put: 'dani', p: 70 },
+  { m: 'auto', v: 'policija', n: 'Policijski auto', put: 'niz', p: 21 }
 ].map(x => ({ ...x, id: x.m + ':' + x.v }));
 const byId = Object.fromEntries(PREDMETI.map(x => [x.id, x]));
 
@@ -129,6 +137,13 @@ function lik(outfit, f = 0, cls = '') {
   return c;
 }
 const saPredmetom = (x, osnova) => Object.assign({}, osnova, { [x.m]: x.v });
+/* auto s Isusom i likom u njemu; f = sličica vrtnje kotača */
+function autoSlika(id, f = 0, cls = '') {
+  const c = SCN.auto(id, true, 1, f);
+  c.style.width = ''; c.className = 'olik oauto' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
+  return c;
+}
+const slicica = (x, nos, f = 0, cls = '') => x.m === 'auto' ? autoSlika(x.v, f, cls) : lik(saPredmetom(x, nos), f, cls);
 
 /* ===== GUMB U ZAGLAVLJU ===== */
 const btn = $('#ormBtn');
@@ -146,7 +161,8 @@ let mjesto = 'kapa', proba = null, anim = null, fr = 0;
 function slika() {
   const fig = $('#ormFig'); if (!fig) return;
   const o = proba ? saPredmetom(proba, obuceno(ST, O)) : obuceno(ST, O);
-  fig.replaceChildren(lik(o, reduce ? 0 : fr, proba && !otkljucan(proba, ST) ? 'proba' : ''));
+  const cls = proba && !otkljucan(proba, ST) ? 'proba' : '';
+  fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, reduce ? 0 : fr, cls) : lik(o, reduce ? 0 : fr, cls));
 }
 function poruka(t) { const m = $('#ormMsg'); if (m) m.textContent = t; }
 function statHTML() {
@@ -158,7 +174,7 @@ function gridHTML() {
   const nos = obuceno(ST, O);
   return PREDMETI.filter(x => x.m === mjesto).map(x => {
     const ok = otkljucan(x, ST), on = nos[x.m] === x.v, nov = ok && x.put && !O.vidjeno.includes(x.id);
-    const sub = on ? 'Nosiš' : ok ? 'Obuci' : `Zaključano: ${PUT[x.put].u(x.p)}`;
+    const auto = x.m === 'auto', sub = on ? (auto ? 'Na putu' : 'Nosiš') : ok ? (auto ? 'Odaberi' : 'Obuci') : `Zaključano: ${PUT[x.put].u(x.p)}`;
     return `<li><button type="button" class="otile${on ? ' on' : ''}${ok ? '' : ' lock'}" data-id="${x.id}" aria-pressed="${on}">
       <span class="ofr" data-lik="${x.id}"></span><b>${esc(x.n)}</b><small>${esc(sub)}</small>${nov ? '<span class="onew">Novo</span>' : ''}</button></li>`;
   }).join('');
@@ -186,7 +202,7 @@ function crtajPlocu() {
     <ul class="ogrid" id="ormGrid" role="tabpanel"></ul>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
-    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Svaki lik pamti svoju odjeću. Isus se ne presvlači: mijenja se samo tvoj lik.</p></div>`;
+    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Svaki lik pamti svoju odjeću i auto. Isus se ne presvlači: mijenja se samo tvoj lik, a auto uvijek vozi on.</p></div>`;
   crtajMjesto();
   slika();
   box.querySelector('#ormX').onclick = zatvori;
@@ -201,13 +217,13 @@ function crtajPlocu() {
 function crtajMjesto() {
   const g = $('#ormGrid'); g.innerHTML = gridHTML();
   const nos = obuceno(ST, O);
-  g.querySelectorAll('[data-lik]').forEach(el => { const x = byId[el.dataset.lik]; el.appendChild(lik(saPredmetom(x, nos), 0)); });
+  g.querySelectorAll('[data-lik]').forEach(el => el.appendChild(slicica(byId[el.dataset.lik], nos)));
   g.onclick = e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const x = byId[b.dataset.id];
     if (otkljucan(x, ST)) {
       O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni(); crtajMjesto(); slika();
-      poruka(`Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
+      poruka(x.m === 'auto' ? `Na put idete autom: ${x.n}. Isus vozi.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
       const nb = $(`#ormGrid [data-id="${x.id}"]`); if (nb) nb.focus();
     } else {
       proba = x; slika();
@@ -244,7 +260,7 @@ function kraj(el, dnevni, dan) {
   if (ids.length) {
     el.innerHTML = `<div class="owon in"><b>U ormaru te čeka</b><ul>${ids.map(id => `<li data-lik="${id}"><span>${esc(byId[id].n)}</span></li>`).join('')}</ul>
       <button class="btn gold" type="button" id="ormKraj">Otvori ormar</button></div>`;
-    el.querySelectorAll('[data-lik]').forEach(li => li.prepend(lik(saPredmetom(byId[li.dataset.lik], nos), 0)));
+    el.querySelectorAll('[data-lik]').forEach(li => li.prepend(slicica(byId[li.dataset.lik], nos)));
     if (prvi && SCN.confetti) SCN.confetti(30);
   } else {
     const kand = PUTOVI.map(p => { const v = ST[p.id] || 0, x = PREDMETI.filter(y => y.put === p.id).sort((a, b) => a.p - b.p).find(y => v < y.p); return x && { x, p, v, r: (x.p - v) / x.p }; }).filter(Boolean).sort((a, b) => a.r - b.r)[0];
