@@ -1,7 +1,8 @@
 /* Hodočasnik: Ormar. Predmeti za hodočasnika osvajaju se igrom, a sve se računa iz dnevnih rezultata
    koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa ne ide u bazu i ništa se ne prodaje.
    Mijenja se samo igračev lik (hodočasnik ili hodočasnica), Isus nikad. Crtež predmeta je u scena.js (pilgrim),
-   a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću, a osvojeni predmeti vrijede za oba. */
+   a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću, a osvojeni predmeti vrijede za oba.
+   Mjesto 'avion' ne oblači lik, nego mijenja izgled mlažnjaka u vožnji (scena.js, AVM). Boja aviona je slobodna. */
 {
 const SCN = window.Scena;
 const $ = s => document.querySelector(s);
@@ -13,8 +14,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
 const ZENSKI = [['Ti si izgubio', 'Ti si izgubila'], ['ti si brzo odgovorio', 'ti si brzo odgovorila'], ['Brži od Petra', 'Brža od Petra']];
-const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odjeca', n: 'Odjeća' }, { id: 'oprema', n: 'Oprema' }];
-const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez' };
+const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odjeca', n: 'Odjeća' }, { id: 'oprema', n: 'Oprema' }, { id: 'avion', n: 'Avion' }];
+const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez', avion: 'mlaznjak', avionBoja: 'crvena' };
+// boje aviona: oznake su iste kao u scena.js (AV_BOJE), a uzorak boje dolazi iz scene
+const BOJE = [['crvena', 'Crvena'], ['zuta', 'Žuta'], ['plava', 'Plava'], ['zelena', 'Zelena'], ['polarna', 'Polarna'], ['grafit', 'Grafit']].filter(([k]) => !SCN || !SCN.avionBoje || SCN.avionBoje[k]);
 /* Predmet bez puta je početni i uvijek otključan. p = prag na tom putu. */
 const PREDMETI = [
   { m: 'kapa', v: 'kacket', n: 'Crvena šilterica' },   // id 'kacket' ostaje zbog spremljene odjeće
@@ -38,7 +41,16 @@ const PREDMETI = [
   { m: 'oprema', v: 'bez', n: 'Bez opreme' },
   { m: 'oprema', v: 'stap', n: 'Štap s tikvicom', put: 'dani', p: 7 },
   { m: 'oprema', v: 'svjetiljka', n: 'Svjetiljka', put: 'niz', p: 14, navod: 'usp. Ps 119,105' },
-  { m: 'oprema', v: 'skoljka', n: 'Školjka na ruksaku', put: 'dani', p: 100 }
+  { m: 'oprema', v: 'skoljka', n: 'Školjka na ruksaku', put: 'dani', p: 100 },
+  { m: 'avion', v: 'mlaznjak', n: 'Mlažnjak za dvoje' },
+  { m: 'avion', v: 'dvokrilac', n: 'Dvokrilac', put: 'jet', p: 2 },
+  { m: 'avion', v: 'akrobat', n: 'Akrobatski avion', put: 'jet', p: 3 },
+  { m: 'avion', v: 'hidroavion', n: 'Hidroavion', put: 'jet', p: 5 },
+  { m: 'avion', v: 'putnicki', n: 'Putnički avion', put: 'jet', p: 7 },
+  { m: 'avion', v: 'retro', n: 'Retro mlažnjak', put: 'jet', p: 10 },
+  { m: 'avion', v: 'mlazni', n: 'Mlazni lovac', put: 'jet', p: 14 },
+  { m: 'avion', v: 'stealth', n: 'Stealth lovac', put: 'jet', p: 18 },
+  { m: 'avion', v: 'krilo', n: 'Leteće krilo', put: 'jet', p: 25 }
 ].map(x => ({ ...x, id: x.m + ':' + x.v }));
 const byId = Object.fromEntries(PREDMETI.map(x => [x.id, x]));
 
@@ -102,6 +114,7 @@ const likOd = o => o.lik || 'm';
 function obuceno(st, o) {
   const n = { lik: likOd(o) }, nosi = o.nosiLik[n.lik];
   MJESTA.forEach(({ id }) => { const x = byId[id + ':' + nosi[id]]; n[id] = x && otkljucan(x, st) ? x.v : POCETNO[id]; });
+  n.avionBoja = BOJE.some(([k]) => k === nosi.avionBoja) ? nosi.avionBoja : POCETNO.avionBoja;
   return n;
 }
 function rod(t) {
@@ -128,6 +141,13 @@ function lik(outfit, f = 0, cls = '') {
   return c;
 }
 const saPredmetom = (x, osnova) => Object.assign({}, osnova, { [x.m]: x.v });
+// avion se prikazuje s hodočasnikom i Isusom u kabini; f je sličica animacije (elisa, plamen)
+function avion(outfit, f = 0, cls = '') {
+  const c = SCN.thumb('jet', true, 1, outfit, f);
+  c.className = 'olik oav' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
+  return c;
+}
+const slicica = (x, osnova, f = 0, cls = '') => x.m === 'avion' ? avion(saPredmetom(x, osnova), f, cls) : lik(saPredmetom(x, osnova), f, cls);
 
 /* ===== GUMB U ZAGLAVLJU ===== */
 const btn = $('#ormBtn');
@@ -144,8 +164,9 @@ const box = $('#ormar');
 let mjesto = 'kapa', proba = null, anim = null, fr = 0;
 function slika() {
   const fig = $('#ormFig'); if (!fig) return;
-  const o = proba ? saPredmetom(proba, obuceno(ST, O)) : obuceno(ST, O);
-  fig.replaceChildren(lik(o, reduce ? 0 : fr, proba && !otkljucan(proba, ST) ? 'proba' : ''));
+  const o = proba ? saPredmetom(proba, obuceno(ST, O)) : obuceno(ST, O), cls = proba && !otkljucan(proba, ST) ? 'proba' : '';
+  fig.classList.toggle('zrak', mjesto === 'avion');
+  fig.replaceChildren(mjesto === 'avion' ? avion(o, reduce ? 0 : fr, cls) : lik(o, reduce ? 0 : fr, cls));
 }
 function poruka(t) { const m = $('#ormMsg'); if (m) m.textContent = t; }
 function statHTML() {
@@ -157,7 +178,7 @@ function gridHTML() {
   const nos = obuceno(ST, O);
   return PREDMETI.filter(x => x.m === mjesto).map(x => {
     const ok = otkljucan(x, ST), on = nos[x.m] === x.v, nov = ok && x.put && !O.vidjeno.includes(x.id);
-    const sub = on ? 'Nosiš' : ok ? 'Obuci' : `Zaključano: ${PUT[x.put].u(x.p)}`;
+    const av = x.m === 'avion', sub = on ? (av ? 'Letiš' : 'Nosiš') : ok ? (av ? 'Odaberi' : 'Obuci') : `Zaključano: ${PUT[x.put].u(x.p)}`;
     return `<li><button type="button" class="otile${on ? ' on' : ''}${ok ? '' : ' lock'}" data-id="${x.id}" aria-pressed="${on}">
       <span class="ofr" data-lik="${x.id}"></span><b>${esc(x.n)}</b><small>${esc(sub)}</small>${nov ? '<span class="onew">Novo</span>' : ''}</button></li>`;
   }).join('');
@@ -183,9 +204,10 @@ function crtajPlocu() {
       <p class="omsg" id="ormMsg" aria-live="polite">${prazno ? 'Prvi predmet stiže kad završiš prvi dnevni put.' : 'Odaberi predmet. Zaključane možeš probati.'}</p></div></div>
     <div class="otabs" role="tablist" aria-label="Mjesta na liku">${MJESTA.map(m => `<button type="button" role="tab" class="otab" data-m="${m.id}" aria-selected="${m.id === mjesto}">${m.n}</button>`).join('')}</div>
     <ul class="ogrid" id="ormGrid" role="tabpanel"></ul>
+    <div class="oboje" id="ormBoje" role="group" aria-label="Boja aviona" hidden></div>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
-    <p class="ref">Ormar se računa iz tvojih dnevnih putova spremljenih u ovom pregledniku. Ako obrišeš podatke preglednika ili prijeđeš na drugi uređaj, ormar kreće ispočetka. Svaki lik pamti svoju odjeću. Isus se ne presvlači: mijenja se samo tvoj lik.</p></div>`;
+    <p class="ref">Ormar se računa iz tvojih dnevnih putova spremljenih u ovom pregledniku. Ako obrišeš podatke preglednika ili prijeđeš na drugi uređaj, ormar kreće ispočetka. Svaki lik pamti svoju odjeću i avion. Isus se ne presvlači: mijenja se samo tvoj lik.</p></div>`;
   crtajMjesto();
   slika();
   box.querySelector('#ormX').onclick = zatvori;
@@ -200,18 +222,34 @@ function crtajPlocu() {
 function crtajMjesto() {
   const g = $('#ormGrid'); g.innerHTML = gridHTML();
   const nos = obuceno(ST, O);
-  g.querySelectorAll('[data-lik]').forEach(el => { const x = byId[el.dataset.lik]; el.appendChild(lik(saPredmetom(x, nos), 0)); });
+  g.querySelectorAll('[data-lik]').forEach(el => { const x = byId[el.dataset.lik]; el.appendChild(slicica(x, nos)); });
+  crtajBoje(nos);
   g.onclick = e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const x = byId[b.dataset.id];
     if (otkljucan(x, ST)) {
       O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni(); crtajMjesto(); slika();
-      poruka(`Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
+      poruka(x.m === 'avion' ? `Letiš: ${x.n}. Vidjet ćeš ga kad osvojiš mlažnjak.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
       const nb = $(`#ormGrid [data-id="${x.id}"]`); if (nb) nb.focus();
     } else {
-      proba = x; slika();
+      proba = x; slika(); crtajBoje(obuceno(ST, O));
       poruka(`Probaš: ${x.n}${x.navod ? ` (${x.navod})` : ''}. Otključava se: ${PUT[x.put].u(x.p)}. Sad imaš ${ST[x.put] || 0}${x.put === 'veliki' ? ' km' : ''}.`);
     }
+  };
+}
+/* Boja aviona: slobodna za svaki avion osim izvornog mlažnjaka, koji ima svoje boje. Vrijedi i za probu zaključanog aviona. */
+function crtajBoje(nos) {
+  const el = $('#ormBoje'); if (!el) return;
+  el.hidden = mjesto !== 'avion'; if (el.hidden) return;
+  const sad = proba && proba.m === 'avion' ? proba.v : nos.avion, svoje = sad === 'mlaznjak', uz = (SCN && SCN.avionBoje) || {};
+  el.innerHTML = `<b class="obh">Boja aviona</b>${BOJE.map(([k, n]) => `<button type="button" class="obj" data-boja="${k}" aria-pressed="${nos.avionBoja === k}"${svoje ? ' disabled' : ''}><i style="background:${esc(uz[k] ? uz[k][0] : '#888')}"></i>${n}</button>`).join('')}
+    ${svoje ? '<small>Mlažnjak za dvoje ima svoje boje. Boja vrijedi za ostale avione.</small>' : ''}`;
+  el.onclick = e => {
+    const b = e.target.closest('[data-boja]'); if (!b || b.disabled) return;
+    O.nosiLik[likOd(O)].avionBoja = b.dataset.boja; spremi(); primijeni();
+    crtajMjesto(); slika();
+    poruka(`Boja aviona: ${BOJE.find(([k]) => k === b.dataset.boja)[1].toLowerCase()}.`);
+    const nb = $(`#ormBoje [data-boja="${b.dataset.boja}"]`); if (nb) nb.focus();
   };
 }
 function otvori() {
@@ -243,7 +281,7 @@ function kraj(el, dnevni, dan) {
   if (ids.length) {
     el.innerHTML = `<div class="owon in"><b>U ormaru te čeka</b><ul>${ids.map(id => `<li data-lik="${id}"><span>${esc(byId[id].n)}</span></li>`).join('')}</ul>
       <button class="btn gold" type="button" id="ormKraj">Otvori ormar</button></div>`;
-    el.querySelectorAll('[data-lik]').forEach(li => li.prepend(lik(saPredmetom(byId[li.dataset.lik], nos), 0)));
+    el.querySelectorAll('[data-lik]').forEach(li => li.prepend(slicica(byId[li.dataset.lik], nos)));
     if (prvi && SCN.confetti) SCN.confetti(30);
   } else {
     const kand = PUTOVI.map(p => { const v = ST[p.id] || 0, x = PREDMETI.filter(y => y.put === p.id).sort((a, b) => a.p - b.p).find(y => v < y.p); return x && { x, p, v, r: (x.p - v) / x.p }; }).filter(Boolean).sort((a, b) => a.r - b.r)[0];

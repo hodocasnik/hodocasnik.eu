@@ -1,5 +1,12 @@
 [
   {
+    "id": "avioni-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Avioni u Ormaru",
+    "opis": "Ormar ima novo mjesto: Avion. Mlažnjacima otključavaš osam aviona, od dvokrilca i hidroaviona do letećeg krila, a boju biraš među šest. Odabrani avion poleti kad osvojiš mlažnjak, s tobom i Isusom u kabini."
+  },
+  {
     "id": "gospa-pomaze",
     "d": "2026-11-29",
     "tip": "dionica",
