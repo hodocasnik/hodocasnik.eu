@@ -229,6 +229,74 @@ details p{font-size:15px;margin:6px 0}
 .likb b{font:800 24px/1.1 var(--nas)}
 @media(max-width:600px){.likf{height:140px}.likf .olik{width:76px}.likb b{font-size:19px}}
 @media(max-width:600px){.otop{grid-template-columns:minmax(0,1fr);gap:10px}.ofig{height:150px;padding-bottom:8px}.ofig .olik{width:84px}.ostat{gap:6px}.ostat div{padding:4px 7px}.ostat dt{font-size:12px}.ostat dd{font-size:17px}.otabs{gap:6px;margin-top:12px}.otab{padding:0 11px;font-size:15px}.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}.modal .card.orm{padding:14px}.ohd{margin-bottom:8px}}
+/* vatrice i profil hodočasnika */
+.plamen{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:none}
+.plamen.ugasla{filter:grayscale(1) brightness(.95);opacity:.75}
+.plamen.mali{width:15px;height:15px;margin-top:-3px}
+.plamen.velik{width:56px;height:56px}
+.vatrab{position:relative;display:inline-flex;align-items:center;gap:6px}
+.vatrab .n{font:800 18px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:1ch}
+.vglava{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.vglava p{margin:0}
+.vbroj{font:800 22px/1.15 var(--nas)}
+.vbroj b{font:800 34px/1 Nunito,system-ui,sans-serif;color:#a12a22;margin-right:4px}
+.vpod{color:var(--muted);font-weight:700;font-size:15px}
+.vtjedan{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.modal .vtjedan{padding:0}
+.vtjedan li{display:flex;flex-direction:column;align-items:center;gap:2px;background:#efe4cc;border:2px solid #d8c9a6;padding:6px 2px 4px}
+.vtjedan li.on{background:#fbf1d6;border-color:#c9a24b}
+.vtjedan li.dan{border-color:var(--ink)}
+.vtjedan li b{font:800 13px/1 Nunito,system-ui,sans-serif;color:var(--muted)}
+.vstat{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
+.vkraj{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;background:#fbf1d6;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--gold);padding:10px 14px}
+.vkraj>div{flex:1 1 220px}
+.vkraj b{display:block;font:800 22px/1.2 var(--nas)}
+.vkraj span{font-size:15px}
+.vkraj .skip{margin:0}
+.vkraj .plamen.velik{width:44px;height:44px}
+.vpot{display:flex;align-items:center;gap:8px;font-weight:800;color:#7a2a20;margin:12px 0 0}
+.modal .card.prof{max-width:700px}
+.prof .omsg:empty{display:none}
+.prof .omsg{margin:0 0 10px;padding:6px 10px;background:#fbf1d6;border-left:4px solid var(--gold)}
+.prof .omsg.err{color:var(--pom);background:#f6e2dc;border-left-color:var(--pom)}
+.pform{display:block;margin:0 0 6px}
+.prow{display:flex;flex-wrap:wrap;gap:8px}
+.prow input[type=text]{flex:1 1 200px}
+.plbl{display:block;font-weight:800;font-size:14px;color:var(--muted);margin:0 0 4px}
+.pchk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.pchk input{width:22px;height:22px;accent-color:var(--ink);flex:none}
+.pkljuc,.ppost{border-top:2px solid #e3d5b5;margin-top:14px}
+.ppost h4{font:800 18px/1.2 var(--nas);margin:16px 0 4px}
+.ppost .row{margin-top:10px}
+.pkljucv{font:800 clamp(20px,4.6vw,28px)/1.3 Nunito,system-ui,sans-serif;letter-spacing:.04em;background:#fffdf8;border:3px dashed var(--ink);padding:10px 12px;text-align:center;user-select:all;word-break:break-all}
+.pja,.ppoziv{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#efe4cc;border:2px solid #d8c9a6;padding:8px 12px;margin:14px 0 0}
+.pja>div,.ppoziv>div{flex:1 1 160px;display:flex;flex-direction:column}
+.pnad,.ppoziv b{font:800 22px/1.15 var(--nas)}
+.pja span,.ppoziv span{font-size:15px}
+.pkod{font:800 17px Nunito,system-ui,sans-serif;letter-spacing:.06em;background:var(--ink);color:#ffe9b0;padding:0 6px}
+.ppoziv{background:#fbf1d6;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}
+.pav{display:flex;align-items:flex-end;justify-content:center;width:34px;height:42px;flex:none}
+.pav.velik{width:52px;height:72px}
+.btn.mali{min-height:44px;padding:0 12px;font-size:15px}
+.pnap{margin-top:10px!important}
+.btn.opasno{color:#a12a22}
+.oh3 small{font:700 14px Nunito,system-ui,sans-serif;color:var(--muted)}
+.modal .plista{padding:0}
+.plista{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.pred{display:flex;align-items:center;gap:10px;background:#efe4cc;border:2px solid #d8c9a6;padding:4px 10px}
+.pred.ja{background:#fbf1d6;border-color:var(--ink)}
+.prk{font:800 15px Nunito,system-ui,sans-serif;color:var(--muted);min-width:1.6em;font-variant-numeric:tabular-nums}
+.pime{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.pime b{font:800 16px/1.2 Nunito,system-ui,sans-serif;overflow-wrap:anywhere}
+.pime b small{font-weight:700;color:var(--muted)}
+.pime>small{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pkm{font:800 16px Nunito,system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pgumbi{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pgumbi .skip{margin:0}
+.px-ne{min-width:36px;min-height:36px;border:2px solid #c9b78f;background:#fffaf0;color:var(--muted);font:800 18px/1 Nunito,system-ui,sans-serif;cursor:pointer;padding:0 6px}
+.px-ne[data-sigurno]{font-size:13px;color:#a12a22;border-color:#a12a22}
+.px-ne:focus-visible,.pchk input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:600px){.vatrab{order:4;padding:0 10px}.km{flex:1 1 calc(100% - 96px)}.vtjedan{gap:4px}.vtjedan li{padding:5px 1px 3px}.vbroj{font-size:19px}.vbroj b{font-size:30px}.plamen.velik{width:46px;height:46px}.modal .card.prof{padding:14px}.pred{padding:4px 8px;gap:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stamp.on{opacity:1}}
 </style>
 </head>
@@ -236,6 +304,7 @@ details p{font-size:15px;margin:6px 0}
 <header class="top band">
   <div class="brand"><h1>Hodočasnik</h1><p id="sub">Dnevni kviz o katoličkoj vjeri</p></div>
   <div class="km"><b id="kmNow">0<span> / 1200 km</span></b><small id="kmNext">Sljedeća postaja: Asiz</small></div>
+  <button class="ghost vatrab" id="vatraBtn" type="button"><svg class="plamen" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="7" y="0" width="1" height="1" fill="#1f1724"/><rect x="6" y="1" width="1" height="1" fill="#1f1724"/><rect x="7" y="1" width="1" height="1" fill="#c0392f"/><rect x="8" y="1" width="1" height="1" fill="#1f1724"/><rect x="6" y="2" width="1" height="1" fill="#1f1724"/><rect x="7" y="2" width="2" height="1" fill="#c0392f"/><rect x="9" y="2" width="1" height="1" fill="#1f1724"/><rect x="5" y="3" width="1" height="1" fill="#1f1724"/><rect x="6" y="3" width="3" height="1" fill="#c0392f"/><rect x="9" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="4" width="1" height="1" fill="#1f1724"/><rect x="5" y="4" width="1" height="1" fill="#1f1724"/><rect x="6" y="4" width="1" height="1" fill="#c0392f"/><rect x="7" y="4" width="1" height="1" fill="#e8731f"/><rect x="8" y="4" width="2" height="1" fill="#c0392f"/><rect x="10" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="1" height="1" fill="#1f1724"/><rect x="2" y="5" width="1" height="1" fill="#c0392f"/><rect x="3" y="5" width="1" height="1" fill="#1f1724"/><rect x="5" y="5" width="1" height="1" fill="#1f1724"/><rect x="6" y="5" width="1" height="1" fill="#c0392f"/><rect x="7" y="5" width="2" height="1" fill="#e8731f"/><rect x="9" y="5" width="1" height="1" fill="#c0392f"/><rect x="10" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="1" height="1" fill="#1f1724"/><rect x="2" y="6" width="2" height="1" fill="#c0392f"/><rect x="4" y="6" width="2" height="1" fill="#1f1724"/><rect x="6" y="6" width="1" height="1" fill="#c0392f"/><rect x="7" y="6" width="3" height="1" fill="#e8731f"/><rect x="10" y="6" width="1" height="1" fill="#c0392f"/><rect x="11" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="1" height="1" fill="#1f1724"/><rect x="2" y="7" width="4" height="1" fill="#c0392f"/><rect x="6" y="7" width="2" height="1" fill="#e8731f"/><rect x="8" y="7" width="1" height="1" fill="#f2b134"/><rect x="9" y="7" width="1" height="1" fill="#e8731f"/><rect x="10" y="7" width="2" height="1" fill="#c0392f"/><rect x="12" y="7" width="1" height="1" fill="#1f1724"/><rect x="1" y="8" width="1" height="1" fill="#1f1724"/><rect x="2" y="8" width="2" height="1" fill="#c0392f"/><rect x="4" y="8" width="3" height="1" fill="#e8731f"/><rect x="7" y="8" width="2" height="1" fill="#f2b134"/><rect x="9" y="8" width="2" height="1" fill="#e8731f"/><rect x="11" y="8" width="1" height="1" fill="#c0392f"/><rect x="12" y="8" width="1" height="1" fill="#1f1724"/><rect x="1" y="9" width="1" height="1" fill="#1f1724"/><rect x="2" y="9" width="1" height="1" fill="#c0392f"/><rect x="3" y="9" width="2" height="1" fill="#e8731f"/><rect x="5" y="9" width="3" height="1" fill="#f2b134"/><rect x="8" y="9" width="1" height="1" fill="#fff1b8"/><rect x="9" y="9" width="1" height="1" fill="#f2b134"/><rect x="10" y="9" width="1" height="1" fill="#e8731f"/><rect x="11" y="9" width="1" height="1" fill="#c0392f"/><rect x="12" y="9" width="1" height="1" fill="#1f1724"/><rect x="1" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="10" width="1" height="1" fill="#c0392f"/><rect x="3" y="10" width="1" height="1" fill="#e8731f"/><rect x="4" y="10" width="2" height="1" fill="#f2b134"/><rect x="6" y="10" width="3" height="1" fill="#fff1b8"/><rect x="9" y="10" width="1" height="1" fill="#f2b134"/><rect x="10" y="10" width="2" height="1" fill="#e8731f"/><rect x="12" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#c0392f"/><rect x="4" y="11" width="1" height="1" fill="#e8731f"/><rect x="5" y="11" width="1" height="1" fill="#f2b134"/><rect x="6" y="11" width="3" height="1" fill="#fff1b8"/><rect x="9" y="11" width="1" height="1" fill="#f2b134"/><rect x="10" y="11" width="1" height="1" fill="#e8731f"/><rect x="11" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="12" width="1" height="1" fill="#e8731f"/><rect x="6" y="12" width="3" height="1" fill="#f2b134"/><rect x="9" y="12" width="1" height="1" fill="#e8731f"/><rect x="10" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="13" width="5" height="1" fill="#1f1724"/></svg><b class="n">0</b><span class="sr">Vatrice</span></button>
   <a class="ghost putb" id="putBtn" href="put.html"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="1" width="9" height="1" fill="#1f1724"/><rect x="0" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="2" width="9" height="1" fill="#fff8e6"/><rect x="10" y="2" width="1" height="1" fill="#1f1724"/><rect x="0" y="3" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="10" height="1" fill="#fff8e6"/><rect x="11" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="2" height="1" fill="#fff8e6"/><rect x="3" y="4" width="6" height="1" fill="#c48618"/><rect x="9" y="4" width="3" height="1" fill="#fff8e6"/><rect x="12" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="10" height="1" fill="#fff8e6"/><rect x="11" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="9" height="1" fill="#fff8e6"/><rect x="10" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="3" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="7" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="7" width="4" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="8" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="9" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="10" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="11" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="11" width="1" height="1" fill="#1f1724"/><rect x="2" y="12" width="1" height="1" fill="#5aa564"/><rect x="3" y="12" width="1" height="1" fill="#1f1724"/><rect x="4" y="12" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="12" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="12" width="1" height="1" fill="#1f1724"/><rect x="7" y="12" width="1" height="1" fill="#5aa564"/><rect x="2" y="13" width="2" height="1" fill="#357a42"/><rect x="4" y="13" width="2" height="1" fill="#1f1724"/><rect x="6" y="13" width="3" height="1" fill="#357a42"/></svg><span class="t">Stanje na putu</span></a>
   <button class="ghost ormb" id="ormBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="3" y="1" width="3" height="1" fill="#1f1724"/><rect x="8" y="1" width="3" height="1" fill="#1f1724"/><rect x="2" y="2" width="1" height="1" fill="#1f1724"/><rect x="3" y="2" width="3" height="1" fill="#24a0a0"/><rect x="6" y="2" width="2" height="1" fill="#1f1724"/><rect x="8" y="2" width="3" height="1" fill="#24a0a0"/><rect x="11" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="3" width="4" height="1" fill="#24a0a0"/><rect x="6" y="3" width="1" height="1" fill="#f2b134"/><rect x="7" y="3" width="5" height="1" fill="#24a0a0"/><rect x="12" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="5" height="1" fill="#24a0a0"/><rect x="6" y="4" width="1" height="1" fill="#f2b134"/><rect x="7" y="4" width="6" height="1" fill="#24a0a0"/><rect x="13" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="5" height="1" fill="#24a0a0"/><rect x="6" y="5" width="1" height="1" fill="#f2b134"/><rect x="7" y="5" width="6" height="1" fill="#24a0a0"/><rect x="13" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="4" height="1" fill="#1f1724"/><rect x="4" y="6" width="2" height="1" fill="#24a0a0"/><rect x="6" y="6" width="1" height="1" fill="#f2b134"/><rect x="7" y="6" width="3" height="1" fill="#24a0a0"/><rect x="10" y="6" width="4" height="1" fill="#1f1724"/><rect x="3" y="7" width="1" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#17706f"/><rect x="5" y="7" width="1" height="1" fill="#24a0a0"/><rect x="6" y="7" width="1" height="1" fill="#f2b134"/><rect x="7" y="7" width="3" height="1" fill="#24a0a0"/><rect x="10" y="7" width="1" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#17706f"/><rect x="5" y="8" width="5" height="1" fill="#24a0a0"/><rect x="10" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#17706f"/><rect x="5" y="9" width="5" height="1" fill="#24a0a0"/><rect x="10" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#17706f"/><rect x="5" y="10" width="5" height="1" fill="#24a0a0"/><rect x="10" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="6" height="1" fill="#17706f"/><rect x="10" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="8" height="1" fill="#1f1724"/></svg><span class="t">Ormar</span></button>
   <button class="ghost howb" id="howBtn" type="button"><span class="qm" aria-hidden="true">?</span><span class="t">Kako se igra</span></button>
@@ -259,6 +328,7 @@ details p{font-size:15px;margin:6px 0}
 </main>
 <footer class="band foot">Rijetkost odgovora procjena je autora igre, a ne statistika igrača. Uz svaki odgovor stoji izvor: Sveto pismo, Katekizam Katoličke Crkve (KKC) ili liturgijske knjige. Svi crteži nacrtani su kodom. <a href="o-igri.html">O igri</a> · <a href="put.html">Stanje na putu</a></footer>
 <div class="modal" id="ormar" hidden></div>
+<div class="modal" id="profil" hidden></div>
 <div class="modal" id="how" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="howT">
     <h2 class="px" id="howT">Kako se igra</h2>
@@ -269,6 +339,7 @@ details p{font-size:15px;margin:6px 0}
       <li>Bonus za brzinu: točan odgovor do 7 sekundi vrijedi ×1,3, do 16 sekundi ×1,15, a nakon 26 sekundi ×0,9. Vrijeme teče od početka pitanja, zajedno s pogrešnim pokušajima.</li>
       <li>Ako vrijeme istekne, za tu kategoriju nema kilometara. Cilj je Jeruzalem, 1200 km od Rima.</li>
       <li>U vježbi su kategorije nasumične i možeš igrati koliko želiš.</li>
+      <li>Svaki završeni dnevni put pali jednu vatricu. Dani zaredom čine niz. S profilom hodočasnika (samo nadimak, bez e-pošte) vatrice ostaju spremljene, igraš na više uređaja i pratiš prijatelje.</li>
     </ul>
     <ol class="veh" id="howVeh"></ol>
     <p class="ref" id="howNote"></p>
@@ -277,8 +348,9 @@ details p{font-size:15px;margin:6px 0}
 </div>
 <script src="motor.js?v=2"></script>
 <script src="scena.js?v=5"></script>
-<script src="ormar.js?v=3"></script>
-<script src="igra.js?v=5"></script>
+<script src="ormar.js?v=4"></script>
+<script src="profil.js?v=1"></script>
+<script src="igra.js?v=6"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>
