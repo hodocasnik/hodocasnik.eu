@@ -1,5 +1,12 @@
 [
   {
+    "id": "avioni-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Avioni u ormaru",
+    "opis": "Uz aute i helikoptere Ormar sada ima i avione. Mlažnjacima otključavaš osam aviona, od dvokrilca i hidroaviona do letećeg krila, a boju biraš među šest. Kad osvojiš mlažnjak, Isus dolazi po tebe odabranim avionom i pilotira."
+  },
+  {
     "id": "helikopteri-u-ormaru",
     "d": "2026-12-01",
     "tip": "dionica",

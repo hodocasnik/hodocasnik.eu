@@ -1,8 +1,9 @@
 /* Hodočasnik: Ormar. Predmeti za hodočasnika osvajaju se igrom, a sve se računa iz dnevnih rezultata
    koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa se ne prodaje. Bez profila ništa ne ide u bazu;
    s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil, a dani se vraćaju na drugom uređaju.
-   Mijenja se samo igračev lik (hodočasnik ili hodočasnica), Isus nikad. Crtež predmeta je u scena.js (pilgrim, auti u AUTI, helikopteri u HELI),
-   a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću, auto i helikopter, a osvojeni predmeti vrijede za oba. */
+   Mijenja se samo igračev lik (hodočasnik ili hodočasnica), Isus nikad. Crtež predmeta je u scena.js (pilgrim, auti u AUTI, helikopteri u HELI,
+   avioni u AVM), a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću, auto, helikopter i avion s bojom,
+   a osvojeni predmeti vrijede za oba. Boja aviona je slobodna. */
 {
 const SCN = window.Scena;
 const $ = s => document.querySelector(s);
@@ -14,8 +15,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
 const ZENSKI = [['Ti si izgubio', 'Ti si izgubila'], ['ti si brzo odgovorio', 'ti si brzo odgovorila'], ['Brži od Petra', 'Brža od Petra']];
-const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odjeca', n: 'Odjeća' }, { id: 'oprema', n: 'Oprema' }, { id: 'auto', n: 'Auto' }, { id: 'heli', n: 'Helikopter' }];
-const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez', auto: 'kupe', heli: 'civilni' };
+const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odjeca', n: 'Odjeća' }, { id: 'oprema', n: 'Oprema' }, { id: 'auto', n: 'Auto' }, { id: 'heli', n: 'Helikopter' }, { id: 'avion', n: 'Avion' }];
+const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez', auto: 'kupe', heli: 'civilni', avion: 'mlaznjak', avionBoja: 'crvena' };
+// boje aviona: oznake su iste kao u scena.js (AV_BOJE), a uzorak boje dolazi iz scene
+const BOJE = [['crvena', 'Crvena'], ['zuta', 'Žuta'], ['plava', 'Plava'], ['zelena', 'Zelena'], ['polarna', 'Polarna'], ['grafit', 'Grafit']].filter(([k]) => !SCN || !SCN.avionBoje || SCN.avionBoje[k]);
 /* Predmet bez puta je početni i uvijek otključan. p = prag na tom putu. */
 const PREDMETI = [
   { m: 'kapa', v: 'kacket', n: 'Crvena šilterica' },   // id 'kacket' ostaje zbog spremljene odjeće
@@ -56,7 +59,17 @@ const PREDMETI = [
   { m: 'heli', v: 'tamni', n: 'Tamni transportni', put: 'munja', p: 15 },
   { m: 'heli', v: 'sivi', n: 'Sivi jurišni', put: 'jet', p: 3 },
   { m: 'heli', v: 'pjescani', n: 'Pješčani jurišni', put: 'dani', p: 40 },
-  { m: 'heli', v: 'dvorotorni', n: 'Dvorotorni teretni', put: 'veliki', p: 500 }
+  { m: 'heli', v: 'dvorotorni', n: 'Dvorotorni teretni', put: 'veliki', p: 500 },
+  // avion kojim Isus leti na dionici „Mlažnjak”; mlažnjak za dvoje je početni, a boja se bira slobodno
+  { m: 'avion', v: 'mlaznjak', n: 'Mlažnjak za dvoje' },
+  { m: 'avion', v: 'dvokrilac', n: 'Dvokrilac', put: 'jet', p: 2 },
+  { m: 'avion', v: 'akrobat', n: 'Akrobatski avion', put: 'jet', p: 3 },
+  { m: 'avion', v: 'hidroavion', n: 'Hidroavion', put: 'jet', p: 5 },
+  { m: 'avion', v: 'putnicki', n: 'Putnički avion', put: 'jet', p: 7 },
+  { m: 'avion', v: 'retro', n: 'Retro mlažnjak', put: 'jet', p: 10 },
+  { m: 'avion', v: 'mlazni', n: 'Mlazni lovac', put: 'jet', p: 14 },
+  { m: 'avion', v: 'stealth', n: 'Stealth lovac', put: 'jet', p: 18 },
+  { m: 'avion', v: 'krilo', n: 'Leteće krilo', put: 'jet', p: 25 }
 ].map(x => ({ ...x, id: x.m + ':' + x.v }));
 const byId = Object.fromEntries(PREDMETI.map(x => [x.id, x]));
 
@@ -120,6 +133,7 @@ const likOd = o => o.lik || 'm';
 function obuceno(st, o) {
   const n = { lik: likOd(o) }, nosi = o.nosiLik[n.lik];
   MJESTA.forEach(({ id }) => { const x = byId[id + ':' + nosi[id]]; n[id] = x && otkljucan(x, st) ? x.v : POCETNO[id]; });
+  n.avionBoja = BOJE.some(([k]) => k === nosi.avionBoja) ? nosi.avionBoja : POCETNO.avionBoja;
   return n;
 }
 function rod(t) {
@@ -158,7 +172,13 @@ function heliSlika(id, f = 0, cls = '') {
   c.style.width = ''; c.className = 'olik oauto oheli' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
   return c;
 }
-const slicica = (x, nos, f = 0, cls = '') => x.m === 'auto' ? autoSlika(x.v, f, cls) : x.m === 'heli' ? heliSlika(x.v, f, cls) : lik(saPredmetom(x, nos), f, cls);
+/* avion s Isusom i likom u kabini, u odabranoj boji; f = sličica elise i plamena */
+function avionSlika(id, boja, f = 0, cls = '') {
+  const c = SCN.avion(id, boja, true, 1, f);
+  c.style.width = ''; c.className = 'olik oauto oavion' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
+  return c;
+}
+const slicica = (x, nos, f = 0, cls = '') => x.m === 'auto' ? autoSlika(x.v, f, cls) : x.m === 'heli' ? heliSlika(x.v, f, cls) : x.m === 'avion' ? avionSlika(x.v, nos.avionBoja, f, cls) : lik(saPredmetom(x, nos), f, cls);
 
 /* ===== GUMB U ZAGLAVLJU ===== */
 const btn = $('#ormBtn');
@@ -178,7 +198,8 @@ function slika() {
   const o = proba ? saPredmetom(proba, obuceno(ST, O)) : obuceno(ST, O);
   const cls = proba && !otkljucan(proba, ST) ? 'proba' : '';
   const ff = reduce ? 0 : fr;
-  fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : lik(o, ff, cls));
+  fig.classList.toggle('zrak', mjesto === 'avion');
+  fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : mjesto === 'avion' ? avionSlika(o.avion, o.avionBoja, ff, cls) : lik(o, ff, cls));
 }
 function poruka(t) { const m = $('#ormMsg'); if (m) m.textContent = t; }
 function statHTML() {
@@ -190,7 +211,7 @@ function gridHTML() {
   const nos = obuceno(ST, O);
   return PREDMETI.filter(x => x.m === mjesto).map(x => {
     const ok = otkljucan(x, ST), on = nos[x.m] === x.v, nov = ok && x.put && !O.vidjeno.includes(x.id);
-    const voz = x.m === 'auto' || x.m === 'heli', sub = on ? (voz ? 'Na putu' : 'Nosiš') : ok ? (voz ? 'Odaberi' : 'Obuci') : `Zaključano: ${PUT[x.put].u(x.p)}`;
+    const voz = x.m === 'auto' || x.m === 'heli' || x.m === 'avion', sub = on ? (voz ? 'Na putu' : 'Nosiš') : ok ? (voz ? 'Odaberi' : 'Obuci') : `Zaključano: ${PUT[x.put].u(x.p)}`;
     return `<li><button type="button" class="otile${on ? ' on' : ''}${ok ? '' : ' lock'}" data-id="${x.id}" aria-pressed="${on}">
       <span class="ofr" data-lik="${x.id}"></span><b>${esc(x.n)}</b><small>${esc(sub)}</small>${nov ? '<span class="onew">Novo</span>' : ''}</button></li>`;
   }).join('');
@@ -216,9 +237,10 @@ function crtajPlocu() {
       <p class="omsg" id="ormMsg" aria-live="polite">${prazno ? 'Prvi predmet stiže kad završiš prvi dnevni put.' : 'Odaberi predmet. Zaključane možeš probati.'}</p></div></div>
     <div class="otabs" role="tablist" aria-label="Mjesta na liku">${MJESTA.map(m => `<button type="button" role="tab" class="otab" data-m="${m.id}" aria-selected="${m.id === mjesto}">${m.n}</button>`).join('')}</div>
     <ul class="ogrid" id="ormGrid" role="tabpanel"></ul>
+    <div class="oboje" id="ormBoje" role="group" aria-label="Boja aviona" hidden></div>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
-    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Svaki lik pamti svoju odjeću, auto i helikopter. Isus se ne presvlači: mijenja se samo tvoj lik, a auto i helikopter uvijek vodi on.</p></div>`;
+    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Svaki lik pamti svoju odjeću, auto, helikopter i avion. Isus se ne presvlači: mijenja se samo tvoj lik, a auto, helikopter i avion uvijek vodi on.</p></div>`;
   crtajMjesto();
   slika();
   box.querySelector('#ormX').onclick = zatvori;
@@ -234,17 +256,32 @@ function crtajMjesto() {
   const g = $('#ormGrid'); g.innerHTML = gridHTML();
   const nos = obuceno(ST, O);
   g.querySelectorAll('[data-lik]').forEach(el => el.appendChild(slicica(byId[el.dataset.lik], nos)));
+  crtajBoje(nos);
   g.onclick = e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const x = byId[b.dataset.id];
     if (otkljucan(x, ST)) {
       O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni(); crtajMjesto(); slika();
-      poruka(x.m === 'auto' ? `Na put idete autom: ${x.n}. Isus vozi.` : x.m === 'heli' ? `Letite helikopterom: ${x.n}. Isus pilotira.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
+      poruka(x.m === 'auto' ? `Na put idete autom: ${x.n}. Isus vozi.` : x.m === 'heli' ? `Letite helikopterom: ${x.n}. Isus pilotira.` : x.m === 'avion' ? `Letite avionom: ${x.n}. Isus pilotira.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
       const nb = $(`#ormGrid [data-id="${x.id}"]`); if (nb) nb.focus();
     } else {
-      proba = x; slika();
+      proba = x; slika(); crtajBoje(obuceno(ST, O));
       poruka(`Probaš: ${x.n}${x.navod ? ` (${x.navod})` : ''}. Otključava se: ${PUT[x.put].u(x.p)}. Sad imaš ${ST[x.put] || 0}${x.put === 'veliki' ? ' km' : ''}.`);
     }
+  };
+}
+/* Boja aviona: slobodna za svaki avion osim izvornog mlažnjaka, koji ima svoje boje. Vrijedi i za probu zaključanog aviona. */
+function crtajBoje(nos) {
+  const el = $('#ormBoje'); if (!el) return;
+  el.hidden = mjesto !== 'avion'; if (el.hidden) return;
+  const sad = proba && proba.m === 'avion' ? proba.v : nos.avion, svoje = sad === 'mlaznjak', uz = (SCN && SCN.avionBoje) || {};
+  el.innerHTML = `<b class="obh">Boja aviona</b>${BOJE.map(([k, n]) => `<button type="button" class="obj" data-boja="${k}" aria-pressed="${nos.avionBoja === k}"${svoje ? ' disabled' : ''}><i style="background:${esc(uz[k] ? uz[k][0] : '#888')}"></i>${n}</button>`).join('')}
+    ${svoje ? '<small>Mlažnjak za dvoje ima svoje boje. Boja vrijedi za ostale avione.</small>' : ''}`;
+  el.onclick = e => {
+    const b = e.target.closest('[data-boja]'); if (!b || b.disabled) return;
+    O.nosiLik[likOd(O)].avionBoja = b.dataset.boja; spremi(); primijeni(); crtajMjesto(); slika();
+    poruka(`Boja aviona: ${BOJE.find(([k]) => k === b.dataset.boja)[1].toLowerCase()}.`);
+    const nb = $(`#ormBoje [data-boja="${b.dataset.boja}"]`); if (nb) nb.focus();
   };
 }
 function otvori() {
