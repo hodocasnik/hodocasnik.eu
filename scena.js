@@ -1,4 +1,4 @@
-/* Hodočasnik: pikselna scena (put Rim–Jeruzalem, likovi, vozila). Sve je crtano kodom. Igra je upravlja preko window.Scena. */
+/* Hodočasnik: pikselna scena (put Rim–Jeruzalem, likovi, vozila). Sve je crtano kodom ili pikselnim kartama u kodu. Igra je upravlja preko window.Scena. */
 {
 
 /* ===== OSNOVE ===== */
@@ -209,54 +209,318 @@ function sportWheel(P, cx, cy, f, disc) {
   P.E(cx, cy, 1, 1, '#5a5f6a'); if (disc) P.R(cx + 3, cy - 5, 2, 3, '#d23a30');
 }
 const cutBlack = s => { const g = s.c.getContext('2d'), d = g.getImageData(0, 0, s.c.width, s.c.height); for (let i = 0; i < d.data.length; i += 4) if (d.data[i] === 0 && d.data[i + 1] === 0 && d.data[i + 2] === 0 && d.data[i + 3] === 255) d.data[i + 3] = 0; g.putImageData(d, 0, 0); return s; };
-// autorov potpis: vlastiti bijeli kupe s dvoja vrata u duhu ranih 2000-ih, bez znaka i oblika ijedne marke
-const CP_DLO = [[21, 10], [24, 7], [28, 4], [33, 3], [45, 3], [48, 4], [54, 9], [55, 10]];
+// početni auto: bijeli kupe s dvoja vrata, prema autoričinu predlošku (prosinac 2026.), vlastitog oblika, bez znaka i oblika ijedne marke
+// niski klinasti profil: dugi poklopac motora, krov koji se spušta na kratki visoki prtljažnik, veliki srebrni kotači
+const CP_DLO = [[19, 10], [21, 6], [25, 3], [30, 2], [48, 2], [52, 5], [56, 10]];
 function cpWheel(P, cx, cy, f) {
-  P.E(cx, cy, 6, 6, '#26262c'); P.O(cx, cy, 5, 5, '#383840'); P.R(cx - 3, cy - 6, 4, 1, '#55555f'); P.X(cx - 5, cy - 3, '#4a4a54');
-  P.E(cx, cy, 4, 4, '#1e2127'); P.R(cx + 1, cy - 4, 2, 2, '#c8302a');
-  for (let k = 0; k < 8; k++) { const a = f * Math.PI / 16 + k * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); P.L(cx + Math.round(c * 1.5), cy + Math.round(s * 1.5), cx + Math.round(c * 3.6), cy + Math.round(s * 3.6), k % 2 ? '#e4e8ed' : '#a9b2bd'); }
-  P.O(cx, cy, 4, 4, '#d3d9e0'); P.X(cx - 2, cy - 4, '#ffffff'); P.X(cx - 3, cy - 3, '#ffffff'); P.X(cx + 3, cy + 3, '#8a939e');
-  P.E(cx, cy, 1, 1, '#7d8692'); P.X(cx, cy, '#eef1f4');
+  P.E(cx, cy, 7, 7, '#1d1f24'); P.O(cx, cy, 6, 6, '#2e3037'); P.R(cx - 3, cy - 7, 4, 1, '#4a4c55'); P.X(cx - 6, cy - 3, '#43454e');
+  P.E(cx, cy, 5, 5, '#9aa2ad');
+  // pet dvostrukih srebrnih krakova; četiri sličice čine točno jedan okret za petinu kruga
+  for (let k = 0; k < 5; k++) { const a = f * Math.PI / 10 + k * 2 * Math.PI / 5;
+    for (const d of [-.17, .17]) { const c = Math.cos(a + d), s = Math.sin(a + d); P.L(cx + Math.round(c * 1.5), cy + Math.round(s * 1.5), cx + Math.round(c * 4.4), cy + Math.round(s * 4.4), '#eef1f4'); } }
+  P.O(cx, cy, 5, 5, '#d8dde3'); P.X(cx - 2, cy - 5, '#ffffff'); P.X(cx - 3, cy - 4, '#ffffff'); P.X(cx + 3, cy + 4, '#7d8692');
+  P.E(cx, cy, 1, 1, '#c9ced6'); P.X(cx, cy, '#6f7884');
 }
 function carSprite(f) {
-  return cutBlack(mk(93, 27, P => {
+  return cutBlack(mk(93, 29, P => {
     const W0 = '#ffffff', W1 = '#f2f5f8', W2 = '#e3e8ee', W3 = '#cdd5de', W4 = '#b3bec9', W5 = '#97a3b0', LN = '#b7c1cc', K = '#1d2026', K2 = '#30343c';
-    // obris: zaobljeni krov, kratki prtljažnik, dugi poklopac motora
-    P.T([[3, 24], [1, 22], [1, 13], [2, 11], [4, 10], [13, 9], [17, 6], [21, 3], [26, 1], [33, 0], [42, 0], [47, 1], [52, 4], [58, 9], [61, 10], [75, 11], [85, 12], [89, 13], [91, 15], [92, 18], [92, 22], [90, 24]], W1);
-    P.T([[1, 12], [88, 12], [89, 13], [91, 15], [92, 18], [92, 22], [90, 24], [3, 24], [1, 22]], W2);
-    // sjenčanje boka: oštar rub, odraz obzora, tamniji prag
-    P.R(2, 13, 88, 1, W0); P.R(2, 14, 89, 1, '#d6dde5'); P.R(1, 17, 92, 1, '#c3ccd6'); P.R(1, 18, 92, 3, W3); P.R(1, 21, 92, 2, W4); P.R(2, 23, 90, 1, W5);
-    P.R(33, 0, 10, 1, W0); P.L(26, 1, 32, 1, W0); P.L(43, 1, 47, 1, W0); P.L(61, 10, 75, 11, W0); P.L(76, 11, 85, 12, W0); P.L(4, 10, 13, 9, W0);
-    // krilce na rubu prtljažnika
-    P.R(3, 9, 6, 1, W1); P.R(3, 8, 5, 1, W0); P.X(8, 9, LN);
-    // stakla: crni obrub, crno postaje prozirno
-    P.T([[19, 11], [23, 6], [27, 3], [33, 2], [46, 2], [49, 3], [56, 10], [57, 11]], K); P.T(CP_DLO, '#000'); P.R(37, 3, 2, 7, K);
-    P.T([[55, 8], [59, 8], [60, 10], [56, 10]], W2); P.R(55, 8, 4, 1, W0); P.R(56, 10, 3, 1, K2);
+    // obris: visoki kratki prtljažnik, krov u luku, dugo koso vjetrobransko staklo i dugi poklopac motora
+    const OBRIS = [[1, 25], [0, 23], [0, 10], [1, 8], [12, 7], [15, 6], [19, 3], [23, 1], [30, 0], [45, 0], [51, 1], [57, 4], [63, 7], [68, 9], [79, 10], [84, 11], [88, 12], [91, 14], [92, 16], [92, 22], [90, 25]];
+    P.T(OBRIS, W1);
+    P.T([[0, 13], [92, 13], [92, 22], [90, 25], [1, 25], [0, 23]], W2);
+    // sjenčanje boka: oštri rub ramena, odraz obzora, tamniji donji dio i prag
+    P.R(1, 11, 90, 1, W0); P.R(1, 12, 91, 1, '#d6dde5'); P.R(0, 17, 93, 1, '#c3ccd6'); P.R(0, 18, 93, 3, W3); P.R(0, 21, 93, 2, W4); P.R(1, 23, 91, 1, W5); P.R(2, 24, 88, 1, '#8a96a3');
+    P.R(30, 0, 15, 1, W0); P.L(23, 1, 29, 1, W0); P.L(46, 1, 50, 1, W0); P.L(68, 9, 79, 10, W0); P.L(80, 10, 88, 12, W0); P.L(1, 8, 12, 7, W0);
+    // mala usna na rubu prtljažnika
+    P.R(1, 7, 7, 1, W0); P.X(8, 7, LN);
+    // stakla: crni obrub, crno postaje prozirno; B-stup
+    P.T([[17, 11], [19, 6], [24, 2], [30, 1], [49, 1], [54, 5], [58, 11]], K); P.T(CP_DLO, '#000'); P.R(36, 2, 2, 8, K);
+    // retrovizor
+    P.R(55, 8, 4, 2, W2); P.R(55, 8, 4, 1, W0); P.X(55, 10, K2);
     // vrata, kvaka, prag
-    P.L(38, 11, 38, 22, LN); P.L(60, 11, 60, 21, LN); P.R(41, 15, 4, 1, '#8b95a1'); P.R(41, 14, 4, 1, W0);
-    P.R(24, 22, 40, 1, W5); P.R(24, 23, 40, 1, '#7f8b98');
-    // naprijed: svjetlo, žmigavac, usisnik, maglenka, prednja usna
-    P.T([[77, 13], [88, 13], [91, 15], [91, 16], [81, 16]], '#d3e1ec'); P.L(78, 16, 90, 16, '#8fa1b3'); P.L(78, 13, 88, 13, '#ffffff'); P.R(86, 14, 3, 1, '#ffffff'); P.X(85, 15, '#b9c9d8'); P.R(78, 15, 3, 1, '#f2a33a');
-    P.R(87, 20, 5, 2, K); P.X(88, 20, '#4a505a'); P.X(90, 20, '#4a505a'); P.R(84, 19, 2, 1, '#e8eef3'); P.R(80, 24, 11, 1, K2);
-    // straga: svjetlo koje se nastavlja na bok, svjetlo za vožnju unatrag, difuzor, dvije ispušne cijevi
-    P.R(1, 13, 3, 3, '#c8302a'); P.X(1, 13, '#ff6a52'); P.R(4, 13, 5, 2, '#a4231f'); P.X(4, 13, '#d84a3a'); P.R(1, 16, 2, 1, '#eef2f5');
-    P.R(2, 22, 11, 2, K2); P.R(4, 23, 2, 1, '#b3bbc6'); P.R(7, 23, 2, 1, '#b3bbc6');
-    // blatobrani s naglašenim lukom i kotači
-    for (const cx of [20, 72]) {
-      P.E(cx, 20, 8, 8, '#0e0f12', true); P.R(cx - 8, 20, 17, 5, '#0e0f12');
-      for (let k = 0; k <= 40; k++) { const a = Math.PI * (1.08 + .84 * k / 40), x = cx + Math.round(Math.cos(a) * 9.4), y = 20 + Math.round(Math.sin(a) * 9); P.X(x, y, k < 22 ? W0 : '#d0d8e1'); }
-      cpWheel(P, cx, 20, f);
+    P.L(36, 11, 36, 22, LN); P.L(63, 11, 62, 22, LN); P.R(40, 14, 4, 1, '#8b95a1'); P.R(40, 13, 4, 1, W0);
+    P.R(28, 22, 38, 1, W5); P.R(28, 23, 38, 1, '#7f8b98');
+    // naprijed: dugo svjetlo s narančastim žmigavcem, otvor za zrak, prednja usna
+    P.T([[82, 13], [89, 13], [91, 15], [91, 16], [84, 16]], '#d3e1ec'); P.L(83, 16, 90, 16, '#8fa1b3'); P.L(83, 13, 89, 13, '#ffffff'); P.R(87, 14, 3, 1, '#ffffff'); P.R(83, 14, 2, 2, '#f2a33a');
+    P.L(82, 18, 92, 18, LN); P.R(86, 20, 5, 1, K2); P.R(82, 24, 9, 1, K2);
+    // straga: svjetlo koje se nastavlja na bok, svjetlo za vožnju unatrag, donji dio branika
+    P.R(0, 11, 3, 4, '#c8302a'); P.X(0, 11, '#ff6a52'); P.R(3, 11, 4, 2, '#a4231f'); P.X(3, 11, '#d84a3a'); P.R(0, 15, 2, 1, '#eef2f5');
+    P.L(0, 17, 11, 17, LN); P.R(1, 19, 2, 1, '#c8302a'); P.R(2, 24, 9, 1, K2);
+    // blatobrani s lukom i veliki kotači
+    for (const cx of [20, 76]) {
+      P.E(cx, 21, 8, 8, '#0e0f12', true); P.R(cx - 8, 21, 17, 4, '#0e0f12');
+      for (let k = 0; k <= 40; k++) { const a = Math.PI * (1.08 + .84 * k / 40), x = cx + Math.round(Math.cos(a) * 9.4), y = 21 + Math.round(Math.sin(a) * 9); P.X(x, y, k < 22 ? W0 : '#d0d8e1'); }
+      cpWheel(P, cx, 21, f);
     }
-  }, { pad: [0, 5, 0, 0], shade: false, sel: true }));
+  }, { shade: false, sel: true }));
 }
-// unutrašnjost iza stakla: sjedala i ploča, da se kroz zatamnjena stakla ne vidi krajolik
-const carInside = () => mk(93, 27, P => {
-  P.T(CP_DLO, '#262a31'); P.R(39, 4, 3, 5, '#3c414b'); P.R(39, 4, 3, 1, '#4a505a'); P.R(24, 7, 3, 3, '#3c414b'); P.R(49, 8, 7, 2, '#1b1e23'); P.R(52, 6, 1, 3, '#15161a');
-}, { pad: [0, 5, 0, 0], ol: false, shade: false });
-const carGlass = () => mk(93, 27, P => {
-  P.T(CP_DLO, '#2f3d4c'); P.R(28, 3, 18, 1, '#8fa3b8'); P.R(26, 4, 22, 1, '#5d7189');
-  P.L(40, 9, 44, 4, '#ffffff'); P.L(42, 9, 45, 5, '#dfe9f2'); P.L(27, 9, 30, 5, '#dfe9f2');
-}, { pad: [0, 5, 0, 0], ol: false, shade: false });
+// unutrašnjost iza stakla: sjedala i ploča; ista slika je i obris po kojem se režu putnici
+const carInside = () => mk(93, 29, P => {
+  P.T(CP_DLO, '#262a31'); P.R(23, 4, 3, 6, '#3c414b'); P.R(23, 4, 3, 1, '#4a505a'); P.R(39, 3, 3, 7, '#3c414b'); P.R(39, 3, 3, 1, '#4a505a'); P.R(50, 7, 6, 3, '#1b1e23'); P.R(52, 5, 1, 3, '#15161a');
+}, { ol: false, shade: false });
+const carGlass = () => mk(93, 29, P => {
+  P.T(CP_DLO, '#4b525c'); P.R(29, 2, 19, 1, '#9aa6b4'); P.R(27, 3, 22, 1, '#6c7785');
+  P.L(41, 9, 45, 4, '#ffffff'); P.L(43, 9, 46, 5, '#dfe9f2'); P.L(25, 9, 28, 5, '#dfe9f2');
+}, { ol: false, shade: false });
+// policijski auto iz ormara: vlastita limuzina s četvero vrata, crni krajevi i bijela vrata, natpis POLICIJA, svjetlo na krovu
+// sve je pomaknuto 3 piksela dolje (Y) da stane svjetlo; plavo i crveno izmjenjuju se sa sličicama vrtnje kotača
+const PY = 3, py = pts => pts.map(([x, y]) => [x, y + PY]);
+const POL_DLO = py([[22, 10], [25, 6], [29, 3], [34, 2], [52, 2], [56, 3], [61, 8], [63, 10]]);
+// dva prozora bez B-stupa, da stup ostane taman i ispod stakla
+const POL_WIN = [py([[22, 10], [25, 6], [29, 3], [34, 2], [44, 2], [44, 10]]), py([[46, 2], [52, 2], [56, 3], [61, 8], [63, 10], [46, 10]])];
+function polSprite(f) {
+  return cutBlack(mk(93, 32, P => {
+    const K0 = '#3b404a', K1 = '#262930', K2 = '#191b20', K3 = '#101115', W0 = '#ffffff', W1 = '#f2f5f8', W2 = '#e1e7ee', W3 = '#c9d1da', LN = '#aab4c0';
+    // crna karoserija: dugi poklopac, četvero vrata, prtljažnik
+    P.T(py([[1, 25], [0, 23], [0, 11], [2, 9], [14, 8], [18, 7], [23, 3], [27, 1], [33, 0], [52, 0], [57, 1], [63, 5], [67, 8], [72, 10], [84, 11], [89, 12], [91, 14], [92, 16], [92, 22], [90, 25]]), K1);
+    P.R(0, 18 + PY, 93, 4, K2); P.R(1, 22 + PY, 90, 3, K3);
+    P.L(2, 9 + PY, 14, 8 + PY, K0); P.L(72, 10 + PY, 84, 11 + PY, K0); P.L(84, 11 + PY, 90, 13 + PY, K0); P.R(1, 12 + PY, 90, 1, K0);
+    // bijeli krov i bijela vrata
+    P.T(py([[27, 1], [33, 0], [52, 0], [57, 1], [58, 2], [26, 2]]), W1); P.R(33, PY, 19, 1, W0);
+    P.T(py([[27, 11], [64, 11], [67, 14], [66, 24], [26, 24], [24, 17]]), W1);
+    P.R(25, 18 + PY, 42, 3, W2); P.R(26, 21 + PY, 41, 2, W3); P.L(27, 11 + PY, 64, 11 + PY, W0);
+    // stakla s crnim okvirom, B-stup
+    P.T(py([[20, 11], [23, 6], [28, 2], [34, 1], [53, 1], [57, 2], [63, 8], [65, 11]]), K3); P.T(POL_DLO, '#000'); P.R(44, 2 + PY, 2, 9, K3);
+    // vrata, kvake, retrovizor, natpis
+    P.L(45, 11 + PY, 45, 24 + PY, LN); P.R(37, 13 + PY, 3, 1, '#7f8a96'); P.R(57, 13 + PY, 3, 1, '#7f8a96'); P.R(62, 9 + PY, 4, 2, K2);
+    P.txt(31, 16 + PY, 'POLICIJA', K3);
+    // svjetlo na krovu: postolje i dvije polovice koje se izmjenjuju
+    const on = f % 2 === 0;
+    P.R(36, 1, 15, 2, '#30343c'); P.R(37, 0, 6, 2, on ? '#4f8dff' : '#1d3b80'); P.R(44, 0, 6, 2, on ? '#7a1f1c' : '#ff3b30');
+    P.X(38, 0, on ? '#c9ddff' : '#3a5ea8'); P.X(45, 0, on ? '#a33a33' : '#ffb3a8');
+    // naprijed i straga
+    P.T(py([[83, 13], [90, 13], [91, 15], [91, 16], [84, 16]]), '#d3e1ec'); P.L(84, 13 + PY, 90, 13 + PY, W0); P.R(84, 14 + PY, 2, 2, '#f2a33a');
+    P.R(86, 19 + PY, 5, 1, K3); P.R(0, 11 + PY, 3, 4, '#c8302a'); P.X(0, 11 + PY, '#ff6a52'); P.R(3, 11 + PY, 3, 2, '#a4231f');
+    // lukovi i kotači (isti kotači kao bijeli kupe)
+    for (const cx of [20, 76]) {
+      P.E(cx, 21 + PY, 8, 8, '#0b0c0f', true); P.R(cx - 8, 21 + PY, 17, 4, '#0b0c0f');
+      for (let k = 0; k <= 40; k++) { const a = Math.PI * (1.08 + .84 * k / 40); P.X(cx + Math.round(Math.cos(a) * 9.4), 21 + PY + Math.round(Math.sin(a) * 9), k < 22 ? K0 : K1); }
+      cpWheel(P, cx, 21 + PY, f);
+    }
+  }, { shade: false, sel: true }));
+}
+const polInside = () => mk(93, 32, P => {
+  for (const w of POL_WIN) P.T(w, '#262a31'); P.R(29, 5 + PY, 3, 6, '#3c414b'); P.R(46, 4 + PY, 3, 7, '#3c414b'); P.R(56, 8 + PY, 6, 3, '#1b1e23');
+}, { ol: false, shade: false });
+const polGlass = () => mk(93, 32, P => {
+  for (const w of POL_WIN) P.T(w, '#9fb6cf'); P.R(33, 2 + PY, 11, 1, '#dbe8f5'); P.R(46, 2 + PY, 6, 1, '#dbe8f5'); P.L(40, 10 + PY, 43, 5 + PY, '#ffffff'); P.L(55, 10 + PY, 58, 6 + PY, '#ffffff');
+}, { ol: false, shade: false });
+// auti crtani kodom (ne pikselnom kartom); daju isti opis vozila kao autoVeh
+const AUTI_KOD = {
+  policija: () => ({ ax: 46, G: 31, hipP: [32, 23], hipJ: [50, 23], ride: 'between', arm: 'fwd', span: [0, 93], glassA: .5, tile: [101, 42],
+    clip: () => spr('poli', polInside),
+    build: f => ({ back: spr('poli', polInside), front: spr('pol' + (f % 4), () => polSprite(f % 4)), glass: spr('polg', polGlass) }) })
+};
+/* Auti iz ormara, prema autoričinim crtežima. Svaki je pikselna karta: malo slovo je boja tijela (pal), veliko slovo staklo (gl), točka prazno.
+   Sivi auto ima vlastiti dugi poklopac motora s rešetkom, da ne nosi oblik ijedne marke. Bijeli kupe ostaje zadani auto. */
+const AUTI = {
+  zuti: { w: 87, h: 31, pal: '#eaeb00 #feff00 #d6d700 #e51419 #f9282d #d7191d #222323 #08080a #161916 #0f0f0e #c3c3c3 #35363b #464646 #505050 #a76656', gl: '#ebebeb #c3c3c3 #d7d7d7',
+    px: [
+      '...aaaaa.............aaaaaaaaaaaaaaaaaaaaaaa',
+      '...abbbbaa.....aaaaaabbbbbbbbbbbbbbbbbbbbbbbaaa',
+      '...abbbbbaaaaaabbbbbbccccccccccccccccccccccbbbbaaa',
+      '...abbbbaaaabbbccccccAAAAAAAAcAAAAAAAAAAAAAccccbbbaa',
+      '....aaaaaaabcccBCCCCCCCCCCCCCcAAAAAAAAAAAAAAAAAcccbbaa',
+      '.....aaaabdcBBBBBBCCCCCCCCCCCcCAAAACCCCCAAAAAAAAAAccbbaa',
+      '......aabddcBBBBBBBBBCCCCCCCCcCCCCCCCCCCCCCCCCCCCAAAccbbaa',
+      '.....abddddccccccBBBBBBBBBBBBcCCCCCCCBBBBBBBBCCCCCCCBBcbbbaa',
+      '....adeeddbbbbbbbccccccBBBBBBcBBBBBBBBBBBBBBBBBBBBBBBBBccbbbaa',
+      '...adeeefbbbbbbbbbbbbbbcccccccccccccBBBBBBBBBBBBBBBBBBBcaccbbbaa',
+      '..adeeddbbbbbbbbbbbbbbbbbbbbbcabbbbbcccccccccccBBBBBBBBccaacbbbbaa',
+      '..addddbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbccccccccccccaccbbbbaaaaa',
+      '..adbbbbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbcccccbbbbbbbbbbbaaaaa',
+      '..abbbbbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbbbbbbbbbbbbbbaaaa',
+      '..aabbbbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbbbbbbbbbbbbbbbbbba',
+      '.gdaabbbbaahhhhhbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbbbaaiiijjiibbbbkk.aa',
+      '.gdaaabbaahghhhhhhbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbaajjghhhhhghbbkkkk..a',
+      '.hdaaaaaahghhhhhhhhhbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbaajghhhhhhhhghbbkkkklg',
+      'hhdaaaaahghhhmmmmmgjhbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbaajghhhmmmmmhhhhbbkkkllg',
+      'hghhjaaahhhhmnhnhnmijhbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbaighhhmnhnhnmhhhhgllllllh',
+      'hglgghahghhmhnmmmnhmihbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacaajghhmhnmmmnhmhhhgllllllh',
+      'hgllghaihhmnnmnnnmnnmihbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacajghhmnnmnnnmnnmhhglloollh',
+      'hgggghaihhmhmnnnnnmhmhhbbbbbcabbbbbbbbbbbbbbbbbbbbbbaaaaaaacajlhhmhmnnnnnmhmhhhllggih',
+      '.hhgghh.hhmnmnnnnnmnmhhbbbbbcabbbbbbbbbbbbbbbaaaaaaaaaaaaaacajlhhmnmnnnnnmnmhhhgllllh',
+      '...hh...hhmhmnnnnnmhmhhbbbbbbcabbbbbbbbaaaaaaaaaaaaaaaaaaacaajlhhmhmnnnnnmhmhhhgllllh',
+      '........hhmnnmnnnmnnmhhbbbbbbcabbbaaaaaaaaaaaaaaaaaaaaaaaaaaajjhhmnnmnnnmnnmhhhglllllh',
+      '.........himhnmmmnhmih.hlllllllllllllllllllllllllllllllllllllh..hhmhnmmmnhmhh.hgglllllh',
+      '.........hhimnhnhnmihi.ghghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhil..hhhmnhnhnmhhh..hgghhhhh',
+      '..........hiimmmmmiih...ggggggggggggggggggggggggggggggggggggggg..hhhmmmmmhhh....hh',
+      '...........hhhhhhhii..............................................hhhhhhhhh',
+      '.............ihhhh..................................................hhhhh'] },
+  plavi: { w: 84, h: 27, pal: '#afc2cd #748ca2 #a7b7c7 #46566c #54677a #87474f #58101b #6a8298 #f0ff6a #08080a #3c4c62 #d2ff4c #636363 #4f4f4f #ffb960 #ffa54c #5c7189', gl: '#deecec #cad8d8 #afc2cd',
+    px: [
+      '.......................abbbbbaaaaaaaaaaaaa',
+      '.....................aabbbbbbbbbbbbbbbbbbbaaa',
+      '...................aabbAAbAAAAAAAAAAAAAAABbbbaaa',
+      '.................aabbABBAbBBBBBBBBAAAAAAAAAAAbbbaa',
+      '...............aabbCCCCBBbBBBBBBBBBBBBBBBBBBBBBBbbaa',
+      '.............aabbCCCCCCCCbBBBBBBBBBBBBBBBBBBBBBBBBbbaa',
+      '...........aaabbCCCCCCCCCbCCCCCCCCCCCCCCCCCCCCCCCCCCbbaa',
+      '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaccccbbaa',
+      '...baaaaaaaaaaaaaaaaaaaacaaaaaaabbbbbbbbbbbbbbbbbbdeeeaabbaaaaaaa',
+      '..ffebbbbaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaabddddcaaabbbbbbaaaaaaaaa',
+      '..gfeebbbbbbbbaaaaaaaaacaaadddaaaaaaaaaaaaaaaaaaaaabbbacaaaaaaaaabbbbbbbbbaaaaa',
+      '..ggdbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaabbbbbba',
+      '.dddbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbaaaaaaaaaaaaaaaaaaaaaaabaa',
+      '.eddddbbbbbbbeedddddehhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbaaaiia',
+      '.eeeedddddddeddjjjjdddkaddddddddddddddddddddddbbbbbbbbhbbbbbbbbbbbbeedddddbbaabbalia',
+      'deeeeeeeeeeedjjjjjjjjdkdadddddddddddddddddddddddddddddkddddddddebeedddjjjjddbbabbbba',
+      'ddeeeeeeeeedjjjmmmmjjjdkaeeeedddddddddddddddddddddddddkdddddddddeeddjjjjjjjjdbbabbba',
+      'ddeeedeeeeddjjmnnnnmjjdkdeeeeeeeeeedddddddddddddddddddkdddddddddeedjjjmmmmjjjdbabboa',
+      'ddddeeeeeedjjmnmnnmnmjjdkeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeedddeeddjjmnnnnmjjdbbbpoa',
+      '.ddddddeeddjjmnnmmnnmjjdkeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeedddeddjjmnmnnmnmjjbbbpoa',
+      '.ddddddddddjjmnnmmnnmjjddkeqbqbbqbbqbbbbbbbbbbbbbbbbbbdbebeddeedddjjmnnmmnnmjjebbbe',
+      '..dddddddddjjmnmnnmnmjj.ddkdddqddqddddeeeeeeeeeeeeeeeeedddddddddd.jjmnnmmnnmjjeebbe',
+      '............jjmnnnnmjj....dddddddddddddddddddddddddddddddddddddd..jjmnmnnmnmjjeeee',
+      '............jjjmmmmjjj.............................................jjmnnnnmjj.dd',
+      '.............jjjjjjjj..............................................jjjmmmmjjj',
+      '...............jjjj.................................................jjjjjjjj',
+      '......................................................................jjjj'] },
+  sivi: { w: 92, h: 36, pal: '#7f7f7f #b8b8b8 #8d8d8c #9b9b9b #cccccc #fdf5e4 #d3a081 #7e412f #08080a #1b1b1b #2c2824 #454545 #6f6f71', gl: '#eaeef2',
+    px: [
+      '...............................aaaaaaaaaaaaaaaaaa',
+      '...........................aaaabbbbbbbbbbbbbbbbbbaaa',
+      '........................aaabbbbbbbbbbbbbbbbbbbbbbbbbaa',
+      '......................aabbbaaaaaaaaaabbbaaaaaaaaaaaabba',
+      '....................aabbbaaAAAAAAAAAAabaAAAAAAAAAAAAaabb',
+      '..................aabbbaaAAAAAAAAAAAAabaAAAAAAAAAAAAaAaab',
+      '.................abbbaaAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAab',
+      '................abbaaAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAab',
+      '...............abbaAAAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAAab',
+      '..............abbaAAAAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAAAab',
+      '.............abbaAAAAAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAAAAaaaaaaaaaaaaaaaaaaaaaaaaa',
+      '............abbbbcccccccccAAAAAAAAAAAabbdddddddddddddddddddddbeeeeeeeeeeeeeeeeeeeeeebaa',
+      '...........abbbbbbbbbbbbbbcccccccccccbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba',
+      '..........abbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbeeeeeeeeeeeeeeeeeeebbdddddddddddeeeddaaddddbbba',
+      '.........abbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbaaabbbeeeeeeeeeeeeeebbbbbbbbbeeeeddddaffabbbbaeaa',
+      '........abbbbbbdddddbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeedddbbbbbaffadbbbaeaa',
+      '.......abbbbbddeeeeeddbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbedbbbbbbbbbbaabbddaaeaa',
+      '......abbbbddeeeeeeeeeddbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbaaeaa',
+      '.....abbbbdbbbbbbbbbbeeedbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaeaa',
+      '....aabbbdbbbbaaaaabbbbbbdbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaeab',
+      '...fggabdbbbaa.....aabbbbbdbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbabbbdbbbbbbbaa.....aabaaaaaaa',
+      '...hggadbbaa..iiiii..aabbbdbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbabbdbbbbbbaa..iiiii..aeeeeeee',
+      '...hhgddba..iiiiiiiii..abbbdbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbabbdbbbbba..iiiiiiiii..aaaaaa',
+      '..ahhhdbba.iiidddddiii.abbbdbbbbbbbbbbdbbbbbbbbbbbbbbbbbebbbbbabdbbbbbba.iijdddddiii.abbba',
+      '.aakdddba.iijdllllldjii.abbbdbbbbbbbbbdbbbbbbbbbbbbbbbbbeebbbbabdbbbbba.iiidllllldjii.abbba',
+      'adddddbba.iidlmmmmmldii.abbbdbbbbbbbbbdbbbbbbbbbbbbbbbbeeeebbbadbbbbbba.iidlmmmmmldii.abbda',
+      'aaaaddaa.iidlmlmmmlmldii.abbdbbbbbbbbbdbbbbbbbbbbbbbbbbbeeeebbadbbbbba.iidlmlmmmlmldii.adaaa',
+      'maaaaada.iidlmmmdmmmldii.abbdbbbbbbbbbdbbbbbbbbbbbbbbbebeeeeebadbbbbba.iidlmmmdmmmldii.aaaaa',
+      '..aaaaa..iidlmmlmdmmldii.abdbbbbbbbbbbdbbbbbbbbbbbbbbbbbeeeeebaabbbbba.iidlmmlmdmmldii...aa',
+      '....aa...iidlmmmlmmmldii.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbba..iidlmmmlmmmldii',
+      '.........iidlmlmmmlmldii..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...iidlmlmmmlmldii',
+      '..........iidlmmmmmldii.................................................iidlmmmmmldii',
+      '..........iiidllllldiii.................................................iiidllllldiii',
+      '...........iiidddddiii...................................................iiidddddiii',
+      '............iiiiiiiii.....................................................iiiiiiiii',
+      '..............iiiii.........................................................iiiii'] },
+  crveni: { w: 87, h: 27, pal: '#c9333b #a72129 #7c2224 #e4878f #c4232f #b6222c #a12b31 #5d5c5f #08080a #111010 #4a4544 #72706c #73413f #848381', gl: '#848381 #979796 #dfdfde',
+    px: [
+      '..............................aaaaaaaaaaaaaa',
+      '.......................aaaaaaaAAAAAAAAAAAAAAaaa',
+      '..................aaaaaAAAAAAAAAAAAAAAAAAAAAAAAaa',
+      '...............baaAAAAAAAAAAAAAAAAABBBBBBBBBBBBAAaa',
+      '............bbbaBBCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBAAaa',
+      '..........bbbbBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBaa',
+      '........bbbbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBcbbbBBBa',
+      '......bbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccbbbbaaaaaaaaaaaaaaaaaa',
+      '....bbababaaaaaaaaadaaaaaaaaaaaeeeeebeeeeeefffbbcccccbaaaaabaabaabbbbbbaaaaaa',
+      '..bbbbaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddaaaaaaaaabbbbaa',
+      '.bgbaaaaaaaaaaaaaadaaaaddaddddddaaaaaahhhaaaaaaaaaaaaaaaaaaaaaaadddddddaaaaaaaaaa',
+      'bbbaaaaaaabbcccccbbdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccbbaaaaaaa',
+      'baaaaaaaabcciiiiiccbdabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaababaabbcciiiiiccbbaaaaaaa',
+      'bbaaaaaabcjihhhhhiicabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbababbciihhhhhiicbbbaaaaba',
+      'baaaaaabcjhhihihihhicbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbcihhihihihhicbbaaaabba',
+      'bkbaaaabjhhiihihijhhiabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbcihhiihihiihhicbbaabbba',
+      'blkbaabcjhiimhihiiihicagbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbcihiimhihiiihicbbfabcia',
+      'bbbbbbcihiimmhnhiiiihibaabbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbcihiimmhnhiiiihicbbbcilc',
+      '.bbbbbcihhhhhhhhhhhhhibbaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbabbbcihhhhhhhhhhhhhicbbbcikc',
+      '.cbbbccihimmnhnhniiihicbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaabbbccihimmnhnhniiihicbbbcikc',
+      '..bbcccihhhmhhhhhhhhhiccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccihhhhhhhhhhhhhicbbbbcic',
+      '.......ihiimmhnhiiiihicccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccc.ihiimmhnhiiiihiicbbbcc',
+      '........ihiimhihiiihi..ccccccccccccccccccccccccccccccccccccccc...ihiimhihiiihi..cccc',
+      '........ihhiihihiihhi............................................ihhiihihiihhi',
+      '.........ihhihihihhi..............................................ihhihihihhi',
+      '..........iihhhhhii................................................iihhhhhii',
+      '............iiiii....................................................iiiii'] },
+  crni: { w: 85, h: 27, pal: '#050b19 #414c5f #5f677e #161613 #232c39 #5e1b25 #a46b70 #595b66 #121b24 #4f5159 #a3a6af #777984 #08080a #b3ada3 #838290', gl: '#d2d2d5 #a3a6af #777984',
+    px: [
+      '.................................aaaaaaaaaaaaaaaaa',
+      '............................aaaaabbbbbccccccccccccaa',
+      '........................aaaabbbbbaaaaaaaaaaaaaaaaaaca',
+      '.....................aaabbbaaaaaAAAaAAAAAAAAAAAAAAAaca',
+      '...................aabbbbaaAAAAABBBaAAAAAAAAAAAAAAAAaca',
+      '.................aabbbbaaCAABBBBBBAaBBBBBBBBBBBBBBAAAaca',
+      '...............aabbaaaaCaCCCCCCCCCCaCCCCCCCCCCCCCCCCCAacaaaaaaaaaaaaaaaaaaaa',
+      '.............aaaaaaaaadCaCCCCCCCCCCaCCCCCCCCCCCCCCCCCCCeecccccccccccccccccceee',
+      '...........aaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+      '..........aaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaacccccccccccccccccccccccc',
+      '..aaaaaaaaaaaaaccccccccccccccceeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'fggaaaaaaaabbbbbbbbbbbbbbbbbbbhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      '.ffaaaaaaaaaaaaaaaaaaaaaaaaaaaaahaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      '..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaahaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaij',
+      '.haaaaaaaaaaaaahhhhhhhhhhhhkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccammmmmaaaaajjkk',
+      '.hhlllllllllllllllhhhhkkkkkkkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaccccccclmmmmmmmmmjjjkkkk',
+      '..hllllllllllllllllkkkkkkkkkkkkkklaaaaaacccccccccccccccccccccccccclmmmnnnnnmmmaakkkkk',
+      '...hlllllllllllllllllllllllkkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalammncccccnmmaackkkk',
+      '...hhhhhhhhhhhhhhllllllllllkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaallmmncooooocnmaajkkkk',
+      '...hhhhhhhhhhhhhhhhhhhhhhlllkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakllmmncoocoocnma.ajkk',
+      '....hhhhhhhhhhhhhhhhhhhhhhhllkkllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkllmmncooococnmm',
+      '.............mmncocooocnmm.hhhhhlllllllllllllllllllllllllllllllll.mmncoocoocnmm',
+      '.............mmncooooocnmm......hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..mmncooooocnmm',
+      '..............mmncccccnmm..........................................mmncccccnmm',
+      '..............mmmnnnnnmmm..........................................mdmnnnnnmmm',
+      '...............mmmmmmmmm............................................mmmmmmmmm',
+      '.................mmmmd................................................mmmmm'] },
+};
+/* hub: glavčine [x0, x1, y0, y1] koje se vrte (šara se ponavlja sym puta u krugu, mirno = indeksi koji stoje, npr. iza poklopca kotača);
+   hipP i hipJ: gdje sjede hodočasnik (straga) i Isus (vozi); in: boja unutrašnjosti iza stakla; glassA: prozirnost stakla */
+const AUTI_X = {
+  zuti: { hub: [[10, 20, 18, 28], [65, 75, 18, 28]], sym: 8, hipP: [23, 20], hipJ: [39, 20] },
+  plavi: { hub: [[13, 20, 16, 23], [68, 75, 17, 24]], sym: 4, hipP: [30, 18], hipJ: [43, 17] },
+  sivi: { hub: [[11, 21, 23, 33], [72, 82, 23, 33]], sym: 4, hipP: [28, 21], hipJ: [45, 21] },
+  crveni: { hub: [[8, 20, 13, 25], [65, 77, 13, 25]], sym: 4, hipP: [26, 17], hipJ: [40, 16] },
+  crni: { hub: [[15, 23, 16, 24], [68, 76, 16, 24]], sym: 4, mirno: [0], hipP: [30, 18], hipJ: [46, 17] }
+};
+const autoPal = A => A.pal.split(' ');
+function autoSprite(id, f) {
+  const A = AUTI[id], X = AUTI_X[id], pal = autoPal(A), at = (x, y) => (A.px[y] || '')[x] || '.';
+  return cutBlack(mk(A.w, A.h, P => {
+    A.px.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') P.X(x, y, ch >= 'a' ? pal[ch.charCodeAt(0) - 97] : '#000'); }));
+    // kotači: glavčina se okrene oko svog središta, guma i blatobran ostaju kako su nacrtani
+    const a = f * 2 * Math.PI / (X.sym * 4), c = Math.cos(a), s = Math.sin(a);
+    if (f) X.hub.forEach(([x0, x1, y0, y1], i) => {
+      if (X.mirno && X.mirno.includes(i)) return;
+      const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2, r = (x1 - x0 + 1) / 2;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const dx = x + .5 - cx, dy = y + .5 - cy; if (dx * dx + dy * dy > r * r) continue;
+        const ch = at(Math.floor(cx + dx * c + dy * s), Math.floor(cy - dx * s + dy * c));
+        if (ch >= 'a') P.X(x, y, pal[ch.charCodeAt(0) - 97]);
+      }
+    });
+  }, { shade: false, sel: true }));
+}
+// iza stakla: tamna unutrašnjost s naslonima sjedala; ispred putnika: staklo s odsjajima iz crteža
+// unutrašnjost je ujedno i obris stakla: putnici se režu po njoj, pa se vide samo kroz prozore
+const autoInside = id => mk(AUTI[id].w, AUTI[id].h, P => {
+  const A = AUTI[id], X = AUTI_X[id], gl = new Set();
+  A.px.forEach((r, y) => [...r].forEach((ch, x) => { if (ch >= 'A' && ch <= 'Z') { P.X(x, y, '#8d96a2'); gl.add(x + ',' + y); } }));
+  for (const [hx, hy] of [X.hipP, X.hipJ]) for (let y = hy - 16; y < hy; y++) for (let x = hx - 7; x < hx - 4; x++) if (gl.has(x + ',' + y)) P.X(x, y, '#5d6672');
+}, { ol: false, shade: false });
+const autoGlass = id => mk(AUTI[id].w, AUTI[id].h, P => {
+  const A = AUTI[id], gl = A.gl.split(' ');
+  A.px.forEach((r, y) => [...r].forEach((ch, x) => { if (ch >= 'A' && ch <= 'Z') P.X(x, y, gl[ch.charCodeAt(0) - 65]); }));
+}, { ol: false, shade: false });
+// opis vozila za odabrani auto; nepoznat ili prazan izbor daje bijeli kupe
+function autoVeh(id) {
+  if (AUTI_KOD[id]) return spr('av' + id, AUTI_KOD[id]);
+  if (!AUTI[id]) return VEH.kupe;
+  return spr('av' + id, () => {
+    const A = AUTI[id], X = AUTI_X[id];
+    return { ax: Math.round(A.w / 2), G: A.h - 1, hipP: X.hipP, hipJ: X.hipJ, ride: 'between', arm: 'fwd', span: [0, A.w], glassA: X.glassA || .45, clip: () => spr('ai' + id, () => autoInside(id)), tile: [A.w + 8, Math.max(40, A.h + 6)],
+      build: f => ({ back: spr('ai' + id, () => autoInside(id)), front: spr('af' + id + (f % 4), () => autoSprite(id, f % 4)), glass: spr('ag' + id, () => autoGlass(id)) }) };
+  });
+}
 // vlastiti sportski motor
 function motoSprite(f) {
   return mk(56, 31, P => {
@@ -349,7 +613,7 @@ const VEH = {
       P.L(39, 15, 36, 4, '#333'); P.R(35, 3, 4, 1, '#333'); P.L(26, 8, 22, 4, '#333'); P.R(19, 4, 4, 1, '#333');
       const a = f * Math.PI / 2; P.R(23 + Math.round(Math.cos(a) * 3) - 1, 17 + Math.round(Math.sin(a) * 3), 3, 1, '#555'); P.R(23 - Math.round(Math.cos(a) * 3) - 1, 17 - Math.round(Math.sin(a) * 3), 3, 1, '#555');
     }, { shade: false })), front: null }) },
-  car: { ax: 46, G: 26, hipP: [31, 20], hipJ: [45, 20], ride: 'between', arm: 'fwd', span: [0, 93], glassA: .42,
+  kupe: { ax: 46, G: 28, hipP: [28, 20], hipJ: [44, 20], ride: 'between', arm: 'fwd', span: [0, 93], glassA: .42, clip: () => spr('cari', carInside),
     build: f => ({ back: spr('cari', carInside), front: spr('car' + f, () => carSprite(f)), glass: spr('carg', carGlass) }) },
   moto: { ax: 28, G: 30, hipP: [14, 8], hipJ: [29, 10], ride: 'after', helmet: true, span: [0, 56],
     build: f => ({ back: spr('mt' + f, () => motoSprite(f)), front: null }) },
@@ -358,6 +622,8 @@ const VEH = {
   jet: { ax: 82, G: 33, hipP: [74, 16], hipJ: [88, 16], ride: 'between', fly: true, helmet: true, span: [-24, 121],
     build: (f, gear, moving) => ({ back: spr(`jb${f % 3}${gear}${moving}`, () => jetBack(f, gear, moving)), front: spr('jf' + (f % 2), () => jetFront(f)) }) }
 };
+// auto je onaj koji je igrač odabrao u ormaru (ODJ.auto)
+Object.defineProperty(VEH, 'car', { get: () => autoVeh(ODJ.auto), enumerable: true });
 
 /* ===== REKVIZITI I POSTAJE ===== */
 const C2 = { s: '#e9dcc0', terra: '#c8643c', roof: '#c4513a', dome: '#93a7b8', door: '#5a4630', win: '#3a2c24', blue: '#2f6fb3', brick: '#c98e5f', brick2: '#e8d2b0', tile: '#a8502e', grey: '#8f9aa6' };
@@ -883,12 +1149,22 @@ function tick(now) {
   placeLabels();
   requestAnimationFrame(tick);
 }
+/* putnici odrezani po obrisu (mask): crtaju se na zajedničko platno, a ostaje samo ono što pada na masku */
+const CLIP = document.createElement('canvas');
+function clipRiders(mask, list) {
+  const c = CLIP, g = c.getContext('2d'); c.width = mask.c.width; c.height = mask.c.height;
+  for (const [s, x, y] of list) if (s) g.drawImage(s.c, mask.ox + x - s.ox, mask.oy + y - s.oy);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(mask.c, 0, 0); g.globalCompositeOperation = 'source-over';
+  return { c, ox: mask.ox, oy: mask.oy };
+}
 function drawVehicle(v, x, f, o) {
   const V = VEH[v], moving = o.moving, gear = (o.alt || 0) < 6, L = V.build(f, gear, moving), ox = Math.round(x - V.ax), oy = Math.round(VG - V.G - (o.alt || 0));
   const hp = V.hipP && [ox + V.hipP[0], oy + V.hipP[1]], hj = V.hipJ && [ox + V.hipJ[0], oy + V.hipJ[1]];
   const riders = () => {
-    if (o.p && hp) draw(pilgrim(0, true, V.arm || (o.wave && !['bike', 'moto'].includes(v) ? 'up' : 'fwd'), !!V.helmet), hp[0] - HIP_P[0], hp[1] - HIP_P[1]);
-    if (o.j && hj) draw(jesus(0, true, 'fwd'), hj[0] - HIP_J[0], hj[1] - HIP_J[1]);
+    const pS = o.p && hp && pilgrim(0, true, V.arm || (o.wave && !['bike', 'moto'].includes(v) ? 'up' : 'fwd'), !!V.helmet), jS = o.j && hj && jesus(0, true, 'fwd');
+    if (V.clip) { draw(clipRiders(V.clip(), [[pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1]], [jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1]]]), ox, oy); return; }
+    if (pS) draw(pS, hp[0] - HIP_P[0], hp[1] - HIP_P[1]);
+    if (jS) draw(jS, hj[0] - HIP_J[0], hj[1] - HIP_J[1]);
   };
   ctx.globalAlpha = o.alpha ?? 1;
   if (V.ride === 'before') riders();
@@ -1015,12 +1291,17 @@ function placeLabels() {
 /* ===== JAVNO SUČELJE ZA IGRU ===== */
 let CONF = [];
 function tileCanvas(w, h, z = 3) { const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(z * dpr)), c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; c.style.width = (w * Z / dpr) + 'px'; const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false; return [c, g]; }
-function paintVehicle(g, v, f, w, h, riders) {
+function paintVehicle(g, v, f, w, h, riders, V = VEH[v]) {
   g.clearRect(0, 0, w, h);
   const put = (s, x, y) => g.drawImage(s.c, x - s.ox, y - s.oy);
   if (v === 'walk') { put(pilgrim(riders ? f : 0), 4, h - 28); put(jesus(riders ? (f + 2) % 4 : 0, false, riders ? 'you' : 'down'), 20, h - 30); return; }
-  const V = VEH[v], L = V.build(f, true, riders && v === 'jet'), ox = Math.round(w / 2 - (V.span[0] + V.span[1]) / 2), oy = h - V.G - 2;
-  const rid = () => { if (!riders) return; if (V.hipP) put(pilgrim(0, true, V.arm || (['bike', 'moto'].includes(v) ? 'fwd' : 'up'), !!V.helmet), ox + V.hipP[0] - HIP_P[0], oy + V.hipP[1] - HIP_P[1]); if (V.hipJ) put(jesus(0, true, 'fwd'), ox + V.hipJ[0] - HIP_J[0], oy + V.hipJ[1] - HIP_J[1]); };
+  const L = V.build(f, true, riders && v === 'jet'), ox = Math.round(w / 2 - (V.span[0] + V.span[1]) / 2), oy = h - V.G - 2;
+  const rid = () => {
+    if (!riders) return;
+    const pS = V.hipP && pilgrim(0, true, V.arm || (['bike', 'moto'].includes(v) ? 'fwd' : 'up'), !!V.helmet), jS = V.hipJ && jesus(0, true, 'fwd');
+    if (V.clip) { put(clipRiders(V.clip(), [[pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1]], [jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1]]]), ox, oy); return; }
+    if (pS) put(pS, ox + V.hipP[0] - HIP_P[0], oy + V.hipP[1] - HIP_P[1]); if (jS) put(jS, ox + V.hipJ[0] - HIP_J[0], oy + V.hipJ[1] - HIP_J[1]);
+  };
   if (V.ride === 'before') rid(); if (L.back) put(L.back, ox, oy); if (V.ride !== 'before') rid(); if (L.front) put(L.front, ox, oy);
   if (L.glass) { g.globalAlpha = V.glassA || .28; put(L.glass, ox, oy); g.globalAlpha = 1; }
   if (v === 'donkey' && riders) put(jesus(f, false, 'back'), ox + V.jx - 8, h - 2 - 28 - 2);
@@ -1042,7 +1323,9 @@ const API = {
   odjeca(o) { ODJ = Object.assign({}, o || {}); },
   crtez(k, a, b) { const f = { jesus: () => jesus(a || 0, false, b || 'down'), gospa: () => typeof gospa === 'function' ? gospa(a || 'mir') : null }[k]; const r = f && f(); return r ? r.c : null; },
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
-  thumb(v, riders = false, z = 1) { const [w, h] = TILE[v], [c, g] = tileCanvas(w, h, z); paintVehicle(g, v, 0, w, h, riders); return c; },
+  thumb(v, riders = false, z = 1) { const [w, h] = (v === 'car' && VEH.car.tile) || TILE[v], [c, g] = tileCanvas(w, h, z); paintVehicle(g, v, 0, w, h, riders); return c; },
+  // sličica auta iz ormara (id iz AUTI ili 'kupe'), f = sličica vrtnje kotača
+  auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car, [c, g] = tileCanvas(w, h, z); paintVehicle(g, 'car', f, w, h, riders, V); return c; },
   zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01)
 };
 buildItems();
