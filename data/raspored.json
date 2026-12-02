@@ -34,7 +34,7 @@
   "darovi",
   "krjeposti",
   "postanak",
-  "dogme",
+  "marijinaukazanjako",
   "blazenstva",
   "pavao",
   "ruho"
@@ -46,7 +46,7 @@
   "pape",
   "sakramenti",
   "cuda",
-  "crkvene",
+  "laicke-sluzbe",
   "uskrsli"
  ],
  "2026-12-04": [
@@ -63,7 +63,7 @@
   "utemeljitelji",
   "predmeti",
   "nz",
-  "evandelisti",
+  "sz-bez-imena",
   "grijesi",
   "tjelesna",
   "naucitelji",
@@ -180,7 +180,7 @@
   "simboli"
  ],
  "2026-12-17": [
-  "dogme",
+  "marijanskemolitvei",
   "grijesi",
   "tjelesna",
   "advent",
@@ -195,7 +195,7 @@
   "apostoli",
   "blagoslovi",
   "krunica",
-  "crkvene",
+  "kakooslovljavamocr",
   "kraljevi",
   "geste"
  ],
@@ -276,7 +276,7 @@
   "ruho",
   "svprosinac",
   "jela",
-  "evandelisti",
+  "velikitjedandanpod",
   "zanimanja"
  ],
  "2026-12-27": [
@@ -315,13 +315,13 @@
   "vode",
   "pape",
   "zanimanja",
-  "dogme",
+  "svetice-mucenice",
   "snovi",
   "predmeti"
  ],
  "2026-12-31": [
   "posljednje",
-  "crkvene",
+  "dokumentidrugogava",
   "zidblagdani",
   "geste",
   "david",
@@ -388,5 +388,975 @@
   "mudraci",
   "plemena",
   "molitve"
+ ],
+ "2027-01-07": [
+  "q199-europski-blagdanski-kolaci",
+  "q126-biblijske-kraljice",
+  "q070-patrijarsijski-gradovi",
+  "posude-k",
+  "q151-blagoslovljena-voda",
+  "q094-renesansni-sakralni-umjetnici",
+  "q295-izvanliturgijska-odjeca",
+  "cuda-priroda"
+ ],
+ "2027-01-08": [
+  "q280-crkve-venecije-firence-i-milana",
+  "q141-proglasene-dogme",
+  "q271-marijanska-svetista-u-italiji",
+  "q123-biblijski-likovi-u-rimu",
+  "q090-psalmi-za-prigode",
+  "q287-simboli-na-k",
+  "stvaranjesvijeta",
+  "q183-skladatelji-19-i-20-stoljeca"
+ ],
+ "2027-01-09": [
+  "q285-sakralni-umjetnici-19-i-20-st",
+  "q254-ucinci-sakramenata",
+  "q144-francuski-redovi",
+  "isusovapitanja",
+  "krstenjeisusovo",
+  "q080-litanije-svih-svetih",
+  "q177-barokne-crkve",
+  "q139-apostoli-naroda"
+ ],
+ "2027-01-10": [
+  "krstenje",
+  "q019-blazeni-pape",
+  "q276-crkve-rijeke-osijeka-i-varazdina",
+  "q011-biblijska-nova-imena",
+  "q324-dogadaji-na-jordanu",
+  "biblijskaimenauhrv",
+  "q239-crkva-u-srednjem-vijeku",
+  "oblicimolitve"
+ ],
+ "2027-01-11": [
+  "svetista",
+  "pape-moderni",
+  "q181-titulari-hrvatskih-katedrala",
+  "q256-liturgijski-predmeti-na-a",
+  "q039-goticke-katedrale",
+  "q129-isusovo-djetinjstvo",
+  "q076-liturgijski-predmeti-na-m",
+  "q061-neplodne-biblijske-zene"
+ ],
+ "2027-01-12": [
+  "q278-crkve-s-freskama",
+  "sz-bez-imena",
+  "q025-redovi-prije-1200",
+  "q270-marijanske-poboznosti",
+  "liturgijskistrucni",
+  "q294-katolicke-karitativne-organizacije",
+  "q304-sz-zrtve-i-prinosi",
+  "biblijskirekordi"
+ ],
+ "2027-01-13": [
+  "preobrazenje",
+  "q219-povijesne-knjige-sz",
+  "slovo-sveci-m",
+  "q143-gesla-redova",
+  "q252-sakramentalni-pojmovi-na-p",
+  "sveciusijecnju",
+  "hr-umjetnici",
+  "q306-imena-zloga-duha"
+ ],
+ "2027-01-14": [
+  "q349-pomazano-uljem",
+  "q149-sluzbe-dakona",
+  "q348-biblijske-slike-neba",
+  "q247-odgojni-redovi",
+  "q281-latinski-himni-na-p",
+  "q096-rimska-kurija",
+  "q289-dijelovi-oltara",
+  "q296-hrvatska-nemarijanska-hodocasca"
+ ],
+ "2027-01-15": [
+  "prvacrkvaujeruzale",
+  "q031-liturgijska-godina-na-v",
+  "proroci",
+  "vjerskiblagdanikao",
+  "grckerijeciuvjeri",
+  "kratkemolitveizazi",
+  "q204-sveci-britanskoga-otocja",
+  "naucitelji-i"
+ ],
+ "2027-01-16": [
+  "hrvatskebiskupije",
+  "q267-grijesi-protiv-prve-zapovijedi",
+  "q231-bozji-glas",
+  "q297-europske-procesije-i-feste",
+  "q089-istarske-crkve",
+  "q066-pape-koji-su-se-odrekli",
+  "susreti",
+  "liturgijskeknjige"
+ ],
+ "2027-01-17": [
+  "euharistijskepjesm",
+  "q198-blagdanski-krijesovi",
+  "q112-naucitelji-redovnici",
+  "q071-bijeli-habiti",
+  "stupnjeviliturgijs",
+  "q082-evandeoski-savjeti",
+  "isuszastolom",
+  "q064-starozavjetni-zrtvenici"
+ ],
+ "2027-01-18": [
+  "krscanskecrkveizaj",
+  "q229-galilejsko-jezero",
+  "zivotinje",
+  "slovo-sveci-v",
+  "q055-hrvatski-sveci-i-blazenici",
+  "odgovori",
+  "ocenas",
+  "slovo-pape-a"
+ ],
+ "2027-01-19": [
+  "q190-starokrscanski-mozaici",
+  "q318-predmeti-cudesa",
+  "q034-molitve-za-posebna-vremena",
+  "q067-pape-izvan-rima",
+  "istocnekatolickecr",
+  "q336-nz-likovi-na-t",
+  "izreke",
+  "q032-molitve-svetaca"
+ ],
+ "2027-01-20": [
+  "q185-skladatelji-klerici",
+  "q056-naucitelji-iz-spanjolske-i-francusk",
+  "q327-nauk-drugoga-vatikanskog",
+  "q065-cudesa-u-djelima-apostolskim",
+  "q155-papinski-znakovi",
+  "q218-knjige-iz-suzanjstva",
+  "q041-hrvatske-crkve-pod-unesco-om",
+  "crkve-20st"
+ ],
+ "2027-01-21": [
+  "q189-svijet-ikona",
+  "q310-grijesi-sedma-zapovijed",
+  "hrsveci",
+  "q328-dvanaest",
+  "blazenstva",
+  "q052-sveci-17-stoljeca",
+  "euharistija",
+  "q128-biblijska-mjesta-na-k"
+ ],
+ "2027-01-22": [
+  "q178-pretvorene-gradevine",
+  "q315-bolesnici-u-bibliji",
+  "q020-prva-crkva-u-turskoj",
+  "q187-barokni-sakralni-umjetnici",
+  "poboznosti-niz",
+  "blagdani-uskrs",
+  "q293-sluzbe-prve-crkve",
+  "pavlovaputovanja"
+ ],
+ "2027-01-23": [
+  "stilovicrkvenegrad",
+  "q301-karizme",
+  "q298-europski-karnevali",
+  "q258-blago-hrvatskih-riznica",
+  "gradevina",
+  "pavao",
+  "q029-crveno-misno-ruho",
+  "q202-sveci-4-i-5-stoljeca"
+ ],
+ "2027-01-24": [
+  "q308-biblijski-pastiri",
+  "samoivan",
+  "svojstvabozja",
+  "q100-hrvatske-poklade",
+  "tkojebioprvi",
+  "kakooslovljavamocr",
+  "papinskaimena",
+  "q026-sudionici-sakramenata"
+ ],
+ "2027-01-25": [
+  "q335-sz-likovi-na-a",
+  "plemena",
+  "q081-tihe-molitve-svecenika",
+  "biljkenazvaneposve",
+  "q263-papinske-molitve",
+  "q339-rijeci-iz-evandelisti",
+  "sveciusvibnju",
+  "q006-naucitelji-biskupi"
+ ],
+ "2027-01-26": [
+  "q226-bogatasi-u-bibliji",
+  "q272-marijanska-svetista-iberije",
+  "q193-papinska-odlikovanja",
+  "q222-proroci-bez-knjige",
+  "q074-zenidbene-zapreke",
+  "slovo-pape-s",
+  "biskupske-insignije",
+  "glagoljicaiglagolj"
+ ],
+ "2027-01-27": [
+  "q101-sveci-19-stoljeca",
+  "slovo-sveci-s",
+  "biblija-m",
+  "q347-izgled-biblijskih-likova",
+  "q277-okrugle-crkve",
+  "q243-pomjesni-sabori-i-sinode",
+  "q343-otajstva-vjere",
+  "krjeposti"
+ ],
+ "2027-01-28": [
+  "q286-oruda-kristove-muke",
+  "q175-hrvatska-marijanska-svetista",
+  "q220-knjige-povratka-iz-suzanjstva",
+  "q205-sveti-pustinjaci",
+  "korizmeneiuskrsnep",
+  "molitve",
+  "q075-potpuni-oprost",
+  "biblijskaodjeca"
+ ],
+ "2027-01-29": [
+  "slovo-sveci-p",
+  "makabejci",
+  "q124-biblijske-prorocice",
+  "tjelesna",
+  "dubrovnik",
+  "q292-samostanske-sluzbe",
+  "znakovi",
+  "q159-blagdani-apostola-i-evandelista"
+ ],
+ "2027-01-30": [
+  "q138-crkva-u-prvom-tisucljecu",
+  "svisvetiidusnidan",
+  "q290-crkvene-sluzbe-na-d-i-d",
+  "q200-obicaji-rodenja-i-krstenja",
+  "q253-izopcenje-samim-cinom",
+  "q264-molitve-prvoga-tisucljeca",
+  "jeruzalemskihram",
+  "q012-biblijski-likovi-u-egiptu"
+ ],
+ "2027-01-31": [
+  "q140-crkveni-raskoli",
+  "postinemrs",
+  "q319-biblijske-posude",
+  "utemeljitelji",
+  "narodiubibliji",
+  "simboliduha",
+  "q288-crkve-s-vitrajima",
+  "q176-zadarske-crkve"
+ ],
+ "2027-02-01": [
+  "prispodobe",
+  "hodocasceusvetuzem",
+  "redovi",
+  "geste",
+  "q180-pariske-crkve",
+  "naucitelji-a",
+  "sz",
+  "nedjeljesposebnimi"
+ ],
+ "2027-02-02": [
+  "q087-splitske-crkve",
+  "q164-molitve-cin",
+  "krscanskipozdravi",
+  "q201-sveci-18-stoljeca",
+  "govorgora",
+  "q207-sveci-rimskoga-kanona",
+  "q228-biblijska-mjesta-na-j",
+  "q028-liturgijski-predmeti-na-p"
+ ],
+ "2027-02-03": [
+  "ivankrstitelj",
+  "q004-hrvatski-sveci-20-stoljeca",
+  "materija-sakramenata",
+  "slovo-sveci-t",
+  "blagoslovi",
+  "q230-biblijski-jeruzalem",
+  "svetkovine",
+  "q274-gospa-zastitnica"
+ ],
+ "2027-02-04": [
+  "q043-pokornicki-psalmi",
+  "naslovi",
+  "hr-prije1600",
+  "q107-godine-hrvatskih-proglasenja",
+  "q323-cetrdeset",
+  "q016-isusova-djela-u-subotu",
+  "latinskiizraziucrk",
+  "misa"
+ ],
+ "2027-02-05": [
+  "q095-krscanski-monogrami",
+  "q018-pape-opcih-sabora",
+  "q014-andeli-u-bibliji",
+  "q093-vrste-kriza",
+  "q167-djela-pokore",
+  "ilijaielizej",
+  "q171-svetista-srednje-europe",
+  "grijesi"
+ ],
+ "2027-02-06": [
+  "q042-latinski-himni-na-v",
+  "q195-odgoj-za-duhovna-zvanja",
+  "q259-blagdani-na-s",
+  "rijecislozenesbog",
+  "zene",
+  "q045-tehnike-sakralne-umjetnosti",
+  "kraljevi",
+  "q203-americki-sveci"
+ ],
+ "2027-02-07": [
+  "postanak",
+  "q340-vulgata-nazivi-knjiga",
+  "sakramenti",
+  "q038-marija-u-latinskoj-americi",
+  "noaipotop",
+  "sveciuveljaci",
+  "q329-trojke-u-nauku",
+  "q179-ranokrscanske-crkve"
+ ],
+ "2027-02-08": [
+  "q157-pomicni-blagdani-bez-uskrsa",
+  "q003-sveci-13-stoljeca",
+  "q300-prostenjarski-darovi",
+  "q303-objava-i-predaja",
+  "litanije",
+  "vjerniciznanstveni",
+  "david",
+  "jona"
+ ],
+ "2027-02-09": [
+  "q153-platneni-liturgijski-predmeti",
+  "q186-biljke-kao-krscanski-simboli",
+  "q337-imena-na-ija",
+  "bastina",
+  "ispovijed",
+  "isusovekusnjeipust",
+  "q249-europske-opatije",
+  "hr-izvan"
+ ],
+ "2027-02-10": [
+  "hebrejskeiaramejsk",
+  "q251-uvjeti-za-pricest",
+  "q212-biskupski-gradovi-naucitelja",
+  "q035-dani-u-tjednu-i-poboznosti",
+  "q341-latinski-grijesi-i-kreposti",
+  "bracniparoviubibli",
+  "q320-kristove-predslike",
+  "marsvijet"
+ ],
+ "2027-02-11": [
+  "pucki-nazivi",
+  "marijinaukazanjako",
+  "boje",
+  "korizma",
+  "apostoli",
+  "apostolpetar",
+  "q173-drevna-marijanska-svetista",
+  "sakramentali"
+ ],
+ "2027-02-12": [
+  "vjerovanje",
+  "q007-naucitelji-novoga-vijeka",
+  "samostani-otoci",
+  "q255-euharistijski-kongresi",
+  "posloviceoboguivje",
+  "q132-biblijske-gore",
+  "q044-zivotinje-kao-krscanski-simboli",
+  "snovi"
+ ],
+ "2027-02-13": [
+  "q342-bozji-bozja-bozje",
+  "predromanika",
+  "presvetotrojstvo",
+  "q305-imena-duha-svetoga",
+  "q209-blazenici-iz-bih",
+  "vode",
+  "q085-svetista-u-africi-i-aziji",
+  "q338-pojmovi-na-acija"
+ ],
+ "2027-02-14": [
+  "q091-barokni-crkveni-skladatelji",
+  "q049-uskrsna-kosarica",
+  "q273-marijanski-simboli",
+  "bracaisestreubibli",
+  "q152-sveci-i-sakramenti",
+  "uskrsni-obicaji",
+  "jasam",
+  "q215-veliki-naucitelji-zapada-i-istoka"
+ ],
+ "2027-02-15": [
+  "q188-tipovi-gospinih-prikaza",
+  "krunica",
+  "q344-u-sz-i-nz",
+  "ikonografija",
+  "q268-poboznosti-redova-i-svetaca",
+  "krjepostinasuprotg",
+  "q121-biblijski-svecenici",
+  "velikiobracenici"
+ ],
+ "2027-02-16": [
+  "q232-mojsijevo-vrijeme",
+  "q299-hrvatski-pogrebni-obicaji",
+  "q098-dijelovi-crkve-na-k",
+  "poslanice",
+  "q161-molitve-josipu-i-andelima",
+  "rim-bazilike",
+  "q137-krsna-imena-papa",
+  "q158-posebni-liturgijski-obredi"
+ ],
+ "2027-02-17": [
+  "nadimcisvetaca",
+  "q047-prostorije-samostana",
+  "jubilejiisvetegodi",
+  "jela",
+  "q131-starozavjetni-krajevi-izvan-svete-z",
+  "posljednje",
+  "q130-oblak-bozje-prisutnosti",
+  "q148-biblijski-temelji-sakramenata"
+ ],
+ "2027-02-18": [
+  "q017-pape-izvan-italije-prije-1900",
+  "q313-istine-o-euharistiji",
+  "q237-papinska-gesla",
+  "q279-crkve-19-stoljeca",
+  "q316-sator-sastanka",
+  "mjeseciposvecenipo",
+  "knjige-j",
+  "zanimanja"
+ ],
+ "2027-02-19": [
+  "svetipape",
+  "q099-hrvatski-svatovski-obicaji",
+  "pape",
+  "q317-pjesma-nad-pjesmama",
+  "q150-sakramentalni-pojmovi-na-k",
+  "hrvatskamjestanazv",
+  "blagdani",
+  "abraham"
+ ],
+ "2027-02-20": [
+  "q040-zagrebacke-crkve",
+  "q083-poboznosti-isusovoj-muci",
+  "cuda",
+  "q235-renesansni-pape",
+  "hr-mucenici",
+  "rijeciodkorijenasv",
+  "socijalninaukcrkve",
+  "q321-biblijski-zagovornici"
+ ],
+ "2027-02-21": [
+  "q234-pape-18-stoljeca",
+  "q302-nauk-o-milosti",
+  "svetiimenomantun",
+  "samson",
+  "andeli",
+  "q332-hvalospjev-ljubavi",
+  "q088-romanicke-crkve",
+  "q050-sveci-u-puckom-kalendaru"
+ ],
+ "2027-02-22": [
+  "q094-renesansni-sakralni-umjetnici",
+  "duhovna",
+  "q199-europski-blagdanski-kolaci",
+  "q058-biblijske-knjige-na-s",
+  "q242-carevi-progonitelji",
+  "q245-viteski-redovi",
+  "isusovezapovijediu",
+  "euharistija-cuvanje"
+ ],
+ "2027-02-23": [
+  "q079-blagdani-na-p",
+  "q046-crkvene-sluzbe-na-p",
+  "obracenjaubibliji",
+  "zla",
+  "vrstegrijeha",
+  "slikecrkve",
+  "q287-simboli-na-k",
+  "q280-crkve-venecije-firence-i-milana"
+ ],
+ "2027-02-24": [
+  "hr-kardinali",
+  "predmeti",
+  "q285-sakralni-umjetnici-19-i-20-st",
+  "isusoviuceniciipri",
+  "deuterokanonske",
+  "q265-srednjovjekovne-molitve",
+  "q177-barokne-crkve",
+  "pape-hrsveci"
+ ],
+ "2027-02-25": [
+  "q257-liturgijske-posude",
+  "q013-biblijski-zatocenici",
+  "q307-biblijski-plac",
+  "q084-sveci-siromaha-i-bolesnih",
+  "q001-sveci-lijecnici",
+  "q276-crkve-rijeke-osijeka-i-varazdina",
+  "q086-vidioci-priznatih-ukazanja",
+  "biblijskaimenauhrv"
+ ],
+ "2027-02-26": [
+  "q181-titulari-hrvatskih-katedrala",
+  "q169-tudi-grijesi",
+  "q210-spomendani-hrvatskih-svetaca",
+  "q039-goticke-katedrale",
+  "gore",
+  "josipegipatski",
+  "q172-crne-madone",
+  "molitve-a"
+ ],
+ "2027-02-27": [
+  "q278-crkve-s-freskama",
+  "q224-galilejci-u-bibliji",
+  "papinskeenciklike",
+  "djela",
+  "q269-hodocasnicki-putovi",
+  "biblijskirekordi",
+  "ruho",
+  "q069-crkva-u-20-stoljecu"
+ ],
+ "2027-02-28": [
+  "slovo-sveci-m",
+  "plodovi",
+  "q108-hrvatske-svetice-i-blazenice",
+  "q206-sveci-na-i",
+  "hr-umjetnici",
+  "q062-biblijski-likovi-na-j",
+  "samoluka",
+  "q078-blagdani-koje-su-uveli-pape"
+ ],
+ "2027-03-01": [
+  "q289-dijelovi-oltara",
+  "q166-moralne-kreposti",
+  "q296-hrvatska-nemarijanska-hodocasca",
+  "molitveipjesmeduhu",
+  "zastitnici",
+  "svetiimenomfranjo",
+  "q233-spaseni-iz-vode",
+  "patrijarhjakov"
+ ],
+ "2027-03-02": [
+  "q162-molitve-19-i-20-stoljeca",
+  "hr-redovnici",
+  "q221-mojsijeve-i-salomonove-knjige",
+  "otkrivenje",
+  "q077-predmeti-velikoga-tjedna",
+  "grckerijeciuvjeri",
+  "vjerskiblagdanikao",
+  "naucitelji"
+ ],
+ "2027-03-03": [
+  "q297-europske-procesije-i-feste",
+  "q134-najkraci-pontifikati",
+  "q284-gregorijanski-tonovi",
+  "bibpredmeti",
+  "marijauevandeljima",
+  "q089-istarske-crkve",
+  "q223-biblijski-vojnici",
+  "molitveizbiblije"
+ ],
+ "2027-03-04": [
+  "krizni",
+  "euharistijskepjesm",
+  "q198-blagdanski-krijesovi",
+  "q333-djela-tijela",
+  "liturgijacasova",
+  "q154-dijelovi-liturgijskoga-ruha",
+  "sabori",
+  "q147-redovnice-u-hrvatskoj"
+ ],
+ "2027-03-05": [
+  "slovo-pape-a",
+  "molitve-s",
+  "q117-duge-biblijske-knjige",
+  "slovo-sveci-v",
+  "q260-mise-bdjenja",
+  "q211-mjesta-hrvatskih-proglasenja",
+  "draguljiikovineubi",
+  "q208-strani-sveci-na-hrvatskom-tlu"
+ ],
+ "2027-03-06": [
+  "q174-marija-u-predaji",
+  "marblagdani",
+  "rutaesteraijudita",
+  "ministranti",
+  "knjigadanielova",
+  "izreke",
+  "q190-starokrscanski-mozaici",
+  "devetnice"
+ ],
+ "2027-03-07": [
+  "crkve-20st",
+  "q048-sluzbe-koje-obnasaju-zene",
+  "isusmoli",
+  "q331-likovi-prve-samuelove",
+  "hr-skladatelji",
+  "q057-nadimci-naucitelja",
+  "q033-molitve-krunice",
+  "q041-hrvatske-crkve-pod-unesco-om"
+ ],
+ "2027-03-08": [
+  "q189-svijet-ikona",
+  "rajskivrt",
+  "izlazak",
+  "q022-hrvatski-vladari-i-crkva",
+  "q328-dvanaest",
+  "q283-biblijski-glazbenici",
+  "q346-citirani-u-katekizmu",
+  "q163-blagoslovi-narodu"
+ ],
+ "2027-03-09": [
+  "q178-pretvorene-gradevine",
+  "oceviubibliji",
+  "biljke",
+  "q187-barokni-sakralni-umjetnici",
+  "darovi",
+  "sveciuozujku",
+  "q073-srednjovjekovni-redovi-u-hrvatskoj",
+  "svjetskidaniucrkvi"
+ ],
+ "2027-03-10": [
+  "sluzbe",
+  "q298-europski-karnevali",
+  "q021-crkva-u-16-stoljecu",
+  "stilovicrkvenegrad",
+  "nz",
+  "zapovijedi",
+  "q261-vazmeno-vrijeme",
+  "q225-biblijski-likovi-na-e"
+ ],
+ "2027-03-11": [
+  "ulazakujeruzalem",
+  "q027-predslike-sakramenata",
+  "q036-poboznosti-iz-videnja",
+  "q100-hrvatske-poklade",
+  "q115-naucitelji-proglaseni-nakon-1900",
+  "marijanskemolitvei",
+  "novacimjereubiblij",
+  "tkojebioprvi"
+ ],
+ "2027-03-12": [
+  "q118-mali-proroci",
+  "biljkenazvaneposve",
+  "q227-biblijski-moreplovci",
+  "q236-dugi-pontifikati",
+  "putdooltara",
+  "q262-cetvrtak-petak-subota",
+  "q339-rijeci-iz-evandelisti",
+  "q282-renesansni-skladatelji"
+ ],
+ "2027-03-13": [
+  "q009-biblijske-knjige-na-m",
+  "slovo-pape-s",
+  "glagoljicaiglagolj",
+  "muka",
+  "q054-rodna-mjesta-hrvatskih-svetaca",
+  "q092-djela-duhovne-glazbe",
+  "q106-hrvatski-franjevacki-sveci",
+  "q311-grijesi-osma-zapovijed"
+ ],
+ "2027-03-14": [
+  "zidblagdani",
+  "slovo-sveci-s",
+  "q277-okrugle-crkve",
+  "q240-crkva-u-19-stoljecu",
+  "rijeci",
+  "q314-nicejsko-a-ne-apostolsko",
+  "q194-crkvene-sluzbe-na-k",
+  "q309-posljedice-istocnoga-grijeha"
+ ],
+ "2027-03-15": [
+  "posljednjavecera",
+  "q286-oruda-kristove-muke",
+  "q156-liturgijski-predmeti-na-s-i-s",
+  "q111-srednjovjekovni-naucitelji",
+  "posude-k",
+  "korizmeneiuskrsnep",
+  "vatikan",
+  "isusoviprotivnici"
+ ],
+ "2027-03-16": [
+  "velikitjedandanpod",
+  "q183-skladatelji-19-i-20-stoljeca",
+  "q151-blagoslovljena-voda",
+  "q059-citanja-vazmenoga-bdjenja",
+  "dubrovnik",
+  "q244-papinske-ustanove",
+  "slovo-sveci-p",
+  "q102-azijski-sveci"
+ ],
+ "2027-03-17": [
+  "q116-biblijske-knjige-na-p",
+  "svisvetiidusnidan",
+  "q200-obicaji-rodenja-i-krstenja",
+  "q275-cudesni-znakovi-svetista",
+  "q080-litanije-svih-svetih",
+  "q090-psalmi-za-prigode",
+  "q125-biblijski-likovi-na-s",
+  "q145-prosjacki-redovi"
+ ],
+ "2027-03-18": [
+  "krstenje",
+  "katedrale",
+  "q288-crkve-s-vitrajima",
+  "q176-zadarske-crkve",
+  "q010-apostolski-spisi-novoga-zavjeta",
+  "dokumentidrugogava",
+  "q350-s-neba",
+  "q254-ucinci-sakramenata"
+ ],
+ "2027-03-19": [
+  "hodocasceusvetuzem",
+  "q076-liturgijski-predmeti-na-m",
+  "svetiimenomjosip",
+  "q180-pariske-crkve",
+  "q127-biblijski-zdenci-i-izvori",
+  "geste",
+  "bezgresno",
+  "q322-treci-dan"
+ ],
+ "2027-03-20": [
+  "q142-mjesta-smrti-apostola",
+  "liturgijskistrucni",
+  "krscanskipozdravi",
+  "imenaboga",
+  "q087-splitske-crkve",
+  "q015-biblijska-mjesta-na-b",
+  "q103-sveci-zastitnici-u-nevolji",
+  "q256-liturgijski-predmeti-na-a"
+ ],
+ "2027-03-21": [
+  "q270-marijanske-poboznosti",
+  "blagoslovi",
+  "slovo-sveci-t",
+  "q002-sveci-vojnici",
+  "glazbalaubibliji",
+  "blagdani",
+  "svetiimenompetarip",
+  "q334-galerija-vjere"
+ ],
+ "2027-03-22": [
+  "q060-biblijski-ribari",
+  "latinskiizraziucrk",
+  "q323-cetrdeset",
+  "q192-nestale-crkvene-sluzbe",
+  "vjerovanje",
+  "q120-katolicke-poslanice",
+  "q053-africki-sveci",
+  "q306-imena-zloga-duha"
+ ],
+ "2027-03-23": [
+  "q114-naucitelji-s-istoka-i-iz-afrike",
+  "uskriseniodmrtvih",
+  "simboli",
+  "andeli",
+  "q281-latinski-himni-na-p",
+  "q095-krscanski-monogrami",
+  "bitkeiopsadeubibli",
+  "q093-vrste-kriza"
+ ],
+ "2027-03-24": [
+  "q045-tehnike-sakralne-umjetnosti",
+  "uskrsli",
+  "q136-pape-mucenici",
+  "q122-slijepi-u-bibliji",
+  "liturgijskeknjige",
+  "gradovi",
+  "kratkemolitveizazi",
+  "rijecislozenesbog"
+ ],
+ "2027-03-25": [
+  "q340-vulgata-nazivi-knjiga",
+  "ivani",
+  "q024-spanjolski-utemeljitelji",
+  "q267-grijesi-protiv-prve-zapovijedi",
+  "q063-biblijske-noci",
+  "q179-ranokrscanske-crkve",
+  "tobija",
+  "q082-evandeoski-savjeti"
+ ],
+ "2027-03-26": [
+  "samokodmarka",
+  "q238-jedinstvena-papinska-imena",
+  "q300-prostenjarski-darovi",
+  "ocenas",
+  "stupnjeviliturgijs",
+  "vjerniciznanstveni",
+  "q146-redovi-16-stoljeca",
+  "samokodmateja"
+ ],
+ "2027-03-27": [
+  "bastina",
+  "mjesta",
+  "biblija-hr-prijevodi",
+  "q345-osobe-iz-pavlovih-poslanica",
+  "svetikraljeviikral",
+  "q186-biljke-kao-krscanski-simboli",
+  "odgovori",
+  "q034-molitve-za-posebna-vremena"
+ ],
+ "2027-03-28": [
+  "q330-dulje-od-abrahama",
+  "q005-sveti-biskupi-na-hrvatskom-tlu",
+  "q341-latinski-grijesi-i-kreposti",
+  "q155-papinski-znakovi",
+  "q196-crkveni-naslovi",
+  "q032-molitve-svetaca",
+  "q126-biblijske-kraljice",
+  "hebrejskeiaramejsk"
+ ],
+ "2027-03-29": [
+  "q185-skladatelji-klerici",
+  "euharistija",
+  "cuda-priroda",
+  "q123-biblijski-likovi-u-rimu",
+  "pucki-nazivi",
+  "mladisveci",
+  "korizma",
+  "q246-redovi-na-b"
+ ],
+ "2027-03-30": [
+  "q250-redovi-13-stoljeca",
+  "q044-zivotinje-kao-krscanski-simboli",
+  "posloviceoboguivje",
+  "blagdani-uskrs",
+  "isusovapitanja",
+  "q105-mucenici-20-stoljeca",
+  "stvaranjesvijeta",
+  "q310-grijesi-sedma-zapovijed"
+ ],
+ "2027-03-31": [
+  "q258-blago-hrvatskih-riznica",
+  "svjetskidanimladih",
+  "laicke-sluzbe",
+  "q324-dogadaji-na-jordanu",
+  "q338-pojmovi-na-acija",
+  "krstenjeisusovo",
+  "poboznosti-niz",
+  "predromanika"
+ ],
+ "2027-04-01": [
+  "q011-biblijska-nova-imena",
+  "q049-uskrsna-kosarica",
+  "svetiparovi",
+  "q029-crveno-misno-ruho",
+  "svojstvabozja",
+  "q129-isusovo-djetinjstvo",
+  "q068-pape-redovnici",
+  "uskrsni-obicaji"
+ ],
+ "2027-04-02": [
+  "q191-sluzbe-zaredenih",
+  "ikonografija",
+  "q263-papinske-molitve",
+  "q023-redovnicke-kratice",
+  "q026-sudionici-sakramenata",
+  "q061-neplodne-biblijske-zene",
+  "q188-tipovi-gospinih-prikaza",
+  "q304-sz-zrtve-i-prinosi"
+ ],
+ "2027-04-03": [
+  "rim-bazilike",
+  "q072-zajednice-20-stoljeca",
+  "gore",
+  "q299-hrvatski-pogrebni-obicaji",
+  "sz-bez-imena",
+  "biskupske-insignije",
+  "q291-zborovi-biskupa-i-kardinala",
+  "q081-tihe-molitve-svecenika"
+ ],
+ "2027-04-04": [
+  "q326-nauk-tridentskoga-sabora",
+  "nadimcisvetaca",
+  "q074-zenidbene-zapreke",
+  "q349-pomazano-uljem",
+  "david",
+  "jela",
+  "q343-otajstva-vjere",
+  "q037-ukazanja-19-stoljeca"
+ ],
+ "2027-04-05": [
+  "q248-bolnicki-redovi",
+  "proroci",
+  "zanimanja",
+  "q348-biblijske-slike-neba",
+  "krjeposti",
+  "naucitelji-italija",
+  "q279-crkve-19-stoljeca",
+  "molitve"
+ ],
+ "2027-04-06": [
+  "q135-nazvano-po-papi",
+  "q159-blagdani-apostola-i-evandelista",
+  "q075-potpuni-oprost",
+  "prvacrkvaujeruzale",
+  "q099-hrvatski-svatovski-obicaji",
+  "hrvatskamjestanazv",
+  "avignon",
+  "q231-bozji-glas"
+ ],
+ "2027-04-07": [
+  "naucitelji-prije500",
+  "q104-sveci-na-a",
+  "q264-molitve-prvoga-tisucljeca",
+  "isuszastolom",
+  "rijeciodkorijenasv",
+  "tjelesna",
+  "susreti",
+  "q040-zagrebacke-crkve"
+ ],
+ "2027-04-08": [
+  "postinemrs",
+  "q229-galilejsko-jezero",
+  "q050-sveci-u-puckom-kalendaru",
+  "redovi-19st",
+  "q064-starozavjetni-zrtvenici",
+  "sveteimenommarija",
+  "q253-izopcenje-samim-cinom",
+  "q088-romanicke-crkve"
+ ],
+ "2027-04-09": [
+  "nedjeljesposebnimi",
+  "sveciutravnju",
+  "q213-naucitelji-na-b-ili-g",
+  "simboliduha",
+  "q094-renesansni-sakralni-umjetnici",
+  "q318-predmeti-cudesa",
+  "q199-europski-blagdanski-kolaci",
+  "zivotinje"
+ ],
+ "2027-04-10": [
+  "q028-liturgijski-predmeti-na-p",
+  "q287-simboli-na-k",
+  "q097-biskupijske-ustanove",
+  "q280-crkve-venecije-firence-i-milana",
+  "q065-cudesa-u-djelima-apostolskim",
+  "q216-naucitelji-utemeljitelji",
+  "oblicimolitve",
+  "q336-nz-likovi-na-t"
+ ],
+ "2027-04-11": [
+  "blazenstva",
+  "q285-sakralni-umjetnici-19-i-20-st",
+  "q218-knjige-iz-suzanjstva",
+  "materija-sakramenata",
+  "q164-molitve-cin",
+  "herezeikrivovjerja",
+  "q133-pape-prvih-stoljeca",
+  "q177-barokne-crkve"
+ ],
+ "2027-04-12": [
+  "q043-pokornicki-psalmi",
+  "q051-sveci-u-braku",
+  "q128-biblijska-mjesta-na-k",
+  "biblijskaimenauhrv",
+  "svetice-mucenice",
+  "pavlovaputovanja",
+  "q276-crkve-rijeke-osijeka-i-varazdina",
+  "svetkovine"
+ ],
+ "2027-04-13": [
+  "pavao",
+  "q039-goticke-katedrale",
+  "redovi-k",
+  "q181-titulari-hrvatskih-katedrala",
+  "misa",
+  "q167-djela-pokore",
+  "q315-bolesnici-u-bibliji",
+  "q241-crkva-u-hrvata-u-20-stoljecu"
  ]
 }

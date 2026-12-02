@@ -11,7 +11,7 @@
   }
   function toks(s, pat) {
     var t = norm(pat ? s : String(s).replace(/\*/g, ' ')).split(' ').filter(Boolean);
-    var f = t.filter(function (x) { return x.endsWith('*') || (!STOP.has(x) && !/^isus/.test(x)); });
+    var f = t.filter(function (x) { return x.endsWith('*') || (!STOP.has(x) && !/^isus(a|u|om|e|ov|ova|ovo|ove|ovu|ovih|ovim|ovoj|ovog|ovoga|ovom)?$/.test(x)); });
     return f.length ? f : t;
   }
   function lev(a, b) {
