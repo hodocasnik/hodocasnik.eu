@@ -7,6 +7,13 @@
     "opis": "Banka je narasla na 600 kategorija: 123 nove, od europskih opatija i gregorijanskih tonova do biblijskih rekorda, glagoljice, svetaca po mjesecima i latinskih izraza. Dnevni raspored ide do 13. travnja 2027., a ista se kategorija rijetko ponavlja."
   },
   {
+    "id": "krug-brezje-trsat",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Krug preko Slovenije: Brezje i Gospa Trsatska",
+    "opis": "Iz Loreta put više ne ide trajektom, nego kopnom preko Slovenije. Nove postaje su Brezje s bazilikom Marije Pomagaj i Rijeka s Gospom Trsatskom, gdje je prema predaji stajala Sveta kuća prije Loreta. Cijeli put i dalje ima 1200 km. Na kraju dana gumb Put na karti pokazuje današnji put na pikselnoj karti, a uz postaju na kojoj staneš stoji njezina šala."
+  },
+  {
     "id": "gospa-dulje",
     "d": "2026-12-02",
     "tip": "dionica",
