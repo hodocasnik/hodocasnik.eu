@@ -1867,6 +1867,8 @@ const API = {
   likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
   crtez(k, a, b) { const f = { jesus: () => jesus(a || 0, false, b || 'down'), gospa: () => typeof gospa === 'function' ? gospa(a || 'mir') : null }[k]; LIK.bez = true; const r = f && f(); LIK.bez = false; return r ? r.c : null; },
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
+  // karta puta: igračev složeni lik (mali chibi, stil S) i sidra stopala; null dok se lik ne složi
+  likKarta() { const L = LIK.list.p; return L && L.cs && LIK.sidraS ? { sh: L.cs, W: LIK.WS, H: LIK.HS, sid: LIK.sidraS[L.spol] || LIK.sidraS.m } : null; },
   thumb(v, riders = false, z = 1) { const [w, h] = ((v === 'car' || v === 'heli') && VEH[v].tile) || TILE[v]; return plocicaNova(w, h, z, riders, g => paintVehicle(g, v, 0, w, h, riders), !!(VEH[v] && VEH[v].clip)); },
   // sličica auta iz ormara (id iz AUTI ili 'kupe'), f = sličica vrtnje kotača
   auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V), !!V.clip); },

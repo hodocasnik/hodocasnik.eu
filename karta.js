@@ -1,31 +1,50 @@
 /* Hodočasnik: karta puta.
    Na kraju dana traka napretka savije se u pikselnu kartu Sredozemlja: postaje se pojave na svojim mjestima,
-   hodočasnik prijeđe današnje kilometre, a uz postaju na kojoj je stao stoji njezina šala.
+   igračev lik (onaj koji je složio u ormaru) hoda današnje kilometre, a uz postaju na kojoj je stao stoji njezina šala.
    Imena, padeži, kilometri i opisi postaja dolaze iz scena.js (Scena.ST). Koordinate, smjer natpisa, podnaslov
-   i šala svake postaje su u data/karta.json, zajedno s obalama iz Natural Earth (javno dobro).
-   Karta se crta u maloj razlučivosti i povećava bez zaglađivanja, a natpisi su pravi tekst, kao u sceni. */
+   i šala svake postaje su u data/karta.json, zajedno s obalama i granicama iz Natural Earth (javno dobro).
+   Karta se crta u maloj razlučivosti i povećava bez zaglađivanja; natpisi su pravi tekst, kao u sceni. */
 {
 const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], by = (x, y) => BY[(y & 3) * 4 + (x & 3)];
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const K = { ink: '#1f1724', gold: '#f2b134', gold2: '#d99520', bar: '#21434f', cream: '#fff8e6', road: '#6b4a2a', foam: '#f4f6f8', mint: '#a8cbc6' };
+const K = { ink: '#1f1724', gold: '#f2b134', gold2: '#d99520', bar: '#21434f', cream: '#fff8e6', road: '#6b4a2a', foam: '#f4f6f8', roof: '#c0392f', dome: '#a9bccb' };
 const RGB = {};
-for (const [k, v] of Object.entries({ deep: '#14323d', sea: '#4f9ccc', sea2: '#6db2dc', wave: '#a3d3ee', coast: '#7f7148', north: '#a9b27a', mid: '#cdbd86', south: '#ddc692', speck: '#b5a571', tree: '#5f8452', tree2: '#3f5f36', rock: '#8e9aa6', rock2: '#6f7b88', snow: '#f4f6fa', rockk: '#4a5560' })) RGB[k] = hx(v);
-// hodočasnik (dvije sličice hoda), glava prijatelja, planina i stablo
-const LIK = [
-  ['...kkk...', '..khhhk..', '..khssk.k', '..khssk.w', '.kkrrrkkw', 'krrrgrrkw', 'krrrrrdkw', 'krrrrrdkw', '.krrrrdkw', '.kr..rk.w', '.kk..kk.w'],
-  ['...kkk...', '..khhhk..', '..khssk.k', '..khssk.w', '.kkrrrkkw', 'krrrgrrkw', 'krrrrrdkw', 'krrrrrdkw', '.krrrrdkw', '..krrk..w', '..kkkk..w']];
-const LIKB = { k: K.ink, h: '#8a5a32', s: '#f1c9a0', r: '#a8702e', d: '#8a5a26', w: '#6b4a2a', g: K.gold };
-const GLAVA = ['.kkk.', 'kmmmk', 'kmmmk', 'kmmmk', '.kkk.'], GLAVAB = { k: K.ink, m: K.mint };
-const PLAN = ['...k...', '..kwk..', '.kgwgk.', 'kgggddk'], PLANB = { k: RGB.rockk, w: RGB.snow, g: RGB.rock, d: RGB.rock2 };
-const DRVO = ['.tt.', 'tttt', '.uu.'], DRVOB = { t: RGB.tree, u: RGB.tree2 };
+for (const [k, v] of Object.entries({
+  deep: '#14323d', coast: '#5e5b3f', border: '#8a805c', shadow: '#3c80b2',
+  sea0: '#a6d8f0', sea1: '#80c3e6', sea2: '#66b2dc', sea3: '#4f9ccc', sea4: '#4793c4', wave: '#b4e0f4',
+  n0: '#a9b27a', n1: '#97a46a', n2: '#bcc48d', m0: '#cdbd86', m1: '#bcad78', m2: '#dccd98', s0: '#ddc692', s1: '#cfb682', s2: '#e8d6a6',
+  tree: '#5f8452', tree2: '#46683c', treeL: '#7fa065', rock: '#9aa5b0', rock2: '#717d8a', rockL: '#c3ccd4', snow: '#f7f9fc', rockk: '#4a5560',
+  rz: '#f7efdc', rzk: '#1f1724', rzg: '#f2b134', rzr: '#c0392f'
+})) RGB[k] = hx(v);
+/* sličice: crkvica (postaja), bazilika s kupolom (Rim, Jeruzalem), planine, stablo, val, ruža vjetrova i rezervni hodočasnik */
+const CRKVA = ['...k...', '..kxk..', '.kxxxk.', 'kxxxxxk', '.kwwwk.', '.kwkwk.', '.kkkkk.'];
+const KUPOLA = ['....k....', '...kxk...', '..kxxxk..', '.kxxxxxk.', 'kkkkkkkkk', 'kwkwkwkwk', 'kwwwkwwwk', 'kkkkkkkkk'];
+const PLAN = ['....k....', '...kwk...', '..kwwlk..', '.klwgldk.', 'klggggddk', 'kgggggddk'], PLANM = ['..k..', '.kwk.', 'klgdk', 'kggdk'];
+const PLANB = { k: RGB.rockk, w: RGB.snow, l: RGB.rockL, g: RGB.rock, d: RGB.rock2 };
+const DRVO = ['.l.', 'ltt', 'ttu', '.u.'], DRVOB = { t: RGB.tree, u: RGB.tree2, l: RGB.treeL };
+const VAL = ['.ww..', 'w..ww'], VALB = { w: RGB.wave };
+const RUZA = ['......k......', '.....kgk.....', '.....kgk.....', '....kgwgk....', '.k..kgwgk..k.', 'kwkkkgwgkkkwk', '.kwwwwrwwwwk.', 'kwkkkrwrkkkwk', '.k..krwrk..k.', '....krwrk....', '.....krk.....', '.....krk.....', '......k......'];
+const RUZAB = { k: RGB.rzk, w: RGB.rz, g: RGB.rzg, r: RGB.rzr };
+const LIKR = ['...kkk...', '..khhhk..', '..khssk.k', '..khssk.w', '.kkrrrkkw', 'krrrgrrkw', 'krrrrrdkw', 'krrrrrdkw', '.krrrrdkw', '.kr..rk.w', '.kk..kk.w'];
+const LIKRB = { k: K.ink, h: '#8a5a32', s: '#f1c9a0', r: '#a8702e', d: '#8a5a26', w: '#6b4a2a', g: K.gold };
 const rad = d => d * Math.PI / 180, merc = p => Math.log(Math.tan(Math.PI / 4 + rad(p) / 2));
 const hav = (a, b) => { const dA = rad(b.lat - a.lat), dO = rad(b.lon - a.lon), h = Math.sin(dA / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dO / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
 const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, io = x => x < .5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
 const fmt = n => Math.round(n).toLocaleString('hr-HR');
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const sm = t => t * t * (3 - 2 * t);
+const noise = (x, y, s) => { const X = Math.floor(x / s), Y = Math.floor(y / s), fx = sm(x / s - X), fy = sm(y / s - Y), a = hash(X, Y), b = hash(X + 1, Y), c = hash(X, Y + 1), d = hash(X + 1, Y + 1); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function sprite(g, rows, x, y, pal) { for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows[j].length; i++) { const c = rows[j][i]; if (c !== '.') { g.fillStyle = pal[c]; g.fillRect(x + i, y + j, 1, 1); } } }
 function put(d, w, h, rows, x, y, pal) { for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows[j].length; i++) { const c = rows[j][i], X = x + i, Y = y + j; if (c === '.' || X < 0 || Y < 0 || X >= w || Y >= h) continue; const o = (Y * w + X) * 4, v = pal[c]; d[o] = v[0]; d[o + 1] = v[1]; d[o + 2] = v[2]; } }
+/* udaljenost do najbližeg piksela druge vrste (8 susjeda), u dva prolaza */
+function udaljenost(src, want, w, h, max) {
+  const d = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) d[i] = src[i] === want ? 0 : max;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!d[i]) continue; let v = d[i]; if (x) v = Math.min(v, d[i - 1] + 1); if (y) { v = Math.min(v, d[i - w] + 1); if (x) v = Math.min(v, d[i - w - 1] + 1); if (x < w - 1) v = Math.min(v, d[i - w + 1] + 1); } d[i] = v; }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!d[i]) continue; let v = d[i]; if (x < w - 1) v = Math.min(v, d[i + 1] + 1); if (y < h - 1) { v = Math.min(v, d[i + w] + 1); if (x < w - 1) v = Math.min(v, d[i + w + 1] + 1); if (x) v = Math.min(v, d[i + w - 1] + 1); } d[i] = v; }
+  return d;
+}
 
 const CSS = `.kar{position:relative}
 .kst{position:relative;width:100%;aspect-ratio:16/10.4;max-height:72vh;min-height:280px;overflow:hidden;background:#14323d;border:4px solid #1f1724;box-shadow:6px 6px 0 #0a1a20}
@@ -40,9 +59,10 @@ const CSS = `.kar{position:relative}
 .kl:focus-visible{outline:3px solid #f2b134;outline-offset:2px}
 .kl[data-d=n]::after,.kl[data-d=s]::after{content:"";position:absolute;left:50%;margin-left:-5px;border:5px solid transparent}
 .kl[data-d=n]::after{top:100%;border-top-color:#1f1724;border-bottom:0}.kl[data-d=s]::after{bottom:100%;border-bottom-color:#1f1724;border-top:0}
+.kmo{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:italic 700 12px/1 Nunito,system-ui,sans-serif;color:#f4fbff;text-shadow:1px 1px 0 #2f6f9c;white-space:nowrap;opacity:0;visibility:hidden}
+.kmo.on{opacity:.92;visibility:visible;transition:opacity .4s steps(4)}
+.klik{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;z-index:1}
 @keyframes kpop{from{transform:scale(.5)}to{transform:none}}
-.kt{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:#fff8e6;color:#1f1724;border:2px solid #1f1724;font:800 10px/1 Nunito,system-ui,sans-serif;padding:2px 4px;pointer-events:none;white-space:nowrap}
-.kt.ja{background:#f2b134}
 .khud{position:absolute;right:8px;top:8px;background:#1f1724;color:#ffe9b0;padding:6px 12px 8px;box-shadow:4px 4px 0 rgba(0,0,0,.35);pointer-events:none;min-width:190px}
 .khud .kkm{font:800 30px/1 'Baloo 2',Nunito,system-ui,sans-serif;color:#f2b134;font-variant-numeric:tabular-nums;white-space:nowrap}
 .khud .kkm i{font:800 15px Nunito,system-ui,sans-serif;font-style:normal;margin-left:3px}
@@ -59,22 +79,22 @@ const CSS = `.kar{position:relative}
 .kbub{position:absolute;z-index:2;max-width:min(300px,calc(100% - 16px));background:#fff;color:#1f1724;border:3px solid #1f1724;box-shadow:4px 4px 0 rgba(0,0,0,.35);padding:8px 12px 10px;font-size:14px}
 .kbub[hidden]{display:none}.kbub b{font:800 18px/1.1 'Baloo 2',Nunito,system-ui,sans-serif;display:block}.kbub .ref{color:#5d5560;font-size:13px}
 @media(max-width:640px){.kst{aspect-ratio:4/5.2}.khud{left:6px;right:6px;top:6px;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:end}.khud .kzn{grid-column:1/-1}.khud .kkm{font-size:26px}
-.kfin{position:static;max-width:none;margin-top:14px;box-shadow:4px 4px 0 #0a1a20}.kl{font-size:12px;padding:1px 5px 2px}}
-@media(prefers-reduced-motion:reduce){.kl.on{animation:none}.kfin.on{transition:none}}`;
+.kfin{position:static;max-width:none;margin-top:14px;box-shadow:4px 4px 0 #0a1a20}.kl{font-size:12px;padding:1px 5px 2px}.kmo{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.kl.on{animation:none}.kfin.on,.kmo.on{transition:none}}`;
 function css() { if (document.getElementById('karta-css')) return; const s = el('style'); s.id = 'karta-css'; s.textContent = CSS; document.head.appendChild(s); }
 
-/* Karta u zadanom elementu. cfg: { podaci, postaje: [{n, g, km, t}], cilj, zona: km => { n, d } } */
+/* Karta u zadanom elementu. cfg: { podaci, postaje: [{n, g, km, t}], cilj, zona: km => { n, d }, lik: () => { sh, W, H, sid } | null } */
 function mount(root, cfg) {
   css();
-  const D = cfg.podaci, GOAL = cfg.cilj || 1200, zona = cfg.zona || (() => null);
+  const D = cfg.podaci, GOAL = cfg.cilj || 1200, zona = cfg.zona || (() => null), likIzvor = cfg.lik || (() => null);
   const G = cfg.postaje.map(s => Object.assign({}, s, D.postaje[s.n] || {})).filter(s => s.lat != null);
   root.classList.add('kar'); root.textContent = '';
-  const st = el('div', 'kst'), cv = el('canvas'), lab = el('div', 'klab'), hud = el('div', 'khud'), bub = el('div', 'kbub'), fin = el('div', 'kfin');
-  cv.setAttribute('aria-hidden', 'true'); bub.hidden = true; fin.setAttribute('aria-live', 'polite');
+  const st = el('div', 'kst'), cv = el('canvas'), lab = el('div', 'klab'), hud = el('div', 'khud'), bub = el('div', 'kbub'), fin = el('div', 'kfin'), lk = el('canvas', 'klik');
+  cv.setAttribute('aria-hidden', 'true'); lk.setAttribute('aria-hidden', 'true'); bub.hidden = true; fin.setAttribute('aria-live', 'polite');
   hud.innerHTML = '<div class="kkm"><span></span><i>km</i></div><small></small><div class="kzn"><b></b><span></span></div>';
   fin.innerHTML = '<h3></h3><p class="kop"></p><p class="kjoke"></p><p class="knx"></p>';
-  st.append(cv, lab, hud, bub); root.append(st, fin);
-  const g = cv.getContext('2d'), LANDP = new Path2D(D.kopno);
+  st.append(cv, lab, hud, bub); lab.append(lk); root.append(st, fin);
+  const g = cv.getContext('2d'), gl = lk.getContext('2d'), LANDP = new Path2D(D.kopno), BORDP = D.granice ? new Path2D(D.granice) : null;
   const proj = (lat, lon) => [D.S * rad(lon) + D.TX, -D.S * merc(lat) + D.TY];
 
   /* put: točke po zemljopisu (s usputnim mjestima iz podataka), kilometri iz igre */
@@ -84,73 +104,101 @@ function mount(root, cfg) {
     const seg = []; let tot = 0; for (let j = 1; j < ch.length; j++) { const d = hav(ch[j - 1], ch[j]); seg.push(d); tot += d; }
     const sea = (D.more || []).includes(c.n) ? 1 : 0; let acc = 0;
     for (let j = 1; j < ch.length; j++) {
-      const p0 = proj(ch[j - 1].lat, ch[j - 1].lon), p1 = proj(ch[j].lat, ch[j].lon), n = Math.max(4, Math.round(seg[j - 1] / 10));
+      const p0 = proj(ch[j - 1].lat, ch[j - 1].lon), p1 = proj(ch[j].lat, ch[j].lon), n = Math.max(4, Math.round(seg[j - 1] / 8));
       for (let q = 1; q <= n; q++) { const u = q / n; pts.push({ b: [p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u], km: a.km + (c.km - a.km) * (acc + seg[j - 1] * u) / (tot || 1), sea }); }
       acc += seg[j - 1];
     }
     c.idx = pts.length - 1;
   }
 
-  /* natpisi postaja: pravi tekst, kao natpisi ispod građevina u sceni */
+  /* natpisi postaja (pravi tekst, kao natpisi ispod građevina u sceni) i imena mora */
   const labs = G.map((c, i) => {
     const b = el('button', 'kl' + (i === G.length - 1 ? ' cilj' : '')); b.type = 'button'; b.textContent = c.n;
     if (c.pod) b.append(el('small', null, c.pod));
     b.onclick = e => { e.stopPropagation(); pokazi(i); }; lab.append(b); return b;
   });
+  const mora = (D.mora || []).map(([n, lat, lon]) => { const e = el('span', 'kmo', n); lab.insertBefore(e, lab.firstChild); return { e, p: proj(lat, lon) }; });
   st.addEventListener('click', e => {
     bub.hidden = true; if (!L || e.target !== cv) return;
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / L.PX, y = (e.clientY - r.top) / L.PX;
-    let best = -1, bd = 7; G.forEach((c, i) => { const p = pts[c.idx].m, d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
-    if (best >= 0) { e.stopPropagation(); pokazi(best, pts[G[best].idx].m); }
+    let best = -1, bd = 8; G.forEach((c, i) => { const p = pts[c.idx].m, d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) { e.stopPropagation(); pokazi(best, true); }
   });
 
-  let L = null, A = { prije: 0, sada: 0, ekipa: [] }, raf = 0, t0 = 0, last = 0, chips = [], ja = null;
-  const T = { hold: 600, morph: 1800, lab: 1200, team: 700 };
-  const travelDur = () => Math.max(1400, Math.min(5200, 1200 + Math.abs(A.sada - A.prije) * 3.2));
-  const trStart = () => T.hold + T.morph + T.lab * .6, endT = () => trStart() + travelDur() + T.team + 300;
+  let L = null, A = { prije: 0, sada: 0 }, raf = 0, t0 = 0, last = 0, mah = 0;
+  const T = { hold: 600, morph: 1800, lab: 1200 };
+  const travelDur = () => Math.max(1400, Math.min(5600, 1200 + Math.abs(A.sada - A.prije) * 3.4));
+  const trStart = () => T.hold + T.morph + T.lab * .6, endT = () => trStart() + travelDur() + 500;
   const stationAt = km => { let s = 0; G.forEach((c, i) => { if (c.km <= km + 1e-6) s = i; }); return s; };
 
   function layout() {
     const W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
-    const PX = W < 560 ? 2 : 3, w = Math.ceil(W / PX), h = Math.ceil(H / PX), narrow = W < 640;
+    const PX = W > 1300 ? 3 : 2, w = Math.ceil(W / PX), h = Math.ceil(H / PX), narrow = W < 640;
     cv.width = w; cv.height = h; cv.style.width = w * PX + 'px'; cv.style.height = h * PX + 'px';
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p.b[0]); x1 = Math.max(x1, p.b[0]); y0 = Math.min(y0, p.b[1]); y1 = Math.max(y1, p.b[1]); }
-    const pl = narrow ? 10 : 22, pr = narrow ? 12 : 26, pt = narrow ? Math.ceil(hud.offsetHeight / PX) + 14 : 12, pb = narrow ? 10 : 12;
+    const pl = narrow ? 14 : 34, pr = narrow ? 16 : 40, pt = narrow ? Math.ceil(hud.offsetHeight / PX) + 22 : 22, pb = narrow ? 12 : 16;
     const k = Math.min((w - pl - pr) / (x1 - x0), (h - pt - pb) / (y1 - y0));
     const ox = pl + ((w - pl - pr) - (x1 - x0) * k) / 2 - x0 * k, oy = pt + ((h - pt - pb) - (y1 - y0) * k) / 2 - y0 * k;
-    const sx0 = 8, sx1 = w - 9, sy = Math.round(narrow ? pt + (h - pt) * .45 : h * .56);
+    const sx0 = 12, sx1 = w - 13, sy = Math.round(narrow ? pt + (h - pt) * .45 : h * .56);
     for (const p of pts) { p.m = [ox + p.b[0] * k, oy + p.b[1] * k]; p.s = [sx0 + p.km / GOAL * (sx1 - sx0), sy]; }
     L = { W, H, PX, w, h, k, ox, oy, narrow };
-    buildMap(); placeTeam(); placeLabels();
+    buildMap(); placeLabels();
   }
 
-  /* podloga: kopno s obalom, plićak, valovi, planine i stabla; tamna podloga trake za prijelaz */
+  /* podloga: kopno s obalom i rubom, sjena kopna na moru, dubine mora, granice, šume, planine, valovi i ruža vjetrova */
   function buildMap() {
-    const { w, h, k, ox, oy } = L, mc = document.createElement('canvas'); mc.width = w; mc.height = h;
+    const { w, h, k, ox, oy, PX } = L, mc = document.createElement('canvas'); mc.width = w; mc.height = h;
     const mg = mc.getContext('2d'); mg.setTransform(k, 0, 0, k, ox, oy); mg.fill(LANDP);
     const a = mg.getImageData(0, 0, w, h).data, land = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) land[i] = a[i * 4 + 3] > 127 ? 1 : 0;
+    let bord = null;
+    if (BORDP) { mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(0, 0, w, h); mg.setTransform(k, 0, 0, k, ox, oy); mg.lineWidth = .9 / k; mg.stroke(BORDP); const b = mg.getImageData(0, 0, w, h).data; bord = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) bord[i] = b[i * 4 + 3] > 90 ? 1 : 0; }
+    const dS = udaljenost(land, 1, w, h, 30), dL = udaljenost(land, 0, w, h, 30);
     const isL = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? land[y * w + x] : 0;
-    const near = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (isL(x + dx, y + dy) !== isL(x, y)) return true; return false; };
-    const out = new Uint8ClampedArray(w * h * 4), bg = new Uint8ClampedArray(w * h * 4), trees = [];
+    const out = new Uint8ClampedArray(w * h * 4), bg = new Uint8ClampedArray(w * h * 4), shum = [];
     for (let y = 0; y < h; y++) {
       const lat = Math.atan(Math.sinh((D.TY - (y + .5 - oy) / k) / D.S)) * 180 / Math.PI, t1 = cl((44 - lat) / 6) * 16, t2 = cl((38 - lat) / 5) * 16;
       for (let x = 0; x < w; x++) {
         const i = y * w + x, o = i * 4, b = by(x, y); let c;
         if (land[i]) {
-          if (!isL(x + 1, y) || !isL(x - 1, y) || !isL(x, y + 1) || !isL(x, y - 1)) c = RGB.coast;
-          else { c = t2 > b ? RGB.south : t1 > b ? RGB.mid : RGB.north; if (hash(x, y) < .035) c = RGB.speck; else if (lat > 40 && hash(x * 7 + 3, y * 13 + 1) < .005 && !near(x, y, 3)) trees.push([x - 1, y - 1]); }
-        } else c = near(x, y, 2) ? RGB.sea2 : (y % 6 === 0 && (x + (y / 6 | 0) * 7) % 13 < 3) ? RGB.wave : RGB.sea;
+          const z = t2 > b ? 's' : t1 > b ? 'm' : 'n', dl = dL[i];
+          if (dl <= 1) c = RGB.coast;
+          else if (dl === 2) c = RGB[z + '2'];
+          else if (bord && bord[i] && (x + y) % 2 === 0) c = RGB.border;
+          else { const nz = noise(x, y, 16), v = nz > .64 ? 1 : nz < .3 ? 2 : 0; c = RGB[z + v]; if (lat > 38.5 && dl > 4 && noise(x + 400, y + 400, 24) > .6 && (x % 5 === 2) && (y % 4 === (x / 5 | 0) % 2 * 2) && hash(x, y) < .72) shum.push([x - 1 + (hash(y, x) < .5 ? 0 : 1), y - 2]); }
+        } else {
+          const ds = dS[i];
+          if (isL(x - 1, y - 1) || (PX < 3 && isL(x - 2, y - 2))) c = RGB.shadow;
+          else if (ds <= 1) c = RGB.sea0;
+          else if (ds <= 3) c = RGB.sea1;
+          else if (ds <= 7) c = (ds - 3) * 4 > b ? RGB.sea3 : RGB.sea2;
+          else if (ds <= 18) c = RGB.sea3;
+          else c = (ds - 18) * 2 > b ? RGB.sea4 : RGB.sea3;
+        }
         out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = 255;
         bg[o] = RGB.deep[0]; bg[o + 1] = RGB.deep[1]; bg[o + 2] = RGB.deep[2]; bg[o + 3] = 255;
       }
     }
-    for (const [x, y] of trees) put(out, w, h, DRVO, x, y, DRVOB);
-    for (const [lat, lon] of D.planine || []) { const p = proj(lat, lon), x = Math.round(ox + p[0] * k), y = Math.round(oy + p[1] * k); if (isL(x, y) && isL(x - 3, y + 1) && isL(x + 3, y + 1)) put(out, w, h, PLAN, x - 3, y - 2, PLANB); }
-    L.map = out; L.bg = bg; L.fb = new ImageData(w, h);
+    for (const [x, y] of shum) put(out, w, h, DRVO, x, y, DRVOB);
+    for (let y = 6; y < h - 4; y += 13) for (let x = 4 + (y * 7) % 11; x < w - 6; x += 23) { const jx = x + Math.floor(hash(x, y) * 8), jy = y + Math.floor(hash(y, x) * 5), i = jy * w + jx; if (i >= 0 && i < w * h && !land[i] && dS[i] > 6 && hash(jx, jy) < .55) put(out, w, h, VAL, jx, jy, VALB); }
+    for (const [lat, lon] of D.planine || []) {
+      const p = proj(lat, lon), x = Math.round(ox + p[0] * k), y = Math.round(oy + p[1] * k), ok = (X, Y) => isL(X, Y) && dL[Y * w + X] > 2;
+      if (ok(x - 8, y + 4) && ok(x + 8, y + 3)) { put(out, w, h, PLANM, x - 9, y - 1, PLANB); put(out, w, h, PLANM, x + 5, y, PLANB); }
+      if (ok(x, y) && ok(x - 4, y + 3) && ok(x + 4, y + 3)) put(out, w, h, PLAN, x - 4, y - 3, PLANB);
+    }
+    L.map = out; L.bg = bg; L.fb = new ImageData(w, h); L.dS = dS; L.land = land;
+    // ruža vjetrova: prvo slobodno mjesto na otvorenom moru, izvan okvira s brojem i kartice kraja dana
+    const zab = [rel(hud.getBoundingClientRect())]; if (!L.narrow) { const r = fin.getBoundingClientRect(); if (r.width) zab.push(rel(r)); }
+    for (const [lat, lon] of D.ruza || []) {
+      const p = proj(lat, lon), x = Math.round(ox + p[0] * k) - 6, y = Math.round(oy + p[1] * k) - 6;
+      if (x < 2 || y < 2 || x + 15 > w || y + 15 > h) continue;
+      let sea = true; for (let j = -2; j < 15 && sea; j++) for (let q = -2; q < 15; q++) if (isL(x + q, y + j)) { sea = false; break; }
+      const r = [x * PX - 6, y * PX - 6, (x + 13) * PX + 6, (y + 13) * PX + 6];
+      if (sea && !zab.some(o => hit(o, r, 0))) { put(out, w, h, RUZA, x, y, RUZAB); L.ruza = r; break; }
+    }
   }
 
-  /* natpisi: redom važnosti, svaki na prvo slobodno mjesto oko svoje točke */
+  /* natpisi: redom važnosti, svaki na prvo slobodno mjesto oko svoje točke; imena mora samo gdje ima mjesta */
   const rel = r => { const s = st.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; };
   const hit = (a, b, m) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
   function rectFor(d, x, y, w, h, gp) {
@@ -164,18 +212,17 @@ function mount(root, cfg) {
     if (!L) return;
     const { W, H, PX } = L, hard = [rel(hud.getBoundingClientRect())], obst = [], pos = G.map(c => scr(pts[c.idx].m));
     if (!L.narrow) { const r = fin.getBoundingClientRect(); if (r.width) hard.push(rel(r)); }
-    pos.forEach(([x, y]) => obst.push([x - 3 * PX, y - 3 * PX, x + 3 * PX, y + 3 * PX]));
-    chips.forEach(c => { const x = (c.at[0] + .5) * PX, y = (c.at[1] - 3) * PX; obst.push([x - 16, y - 20, x + 16, c.at[1] * PX + 3 * PX]); });
-    if (chips.length) { const e = upTo(pts.map(p => p.m), A.sada).pop(), x = (Math.round(e[0]) + .5) * PX, y = (Math.round(e[1]) - 13) * PX; obst.push([x - 14, y - 20, x + 14, y + 14 * PX]); }
+    if (L.ruza) obst.push(L.ruza);
+    pos.forEach(([x, y], i) => { const r = (i === 0 || i === G.length - 1 ? 6 : 5) * PX; obst.push([x - r, y - r - (i === G.length - 1 ? 4 * PX : 0), x + r, y + r]); });
     const road = []; for (let i = 0; i < pts.length; i += 2) { const [x, y] = scr(pts[i].m); road.push([x - PX, y - PX, x + PX, y + PX]); }
     const now = stationAt(A.sada), must = i => i === 0 || i === G.length - 1 || G[i].stalno || i === now || i === now + 1;
     labs.forEach((b, i) => b.classList.toggle('mal', !must(i)));
     const order = G.map((c, i) => i).sort((a, b) => (must(b) - must(a)) || a - b);
     for (const i of order) {
-      const b = labs[i], lw = b.offsetWidth, lh = b.offsetHeight, [x, y] = pos[i], gp = 3 * PX + 4, pref = G[i].o || 'e';
+      const b = labs[i], lw = b.offsetWidth, lh = b.offsetHeight, [x, y] = pos[i], gp = 5 * PX + 4, pref = G[i].o || 'e';
       let best = null;
       const dirs = [pref, 'e', 'w', 'n', 's', 'ne', 'nw', 'se', 'sw'], inb = r => r[0] >= 4 && r[1] >= 4 && r[2] <= W - 4 && r[3] <= H - 4;
-      // 1. ne prekriva ništa, 2. smije preko puta, 3. važni smiju preko točaka i ekipe, ali nikad preko drugog natpisa; 4. važni se uguraju u okvir
+      // 1. ne prekriva ništa, 2. smije preko puta, 3. važni smiju preko točaka, ali nikad preko drugog natpisa; 4. važni se uguraju u okvir
       for (const lvl of [0, 1, 2]) {
         if (lvl === 2 && !must(i)) break;
         for (const d of dirs) { const r = rectFor(d, x, y, lw, lh, gp); if (inb(r) && !hard.some(o => hit(o, r, 1)) && (lvl === 2 || !obst.some(o => hit(o, r, 1))) && !(lvl === 0 && road.some(o => hit(o, r, 0)))) { best = [d, r]; break; } }
@@ -186,29 +233,25 @@ function mount(root, cfg) {
       if (!best) continue;
       b.dataset.d = best[0]; b.style.left = best[1][0] + 'px'; b.style.top = best[1][1] + 'px'; hard.push(best[1]);
     }
+    // ime mora stoji samo na otvorenoj vodi, dalje od obale, malo pomaknuto ako treba
+    const duboko = r => { for (let yy = r[1]; yy <= r[3]; yy += 4) for (let xx = r[0]; xx <= r[2]; xx += 4) { const lx = Math.floor(xx / PX), ly = Math.floor(yy / PX); if (lx < 0 || ly < 0 || lx >= L.w || ly >= L.h || L.dS[ly * L.w + lx] < 4) return false; } return true; };
+    for (const m of mora) {
+      const x0 = (L.ox + m.p[0] * L.k) * PX, y0 = (L.oy + m.p[1] * L.k) * PX, w = m.e.offsetWidth, h = m.e.offsetHeight; m.ok = false;
+      for (const [dx, dy] of [[0, 0], [0, -14], [0, 14], [-26, 0], [26, 0], [-26, -14], [26, 14], [-26, 14], [26, -14]]) {
+        const x = x0 + dx, y = y0 + dy, r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+        if (inb0(r, W, H) && !hard.some(o => hit(o, r, 4)) && !obst.some(o => hit(o, r, 4)) && !road.some(o => hit(o, r, 2)) && duboko(r)) { m.ok = true; m.e.style.left = x + 'px'; m.e.style.top = y + 'px'; hard.push(r); break; }
+      }
+    }
   }
+  const inb0 = (r, W, H) => r[0] >= 6 && r[1] >= 6 && r[2] <= W - 6 && r[3] <= H - 6;
   function pokazi(i, tocka) {
     const c = G[i], b = labs[i];
     bub.textContent = ''; bub.append(el('b', null, c.n), el('span', 'ref', `${fmt(c.km)} km${c.pod ? ' · ' + c.pod : ''}`), el('p', null, c.t || ''));
     if (c.sala) bub.append(el('p', 'kjoke', c.sala));
     bub.hidden = false;
-    const r = tocka || !b.dataset.ok ? (([x, y]) => [x - 6, y - 6, x + 6, y + 6])(scr(pts[c.idx].m)) : rel(b.getBoundingClientRect()), bw = bub.offsetWidth, bh = bub.offsetHeight;
+    const r = tocka || !b.dataset.ok ? (([x, y]) => [x - 8, y - 8, x + 8, y + 8])(scr(pts[c.idx].m)) : rel(b.getBoundingClientRect()), bw = bub.offsetWidth, bh = bub.offsetHeight;
     const x = Math.min(Math.max(8, r[0]), L.W - bw - 8), y = r[3] + 8 + bh < L.H - 4 ? r[3] + 8 : Math.max(8, r[1] - 8 - bh);
     bub.style.left = x + 'px'; bub.style.top = y + 'px';
-  }
-
-  /* ekipa: glave prijatelja uz put i pločice s inicijalima */
-  function placeTeam() {
-    chips.forEach(c => c.e.remove()); chips = [];
-    if (!L) return;
-    const M = pts.map(p => p.m);
-    A.ekipa.forEach((f, i) => {
-      const P = upTo(M, f.km), p = P[P.length - 1], q = P[Math.max(0, P.length - 4)] || p;
-      let nx = -(p[1] - q[1]), ny = p[0] - q[0]; const l = Math.hypot(nx, ny) || 1, s = i % 2 ? 6 : -6;
-      const at = [Math.round(p[0] + nx / l * s), Math.round(p[1] + ny / l * s)], e = el('span', 'kt', String(f.ime || '?').slice(0, 2));
-      e.title = `${f.ime}: ${fmt(f.km)} km`; e.style.visibility = 'hidden'; lab.append(e); chips.push({ at, e });
-    });
-    ja = el('span', 'kt ja', 'Ti'); ja.style.visibility = 'hidden'; lab.append(ja);
   }
 
   function upTo(P, km) {
@@ -227,21 +270,32 @@ function mount(root, cfg) {
       for (let q = 0; q < n; q++) { const u = q / n; smp.push([Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), pts[i - 1].km + (pts[i].km - pts[i - 1].km) * u, pts[i].sea, dist + len * u]); }
       dist += len;
     }
-    const th = m < .5 ? 3 : 1, hf = th === 3 ? 1 : 0, mt = m * 16;
+    const th = m < .5 ? 3 : 2, hf = th === 3 ? 1 : 0, mt = m * 16;
     g.fillStyle = K.ink;
     for (const s of smp) if (s[2] <= cur || by(s[0], s[1]) >= mt) g.fillRect(s[0] - hf - 1, s[1] - hf - 1, th + 2, th + 2);
     for (const s of smp) {
       if (s[2] <= cur) { g.fillStyle = Math.floor(s[4] / 2) % 4 === 3 ? K.gold2 : K.gold; g.fillRect(s[0] - hf, s[1] - hf, th, th); }
       else if (by(s[0], s[1]) >= mt) { g.fillStyle = K.bar; g.fillRect(s[0] - hf, s[1] - hf, th, th); }
-      else if (Math.floor(s[4] / 2.5) % 2 === 0) { g.fillStyle = s[3] ? K.foam : K.road; g.fillRect(s[0], s[1], 1, 1); }
+      else if (Math.floor(s[4] / 3) % 2 === 0) { g.fillStyle = s[3] ? K.foam : K.road; g.fillRect(s[0], s[1], 1, 1); }
     }
   }
-  function marker(p, on, big, end) {
-    const x = Math.round(p[0]), y = Math.round(p[1]), r = big ? 3 : 2;
-    g.fillStyle = K.ink; g.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1);
-    g.fillStyle = on ? K.gold : K.cream; g.fillRect(x - r + 1, y - r + 1, 2 * r - 1, 2 * r - 1);
-    if (on) { g.fillStyle = K.gold2; g.fillRect(x - r + 1, y + r - 1, 2 * r - 1, 1); g.fillRect(x + r - 1, y - r + 1, 1, 2 * r - 1); }
-    if (end) { g.fillStyle = K.ink; g.fillRect(x - 1, y - r - 6, 3, 6); g.fillRect(x - 2, y - r - 5, 5, 3); g.fillStyle = K.gold; g.fillRect(x, y - r - 5, 1, 4); g.fillRect(x - 1, y - r - 4, 3, 1); }
+  function marker(p, on, i) {
+    const x = Math.round(p[0]), y = Math.round(p[1]), big = i === 0 || i === G.length - 1;
+    if (big) { sprite(g, KUPOLA, x - 4, y - 5, { k: K.ink, x: on ? K.gold : K.dome, w: K.cream }); if (i === G.length - 1) { g.fillStyle = K.ink; g.fillRect(x - 1, y - 11, 3, 6); g.fillRect(x - 2, y - 10, 5, 3); g.fillStyle = K.gold; g.fillRect(x, y - 10, 1, 4); g.fillRect(x - 1, y - 9, 3, 1); } }
+    else sprite(g, CRKVA, x - 3, y - 4, { k: K.ink, x: on ? K.gold : K.roof, w: K.cream });
+  }
+  /* igračev lik: hoda udesno ili ulijevo, a na kraju maše sprijeda; bez složenog lika crta se mali pikselni hodočasnik */
+  function crtajLik(sx, sy, kadar, lijevo, PX) {
+    const Lk = likIzvor();
+    if (!Lk || !Lk.sh) { lk.style.visibility = 'hidden'; sprite(g, LIKR, Math.round(sx / PX) - 4, Math.round(sy / PX) - 11, LIKRB); return; }
+    const dpr = window.devicePixelRatio || 1, s = Math.max(1, Math.round(dpr * (L.W >= 700 ? 1.25 : 1))), W = Lk.W, H = Lk.H;
+    const [col, row, sid] = kadar === 'mah' ? [4 + mah, 0, Lk.sid.fu] : [kadar, lijevo ? 2 : 1, Lk.sid.hod];
+    if (lk.width !== W * s) { lk.width = W * s; lk.height = H * s; lk.style.width = W * s / dpr + 'px'; lk.style.height = H * s / dpr + 'px'; }
+    gl.imageSmoothingEnabled = false; gl.clearRect(0, 0, lk.width, lk.height);
+    const ax = kadar !== 'mah' && lijevo ? W - 1 - sid[0] : sid[0];
+    gl.drawImage(Lk.sh, col * W, row * H, W, H, 0, 0, W * s, H * s);
+    lk.style.visibility = 'visible';
+    lk.style.transform = `translate(${Math.round(sx - (ax + .5) * s / dpr)}px,${Math.round(sy - (sid[1] + 1) * s / dpr)}px)`;
   }
 
   function frame(t) {
@@ -253,17 +307,18 @@ function mount(root, cfg) {
     const P = pts.map(p => [p.s[0] + (p.m[0] - p.s[0]) * m, p.s[1] + (p.m[1] - p.s[1]) * m]);
     const TD = travelDur(), tr = io(cl((t - trStart()) / TD)), cur = A.prije + (A.sada - A.prije) * tr;
     drawRoute(P, cur, m);
-    G.forEach((c, i) => marker(P[c.idx], c.km <= cur + 1e-6, i === 0 || i === G.length - 1, i === G.length - 1));
-    const tm = cl((t - (trStart() + TD)) / T.team);
-    chips.forEach((c, i) => { const v = tm * 1.6 - i * .25 > 0; if (v) sprite(g, GLAVA, c.at[0] - 2, c.at[1] - 2, GLAVAB); c.e.style.visibility = v ? 'visible' : 'hidden'; c.e.style.left = (c.at[0] + .5) * PX + 'px'; c.e.style.top = (c.at[1] - 3) * PX + 'px'; });
-    const e = upTo(P, cur).pop(), walk = tr > 0 && tr < 1 ? Math.floor(t / 140) % 2 : 0, ex = Math.round(e[0]), ey = Math.round(e[1]);
-    sprite(g, LIK[walk], ex - 4, ey - 12, LIKB);
-    if (ja) { const v = chips.length && tm > 0; ja.style.visibility = v ? 'visible' : 'hidden'; ja.style.left = (ex + .5) * PX + 'px'; ja.style.top = (ey - 13) * PX + 'px'; }
+    G.forEach((c, i) => marker(P[c.idx], c.km <= cur + 1e-6, i));
+    // lik: smjer hoda iz malog pomaka naprijed po putu
+    const e = upTo(P, cur).pop(), f = upTo(P, Math.min(GOAL, cur + 4)).pop(), ex = Math.round(e[0]), ey = Math.round(e[1]);
+    const hoda = tr > 0 && tr < 1, kraj = t >= trStart() + TD;
+    g.fillStyle = 'rgba(31,23,36,.35)'; g.fillRect(ex - 3, ey + 1, 7, 1);
+    crtajLik((ex + .5) * PX, (ey + 1) * PX, kraj ? 'mah' : hoda ? Math.floor(t / 85) % 8 : 0, f[0] < e[0] - .2, PX);
     labs.forEach((b, i) => b.classList.toggle('on', !!b.dataset.ok && t >= T.hold + T.morph + i * 55));
+    mora.forEach((m2, i) => m2.e.classList.toggle('on', !!m2.ok && t >= T.hold + T.morph + 300 + i * 80));
     const now = stationAt(A.sada); labs.forEach((b, i) => b.classList.toggle('dan', i === now && tr >= 1));
     hud.querySelector('.kkm span').textContent = fmt(cur);
     const z = zona(cur); hud.querySelector('.kzn b').textContent = z ? z.n : ''; hud.querySelector('.kzn span').textContent = z ? z.d : '';
-    fin.classList.toggle('on', t >= trStart() + TD + T.team * .5);
+    fin.classList.toggle('on', t >= trStart() + TD + 250);
   }
 
   function setFin() {
@@ -275,25 +330,23 @@ function mount(root, cfg) {
     fin.querySelector('.knx').textContent = nx ? `Sljedeća postaja: ${nx.n}, još ${fmt(nx.km - A.sada)} km` : 'Cilj je Jeruzalem. Krist je uskrsnuo!';
   }
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  let mahT = 0;
+  const mahanje = on => { clearInterval(mahT); if (on && !(reduce && reduce.matches)) mahT = setInterval(() => { mah = 1 - mah; frame(last); }, 260); };
   function play(o) {
-    if (o) A = { prije: Math.max(0, Math.min(GOAL, +o.prije || 0)), sada: Math.max(0, Math.min(GOAL, +o.sada || 0)), ekipa: (o.ekipa || A.ekipa || []).map(f => ({ ime: f.ime, km: Math.max(0, Math.min(GOAL, +f.km || 0)) })) };
+    if (o) A = { prije: Math.max(0, Math.min(GOAL, +o.prije || 0)), sada: Math.max(0, Math.min(GOAL, +o.sada || 0)) };
     if (A.sada < A.prije) A.prije = A.sada;
-    cancelAnimationFrame(raf); bub.hidden = true; setFin(); layout();
+    cancelAnimationFrame(raf); mahanje(false); mah = 0; bub.hidden = true; setFin(); layout();
     if (reduce && reduce.matches) { skip(); return; }
     t0 = performance.now(); const end = endT();
-    const step = now => { last = now - t0; frame(last); if (last < end) raf = requestAnimationFrame(step); };
+    const step = now => { last = now - t0; frame(last); if (last < end) raf = requestAnimationFrame(step); else mahanje(true); };
     raf = requestAnimationFrame(step);
   }
-  function skip() { cancelAnimationFrame(raf); last = endT(); frame(last); }
+  function skip() { cancelAnimationFrame(raf); last = endT(); frame(last); mahanje(true); }
   const ro = new ResizeObserver(() => { layout(); frame(last); }); ro.observe(st);
-  return {
-    play, skip,
-    ekipa(list) { A.ekipa = (list || []).map(f => ({ ime: f.ime, km: Math.max(0, Math.min(GOAL, +f.km || 0)) })); placeTeam(); placeLabels(); frame(last); },
-    destroy() { cancelAnimationFrame(raf); ro.disconnect(); root.textContent = ''; }
-  };
+  return { play, skip, osvjezi() { frame(last); }, destroy() { cancelAnimationFrame(raf); mahanje(false); ro.disconnect(); root.textContent = ''; } };
 }
 
-/* U igri: modal s kartom današnjeg puta */
+/* U igri: modal s kartom današnjeg puta i igračevim likom iz ormara */
 let PODACI = null, KTL = null;
 const podaci = () => PODACI || (PODACI = window.KARTA_PODACI ? Promise.resolve(window.KARTA_PODACI) : fetch('data/karta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { PODACI = null; throw e; }));
 function zatvori() { const M = document.getElementById('karta'); if (KTL) { KTL.destroy(); KTL = null; } if (M) { M.hidden = true; M.textContent = ''; } }
@@ -305,9 +358,8 @@ async function otvori(o = {}) {
   M.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target === M || (a && a.dataset.a === 'x')) zatvori(); else if (a && KTL) a.dataset.a === 'ponovi' ? KTL.play() : KTL.skip(); };
   try {
     const D = await podaci(); if (M.hidden) return;
-    KTL = mount(M.querySelector('.kmount'), { podaci: D, postaje: Scena.ST, cilj: Scena.GOAL, zona: km => Scena.zoneAt(km) });
-    KTL.play({ prije: o.prije || 0, sada: o.sada || 0, ekipa: o.ekipa || [] });
-    if (!o.ekipa && window.Profil && Profil.prijateljiDanas) Profil.prijateljiDanas().then(e => { if (KTL && e && e.length) KTL.ekipa(e); }).catch(() => { });
+    KTL = mount(M.querySelector('.kmount'), { podaci: D, postaje: Scena.ST, cilj: Scena.GOAL, zona: km => Scena.zoneAt(km), lik: () => Scena.likKarta ? Scena.likKarta() : null });
+    KTL.play({ prije: o.prije || 0, sada: o.sada || 0 });
   } catch (e) { const k = M.querySelector('.kmount'); if (k) k.innerHTML = '<p class="ref">Karta se nije učitala. Pokušaj ponovno malo kasnije.</p>'; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const M = document.getElementById('karta'); if (M && !M.hidden) zatvori(); } });
