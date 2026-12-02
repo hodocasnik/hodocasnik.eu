@@ -95,46 +95,46 @@ const KOSA = ['#8a4526', '#5e2c17', '#b0633a'];
    pa mu se vide lice i odjeća. Zato platno scene radi u pikselima ekrana (KD piksela po pikselu scene).
    Dok se likovi ne slože, ili ako se ne učitaju, crtaju se stari mali likovi (pilgrim, jesus, gospa ispod). */
 const LIK_R = .5;
-const LIK = { sl: null, list: {}, W: 64, H: 96, sidra: null, ceka: null, bez: false, r: .5, up: 0, upS: 0, dx: 0, k: 1 };
+const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, HS: 36, sidra: null, sidraS: null, ceka: null, bez: false, mini: false, r: .5, up: 0, dx: 0, k: 1 };
 const likP = Z => Math.max(1, Math.round(Z * LIK_R));
-/* pomaci zbog većeg lika: oblačići kad stoji (up) i kad sjedi (upS), razmak do Isusa (dx), sjene i svjetlo (k) */
+/* pomaci zbog većeg lika kad hoda: oblačići (up), razmak do Isusa (dx), sjene i svjetlo (k) */
 function likMjere(Z) {
   const r = likP(Z) / Z;
-  LIK.r = r; LIK.up = Math.max(0, Math.round(80 * r) - 27); LIK.upS = Math.max(0, Math.round(67 * r) - 20); LIK.dx = Math.max(0, Math.round(34 * r) - 16);
+  LIK.r = r; LIK.up = Math.max(0, Math.round(80 * r) - 27); LIK.dx = Math.max(0, Math.round(34 * r) - 16);
   LIK.k = Math.max(1, 2 * r);
 }
 const likOn = () => !!(LIK.list.p && LIK.list.p.c);
-/* Vozila su nacrtana za stari mali lik: s chibijem su veća točno toliko da piksel vozila bude tri piksela lika,
-   pa likovi sjede i stanu u kabinu kao u izvornom crtežu. pv = pikseli ekrana po pikselu vozila za Z po pikselu scene. */
-const pvOd = Z => likOn() ? 3 * likP(Z) : Z;
-const vozF = () => pvOd(KD) / KD;
+/* Na vozilima (magarac, bicikl, auto, motor, helikopter, avion) vozilo ostaje u svojoj izvornoj veličini, a hodočasnik
+   i Isus su mali chibi (stil S, 24×36) u istoj odjeći, u istim pikselima kao vozilo. Pri ukrcaju se veliki lik smanji
+   u malog, a pri iskrcaju naraste natrag (skok ispod). naVozilu(fn) crta fn s malim likovima. */
+const naVozilu = fn => { const b = LIK.mini; LIK.mini = true; try { return fn(); } finally { LIK.mini = b; } };
 const mahanje = () => Math.floor(performance.now() / 220) % 2;   // dvije sličice mahanja
 // red 0: sprijeda (mahanje u stupcima 4 i 5); red 3: bočne poze iz slagača
 const LIK_OKV = { s: [0, 3], su: [1, 3], sd: [2, 3], sf: [3, 3], sup: [4, 3], sfh: [5, 3], su2: [6, 3], sup2: [7, 3], fu: [4, 0], fu2: [5, 0] };
 const LIK_SID = { p: [7, 26, 7, 21], j: [8, 28, 8, 21], g: [8, 28, 8, 21] };                 // stari likovi: noge x, y i kuk x, y
 function likOkvir(who, k, col = 0) {
-  const L = LIK.list[who];
-  if (LIK.bez || !L || !L.c || !LIK.sidra) return null;
-  const [cx, row] = k === 'hod' ? [col, 1] : LIK_OKV[k], sd = LIK.sidra[L.spol][k === 'sfh' ? 'sf' : k];
+  const L = LIK.list[who], mini = LIK.mini, sh = L && (mini ? L.cs : L.c), sid = mini ? LIK.sidraS : LIK.sidra;
+  if (LIK.bez || !sh || !sid) return null;
+  const W = mini ? LIK.WS : LIK.W, H = mini ? LIK.HS : LIK.H;
+  const [cx, row] = k === 'hod' ? [col, 1] : LIK_OKV[k], sd = sid[L.spol][k === 'sfh' ? 'sf' : k];
   const kuk = sd[2] === 'kuk', o = LIK_SID[who];
-  return { hi: true, sh: L.c, sx: cx * LIK.W, sy: row * LIK.H, ax: sd[0], ay: sd[1], mx: kuk ? o[2] : o[0], my: kuk ? o[3] : o[1], w: 16 };
+  return { hi: true, mini, sh, sx: cx * W, sy: row * H, W, H, ax: sd[0], ay: sd[1], mx: kuk ? o[2] : o[0], my: kuk ? o[3] : o[1], w: 16 };
 }
 const hodOkvir = (pomak = 0) => (Math.floor((S ? S.ph : 0) * 2) + pomak) % 8;   // 8 sličica hoda prate fazu koraka
 /* lik u pikselima ekrana: P piksela ekrana po pikselu lika; sidro (noge ili kuk starog lika) prolazi kroz trenutnu
-   transformaciju platna, pa lik sjedi na pravom mjestu i u uvećanom vozilu, a sam ostaje iste veličine */
+   transformaciju platna. Veliki lik ima P = likP(KD), a mali na vozilu P = piksel vozila (kao stari likovi). */
 function drawHi(g, s, x, y, P, flip) {
   const m = g.getTransform(), lx = Math.round(x) + s.mx + .5, ly = Math.round(y) + s.my + 1;
   const ax = m.a * lx + m.c * ly + m.e, ay = m.b * lx + m.d * ly + m.f, dy = Math.round(ay - (s.ay + 1) * P);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-  if (flip) { g.translate(Math.round(ax + (s.ax + .5) * P), 0); g.scale(-1, 1); g.drawImage(s.sh, s.sx, s.sy, LIK.W, LIK.H, 0, dy, LIK.W * P, LIK.H * P); }
-  else g.drawImage(s.sh, s.sx, s.sy, LIK.W, LIK.H, Math.round(ax - (s.ax + .5) * P), dy, LIK.W * P, LIK.H * P);
+  if (flip) { g.translate(Math.round(ax + (s.ax + .5) * P), 0); g.scale(-1, 1); g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, 0, dy, s.W * P, s.H * P); }
+  else g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, Math.round(ax - (s.ax + .5) * P), dy, s.W * P, s.H * P);
   g.restore();
 }
 /* sličice vozila s likovima (popis vožnji, rezultat, ormar): crtaju se ponovo kad se lik složi ili presvuče */
 let THUMBS = [];
 function plocica(t) {
-  // s chibi likovima sličica se crta u višekratniku od 3 piksela po pikselu vozila, a lik u trećini toga (kao u sceni)
-  const dpr = window.devicePixelRatio || 1, Z = likOn() ? 3 * Math.max(1, Math.round(t.z * dpr / 2)) : Math.max(1, Math.round(t.z * dpr)), c = t.c;
+  const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(t.z * dpr)), c = t.c;
   c.width = t.w * Z; c.height = t.h * Z; c.style.width = (t.w * Z / dpr) + 'px';
   const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false;
   t.paint(g);
@@ -149,16 +149,16 @@ function likSlozi(who, lik) {
   if (!lik || !lik.odabir) return;
   if (!LIK.sl) { if (who === 'p') LIK.ceka = lik; return; }
   const L = LIK.list[who] = LIK.list[who] || {}, t = L.t = (L.t || 0) + 1;
-  LIK.sl.slozi('A', lik).then(c => {
+  Promise.all([LIK.sl.slozi('A', lik), LIK.sl.slozi('S', lik)]).then(([c, cs]) => {
     if (L.t !== t) return;
-    L.c = c; L.spol = lik.spol === 'f' ? 'f' : 'm';
+    L.c = c; L.cs = cs; L.spol = lik.spol === 'f' ? 'f' : 'm';
     THUMBS = THUMBS.filter(x => x.c.isConnected || Date.now() - x.born < 4000); THUMBS.forEach(plocica);
   }).catch(() => {});
 }
-const LIKOVI = window.Slagac ? window.Slagac.ucitaj('likovi/', '4') : Promise.reject(new Error('nema slagac.js'));
+const LIKOVI = window.Slagac ? window.Slagac.ucitaj('likovi/', '5') : Promise.reject(new Error('nema slagac.js'));
 LIKOVI.then(sl => {
-  const st = sl.m.stilovi.A;
-  LIK.sl = sl; LIK.W = st.W; LIK.H = st.H; LIK.sidra = st.sidra;
+  const st = sl.m.stilovi.A, sm = sl.m.stilovi.S;
+  LIK.sl = sl; LIK.W = st.W; LIK.H = st.H; LIK.sidra = st.sidra; LIK.WS = sm.W; LIK.HS = sm.H; LIK.sidraS = sm.sidra;
   likSlozi('j', sl.komplet('isus')); likSlozi('g', sl.komplet('gospa'));
   likSlozi('p', LIK.ceka || sl.komplet('m01_mladi_hodocasnik')); LIK.ceka = null;
 }).catch(() => {});
@@ -1434,8 +1434,8 @@ new ResizeObserver(layout).observe(stage); addEventListener('resize', layout); l
 const pat = {};
 function dith(c) { if (pat[c]) return pat[c]; const p = document.createElement('canvas'); p.width = p.height = 2; const g = p.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 1, 1); g.fillRect(1, 1, 1, 1); return (pat[c] = ctx.createPattern(p, 'repeat')); }
 const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-const draw = (s, x, y) => s.hi ? drawHi(ctx, s, x, y, likP(KD)) : s.z ? ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy, s.c.width / s.z, s.c.height / s.z) : ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy);
-const drawFlip = (s, x, y) => { if (s.hi) { drawHi(ctx, s, x, y, likP(KD), true); return; } ctx.save(); ctx.translate(Math.round(x) + s.w, 0); ctx.scale(-1, 1); ctx.drawImage(s.c, -s.ox, Math.round(y) - s.oy); ctx.restore(); };
+const draw = (s, x, y) => s.hi ? drawHi(ctx, s, x, y, s.mini ? ctx.getTransform().a : likP(KD)) : s.z ? ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy, s.c.width / s.z, s.c.height / s.z) : ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy);
+const drawFlip = (s, x, y) => { if (s.hi) { drawHi(ctx, s, x, y, s.mini ? ctx.getTransform().a : likP(KD), true); return; } ctx.save(); ctx.translate(Math.round(x) + s.w, 0); ctx.scale(-1, 1); ctx.drawImage(s.c, -s.ox, Math.round(y) - s.oy); ctx.restore(); };
 const disc = (r, c) => spr(`d${r}${c}`, () => mk(r * 2 + 1, r * 2 + 1, P => P.E(r, r, r, r, c), { ol: false, shade: false }));
 function zoneCol(km, key, span = 5) {
   const z = zoneAt(km), i = ZONES.indexOf(z), own = z[key] || (ZONES[i - 1] || z)[key]; let c = own;
@@ -1589,7 +1589,7 @@ function next() {
   S.step = S.steps.shift() || null; S.t0 = performance.now();
   if (!S.step) { finish(); return; }
   const k = S.step.k, t = S.tier; S.step.c0 = S.cam; S.step.km0 = S.km;
-  if (k === 'varr') { const V = VEH[t.v], F = vozF(); S.veh = t.v; S.v0 = -Math.max(90, Math.round((V.span[1] - V.ax) * F) + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - Math.round((V.jx - V.ax) * F) : PX + 12; S.alpha = 1; S.rid = false; }
+  if (k === 'varr') { const V = VEH[t.v]; S.veh = t.v; S.v0 = -Math.max(90, V.span[1] - V.ax + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - (V.jx - V.ax) : PX + 12; S.alpha = 1; S.rid = false; }
   if (k === 'unboard') { S.rid = false; S.hop = 1; }
   if (k === 'vfade') S.jIn = true;
 }
@@ -1639,28 +1639,27 @@ function clipRiders(mask, list, Z = KD) {
     g.globalCompositeOperation = 'destination-in'; g.drawImage(mask.c, 0, 0); g.globalCompositeOperation = 'source-over';
     return { c, ox: mask.ox, oy: mask.oy };
   }
-  // chibi u kabini: isto rezanje po unutrašnjosti vozila, u pikselima ekrana (Z po pikselu vozila, lik u trećini)
+  // chibi u kabini: isto rezanje po unutrašnjosti vozila, u pikselima ekrana (Z po pikselu vozila)
   c.width = mask.c.width * Z; c.height = mask.c.height * Z; g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0);
-  const P = Math.max(1, Math.round(Z / 3));
-  for (const [s, x, y] of list) if (s) { if (s.hi) drawHi(g, s, mask.ox + x, mask.oy + y, P); else g.drawImage(s.c, mask.ox + x - s.ox, mask.oy + y - s.oy); }
+  for (const [s, x, y] of list) if (s) { if (s.hi) drawHi(g, s, mask.ox + x, mask.oy + y, s.mini ? Z : Math.max(1, Math.round(Z / 3))); else g.drawImage(s.c, mask.ox + x - s.ox, mask.oy + y - s.oy); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask.c, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over';
   return { c, ox: mask.ox, oy: mask.oy, z: Z };   // ox, oy u pikselima scene; platno je z puta veće
 }
-/* Položaj vozila: pikseli vozila su pv piksela ekrana, sidro (ax, G) stoji na x i na tlu (VG) iznad visine alt.
-   sx, sy pretvaraju piksel vozila u koordinate scene (za skok na sjedalo, oblačiće i Isusa uz magarca). */
+/* Položaj vozila: piksel vozila je piksel scene (pv = KD piksela ekrana), sidro (ax, G) stoji na x i na tlu (VG) iznad
+   visine alt. sx, sy pretvaraju piksel vozila u koordinate scene (za skok na sjedalo, oblačiće i Isusa uz magarca). */
 function vozT(V, x, alt = 0) {
-  const pv = pvOd(KD), ex = Math.round((x + .5) * KD - (V.ax + .5) * pv), ey = Math.round((VG + 1 - alt) * KD - (V.G + 1) * pv);
+  const pv = KD, ex = Math.round((x + .5) * KD - (V.ax + .5) * pv), ey = Math.round((VG + 1 - alt) * KD - (V.G + 1) * pv);
   return { pv, ex, ey, sx: lx => (ex + lx * pv) / KD, sy: ly => (ey + ly * pv) / KD };
 }
 function drawVehicle(v, x, f, o) {
   const V = VEH[v], moving = o.moving, gear = (o.alt || 0) < 6, L = V.build(f, gear, moving), T = vozT(V, x, o.alt || 0);
   const hp = V.hipP && [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj = V.hipJ && [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])];
-  const riders = () => {
+  const riders = () => naVozilu(() => {
     const pS = o.p && hp && pilgrim(0, true, V.arm || (o.wave && !['bike', 'moto'].includes(v) ? 'up' : 'fwd'), !!V.helmet), jS = o.j && hj && jesus(0, true, 'fwd');
     if (V.clip) { draw(clipRiders(V.clip(), [[pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1]], [jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1]]], T.pv), 0, 0); return; }
     if (pS) draw(pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1]);
     if (jS) draw(jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1]);
-  };
+  });
   ctx.save(); ctx.setTransform(T.pv, 0, 0, T.pv, T.ex, T.ey); ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = o.alpha ?? 1;
   if (V.ride === 'before') riders();
@@ -1672,13 +1671,22 @@ function drawVehicle(v, x, f, o) {
   ctx.globalAlpha = o.alpha ?? 1;
   if (v === 'donkey' && o.j) {
     // Isus vodi magarca: uže od magarčeve glave do Isusove ruke
-    const jx = Math.round(T.sx(V.jx)), hand = likOn() ? [jx - 2, FEET - Math.round(26 * LIK.r)] : [jx - 8 + 1, FEET - 28 + 20];
-    ctx.fillStyle = '#7a4a22'; line(Math.round(T.sx(39)), Math.round(T.sy(7)), hand[0], hand[1]); draw(jesus(o.walkF, false, 'back'), jx - 8, FEET - 28);
+    const jx = Math.round(T.sx(V.jx)), hand = likOn() ? [jx - 2, FEET - 10] : [jx - 8 + 1, FEET - 28 + 20];
+    ctx.fillStyle = '#7a4a22'; line(Math.round(T.sx(39)), Math.round(T.sy(7)), hand[0], hand[1]); draw(naVozilu(() => jesus(o.walkF, false, 'back')), jx - 8, FEET - 28);
   }
   ctx.globalAlpha = 1;
   return { hp, hj, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null };
 }
 function line(x0, y0, x1, y1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n + Math.sin(i / n * Math.PI) * 2), 1, 1); }
+/* Skok u vozilo i iz njega: (x, y) su noge, h = 0 veliki lik na putu, h = 1 mali lik na vozilu. Veliki lik se
+   usput smanjuje, a pred kraj se zamijeni malim u pikselima scene. */
+function skok(who, x, y, h) {
+  const big = likOkvir(who, 's'), mini = naVozilu(() => likOkvir(who, 's')), o = LIK_SID[who];
+  if (!big) { draw(who === 'p' ? pilgrim(1) : jesus(0), x - o[0], y - o[1]); return; }
+  if (mini && h > .8) { drawHi(ctx, mini, x - o[0], y - o[1], KD); return; }
+  const Pb = likP(KD), Pk = KD * LIK.HS / LIK.H;
+  drawHi(ctx, big, x - o[0], y - o[1], Pb + (Pk - Pb) * Math.min(1, h / .8));
+}
 function drawPos(v) { const V = VEH[v], T = vozT(V, S.vx, 0); return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: V.hipJ ? [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])] : null, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null }; }
 /* Gospa nakon krivog odgovora: svjetlo, ruka na rame, pokazuje na Isusa, odlazi (oko 3,7 s). */
 function gospaFaza(now) {
@@ -1702,17 +1710,17 @@ function render(now, dt) {
     const v = S.veh, inside = st === 'ride' || (S.rid && st !== 'unboard' && st !== 'vfade'), jOn = !(st === 'unboard' || st === 'vfade');
     const moving = st === 'ride' || (st === 'varr' && (v === 'donkey' || v === 'heli'));
     const fr = v === 'donkey' ? (moving ? Math.floor(S.ph * 1.6) % 4 : 0) : (moving || st === 'varr' ? Math.floor(S.ph) % 4 : 0);
-    { const V = VEH[v], F = vozF(), c = S.vx + ((V.span[0] + V.span[1]) / 2 - V.ax) * F; shadowAt(v === 'heli' ? S.vx + ((V.mid ?? V.ax) - V.ax) * F : c, (V.span[1] - V.span[0]) * F * (v === 'heli' ? .45 : .7), S.alt); }
+    { const V = VEH[v], c = S.vx - V.ax + (V.span[0] + V.span[1]) / 2; shadowAt(v === 'heli' ? S.vx - V.ax + (V.mid ?? V.ax) : c, (V.span[1] - V.span[0]) * (v === 'heli' ? .45 : .7), S.alt); }
     const seat = drawVehicle(v, S.vx, fr, { alt: S.alt, alpha: S.alpha, moving, j: jOn, p: inside, wave: st === 'ride', walkF: moving ? Math.floor(S.ph * 1.6) % 4 : 0 });
     const hp0 = drawPos(v);
     if (st === 'varr') draw(pilgrim(0), PX - 7, FEET - 26);
-    if (st === 'board') { const h = S.hop || 0, [hx2, hy2] = hp0.hp, x = PX + (hx2 - PX) * eout(h), fy = FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 10; draw(pilgrim(1), x - 7, fy - 26); }
+    if (st === 'board') { const h = S.hop || 0, [hx2, hy2] = hp0.hp, x = PX + (hx2 - PX) * eout(h), fy = FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 10; skok('p', x, fy, h); }
     if (st === 'unboard' || st === 'vfade') {
-      const h = S.hop ?? 0, [hx2, hy2] = hp0.hp; draw(pilgrim(0), PX + (hx2 - PX) * h - 7, FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 8 - 26);
-      if (hp0.jStand) draw(jesus(0), JX - 8, FEET - 28); else { const [jx, jy] = hp0.hj; draw(jesus(0), JX + (jx - JX) * h - 8, FEET + (jy + 7 - FEET) * h - Math.sin(Math.PI * h) * 6 - 28); }
+      const h = S.hop ?? 0, [hx2, hy2] = hp0.hp; skok('p', PX + (hx2 - PX) * h, FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 8, h);
+      if (hp0.jStand) skok('j', JX + (hp0.jStand[0] - JX) * h, FEET, h); else { const [jx, jy] = hp0.hj; skok('j', JX + (jx - JX) * h, FEET + (jy + 7 - FEET) * h - Math.sin(Math.PI * h) * 6, h); }
       if (S.spark != null) sparkles(S.vx, FEET - 14, S.spark);
     }
-    if (seat.jStand) anchor = [seat.jStand[0], FEET - 30 - (likOn() ? LIK.up : 0)]; else if (seat.hj) anchor = [seat.hj[0] + 1, seat.hj[1] - 22 - (likOn() ? LIK.upS : 0)];
+    if (seat.jStand) anchor = [seat.jStand[0], FEET - 30]; else if (seat.hj) anchor = [seat.hj[0] + 1, seat.hj[1] - 22];   // na vozilu su likovi mali
   } else {
     const walkJ = S.walking && st === 'walk';
     const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;
@@ -1793,9 +1801,10 @@ function placeLabels() {
 /* ===== JAVNO SUČELJE ZA IGRU ===== */
 let CONF = [];
 function tileCanvas(w, h, z = 3) { const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(z * dpr)), c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; c.style.width = (w * Z / dpr) + 'px'; const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false; return [c, g]; }
-function paintVehicle(g, v, f, w, h, riders, V = VEH[v]) {
+function paintVehicle(...a) { return naVozilu(() => paintVehicle0(...a)); }   // sličice vozila uvijek s malim likovima
+function paintVehicle0(g, v, f, w, h, riders, V = VEH[v]) {
   g.clearRect(0, 0, w, h);
-  const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
+  const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, s.mini ? Z : Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
   if (v === 'walk') { put(pilgrim(riders ? f : 0), 4, h - 28); put(jesus(riders ? (f + 2) % 4 : 0, false, riders ? 'you' : 'down'), 20, h - 30); return; }
   const L = V.build(f, true, riders && v === 'jet'), ox = Math.round(w / 2 - (V.span[0] + V.span[1]) / 2), oy = h - V.G - 2;
   const rid = () => {
