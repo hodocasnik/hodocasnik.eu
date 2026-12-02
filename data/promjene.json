@@ -1,5 +1,12 @@
 [
   {
+    "id": "vjezba-bez-ponavljanja",
+    "d": "2026-12-02",
+    "tip": "staza",
+    "naslov": "Vježba bez ponavljanja",
+    "opis": "Svaka vježba sada daje kategorije koje još nisi vidio, a današnje kategorije nikad ne dolaze u vježbu. Kad prođeš sve, vraćaju se one koje si najdavnije vidio. Igra to pamti na tvom uređaju."
+  },
+  {
     "id": "banka-600",
     "d": "2026-12-02",
     "tip": "kruh",
