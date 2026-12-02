@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const KEY = 'hodocasnik2:ormar';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.Slagac.ucitaj('likovi/', '4') : Promise.reject(new Error('nema slagac.js')));
+const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.Slagac.ucitaj('likovi/', '5') : Promise.reject(new Error('nema slagac.js')));
 
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
