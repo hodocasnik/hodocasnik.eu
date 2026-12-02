@@ -1,5 +1,12 @@
 [
   {
+    "id": "motori-u-ormaru",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Motori u ormaru",
+    "opis": "U Ormaru je nova kartica Motor. Uz plavi sportski motor igrom osvajaš još šest: žuti krosaš, zeleni klasik, bordo cruiser, tirkizni enduro s putnom torbom, bijelo-zlatni trkaći i električni motor sa svjetlećim kotačima bez glavčine. Odabrani motor dolazi po tebe na dionici Motor. Isus vozi, a ti sjediš iza njega s kacigom i držiš se čvrsto."
+  },
+  {
     "id": "mobitel-raspored",
     "d": "2026-12-02",
     "tip": "kamen",
