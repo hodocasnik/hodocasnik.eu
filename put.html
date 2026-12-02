@@ -7,27 +7,26 @@
 <meta name="description" content="Što je novo u igri Hodočasnik: nove dionice, uklonjeno kamenje, poravnane staze, novi putokazi i kruh za put.">
 <meta property="og:title" content="Stanje na putu · Hodočasnik">
 <meta property="og:description" content="Kako se put od Rima do Jeruzalema gradi i popravlja. Najnovije je na vrhu.">
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%2314323d%22/%3E%3Crect x=%227%22 y=%222%22 width=%222%22 height=%2212%22 fill=%22%23f2b134%22/%3E%3Crect x=%224%22 y=%225%22 width=%228%22 height=%222%22 fill=%22%23f2b134%22/%3E%3C/svg%3E">
 <style>
 /* VOICE a pilgrim's road report: what changed on the way from Rome to Jerusalem, told in the game's own words
    IDEA the changelog is the road itself: each day a milestone stone on a strip of asphalt, each change a card beside it
    PICTURE same night-teal housing, parchment cards with ink outline and hard shadow, pixel icons drawn from strings
-   TYPE Pixelify Sans for words only (title, logo, "Priprema"), Nunito for text and every number, as in the game */
-:root{color-scheme:dark;--deep:#14323d;--deeper:#0f2830;--panel:#f7efdc;--ink:#1f1724;--gold:#f2b134;--pom:#c0392f;--muted:#5d5560;--mist:#e8f2ef;--soft:#a8cbc6;--asph:#4d535b;--px:'Pixelify Sans',ui-monospace,monospace}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
+   TYPE Baloo 2 ExtraBold for words only (title, logo, "Priprema"), Nunito for text and every number, as in the game */
+:root{color-scheme:dark;--deep:#14323d;--deeper:#0f2830;--panel:#f7efdc;--ink:#1f1724;--gold:#f2b134;--pom:#c0392f;--muted:#5d5560;--mist:#e8f2ef;--soft:#a8cbc6;--asph:#4d535b;--nas:'Baloo 2',Nunito,system-ui,sans-serif;min-width:0}
+html,body{font-synthesis:none;margin:0}
 body{background:var(--deep);color:var(--mist);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;max-width:980px;margin:0 auto;border-bottom:4px solid var(--ink)}
-.logo{font:700 clamp(26px,4vw,34px)/1 var(--px);color:#ffe9b0;text-shadow:3px 3px 0 #0a1a20;text-decoration:none}
+.logo{font:800 31px/1 var(--nas);color:#ffe9b0;text-shadow:3px 3px 0 #0a1a20;text-decoration:none}
 .ghost{display:inline-flex;align-items:center;min-height:44px;border:3px solid var(--ink);background:#fffaf0;box-shadow:3px 3px 0 #0a1a20;font:800 15px Nunito,system-ui,sans-serif;padding:0 14px;color:var(--ink);text-decoration:none;cursor:pointer}
 .ghost:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a1a20}
 .wrap{max-width:980px;margin:0 auto;padding-top:26px;padding-bottom:30px}
 .px{display:inline-block;image-rendering:pixelated;flex:none}
 .kick{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 16px/1 Nunito,system-ui,sans-serif;color:var(--gold)}
-h1{font:700 clamp(32px,5vw,46px)/1.05 var(--px);color:#fff4d8;margin:0 0 10px;text-shadow:3px 3px 0 #0a1a20}
+h1{font:800 42px/1.05 var(--nas);color:#fff4d8;margin:0 0 10px;text-shadow:3px 3px 0 #0a1a20}
 .lead{margin:0 0 18px;color:var(--soft);font-size:17px;max-width:46em}
 
 /* filteri */
@@ -52,7 +51,7 @@ h1{font:700 clamp(32px,5vw,46px)/1.05 var(--px);color:#fff4d8;margin:0 0 10px;te
 .ms b{display:block;font:800 24px/1.1 Nunito,system-ui,sans-serif;margin-top:4px}
 .ms span{display:block;font:800 14px/1.3 Nunito,system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
 .ms.prep::before{background:repeating-linear-gradient(135deg,var(--gold) 0 6px,var(--ink) 6px 12px)}
-.ms.prep b{font:700 14px/1.3 var(--px);margin-top:6px}
+.ms.prep b{font:800 15px/1.2 var(--nas);margin-top:6px}
 .dlbl{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:#d9ece9;margin:6px 0 10px}
 .dlbl::first-letter{text-transform:uppercase}
 .items{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -76,9 +75,10 @@ h1{font:700 clamp(32px,5vw,46px)/1.05 var(--px);color:#fff4d8;margin:0 0 10px;te
 .foot a{color:#d9ece9;font-weight:700}
 @media(max-width:600px){
   .lead{font-size:16px}
+  h1{font-size:34px}.logo{font-size:25px}
   .road::before{left:19px;width:18px}.road::after{left:26px}
   .day{grid-template-columns:58px minmax(0,1fr);gap:0 12px}
-  .ms{width:58px;padding:11px 2px 5px}.ms b{font-size:19px}.ms span{font-size:12px}.ms.prep b{font-size:12px}
+  .ms{width:58px;padding:11px 2px 5px}.ms b{font-size:19px}.ms span{font-size:12px}.ms.prep b{font-size:11px}
   .it{grid-template-columns:minmax(0,1fr);padding:12px 14px 13px 12px;border-left-width:8px}
   .it .ic{display:none}
   .it h2{font-size:18px}.it p{font-size:15px}

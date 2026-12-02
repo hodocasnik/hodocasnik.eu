@@ -1,5 +1,82 @@
 [
   {
+    "id": "krug-brezje-trsat",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Krug preko Slovenije: Brezje i Gospa Trsatska",
+    "opis": "Iz Loreta put više ne ide trajektom, nego kopnom preko Slovenije. Nove postaje su Brezje s bazilikom Marije Pomagaj i Rijeka s Gospom Trsatskom, gdje je prema predaji stajala Sveta kuća prije Loreta. Cijeli put i dalje ima 1200 km. Na kraju dana gumb Put na karti pokazuje današnji put na pikselnoj karti, a uz postaju na kojoj staneš stoji njezina šala."
+  },
+  {
+    "id": "gospa-dulje",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Gospa ostaje dulje",
+    "opis": "Kad pogriješiš, Gospa sada ostaje dvostruko dulje: stavi ti ruku na rame, pokaže prema Isusu i tek onda ode. Ako je scena izvan ekrana, igra je sama pomakne u vidik, a kad Gospa ode, vrati te na polje za odgovor."
+  },
+  {
+    "id": "vozila-manja",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Vozila opet u svojoj veličini",
+    "opis": "Magarac, bicikl, auto, motor, helikopter i avioni opet su u svojoj veličini. Kad sjedneš na vozilo, ti i Isus se smanjite u male likove u istoj odjeći, a kad siđete, opet narastete. Kad se raduješ, hodočasnik se okrene prema tebi i maše, a halje i suknje leže u krilu kad lik sjedi."
+  },
+  {
+    "id": "chibi-ormar",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Novi likovi i skinovi u ormaru",
+    "opis": "Hodočasnik, hodočasnica, Isus i Gospa sada su veći likovi s krupnom glavom, pa im se vide lice i odjeća. U Ormaru biraš jedan od 20 gotovih likova (skinova) ili sam slažeš svoj: kosu, odjeću, obuću, pokrivalo, torbu, štap i boje. Skinovi se otključavaju igrom, a u testnoj fazi su svi otvoreni."
+  },
+  {
+    "id": "avioni-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Avioni u ormaru",
+    "opis": "Uz aute i helikoptere Ormar sada ima i avione. Mlažnjacima otključavaš osam aviona, od dvokrilca i hidroaviona do letećeg krila, a boju biraš među šest. Kad osvojiš mlažnjak, Isus dolazi po tebe odabranim avionom i pilotira."
+  },
+  {
+    "id": "helikopteri-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Helikopteri u ormaru",
+    "opis": "U Ormaru je nova kartica Helikopter. Uz crveni helikopter igrom osvajaš još sedam: zelenog izviđača, maslinasti helikopter, noćni plavi, tamni transportni, sivi i pješčani jurišni te dvorotorni teretni. Odabrani helikopter slijeće po tebe na dionici Helikopter, a pilotira, kao i uvijek, Isus. U noćnom plavom sjediš na otvorenim vratima i mašeš."
+  },
+  {
+    "id": "auti-u-ormaru",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Auti u ormaru",
+    "opis": "U Ormaru je nova kartica Auto. Uz bijeli kupe igrom osvajaš još šest auta: žuti hatchback, sivoplavi kupe, sivi oldtimer, crveni GT, crnu limuzinu i policijski auto. Odabrani auto dolazi po tebe na dionici Auto, a vozi ga, kao i uvijek, Isus. Početni bijeli kupe dobio je novi, niži i dulji oblik i veće srebrne kotače."
+  },
+  {
+    "id": "vatrice-profil",
+    "d": "2026-12-01",
+    "tip": "dionica",
+    "naslov": "Vatrice i prijatelji",
+    "opis": "Svaki završeni dnevni put pali vatricu, a dani zaredom čine niz. Vatrice su gore uz kilometre. Novo je i profil hodočasnika: samo nadimak, bez e-pošte. S njim tvoj put ostaje spremljen, igraš na mobitelu i računalu, a prijatelje pratiš njihovim kodom ili poveznicom i vidiš njihove vatrice."
+  },
+  {
+    "id": "gospa-pomaze",
+    "d": "2026-11-29",
+    "tip": "dionica",
+    "naslov": "Gospa pomaže",
+    "opis": "Kad pogriješiš, Gospa dođe u svjetlu, stavi ti ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Dolazi nakon svakog krivog odgovora i ne smeta pisanju."
+  },
+  {
+    "id": "vise-detalja",
+    "d": "2026-11-29",
+    "tip": "staza",
+    "naslov": "Više detalja na likovima",
+    "opis": "Hodočasnik, hodočasnica i Isus dobili su teksturu tkanine, nabore na odjeći, džep i kopču na ruksaku, pramenove kose i brade, pojas na Isusovoj tunici i sandale."
+  },
+  {
+    "id": "ostra-slova",
+    "d": "2026-11-29",
+    "tip": "kamen",
+    "naslov": "Slova se lako čitaju",
+    "opis": "Naslovi, natpisi i pečati više nisu u pikselnom slovu, nego u okruglom slovu Baloo 2, koje se lako čita na svakom zaslonu. Usput se slovo č više ne vidi kao ċ."
+  },
+  {
     "id": "hodocasnica",
     "d": "2026-11-29",
     "tip": "dionica",

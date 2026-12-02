@@ -87,7 +87,7 @@ function joke(kind, ok) {
 }
 const once = (id, text) => { if (!text || seen.has(id)) return ''; seen.add(id); return text; };
 /* Šale uz put: kad vožnja prođe pokraj nečega što se vidi u sceni. */
-const ROADSIDE = [[100, 'more'], [152, 'ribic'], [194, 'galeb'], [976, 'more'], [1066, 'more'], [1155, 'jafa'], [1171, 'ribic']];
+const ROADSIDE = [[152, 'ribic'], [194, 'galeb'], [976, 'more'], [1066, 'more'], [1155, 'jafa'], [1171, 'ribic']];
 function roadJoke(from, to) {
   for (const [km, id] of ROADSIDE) if (km > from && km <= to) {
     const t = id === 'more' ? HUM && HUM.vozilo && HUM.vozilo.more && HUM.vozilo.more[0] : HUM && HUM.usput && HUM.usput[id];
@@ -160,6 +160,7 @@ function renderCard() {
     <p>U svakoj kategoriji upiši jedan točan odgovor. Ako pogriješiš, pokušaj ponovno dok ne istekne vrijeme. Što je odgovor rjeđi, to brže vozilo dolazi po tebe. Upravlja uvijek Isus.</p>
     ${vehHTML()}
     ${S.i ? '' : jokeHTML(HUM && HUM.usput && HUM.usput.rim)}
+    ${S.mode === 'daily' && !preview && window.Profil ? Profil.poticaj() : ''}
     <div class="row"><button class="btn gold" id="go" type="button">${S.i ? 'Nastavi put' : 'Kreni na put'}</button>${S.mode === 'daily' ? '<button class="btn line" id="prac" type="button">Vježbaj</button>' : ''}</div></div>`;
     vehList(C.querySelector('.veh'));
     $('#go').onclick = begin;
@@ -173,8 +174,9 @@ function renderCard() {
     <p class="arrive"><b>${at.n}:</b> ${esc(at.t)}</p>
     ${jokeHTML(HUM && HUM.kraj && HUM.kraj[0])}
     <pre class="share">${esc(shareText())}</pre>
-    <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
+    <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="kartaBtn" type="button">Put na karti</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
     <div id="cpMsg"></div>
+    <div id="vatraKraj"></div>
     <div id="ormarKraj"></div>
     ${S.mode === 'daily' && !preview ? '<p class="ref" style="margin-top:12px">Novi put čeka te sutra nakon ponoći.</p>' : ''}
     <h2 style="font-size:22px;margin-top:24px">Svi točni odgovori</h2>
@@ -186,6 +188,8 @@ function renderCard() {
       }).join('')}</details>`;
     }).join('')}</div>`;
     $('#cp').onclick = copyShare; $('#prac').onclick = startPractice;
+    $('#kartaBtn').onclick = () => { if (window.Karta) Karta.otvori({ prije: 0, sada: S.km }); };
+    if (window.Profil) Profil.kraj($('#vatraKraj'), S.mode === 'daily' && !preview);
     if (window.Ormar) Ormar.kraj($('#ormarKraj'), S.mode === 'daily' && !preview, dKey);
     return;
   }
@@ -262,6 +266,25 @@ function wrongTry(text, msg) {
   if (tries.length === 1) { const j = joke('krivo'); if (j) $('#jk').innerHTML = jokeHTML(j); }
   inp.value = ''; inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus();
   SCN.mood('no', 900);
+  // Gospa pomaže nakon svakog krivog odgovora: ruka na rame, pa pokaže prema Isusu (usp. Iv 2,5)
+  if (SCN.gospa && SCN.gospa(450)) { setTimeout(pokaziGospu, 60); setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 6000), 500); }
+}
+/* Kad igrač pogriješi, a scena nije u vidiku (npr. na mobitelu je ekran spušten do polja za odgovor), ekran se sam
+   pomakne gore da se vidi Gospa. Kad Gospa ode, a pitanje je još otvoreno, polje za odgovor se vrati u vidik. */
+let gospaT = null;
+function pokaziGospu() {
+  const st = $('#stage'); if (!st || S.phase !== 'q') return;
+  const vh = window.visualViewport ? visualViewport.height : innerHeight, r = st.getBoundingClientRect();
+  const vidi = r.top + r.height * .3 >= 0 && r.top + r.height * .9 <= vh;   // Gospa se već vidi
+  if (!vidi) st.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  if (vidi && !gospaT) return;
+  clearTimeout(gospaT);   // novi krivi odgovor dok je Gospa tu: ona ostaje dulje, pa i povratak čeka
+  gospaT = setTimeout(() => {
+    gospaT = null;
+    const inp = $('#ans'); if (S.phase !== 'q' || !inp) return;
+    const q = inp.getBoundingClientRect(), vh2 = window.visualViewport ? visualViewport.height : innerHeight;
+    if (q.top < 0 || q.bottom > vh2) inp.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }, (SCN.gospaJos ? SCN.gospaJos() : 7600) + 300);
 }
 function submit(text, skip, timeout) {
   if (S.phase !== 'q') return;
@@ -465,7 +488,10 @@ async function boot() {
   }
   S.cats = M.dayCats(dKey, CATS, RASP, N);
   seenAdd(S.cats);
-  if (beforeStart && !preview) { S.phase = 'wait'; render(); return; }
+  /* Profil hodočasnika usklađuje putove s bazom tek kad je dan učitan. Ako s drugog uređaja stigne
+     današnji završeni put, stranica se smije ponovno učitati samo dok igrač nije usred pitanja. */
+  const profil = () => { if (window.Profil) Profil.pokreni({ mozeOsvjeziti: () => ['start', 'end', 'wait'].includes(S.phase) && S.mode === 'daily' }); };
+  if (beforeStart && !preview) { S.phase = 'wait'; render(); profil(); return; }
   const won = await naknadno();
   const sv = store.get(SKEY);
   if (sv && Array.isArray(sv.res) && JSON.stringify(sv.cats) === JSON.stringify(S.cats)) {
@@ -477,6 +503,7 @@ async function boot() {
   render();
   if (S.phase === 'end') finalOverlay(true);
   if (won.length) lateToast(won);
+  profil();
 }
 window.HOD = { judge: (id, s) => M.judge(byId[id], s), get CATS() { return CATS; }, get S() { return S; }, get SRC() { return SRC; }, get DBVER() { return DBVER; } };
 boot();
