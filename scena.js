@@ -1169,6 +1169,27 @@ const SCN = {
     P.E(41, 18, 9, 10, '#8fa6b8', true); P.R(32, 18, 18, 12, '#e8dcc6'); for (const x of [35, 40, 45]) P.lit(x, 21, 2, 4); P.R(39, 4, 4, 5, '#e8dcc6'); cross(P, 41, 4);
     P.R(60, 10, 10, 46, '#efe6d6'); P.E(65, 10, 5, 4, '#8fa6b8', true); arch(P, 63, 16, 4, 8, '#8a7458'); arch(P, 63, 32, 4, 8, '#8a7458'); cross(P, 65, 6);
   }],
+  // Brezje: bazilika Marije Pomagaj pod Karavankama
+  Brezje: [96, 66, P => {
+    P.T([[0, 66], [8, 44], [22, 20], [30, 28], [40, 12], [54, 32], [62, 26], [74, 40], [74, 66]], '#8e9aa6'); P.T([[18, 27], [22, 20], [26, 25], [23, 27]], '#f4f6fa'); P.T([[35, 20], [40, 12], [46, 21], [41, 19]], '#f4f6fa');
+    P.R(8, 44, 22, 22, '#e8cd88'); P.T([[6, 45], [19, 37], [32, 45]], C2.tile); for (const x of [12, 20]) litArch(P, x, 50, 3, 7);
+    P.R(30, 32, 34, 34, '#efd593'); P.R(56, 32, 8, 34, '#e2c67e'); P.T([[28, 33], [47, 20], [66, 33]], '#e6c777'); P.R(30, 32, 34, 2, '#f7efdc'); P.R(30, 46, 34, 1, '#f7efdc');
+    P.O(47, 27, 2, 2, '#b8a070'); arch(P, 42, 52, 10, 14, C2.door); for (const x of [34, 57]) litArch(P, x, 37, 3, 7); for (const x of [35, 56]) litArch(P, x, 51, 3, 8); cross(P, 47, 20);
+    P.R(70, 16, 13, 50, '#efd593'); P.R(79, 16, 4, 50, '#e2c67e'); P.R(69, 14, 15, 2, '#f7efdc'); P.E(76, 31, 2, 2, '#f7efdc'); P.X(76, 30, '#3a2c24'); P.X(77, 31, '#3a2c24');
+    litArch(P, 72, 20, 2, 6); litArch(P, 77, 20, 2, 6); P.T([[69, 15], [76.5, -2], [84, 15]], '#6f8f7e'); cross(P, 76, -2); P.R(73, 56, 7, 10, C2.door);
+  }],
+  // Rijeka: Trsat s gradinom i crkvom Gospe Trsatske, stube Petra Kružića, Gradski toranj i lučka dizalica
+  Rijeka: [128, 80, P => {
+    P.T([[0, 80], [4, 52], [14, 38], [34, 30], [56, 32], [64, 46], [70, 80]], '#8fa266'); P.T([[14, 38], [34, 30], [44, 31], [30, 36]], '#a3b57a');
+    P.R(4, 26, 20, 14, '#d8cfbd'); cren(P, 4, 26, 20, '#d8cfbd'); P.R(6, 16, 9, 12, '#cfc5b0'); cren(P, 6, 16, 9, '#cfc5b0'); P.lit(9, 20, 2, 3); P.lit(17, 31, 2, 3);
+    P.R(28, 20, 22, 12, '#f3ecdf'); P.R(44, 20, 6, 12, '#e4dccb'); P.T([[26, 21], [39, 13], [52, 21]], C2.roof); litArch(P, 32, 24, 3, 6); arch(P, 38, 25, 5, 7, C2.door);
+    P.R(50, 4, 8, 28, '#f3ecdf'); P.R(55, 4, 3, 28, '#e4dccb'); litArch(P, 52, 9, 3, 5); P.T([[49, 5], [54, -4], [59, 5]], C2.roof); cross(P, 54, -4);
+    for (let k = 0; k < 9; k++) { P.R(56 + k * 1.4, 36 + k * 4.6, 4, 1, '#efe3c8'); P.X(55 + k * 1.4, 37 + k * 4.6, '#b9a47e'); }
+    house(P, 72, 16, 22, '#efe4cb', C2.roof, .3, { base: 80, shut: '#4f6f8a' });
+    P.R(90, 30, 14, 50, '#ead9a6'); P.R(100, 30, 4, 50, '#dcc890'); P.R(89, 28, 16, 2, '#f7efdc'); P.E(97, 28, 6, 5, '#7f9a8a', true); P.R(95, 18, 4, 6, '#ead9a6'); P.E(97, 18, 2, 2, '#7f9a8a', true);
+    P.E(97, 40, 3, 3, '#f7efdc'); P.O(97, 40, 3, 3, '#8a7458'); P.X(97, 38, '#3a2c24'); P.X(98, 40, '#3a2c24'); litArch(P, 93, 50, 2, 6); litArch(P, 99, 50, 2, 6); arch(P, 93, 66, 8, 14, C2.door);
+    P.L(120, 80, 120, 26, '#4f6f8a', 2); P.L(106, 28, 128, 22, '#4f6f8a', 2); P.L(120, 26, 126, 34, '#4f6f8a'); P.R(117, 22, 6, 6, '#c0392f'); P.L(110, 28, 110, 44, '#3a3a3a'); P.R(108, 44, 5, 3, '#8a7458');
+  }],
   Zadar: [86, 62, P => {
     P.R(4, 30, 30, 32, '#e6d8bb'); P.R(26, 30, 8, 32, '#d6c6a4'); P.T([[2, 31], [19, 22], [36, 31]], '#b69f7c'); P.R(12, 16, 14, 8, '#e6d8bb'); P.T([[10, 17], [19, 10], [28, 17]], '#b69f7c');
     P.E(36, 52, 5, 10, '#ddcfb0', true); P.R(31, 52, 10, 10, '#ddcfb0'); for (const x of [8, 16, 24]) litArch(P, x, 50, 3, 9);
@@ -1283,6 +1304,8 @@ const ST = [
   { n: 'Rim', g: 'Rima', km: 0, off: 40, t: 'Grobovi apostola Petra i Pavla. Put počinje.' },
   { n: 'Asiz', g: 'Asiza', km: 52, off: 20, t: 'Ovdje je živio sv. Franjo.' },
   { n: 'Loreto', g: 'Loreta', km: 88, off: 10, t: 'Sveta kuća. Prema predaji je prije stajala na Trsatu.' },
+  { n: 'Brezje', g: 'Brezja', km: 112, off: 14, t: 'Marija Pomagaj, slovensko narodno Marijino svetište.' },
+  { n: 'Rijeka', g: 'Rijeke', km: 130, off: 8, t: 'Gospa Trsatska. Prema predaji je ovdje stajala Sveta kuća prije Loreta.' },
   { n: 'Zadar', g: 'Zadra', km: 147, off: 16, t: 'Grad sv. Šimuna i sv. Stošije.' },
   { n: 'Split', g: 'Splita', km: 194, off: 16, t: 'Carev mauzolej postao je katedrala sv. Duje.' },
   { n: 'Dubrovnik', g: 'Dubrovnika', km: 260, off: 10, t: 'Sv. Vlaho čuva grad na dlanu.' },
@@ -1299,9 +1322,9 @@ const ST = [
   { n: 'Jeruzalem', g: 'Jeruzalema', km: 1200, off: -20, t: 'Grob je prazan. Uskrsnuo je!' }];
 // sn: koliko snijega zimi; hill: boja šume i brežuljaka; city: stil gradova u daljini
 const ZONES = [
-  { a: -99, b: 100, n: 'Italija', d: 'rimski lukovi i pinije', gr: '#a7a86c', far: '#86a274', hill: '#5f8452', amp: 46, jag: .15, p: 'it', sn: .5, city: 'it', forest: 1 },
-  { a: 100, b: 145, n: 'Jadransko more', d: 'trajektnim putem do Zadra', sea: 1, far: '#93aebb', hill: '#7f9fb0', amp: 14, jag: 0, sn: .15 },
-  { a: 145, b: 272, n: 'Hrvatska', d: 'kamen, more i zvonici', gr: '#b4b296', far: '#8b9a88', hill: '#6a8460', amp: 40, jag: .3, p: 'hr', sn: .35, city: 'hr', forest: 1 },
+  { a: -99, b: 102, n: 'Italija', d: 'rimski lukovi i pinije', gr: '#a7a86c', far: '#86a274', hill: '#5f8452', amp: 46, jag: .15, p: 'it', sn: .5, city: 'it', forest: 1 },
+  { a: 102, b: 122, n: 'Slovenija', d: 'Alpe i Marija Pomagaj', gr: '#9db27a', far: '#7c8fa3', hill: '#58785a', amp: 165, jag: .8, p: 'cg', sn: 1, city: 'hr', forest: 1 },
+  { a: 122, b: 272, n: 'Hrvatska', d: 'kamen, more i zvonici', gr: '#b4b296', far: '#8b9a88', hill: '#6a8460', amp: 40, jag: .3, p: 'hr', sn: .35, city: 'hr', forest: 1 },
   { a: 272, b: 316, n: 'Crna Gora', d: 'planine nad zaljevom', gr: '#8e9768', far: '#5f6c76', hill: '#4f6a52', amp: 150, jag: .9, p: 'cg', sn: .9, city: 'hr', forest: 1 },
   { a: 316, b: 366, n: 'Albanija', d: 'rimska cesta Via Egnatia', gr: '#9da266', far: '#6d806b', hill: '#57744f', amp: 105, jag: .6, p: 'al', sn: .7, city: 'al', forest: 1 },
   { a: 366, b: 420, n: 'Sjeverna Makedonija', d: 'jezero i stare crkve', gr: '#90a46c', far: '#5f7c70', hill: '#4e7058', amp: 115, jag: .5, p: 'mk', sn: .9, city: 'al', forest: 1 },
@@ -1311,8 +1334,8 @@ const ZONES = [
   { a: 1040, b: 1066, n: 'Cipar', d: 'otok apostola Barnabe', gr: '#ccb27f', far: '#a99a7c', hill: '#8f8460', amp: 34, jag: .2, p: 'cy', sn: .1, city: 'gr' },
   { a: 1066, b: 1168, n: 'Sredozemno more', d: 'prema Svetoj Zemlji', sea: 1, far: '#93aebb', hill: '#7f9fb0', amp: 8, jag: 0, sn: .1 },
   { a: 1168, b: 9999, n: 'Sveta Zemlja', d: 'masline i kamen boje meda', gr: '#d1b98a', far: '#c0a882', hill: '#a8946c', amp: 58, jag: .2, p: 'sz', sn: .3, city: 'sz' }];
-const BARC = ['#b9c08a', '#8cc0da', '#d7c9a6', '#a9b0a0', '#b8bf90', '#a8bc94', '#d3cf9e', '#ddc597', '#8cc0da', '#e0c99c', '#8cc0da', '#ead2a2'];
-const COAST = [[60, 100], [145, 300], [325, 345], [372, 398, 1], [445, 475], [645, 680], [690, 712, 1], [935, 976], [1040, 1066], [1168, 1186]];
+const BARC = ['#b9c08a', '#a3b98e', '#d7c9a6', '#a9b0a0', '#b8bf90', '#a8bc94', '#d3cf9e', '#ddc597', '#8cc0da', '#e0c99c', '#8cc0da', '#ead2a2'];
+const COAST = [[60, 102], [124, 300], [325, 345], [372, 398, 1], [445, 475], [645, 680], [690, 712, 1], [935, 976], [1040, 1066], [1168, 1186]];
 const ROMAN = [339, 664];
 const zoneAt = km => ZONES.find(z => km >= z.a && km < z.b) || ZONES[ZONES.length - 1];
 const TIERS = [
@@ -1789,7 +1812,8 @@ function render(now, dt) {
 
 /* ===== NATPISI ISPOD GRAĐEVINA (pravi tekst, uvijek oštar) ===== */
 // [postaja, položaj u crtežu, natpis, red]
-const LABELS = [['Rim', 14, 'Koloseum', 1], ['Rim', 61, 'Bazilika sv. Petra', 0], ['Asiz', 45, 'Bazilika sv. Franje', 0], ['Loreto', 38, 'Bazilika Svete kuće', 0],
+const LABELS = [['Rim', 14, 'Koloseum', 1], ['Rim', 61, 'Bazilika sv. Petra', 0], ['Asiz', 45, 'Bazilika sv. Franje', 0], ['Loreto', 38, 'Bazilika Svete kuće', 0], ['Brezje', 47, 'Bazilika Marije Pomagaj', 0],
+  ['Rijeka', 38, 'Gospa Trsatska', 0], ['Rijeka', 97, 'Gradski toranj', 1],
   ['Zadar', 19, 'Sv. Donat', 1], ['Zadar', 51, 'Katedrala sv. Stošije', 0], ['Split', 42, 'Peristil i katedrala sv. Duje', 0], ['Dubrovnik', 15, 'Zidine i Minčeta', 1], ['Dubrovnik', 66, 'Crkva sv. Vlaha', 0],
   ['Kotor', 74, 'Katedrala sv. Tripuna', 0], ['Drač', 37, 'Rimski amfiteatar', 0], ['Drač', 83, 'Via Egnatia', 1], ['Ohrid', 44, 'Sv. Ivan Kaneo', 0], ['Solun', 20, 'Bijeli toranj', 1], ['Solun', 73, 'Rotonda sv. Jurja', 0],
   ['Carigrad', 61, 'Aja Sofija', 0], ['Nikeja', 46, 'Vrata Nikeje', 0], ['Efez', 41, 'Celzijeva knjižnica', 1], ['Efez', 88, 'Kuća Majke Božje', 0], ['Mira', 34, 'Likijski grobovi', 1], ['Mira', 83, 'Crkva sv. Nikole', 0],
@@ -1843,6 +1867,8 @@ const API = {
   likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
   crtez(k, a, b) { const f = { jesus: () => jesus(a || 0, false, b || 'down'), gospa: () => typeof gospa === 'function' ? gospa(a || 'mir') : null }[k]; LIK.bez = true; const r = f && f(); LIK.bez = false; return r ? r.c : null; },
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
+  // karta puta: igračev složeni lik (mali chibi, stil S) i sidra stopala; null dok se lik ne složi
+  likKarta() { const L = LIK.list.p; return L && L.cs && LIK.sidraS ? { sh: L.cs, W: LIK.WS, H: LIK.HS, sid: LIK.sidraS[L.spol] || LIK.sidraS.m } : null; },
   thumb(v, riders = false, z = 1) { const [w, h] = ((v === 'car' || v === 'heli') && VEH[v].tile) || TILE[v]; return plocicaNova(w, h, z, riders, g => paintVehicle(g, v, 0, w, h, riders), !!(VEH[v] && VEH[v].clip)); },
   // sličica auta iz ormara (id iz AUTI ili 'kupe'), f = sličica vrtnje kotača
   auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V), !!V.clip); },
