@@ -1,0 +1,29 @@
+name: Osvježi pričuvu iz baze
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [banka-600]
+    paths:
+      - 'data/raspored.json'
+      - 'alati/osvjezi_podatke.py'
+      - '.github/workflows/osvjezi-podatke.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  osvjezi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dohvati kategorije iz Supabasea
+        run: python3 alati/osvjezi_podatke.py
+      - name: Spremi promjene
+        run: |
+          if git diff --quiet -- data/kategorije.json; then echo "Nema promjena."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data/kategorije.json
+          git commit -m "Pričuva: data/kategorije.json osvježen iz baze"
+          git push

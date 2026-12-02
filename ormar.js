@@ -1,9 +1,9 @@
 /* Hodočasnik: Ormar. Lik je chibi složen iz dijelova (likovi/slagac.js i likovi/ormar.json), a predmeti se osvajaju igrom.
    Sve se računa iz dnevnih rezultata koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa se ne prodaje.
    Bez profila ništa ne ide u bazu; s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil.
-   Kartice: Skinovi (20 gotovih likova), Odjeća (svaki dio i njegove boje), Auto, Helikopter i Avion.
+   Kartice: Skinovi (20 gotovih likova), Odjeća (svaki dio i njegove boje), Auto, Motor, Helikopter i Avion.
    Otključani skin otključa i svoje dijelove za karticu Odjeća. Mijenja se samo igračev lik (hodočasnik ili hodočasnica),
-   Isus i Gospa nikad. Svaki lik pamti svoj izgled, auto, helikopter i avion s bojom. Crtež vozila je u scena.js.
+   Isus i Gospa nikad. Svaki lik pamti svoj izgled, auto, motor, helikopter i avion s bojom. Crtež vozila je u scena.js.
    TESTNA FAZA: TEST = true otključava skinove, dijelove i vozila. Oznaka „Novo”, najave na kraju dana i napredak
    na putovima i dalje broje samo stvarno osvojeno, pa se poslije testa nagrade javljaju kako treba. */
 {
@@ -19,8 +19,8 @@ const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
 const ZENSKI = [['Ti si izgubio', 'Ti si izgubila'], ['ti si brzo odgovorio', 'ti si brzo odgovorila'], ['Brži od Petra', 'Brža od Petra']];
-const MJESTA = [{ id: 'skin', n: 'Skinovi' }, { id: 'dio', n: 'Odjeća' }, { id: 'auto', n: 'Auto' }, { id: 'heli', n: 'Helikopter' }, { id: 'avion', n: 'Avion' }];
-const POCETNO = { auto: 'kupe', heli: 'civilni', avion: 'mlaznjak', avionBoja: 'crvena' };
+const MJESTA = [{ id: 'skin', n: 'Skinovi' }, { id: 'dio', n: 'Odjeća' }, { id: 'auto', n: 'Auto' }, { id: 'moto', n: 'Motor' }, { id: 'heli', n: 'Helikopter' }, { id: 'avion', n: 'Avion' }];
+const POCETNO = { auto: 'kupe', moto: 'sportski', heli: 'civilni', avion: 'mlaznjak', avionBoja: 'crvena' };
 const POCETNI_SKIN = { m: 'm01_mladi_hodocasnik', z: 'z01_mlada_hodocasnica' };
 // boje aviona: oznake su iste kao u scena.js (AV_BOJE), a uzorak boje dolazi iz scene
 const BOJE = [['crvena', 'Crvena'], ['zuta', 'Žuta'], ['plava', 'Plava'], ['zelena', 'Zelena'], ['polarna', 'Polarna'], ['grafit', 'Grafit']].filter(([k]) => !SCN || !SCN.avionBoje || SCN.avionBoje[k]);
@@ -54,6 +54,14 @@ const PREDMETI = [
   { m: 'auto', v: 'crveni', n: 'Crveni GT', put: 'munja', p: 25 },
   { m: 'auto', v: 'crni', n: 'Crna limuzina', put: 'dani', p: 70 },
   { m: 'auto', v: 'policija', n: 'Policijski auto', put: 'niz', p: 21 },
+  // motor kojim Isus vozi na dionici „Motor”; plavi sportski je početni
+  { m: 'moto', v: 'sportski', n: 'Plavi sportski' },
+  { m: 'moto', v: 'kros', n: 'Žuti krosaš', put: 'dani', p: 4 },
+  { m: 'moto', v: 'klasik', n: 'Zeleni klasik', put: 'niz', p: 5 },
+  { m: 'moto', v: 'cruiser', n: 'Bordo cruiser', put: 'dani', p: 12 },
+  { m: 'moto', v: 'enduro', n: 'Tirkizni enduro', put: 'munja', p: 8 },
+  { m: 'moto', v: 'trkaci', n: 'Bijelo-zlatni trkaći', put: 'izprve', p: 30 },
+  { m: 'moto', v: 'elektro', n: 'Električni motor', put: 'veliki', p: 700 },
   // helikopter kojim Isus leti na dionici „Helikopter”; crveni civilni je početni
   { m: 'heli', v: 'civilni', n: 'Crveni helikopter' },
   { m: 'heli', v: 'zeleni', n: 'Zeleni izviđač', put: 'dani', p: 10 },
@@ -151,7 +159,7 @@ const skinLik = id => SL && SL.komplet(id);
 const chibiOd = (o, k) => o.nosiLik[k].chibi || skinLik(POCETNI_SKIN[k]) || null;
 function obuceno(st, o) {
   const n = { lik: likOd(o) }, nosi = o.nosiLik[n.lik];
-  ['auto', 'heli', 'avion'].forEach(id => { const x = byId[id + ':' + nosi[id]]; n[id] = x && dostupan(x, st) ? x.v : POCETNO[id]; });
+  ['auto', 'moto', 'heli', 'avion'].forEach(id => { const x = byId[id + ':' + nosi[id]]; n[id] = x && dostupan(x, st) ? x.v : POCETNO[id]; });
   n.avionBoja = BOJE.some(([k]) => k === nosi.avionBoja) ? nosi.avionBoja : POCETNO.avionBoja;
   const ch = chibiOd(o, n.lik);
   if (ch) n.chibi = ch;
@@ -202,6 +210,12 @@ function autoSlika(id, f = 0, cls = '') {
   c.style.width = ''; c.className = 'olik oauto' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
   return c;
 }
+/* motor s Isusom i likom na njemu; f = sličica vrtnje kotača */
+function motoSlika(id, f = 0, cls = '') {
+  const c = SCN.moto(id, true, 1, f);
+  c.style.width = ''; c.className = 'olik oauto omoto' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
+  return c;
+}
 /* helikopter s Isusom i likom u njemu; f = sličica vrtnje rotora */
 function heliSlika(id, f = 0, cls = '') {
   const c = SCN.heli(id, true, 1, f);
@@ -214,7 +228,7 @@ function avionSlika(id, boja, f = 0, cls = '') {
   c.style.width = ''; c.className = 'olik oauto oavion' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
   return c;
 }
-const slicica = (x, nos, f = 0, cls = '') => x.m === 'auto' ? autoSlika(x.v, f, cls) : x.m === 'heli' ? heliSlika(x.v, f, cls) : x.m === 'avion' ? avionSlika(x.v, nos.avionBoja, f, cls) : chibiSlika(skinLik(x.v), cls);
+const slicica = (x, nos, f = 0, cls = '') => x.m === 'auto' ? autoSlika(x.v, f, cls) : x.m === 'moto' ? motoSlika(x.v, f, cls) : x.m === 'heli' ? heliSlika(x.v, f, cls) : x.m === 'avion' ? avionSlika(x.v, nos.avionBoja, f, cls) : chibiSlika(skinLik(x.v), cls);
 
 /* ===== DIJELOVI: dio je otključan ako je u nekom dostupnom skinu ili ga nema ni u jednom skinu ===== */
 function skinoviSDijelom(slot, id) { return SL ? SKINOVI.filter(x => { const k = SL.komplet(x.v); return k && k.odabir[slot] && k.odabir[slot].id === id; }) : []; }
@@ -237,14 +251,14 @@ function tockica() {
 /* ===== PLOČA ===== */
 const box = $('#ormar');
 let mjesto = 'skin', utor = 'kosa', proba = null, anim = null, fr = 0, velikiKey = '', velikiList = null;
-const vozilo = () => ['auto', 'heli', 'avion'].includes(mjesto);
+const vozilo = () => ['auto', 'moto', 'heli', 'avion'].includes(mjesto);
 function slika() {
   const fig = $('#ormFig'); if (!fig) return;
   const nos = obuceno(ST, O), o = proba && proba.m !== 'skin' ? Object.assign({}, nos, { [proba.m]: proba.v }) : nos;
   const cls = proba && !dostupan(proba, ST) ? 'proba' : '';
   const ff = reduce ? 0 : fr % 4;
   fig.classList.toggle('zrak', mjesto === 'avion');
-  if (vozilo()) { fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : avionSlika(o.avion, o.avionBoja, ff, cls)); return; }
+  if (vozilo()) { fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'moto' ? motoSlika(o.moto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : avionSlika(o.avion, o.avionBoja, ff, cls)); return; }
   // chibi: naizmjence stoji sprijeda, hoda i maše
   const lik = proba && proba.m === 'skin' ? skinLik(proba.v) : nos.chibi;
   let c = fig.querySelector('canvas.ochibi');
@@ -326,7 +340,7 @@ function crtajPlocu() {
     <div class="oboje" id="ormBoje" role="group" aria-label="Boja aviona" hidden></div>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
-    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Otključani skin otključa i svoje dijelove za karticu Odjeća. Svaki lik pamti svoj izgled, auto, helikopter i avion. Isus i Gospa se ne presvlače: mijenja se samo tvoj lik, a auto, helikopter i avion uvijek vodi Isus.</p></div>`;
+    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Otključani skin otključa i svoje dijelove za karticu Odjeća. Svaki lik pamti svoj izgled, auto, motor, helikopter i avion. Isus i Gospa se ne presvlače: mijenja se samo tvoj lik, a auto, motor, helikopter i avion uvijek vodi Isus.</p></div>`;
   crtajMjesto();
   slika();
   box.querySelector('#ormX').onclick = zatvori;
@@ -358,7 +372,7 @@ function crtajMjesto() {
     if (dostupan(x, ST)) {
       if (x.m === 'skin') obuciSkin(x); else { O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni(); }
       crtajMjesto(); slika();
-      poruka(x.m === 'auto' ? `Na put idete autom: ${x.n}. Isus vozi.` : x.m === 'heli' ? `Letite helikopterom: ${x.n}. Isus pilotira.` : x.m === 'avion' ? `Letite avionom: ${x.n}. Isus pilotira.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
+      poruka(x.m === 'auto' ? `Na put idete autom: ${x.n}. Isus vozi.` : x.m === 'moto' ? `Na put idete motorom: ${x.n}. Isus vozi, a ti se drži.` : x.m === 'heli' ? `Letite helikopterom: ${x.n}. Isus pilotira.` : x.m === 'avion' ? `Letite avionom: ${x.n}. Isus pilotira.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
       const nb = $(`#ormGrid [data-id="${x.id}"]`); if (nb) nb.focus();
     } else {
       proba = x; slika(); crtajBoje(obuceno(ST, O));

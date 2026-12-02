@@ -1,5 +1,33 @@
 [
   {
+    "id": "vjezba-bez-ponavljanja",
+    "d": "2026-12-02",
+    "tip": "staza",
+    "naslov": "Vježba bez ponavljanja",
+    "opis": "Svaka vježba sada daje kategorije koje još nisi vidio, a današnje kategorije nikad ne dolaze u vježbu. Kad prođeš sve, vraćaju se one koje si najdavnije vidio. Igra to pamti na tvom uređaju."
+  },
+  {
+    "id": "banka-600",
+    "d": "2026-12-02",
+    "tip": "kruh",
+    "naslov": "600 kategorija u banci",
+    "opis": "Banka je narasla na 600 kategorija: 123 nove, od europskih opatija i gregorijanskih tonova do biblijskih rekorda, glagoljice, svetaca po mjesecima i latinskih izraza. Dnevni raspored ide do 13. travnja 2027., a ista se kategorija rijetko ponavlja."
+  },
+  {
+    "id": "motori-u-ormaru",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Motori u ormaru",
+    "opis": "U Ormaru je nova kartica Motor. Uz plavi sportski motor igrom osvajaš još šest: žuti krosaš, zeleni klasik, bordo cruiser, tirkizni enduro s putnom torbom, bijelo-zlatni trkaći i električni motor sa svjetlećim kotačima bez glavčine. Odabrani motor dolazi po tebe na dionici Motor. Isus vozi, a ti sjediš iza njega s kacigom i držiš se čvrsto."
+  },
+  {
+    "id": "mobitel-raspored",
+    "d": "2026-12-02",
+    "tip": "kamen",
+    "naslov": "Uredan raspored na mobitelu",
+    "opis": "Na nekim Android mobitelima stranica se umanjila, pa scena nije sezala do ruba, a kartica je izlazila preko ekrana. Sada sve stane u širinu zaslona: naslov i gumbi su u jednom redu, kilometri i vatrica ispod, a okvir na kraju puta cijeli se vidi na sceni."
+  },
+  {
     "id": "krug-brezje-trsat",
     "d": "2026-12-02",
     "tip": "dionica",

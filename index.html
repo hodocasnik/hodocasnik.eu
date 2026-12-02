@@ -18,6 +18,8 @@
    LAYOUT title and km, full-width scene, progress bar, card beside the journey log; phone: stacked, card right under the scene */
 :root{color-scheme:dark;--deep:#14323d;--deeper:#0f2830;--panel:#f7efdc;--ink:#1f1724;--gold:#f2b134;--gold2:#d99520;--pom:#c0392f;--muted:#5d5560;--mist:#e8f2ef;--soft:#a8cbc6;--nas:'Baloo 2',Nunito,system-ui,sans-serif;min-width:0}
 html,body{font-synthesis:none;margin:0}
+/* ništa ne smije proširiti stranicu udesno: na Androidu bi se tada cijela stranica umanjila i raspored bi se raspao */
+html{overflow-x:hidden;overflow-x:clip}
 body{font-synthesis:none;background:var(--deep);color:var(--mist);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -29,15 +31,25 @@ h1{font:800 38px/1.05 var(--nas);margin:0;color:#ffe9b0;text-shadow:3px 3px 0 #0
 .km b{font:800 clamp(28px,4vw,38px)/1 Nunito,system-ui,sans-serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .km b span{font-size:.5em;color:var(--soft)}
 .km small{font-size:14px;color:var(--soft)}
-@media(max-width:600px){h1{font-size:30px}.card h2.px{font-size:24px}.cd{font-size:58px}.stamp b{font-size:25px}.top{gap:4px 12px}.km{order:3;flex:1 1 100%;flex-flow:row wrap;align-items:baseline;gap:2px 12px;text-align:left}#sub{font-size:14px}}
-.ghost{min-height:44px;border:3px solid var(--ink);background:#fffaf0;box-shadow:3px 3px 0 #0a1a20;font:800 15px Nunito,system-ui,sans-serif;padding:0 14px;color:var(--ink);cursor:pointer}
+@media(max-width:600px){.card h2.px{font-size:24px}.cd{font-size:58px}.stamp b{font-size:25px}#sub{font-size:14px}}
+/* mobitel: naslov i tri gumba u prvom redu, podnaslov ispod, a kilometri i vatrica u trećem redu */
+@media(max-width:600px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);grid-template-areas:"h p o w" "s s s s" "k k v v";gap:2px 8px;align-items:center}
+  .brand{display:contents}
+  h1{grid-area:h;font-size:clamp(22px,7vw,30px);white-space:nowrap}
+  #sub{grid-area:s;margin:0}
+  .putb{grid-area:p}.ormb{grid-area:o}.howb{grid-area:w}
+  .km{grid-area:k;align-items:flex-start;text-align:left;margin-top:6px;min-width:0}
+  .vatrab{grid-area:v;justify-self:end;margin-top:6px}
+}
+.ghost{box-sizing:border-box;min-height:44px;border:3px solid var(--ink);background:#fffaf0;box-shadow:3px 3px 0 #0a1a20;font:800 15px Nunito,system-ui,sans-serif;padding:0 14px;color:var(--ink);cursor:pointer}
 .ghost:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a1a20}
 .putb{position:relative;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 .putb.new::after{content:"";position:absolute;top:-8px;right:-8px;width:14px;height:14px;background:var(--gold);border:3px solid var(--ink);animation:blink 1s steps(1) 4}
 .ormb,.howb{position:relative;display:inline-flex;align-items:center;gap:7px}
 .ormb.new::after{content:"";position:absolute;top:-8px;right:-8px;width:14px;height:14px;background:var(--gold);border:3px solid var(--ink);animation:blink 1s steps(1) 4}
 .howb .qm{display:none;font:800 24px/1 var(--nas)}
-@media(max-width:600px){.brand{flex-basis:140px}.putb,.ormb,.howb{padding:0 9px;min-width:44px;justify-content:center}.putb .t,.ormb .t,.howb .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.howb .qm{display:block}}
+@media(max-width:600px){.putb,.ormb,.howb{padding:0 9px;min-width:44px;justify-content:center}.putb .t,.ormb .t,.howb .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.howb .qm{display:block}}
 
 /* scena */
 .stage{position:relative;overflow:hidden;background:#000;height:360px;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
@@ -68,6 +80,9 @@ h1{font:800 38px/1.05 var(--nas);margin:0;color:#ffe9b0;text-shadow:3px 3px 0 #0
 .final h2{font:800 24px/1.15 var(--nas);margin:0 0 4px}
 .final p{margin:0;font-size:15px}
 .final .q{font:800 19px/1.25 var(--nas);color:#a12a22;margin:2px 0 4px}
+/* okviri na sceni računaju širinu s rubom i razmakom, da ne izlaze preko ruba scene */
+.final,.toast,.stamp,.banner,.late{box-sizing:border-box}
+.stage:has(.final.on) :is(.zone,.banner){opacity:0}
 @media(max-width:600px){.toast{top:auto;bottom:8px;font-size:13px}.lbl{font-size:12px;padding:1px 5px 2px}.zone{font-size:17px;left:6px;top:6px;max-width:72%}.banner{left:6px;right:6px;top:58px;font-size:18px;max-width:none;text-align:left;padding:3px 10px 5px}.banner small{font-size:12px}.bub{font-size:14px}.final{top:8px;padding:8px 12px 10px}.final p{font-size:13px}}
 
 /* napredak */
@@ -80,6 +95,10 @@ h1{font:800 38px/1.05 var(--nas);margin:0;color:#ffe9b0;text-shadow:3px 3px 0 #0
 /* kartica */
 main{display:grid;gap:22px;padding-top:16px;padding-bottom:28px;max-width:1320px;margin:0 auto}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}}
+/* kartica i dnevnik puta nikad ne smiju biti širi od zaslona, ni kad je u njima dugačka riječ, poveznica ili slika */
+main>*{min-width:0}
+.card,.side{overflow-wrap:break-word}
+.card canvas{max-width:100%}
 .late{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;width:min(440px,calc(100% - 24px));background:var(--panel);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.45);padding:12px 16px 14px;font:600 16px/1.35 Nunito,system-ui,sans-serif}
 .late b{display:block;font:800 22px/1.15 var(--nas)}
 .late ul{margin:8px 0 6px;padding-left:18px}
@@ -144,7 +163,7 @@ input[type=text]:disabled{background:#efe4cc}
 .arrive{border-left:4px solid var(--gold);background:#fbf1d6;padding:10px 12px;margin:12px 0 0}
 .others{font-size:15px;margin:12px 0 0}
 .big{font:800 clamp(46px,8vw,72px)/1 Nunito,system-ui,sans-serif;color:#8c6512;margin:4px 0}
-pre.share{white-space:pre-wrap;background:#fffdf8;border:2px dashed #b8a57c;padding:12px 14px;font:700 16px/1.5 Nunito,system-ui,sans-serif;margin:14px 0 0}
+pre.share{white-space:pre-wrap;overflow-wrap:anywhere;background:#fffdf8;border:2px dashed #b8a57c;padding:12px 14px;font:700 16px/1.5 Nunito,system-ui,sans-serif;margin:14px 0 0}
 textarea{width:100%;font:16px Nunito,sans-serif;margin-top:10px;padding:10px}
 details{border-top:2px solid #e3d5b5;padding:10px 0}
 summary{cursor:pointer;font-weight:800;min-height:32px}
@@ -169,7 +188,7 @@ details p{font-size:15px;margin:6px 0}
 .modal ul{padding-left:20px;margin:0 0 12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ormar */
-.modal .card.orm{max-width:820px;width:100%}
+.modal .card.orm{max-width:820px;width:100%;box-sizing:border-box}
 .ohd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .ohd h2{margin:0}
 .otop{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
@@ -217,7 +236,7 @@ details p{font-size:15px;margin:6px 0}
 .ostep .skip{margin:0;min-height:0;padding:0}
 .olikovi{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .olikovi .otab[aria-pressed=true]{background:var(--ink);color:#ffe9b0;box-shadow:3px 3px 0 var(--gold)}
-.modal .card.likc{max-width:560px;width:100%;text-align:center}
+.modal .card.likc{max-width:560px;width:100%;box-sizing:border-box;text-align:center}
 .likc h2{margin:0 0 6px}
 .likc p{margin:0 auto 16px;max-width:30em}
 .likovi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -232,6 +251,7 @@ details p{font-size:15px;margin:6px 0}
 @media(max-width:600px){.otop{grid-template-columns:minmax(0,1fr);gap:10px}.ofig{height:150px;padding-bottom:8px}.ofig .olik{width:84px}.ostat{gap:6px}.ostat div{padding:4px 7px}.ostat dt{font-size:12px}.ostat dd{font-size:17px}.otabs{gap:6px;margin-top:12px}.otab{padding:0 11px;font-size:15px}.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}.modal .card.orm{padding:14px}.ohd{margin-bottom:8px}}
 .ofig .oauto{width:min(100%,300px)}.otile .oauto{width:116px}.owon .oauto{width:64px}.owon .oheli{width:72px}
 .owon .oavion{width:84px}.ofig.zrak{background:linear-gradient(#7fbde0,#cfe8f4)}
+.ofig .omoto{width:min(100%,240px)}.otile .omoto{width:104px}.owon .omoto{width:56px}
 .oboje{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}.oboje[hidden]{display:none}
 .obh{font:800 15px Nunito,system-ui,sans-serif;margin-right:4px}
 .obj{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:3px solid var(--ink);background:#fffaf0;color:var(--ink);font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #0a1a20}
@@ -311,7 +331,7 @@ details p{font-size:15px;margin:6px 0}
 .px-ne{min-width:36px;min-height:36px;border:2px solid #c9b78f;background:#fffaf0;color:var(--muted);font:800 18px/1 Nunito,system-ui,sans-serif;cursor:pointer;padding:0 6px}
 .px-ne[data-sigurno]{font-size:13px;color:#a12a22;border-color:#a12a22}
 .px-ne:focus-visible,.pchk input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-@media(max-width:600px){.vatrab{order:4;padding:0 10px}.km{flex:1 1 calc(100% - 96px)}.vtjedan{gap:4px}.vtjedan li{padding:5px 1px 3px}.vbroj{font-size:19px}.vbroj b{font-size:30px}.plamen.velik{width:46px;height:46px}.modal .card.prof{padding:14px}.pred{padding:4px 8px;gap:8px}}
+@media(max-width:600px){.vatrab{padding:0 10px}.vtjedan{gap:4px}.vtjedan li{padding:5px 1px 3px}.vbroj{font-size:19px}.vbroj b{font-size:30px}.plamen.velik{width:46px;height:46px}.modal .card.prof{padding:14px}.pred{padding:4px 8px;gap:8px}}
 /* chibi likovi u ormaru (ormar.js): skinovi, dijelovi odjeće i boje; lik 64×96 crta se u cijelim pikselima */
 .ofig,.likf{height:216px}
 .ofig .ochibi,.likf .ochibi{width:128px;height:192px}
@@ -383,10 +403,10 @@ details p{font-size:15px;margin:6px 0}
     <div class="row"><button class="btn" id="howClose" type="button">Razumijem</button></div>
   </div>
 </div>
-<script src="motor.js?v=2"></script>
+<script src="motor.js?v=3"></script>
 <script src="likovi/slagac.js?v=3"></script>
-<script src="scena.js?v=13"></script>
-<script src="ormar.js?v=11"></script>
+<script src="scena.js?v=15"></script>
+<script src="ormar.js?v=12"></script>
 <script src="profil.js?v=2"></script>
 <script src="karta.js?v=1"></script>
 <script src="igra.js?v=9"></script>
