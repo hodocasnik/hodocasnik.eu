@@ -24,7 +24,12 @@ FR = [
     ('w5', None, 5, False),
     ('w6', None, 6, False),
     ('w7', None, 7, False),
+    ('su2', dict(kind='stand', arm='up', w=1), 0, False),
+    ('sup2', dict(kind='seat', arm='up', w=1), 0, False),
+    ('fu', dict(kind='stand', arm='up'), 0, False),        # sprijeda, maše
+    ('fu2', dict(kind='stand', arm='up', w=1), 0, False),
 ]
+FRONT = ('fu', 'fu2')
 
 
 def frames(st, outfit):
@@ -41,9 +46,12 @@ def frames(st, outfit):
         if helmet:
             o['pokrivalo'] = ('kaciga', {})
         pose = pose_of(o)
-        img = stack(layers(render_parts(st, o, 'side', fr, pose=pose, spec=spec)))
-        g = Lik(st, o['spol'], 'side', fr, pose, spec)
-        if seat:
+        view = 'front' if key in FRONT else 'side'
+        img = stack(layers(render_parts(st, o, view, fr, pose=pose, spec=spec)))
+        g = Lik(st, o['spol'], view, fr, pose, spec)
+        if view == 'front':
+            meta[key] = dict(i=i, ax=int(round(st.cx)), ay=sv.ankle_y + sv.foot_h, t='feet')
+        elif seat:
             meta[key] = dict(i=i, ax=g.HX, ay=g.HY, t='hip')
         else:
             meta[key] = dict(i=i, ax=g.HX, ay=sv.ankle_y + sv.foot_h, t='feet')

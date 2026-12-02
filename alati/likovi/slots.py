@@ -696,13 +696,13 @@ class Lik(Detalji, R):
                 if skoljka:
                     self.shell_mark(self.HX + 0.25 * self.Dsh, self.HY + ys + 2 * sb, 'ruka', 'ogrtac')
             elif vrsta == 'plast':
-                cl = self.P([(-0.4 * self.Dsh, ys - 1.5), (0.2 * self.Dsh, ys - 1.5), (-0.2 * self.Dsh, ys + 4 * sb), (-0.4 * self.Dh, (st.knee_y - st.crotch_y) * 0.8),
+                cl = self.P(self.sjed([(-0.4 * self.Dsh, ys - 1.5), (0.2 * self.Dsh, ys - 1.5), (-0.2 * self.Dsh, ys + 4 * sb), (-0.4 * self.Dh, (st.knee_y - st.crotch_y) * 0.8),
                              (-1.15 * self.Dh + sw * 1.5, (st.knee_y - st.crotch_y) * 1.05), (-1.25 * self.Dh + sw * 1.2, (st.knee_y - st.crotch_y) * 0.3), (-0.9 * self.Dsh, ys + (yw - ys) * 0.5),
-                             (-0.7 * self.Dsh, ys)])
+                             (-0.7 * self.Dsh, ys)]))
                 self.add(cl, C, 'iza', 'ogrtac', k=2)
             elif vrsta == 'isusov':
-                back = self.P([(-0.4 * self.Dsh, ys - 1.2), (0.15 * self.Dsh, ys - 1.2), (-0.25 * self.Dsh, ys + 4 * sb), (-0.4 * self.Dh, (st.knee_y - st.crotch_y) * 0.6),
-                               (-1.0 * self.Dh + sw * 1.2, (st.knee_y - st.crotch_y) * 0.85), (-1.1 * self.Dh + sw, 0), (-0.85 * self.Dsh, ys + (yw - ys) * 0.5), (-0.65 * self.Dsh, ys)])
+                back = self.P(self.sjed([(-0.4 * self.Dsh, ys - 1.2), (0.15 * self.Dsh, ys - 1.2), (-0.25 * self.Dsh, ys + 4 * sb), (-0.4 * self.Dh, (st.knee_y - st.crotch_y) * 0.6),
+                               (-1.0 * self.Dh + sw * 1.2, (st.knee_y - st.crotch_y) * 0.85), (-1.1 * self.Dh + sw, 0), (-0.85 * self.Dsh, ys + (yw - ys) * 0.5), (-0.65 * self.Dsh, ys)]))
                 self.add(back, C, 'iza', 'ogrtac', k=2)
                 sash = self.P([(-0.55 * self.Dsh, ys - 0.8), (-0.05 * self.Dsh, ys - 0.8), (0.47 * self.Dw, yw + 1), (0.47 * self.Dh, self.yh + 1.5 * sb),
                                (0.1 * self.Dh, self.yh + 1.5 * sb), (-0.58 * self.Dsh, ys + (yw - ys) * 0.55)])
@@ -916,6 +916,10 @@ class Lik(Detalji, R):
         if not self.side:
             cx = self.cx
             ap = poly([(cx - self.whw * 0.62, st.waist_y - 0.5), (cx + self.whw * 0.62, st.waist_y - 0.5), (cx + self.hhw * 0.8, end), (cx - self.hhw * 0.8, end)])
+        elif self.spec.get('kind') == 'seat':
+            # pregača leži u krilu i pada niz potkoljenice, samo s prednje strane
+            sk, _ = self.skirt_s(end - st.crotch_y, top=self.yw - 0.5)
+            ap = sk & (self.BX > 0.05 * self.Dw)
         else:
             nh, nk, na = self.nl
             fh, fk, fa = self.fl

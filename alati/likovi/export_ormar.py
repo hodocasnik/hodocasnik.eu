@@ -18,10 +18,13 @@ SEXES = ('m', 'f')
 POSES = ('slobodno', 'stap', 'knjiga')
 ATLAS_W = 2048
 ATLAS_HMAX = 2048
-# Poze za scenu (bočno): stoji, maše, sjedi, sjedi s rukama naprijed, sjedi i maše.
-# Kod mahanja i sjedenja štap i predmet u ruci se ne crtaju (idu u ruksak).
+# Poze za scenu: bočno stoji, maše, sjedi, sjedi s rukama naprijed, sjedi i maše, pa druga sličica mahanja
+# (stoji i sjedi) i mahanje sprijeda (dvije sličice). Kod mahanja i sjedenja štap i predmet u ruci se ne crtaju.
 SPEC = [('s', dict(kind='stand')), ('su', dict(kind='stand', arm='up')), ('sd', dict(kind='seat')),
-        ('sf', dict(kind='seat', arm='fwd')), ('sup', dict(kind='seat', arm='up'))]
+        ('sf', dict(kind='seat', arm='fwd')), ('sup', dict(kind='seat', arm='up')),
+        ('su2', dict(kind='stand', arm='up', w=1)), ('sup2', dict(kind='seat', arm='up', w=1)),
+        ('fu', dict(kind='stand', arm='up')), ('fu2', dict(kind='stand', arm='up', w=1))]
+FRONT = ('fu', 'fu2')
 SPECD = dict(SPEC)
 NOHAND = ('rekvizit', 'u_ruci')
 NFR = 2 + FRAMES + len(SPEC)
@@ -46,7 +49,7 @@ def item_frames(st, it, sex, pose, colors=None, frames=None):
                 out.append((f, {}))
                 continue
             p = pose if f[1] == 's' else 'slobodno'
-            lay = layers(render_parts(st, outfit, 'side', 0, pose=p, hide=False, spec=SPECD[f[1]]))
+            lay = layers(render_parts(st, outfit, 'front' if f[1] in FRONT else 'side', 0, pose=p, hide=False, spec=SPECD[f[1]]))
             out.append((f, lay))
         else:
             lay = layers(render_parts(st, outfit, 'side', f[1], pose=pose, hide=False))
@@ -173,7 +176,7 @@ def recolor_maps():
     """Za svaki predmet i kanal: izvorni tonovi -> tonovi za svaku boju palete."""
     maps = {}
     warns = []
-    frames = ['front', ('side', 0), ('side', 5), ('spec', 'su'), ('spec', 'sd'), ('spec', 'sf')]
+    frames = ['front', ('side', 0), ('side', 5), ('spec', 'su'), ('spec', 'sd'), ('spec', 'sf'), ('spec', 'fu')]
     for it in ITEMS:
         ik = f"{it['slot']}/{it['id']}"
         if not it['kanali']:
@@ -237,6 +240,9 @@ def anchors(key):
         g = Lik(st, sx, 'side', 0, 'slobodno', None)
         d['hod'] = [int(g.HX), feet, 'noge']
         for k, spec in SPEC:
+            if k in FRONT:
+                d[k] = [int(round(st.cx)), feet, 'noge']
+                continue
             g = Lik(st, sx, 'side', 0, 'slobodno', spec)
             d[k] = [int(g.HX), int(round(float(g.HY))), 'kuk'] if spec['kind'] == 'seat' else [int(g.HX), feet, 'noge']
         out[sx] = d
@@ -255,12 +261,14 @@ def main():
         print('UPOZORENJE', w)
     print('upozorenja:', len(warns))
     man = dict(
-        verzija=3,
+        verzija=4,
         okvira=NFR,
         format=dict(okvir='red 0: stoji sprijeda [f0, f0, f1, f1] (f1 = disanje); red 1: hod udesno (8); red 2: hod ulijevo (zrcaljeno); '
-                          'red 3 (bočno, za scenu): stoji, maše, sjedi, sjedi ruke naprijed, sjedi i maše, sjedi s kacigom',
+                          'red 0, stupci 4-5: maše sprijeda (dvije sličice); '
+                          'red 3 (bočno, za scenu): stoji, maše, sjedi, sjedi ruke naprijed, sjedi i maše, sjedi s kacigom, maše 2, sjedi i maše 2',
                     blok=f'{NFR} okvira u bloku: 0 = sprijeda, 1 = sprijeda (disanje), 2-9 = hod udesno, '
-                         '10 = stoji bočno, 11 = maše, 12 = sjedi, 13 = sjedi ruke naprijed, 14 = sjedi i maše',
+                         '10 = stoji bočno, 11 = maše, 12 = sjedi, 13 = sjedi ruke naprijed, 14 = sjedi i maše, '
+                         '15 = maše 2, 16 = sjedi i maše 2, 17 = maše sprijeda, 18 = maše sprijeda 2',
                     sidra='[x, y, vrsta]: noge = dno stopala, kuk = kuk kod sjedenja'),
         redoslijed=[list(k) for k in ORDER],
         utori=[dict(id=a, ime=b, obavezan=c) for a, b, c in UTORI],

@@ -7,8 +7,10 @@
  *   const platno = await slagac.slozi('A', { spol: 'f', odabir: { koza: { id: 'tijelo', boje: { boja: '#e2aa7c' } }, ... } });
  *
  * Rezultat je <canvas> veličine 8·W × 4·H:
- *   red 0: stoji sprijeda (4 okvira), red 1: hoda udesno (8), red 2: hoda ulijevo (8),
- *   red 3: bočne poze za scenu: stoji, maše, sjedi, sjedi ruke naprijed, sjedi i maše, sjedi s kacigom.
+ *   red 0: stoji sprijeda (4 okvira), pa maše sprijeda (stupci 4 i 5),
+ *   red 1: hoda udesno (8), red 2: hoda ulijevo (8),
+ *   red 3: bočne poze za scenu: stoji, maše, sjedi, sjedi ruke naprijed, sjedi i maše, sjedi s kacigom,
+ *          maše (druga sličica), sjedi i maše (druga sličica).
  * Sidra bočnih poza su u manifestu: stilovi[stil].sidra[spol][poza] = [x, y, 'noge' | 'kuk'].
  */
 (function (global) {
@@ -43,9 +45,13 @@
       this.n = manifest.okvira || 10;
     }
 
-    static async ucitaj(base = '') {
-      const res = await fetch(base + 'ormar.json');
-      return new Slagac(await res.json(), base);
+    /** verzija (npr. '4') se dodaje uz ormar.json i atlase, da preglednik ne uzme stare iz predmemorije */
+    static async ucitaj(base = '', verzija = '') {
+      const q = verzija ? '?v=' + encodeURIComponent(verzija) : '';
+      const res = await fetch(base + 'ormar.json' + q);
+      const sl = new Slagac(await res.json(), base);
+      sl.q = q;
+      return sl;
     }
 
     stilovi() { return Object.keys(this.m.stilovi); }
@@ -54,7 +60,7 @@
       const key = stil + i;
       if (!this.atlasi[key]) {
         this.atlasi[key] = (async () => {
-          const blob = await (await fetch(this.base + this.m.stilovi[stil].atlasi[i])).blob();
+          const blob = await (await fetch(this.base + this.m.stilovi[stil].atlasi[i] + (this.q || ''))).blob();
           return createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
         })();
       }
@@ -158,8 +164,10 @@
       const ctx = out.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, out.width, out.height);
-      // okvir bloka -> mjesta na listu: 0 = sprijeda, 1 = disanje, 2-9 = hod, 10-14 = bočne poze
-      const mjesta = i => i === 0 ? [[0, 0], [1, 0]] : i === 1 ? [[2, 0], [3, 0]] : i < 10 ? [[i - 2, 1]] : [[i - 10, 3]];
+      // okvir bloka -> mjesta na listu: 0 = sprijeda, 1 = disanje, 2-9 = hod, 10-14 = bočne poze,
+      // 15-16 = druga sličica mahanja (stoji, sjedi), 17-18 = mahanje sprijeda
+      const MJ = { 15: [[6, 3]], 16: [[7, 3]], 17: [[4, 0]], 18: [[5, 0]] };
+      const mjesta = i => i === 0 ? [[0, 0], [1, 0]] : i === 1 ? [[2, 0], [3, 0]] : i < 10 ? [[i - 2, 1]] : i < 15 ? [[i - 10, 3]] : MJ[i] || [];
       const plan = this._plan(stil, lik.spol, odabir);
       for (const [b, pr] of plan) {
         const src = await pr;

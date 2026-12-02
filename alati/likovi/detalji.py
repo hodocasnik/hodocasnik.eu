@@ -31,7 +31,8 @@ class Detalji:
         th = pts([(x + r * 0.45, y - r * 0.15)])
         if self.pose != 'stap':
             self.add(th, dark(S, 0.8), 'ruka', 'koza', ol=False, sh=None)
-        self.add(mirror(th), dark(S, 0.8), 'ruka', 'koza', ol=False, sh=None)
+        x, y = self.arm_r['hd']
+        self.add(mirror(pts([(x + r * 0.45, y - r * 0.15)])), dark(S, 0.8), 'ruka', 'koza', ol=False, sh=None)
         # prsti na nogama (vidljivi uz sandale)
         ax = self.leg['ank'][0]
         toes = pts([(ax - 1.2, self.ground - 1), (ax + 0.8, self.ground - 1)])
@@ -114,9 +115,9 @@ class Detalji:
     def det_sleeve_f(self, vrsta, C, sl, sd, short):
         if self.st.key == 'S':
             return
-        st, a = self.st, self.arm
-        if short:
-            return
+        st, a = self.st, (self.arm if sd == 'L' else self.arm_r)
+        if short or a is not self.arm_r:
+            return   # podignuta ruka (mahanje) nema nabor na laktu
         Cd = dark(C, 0.78)
         ex = a['el'][0]
         w = st.upper_w
