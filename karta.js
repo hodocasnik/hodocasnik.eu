@@ -127,7 +127,30 @@ function mount(root, cfg) {
 
   let L = null, A = { prije: 0, sada: 0 }, raf = 0, t0 = 0, last = 0, mah = 0;
   const T = { hold: 600, morph: 1800, lab: 1200 };
-  const travelDur = () => Math.max(1400, Math.min(5600, 1200 + Math.abs(A.sada - A.prije) * 3.4));
+  /* tempo hoda: milisekunde po kilometru igre. Dionice iz data/karta.json (tempo.sporije, npr. Hrvatska) idu sporije,
+     uz svaku postaju hodočasnik malo uspori, a na početku dana se zaleti i na kraju zakoči. Prijelazi su glatki. */
+  let TEMPO = null;
+  function tempo() {
+    const a = A.prije, b = A.sada, n = Math.max(1, Math.ceil(b - a)), TP = D.tempo || {}, base = TP.ms_po_km || 10, up = TP.uz_postaje == null ? 8 : TP.uz_postaje;
+    const w = km => {
+      let v = base;
+      for (const [p, q, f] of TP.sporije || []) { const r = 18, x = sm(cl((km - (p - r)) / r)) * sm(cl((q + r - km) / r)); v *= 1 + (f - 1) * x; }
+      for (const c of G) { const d = Math.abs(km - c.km); if (d < 10) v += up * (1 - d / 10) ** 2; }
+      const s = km - a, e = b - km; if (s < 20) v += 10 * (1 - s / 20) ** 2; if (e < 24) v += 16 * (1 - e / 24) ** 2;
+      return v;
+    };
+    const C = new Float64Array(n + 1), dk = (b - a) / n;
+    for (let i = 1; i <= n; i++) C[i] = C[i - 1] + w(a + (i - .5) * dk) * dk;
+    const max = TP.najdulje_ms || 18000, min = 1500, sc = C[n] > max ? max / C[n] : C[n] < min ? min / (C[n] || 1) : 1;
+    for (let i = 0; i <= n; i++) C[i] *= sc;
+    TEMPO = { C, n, a, b, tot: C[n] || min };
+  }
+  const kmAt = tau => {
+    const { C, n, a, b, tot } = TEMPO; if (tau <= 0) return a; if (tau >= tot) return b;
+    let lo = 0, hi = n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (C[mid] <= tau) lo = mid; else hi = mid; }
+    return a + (lo + (tau - C[lo]) / ((C[hi] - C[lo]) || 1)) * (b - a) / n;
+  };
+  const travelDur = () => TEMPO ? TEMPO.tot : 1500;
   const trStart = () => T.hold + T.morph + T.lab * .6, endT = () => trStart() + travelDur() + 500;
   const stationAt = km => { let s = 0; G.forEach((c, i) => { if (c.km <= km + 1e-6) s = i; }); return s; };
 
@@ -305,14 +328,15 @@ function mount(root, cfg) {
     else { const th = rv * 16; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, s = by(x, y) < th ? L.map : L.bg; fb[o] = s[o]; fb[o + 1] = s[o + 1]; fb[o + 2] = s[o + 2]; fb[o + 3] = 255; } }
     g.putImageData(L.fb, 0, 0);
     const P = pts.map(p => [p.s[0] + (p.m[0] - p.s[0]) * m, p.s[1] + (p.m[1] - p.s[1]) * m]);
-    const TD = travelDur(), tr = io(cl((t - trStart()) / TD)), cur = A.prije + (A.sada - A.prije) * tr;
+    const TD = travelDur(), tau = t - trStart(), tr = cl(tau / TD), cur = TEMPO ? kmAt(tau) : A.sada;
     drawRoute(P, cur, m);
     G.forEach((c, i) => marker(P[c.idx], c.km <= cur + 1e-6, i));
     // lik: smjer hoda iz malog pomaka naprijed po putu
-    const e = upTo(P, cur).pop(), f = upTo(P, Math.min(GOAL, cur + 4)).pop(), ex = Math.round(e[0]), ey = Math.round(e[1]);
+    const tp = upTo(P, cur), e = tp[tp.length - 1], f = upTo(P, Math.min(GOAL, cur + 4)).pop(), ex = Math.round(e[0]), ey = Math.round(e[1]);
+    let hodano = 0; for (let i = 1; i < tp.length; i++) hodano += Math.hypot(tp[i][0] - tp[i - 1][0], tp[i][1] - tp[i - 1][1]);   // koraci prate prijeđeni put na karti
     const hoda = tr > 0 && tr < 1, kraj = t >= trStart() + TD;
     g.fillStyle = 'rgba(31,23,36,.35)'; g.fillRect(ex - 3, ey + 1, 7, 1);
-    crtajLik((ex + .5) * PX, (ey + 1) * PX, kraj ? 'mah' : hoda ? Math.floor(t / 85) % 8 : 0, f[0] < e[0] - .2, PX);
+    crtajLik((ex + .5) * PX, (ey + 1) * PX, kraj ? 'mah' : hoda ? Math.floor(hodano / 2.2) % 8 : 0, f[0] < e[0] - .2, PX);
     labs.forEach((b, i) => b.classList.toggle('on', !!b.dataset.ok && t >= T.hold + T.morph + i * 55));
     mora.forEach((m2, i) => m2.e.classList.toggle('on', !!m2.ok && t >= T.hold + T.morph + 300 + i * 80));
     const now = stationAt(A.sada); labs.forEach((b, i) => b.classList.toggle('dan', i === now && tr >= 1));
@@ -335,7 +359,7 @@ function mount(root, cfg) {
   function play(o) {
     if (o) A = { prije: Math.max(0, Math.min(GOAL, +o.prije || 0)), sada: Math.max(0, Math.min(GOAL, +o.sada || 0)) };
     if (A.sada < A.prije) A.prije = A.sada;
-    cancelAnimationFrame(raf); mahanje(false); mah = 0; bub.hidden = true; setFin(); layout();
+    cancelAnimationFrame(raf); mahanje(false); mah = 0; bub.hidden = true; tempo(); setFin(); layout();
     if (reduce && reduce.matches) { skip(); return; }
     t0 = performance.now(); const end = endT();
     const step = now => { last = now - t0; frame(last); if (last < end) raf = requestAnimationFrame(step); else mahanje(true); };
