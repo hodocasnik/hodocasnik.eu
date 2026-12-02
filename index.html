@@ -309,6 +309,27 @@ details p{font-size:15px;margin:6px 0}
 .px-ne[data-sigurno]{font-size:13px;color:#a12a22;border-color:#a12a22}
 .px-ne:focus-visible,.pchk input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:600px){.vatrab{order:4;padding:0 10px}.km{flex:1 1 calc(100% - 96px)}.vtjedan{gap:4px}.vtjedan li{padding:5px 1px 3px}.vbroj{font-size:19px}.vbroj b{font-size:30px}.plamen.velik{width:46px;height:46px}.modal .card.prof{padding:14px}.pred{padding:4px 8px;gap:8px}}
+/* chibi likovi u ormaru (ormar.js): skinovi, dijelovi odjeće i boje; lik 64×96 crta se u cijelim pikselima */
+.ofig,.likf{height:216px}
+.ofig .ochibi,.likf .ochibi{width:128px;height:192px}
+.otile .ochibi{width:64px;height:96px}
+.owon .ochibi{width:48px;height:72px}
+.ochibi.proba{filter:grayscale(.6) brightness(.85)}
+.odijelovi[hidden],.ogrid[hidden]{display:none}
+.oslots,.odio{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.oslots{padding-bottom:12px;border-bottom:2px dashed #d8c9a6}
+.ochip{min-height:44px;padding:0 12px;border:2px solid var(--ink);background:#fffaf0;color:var(--ink);font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+.ochip[aria-pressed=true]{background:var(--gold)}
+.ochip.lock{border-style:dashed;color:var(--muted)}
+.ochip.orand{background:var(--ink);color:#ffe9b0}
+.ochip:focus-visible,.odot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.okan{margin:0 0 12px}
+.okan small{display:block;font-weight:800;color:var(--muted);margin-bottom:4px}
+.odots{display:flex;flex-wrap:wrap;gap:8px}
+.odot{width:36px;height:36px;border:2px solid var(--ink);padding:0;cursor:pointer}
+.odot[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px;box-shadow:inset 0 0 0 2px #fff}
+.pav .ochibi{height:100%;width:auto}
+@media(max-width:600px){.ofig,.likf{height:212px;padding-bottom:10px}.ofig .ochibi,.likf .ochibi{width:128px;height:192px}.ochip{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stamp.on{opacity:1}}
 </style>
 </head>
@@ -359,9 +380,10 @@ details p{font-size:15px;margin:6px 0}
   </div>
 </div>
 <script src="motor.js?v=2"></script>
-<script src="scena.js?v=8"></script>
-<script src="ormar.js?v=8"></script>
-<script src="profil.js?v=1"></script>
+<script src="likovi/slagac.js?v=2"></script>
+<script src="scena.js?v=9"></script>
+<script src="ormar.js?v=9"></script>
+<script src="profil.js?v=2"></script>
 <script src="igra.js?v=6"></script>
 <script src="vijesti.js?v=1"></script>
 </body>

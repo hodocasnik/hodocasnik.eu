@@ -168,6 +168,9 @@ async function ucitajPrijatelje() {
 }
 
 /* ===== CRTEŽI ===== */
+/* Avatar je chibi lik sprijeda. Vlastiti lik dolazi iz ormara (iz.chibi), a prijatelji se vide kao početni hodočasnik
+   ili hodočasnica, jer baza za druge pamti samo koji je lik. Dok se likovi ne učitaju, crta se stari mali lik. */
+const POCETNI_SKIN = { m: 'm01_mladi_hodocasnik', z: 'z01_mlada_hodocasnica' };
 function avatar(iz, w) {
   const c = document.createElement('canvas');
   try {
@@ -175,6 +178,15 @@ function avatar(iz, w) {
     c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
   } catch (e) { c.width = c.height = 1; }
   c.className = 'olik'; c.style.width = w + 'px'; c.setAttribute('aria-hidden', 'true');
+  const S = window.Scena;
+  if (S && S.likList && S.likovi) S.likovi().then(sl => {
+    const lik = iz && iz.chibi && iz.chibi.odabir ? iz.chibi : sl.komplet(POCETNI_SKIN[iz && iz.lik === 'z' ? 'z' : 'm']);
+    return lik && sl.slozi('A', lik);
+  }).then(sh => {
+    if (!sh) return;
+    c.width = 64; c.height = 96; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, 0, 0, 64, 96, 0, 0, 64, 96);
+    c.className = 'olik ochibi'; c.style.width = '';
+  }).catch(() => { });
   return c;
 }
 const avatarMjesto = (iz, velik) => `<span class="pav${velik ? ' velik' : ''}" data-iz="${esc(JSON.stringify(iz || {}))}"></span>`;
@@ -224,7 +236,7 @@ function bezProfilaHTML() {
     </details>`;
 }
 function redHTML(x, k, ja) {
-  return `<li class="pred${ja ? ' ja' : ''}"><span class="prk">${k + 1}.</span>${avatarMjesto(x.izgled)}
+  return `<li class="pred${ja ? ' ja' : ''}"><span class="prk">${k + 1}.</span>${avatarMjesto(ja ? Object.assign({}, x.izgled, izgled()) : x.izgled)}
     <span class="pime"><b>${esc(x.nadimak)}${ja ? ' <small>(ti)</small>' : ''}</b><small>${plamen(x.niz > 0 && x.danas != null, 'mali')} ${x.niz} · ${esc(danasTekst(x))}</small></span>
     <span class="pkm">${x.tjedan} km</span>
     ${ja ? '' : `<button class="px-ne" type="button" data-a="ne-prati" data-id="${esc(x.id)}" aria-label="Prestani pratiti: ${esc(x.nadimak)}" title="Prestani pratiti">×</button>`}</li>`;
@@ -245,7 +257,7 @@ function profilHTML() {
       <span class="pime"><b>${esc(x.nadimak)}</b><small>${plamen(x.niz > 0 && x.danas != null, 'mali')} ${x.niz} ${jd(x.niz, 'dan', 'dana', 'dana')} zaredom</small></span>
       <span class="pgumbi">${x.pratim ? '<span class="ref">pratiš</span>' : `<button class="btn gold mali" type="button" data-a="prati-id" data-id="${esc(x.id)}">Zaprati</button>`}</span></li>`).join('')}</ul>`
     : '<p class="ref">Nitko s tim nadimkom ne dopušta pretragu. Zamoli prijatelja za kod.</p>') : '';
-  return `<div class="pja">${avatarMjesto(ja.izgled, true)}<div><b class="pnad">${esc(ja.nadimak)}</b><span>Tvoj kod za praćenje: <b class="pkod">${esc(P.kod || '')}</b></span></div>
+  return `<div class="pja">${avatarMjesto(Object.assign({}, ja.izgled, izgled()), true)}<div><b class="pnad">${esc(ja.nadimak)}</b><span>Tvoj kod za praćenje: <b class="pkod">${esc(P.kod || '')}</b></span></div>
       <button class="btn line mali" type="button" data-a="dijeli">Pozovi prijatelje</button></div>
     <h3 class="oh3">Prijatelji <small>· km u zadnjih 7 dana</small></h3>${lista}
     <h3 class="oh3">Zaprati</h3>
