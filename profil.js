@@ -448,5 +448,11 @@ function pokreni(o) {
 
 osvjeziGumb();
 poveznice();
-window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, get prijavljen() { return !!P; } };
+/* Za kartu puta: prijatelji koje pratiš i koji su danas krenuli, s današnjim kilometrima. */
+async function prijateljiDanas() {
+  if (!P || PREGLED) return [];
+  const r = PRIJ || await ucitajPrijatelje();
+  return ((r && r.pratim) || []).filter(x => x.danas != null).map(x => ({ ime: x.nadimak, km: x.danas }));
+}
+window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, prijateljiDanas, get prijavljen() { return !!P; } };
 }
