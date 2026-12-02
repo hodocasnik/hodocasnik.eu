@@ -76,6 +76,16 @@ class R:
         ax = cx - (self.shw + st.upper_w * 0.5 - 1.0)
         self.arm = dict(sh=(ax, st.arm_y), el=(ax - 0.4, st.elbow_y), wr=(ax - 0.3, st.wrist_y))
         self.arm['hd'] = (ax - 0.3, st.wrist_y + st.hand_r * 0.75)
+        self.arm_r = self.arm   # desna ruka (prije zrcaljenja) uvijek visi
+        if self.spec.get('arm') == 'up':
+            # mahanje sprijeda: ruka podignuta u stranu, šaka pokraj glave (dvije sličice)
+            A, B = math.radians(125), math.radians(145 if not self.spec.get('w') else 178)
+            up, fo = st.elbow_y - st.arm_y, st.wrist_y - st.elbow_y
+            sh = (ax, st.arm_y)
+            el = (sh[0] - up * math.sin(A), sh[1] + up * math.cos(A))
+            wr = (el[0] - fo * math.sin(B), el[1] + fo * math.cos(B))
+            hd = (wr[0] - st.hand_r * 0.75 * math.sin(B), wr[1] + st.hand_r * 0.75 * math.cos(B))
+            self.arm = dict(sh=sh, el=el, wr=wr, hd=hd)
         hdx = st.hdx[s]
         self.leg = dict(hip=(cx - hdx, st.crotch_y), knee=(cx - hdx - 0.15, st.knee_y), ank=(cx - hdx - 0.3, st.ankle_y))
         self.ground = st.ankle_y + st.foot_h
@@ -131,7 +141,7 @@ class R:
             n_sw, f_sw = 4, -4
         arm = self.spec.get('arm')
         if arm == 'up':
-            self.narm = self.arm_pose(140, 12)
+            self.narm = self.arm_pose(80, 40) if not self.spec.get('w') else self.arm_pose(72, 66)   # šaka ispred, ispod brade
         elif arm == 'fwd':
             self.narm = self.arm_pose(62, 18)
         elif self.pose == 'stap':
@@ -215,7 +225,7 @@ class R:
         return m
 
     def arm_f_mask(self, w_add=0.0, frac=(0.0, 1.0), side='L', flare=0.0):
-        st, a = self.st, self.arm
+        st, a = self.st, (self.arm if side == 'L' else self.arm_r)
         pts_ = [a['sh'], a['el'], a['wr']]
         m = M()
         segs = [(a['sh'], a['el'], st.upper_w + w_add, st.upper_w * 0.96 + w_add, 0.0, 0.5),
@@ -279,11 +289,14 @@ class R:
                        (0.45 * self.Dh, self.yh + 0.5), (0.4 * self.Dh, 2.5), (-0.5 * self.Dh - (0.4 if self.f else 0), 2.5)])
 
     def skirt_s(self, hem, top=None, extra=0.0):
-        """Suknja/halja koja prati noge (bočno). Vraća (maska, x prednjeg ruba na dnu)."""
+        """Suknja/halja koja prati noge (bočno). Vraća (maska, x prednjeg ruba na dnu).
+        Kad lik sjedi, hem je duljina niz nogu od kuka: odjeća leži preko bedara i pada niz potkoljenice."""
         st = self.st
         top = self.yw - 0.5 if top is None else top
         nh, nk, na = self.nl
         fh, fk, fa = self.fl
+        if self.spec.get('kind') == 'seat':
+            return self._skirt_seat(hem, top, extra)
         xs = [nk[0], na[0], fk[0], fa[0]]
         kx = [nk[0], fk[0]]
         sc = st.thigh_w / 5.8
@@ -299,6 +312,38 @@ class R:
             bk_ = tb + (kb - tb) * t
             return self.P([(tb, top), (tf, top), (fr_ + 0.8 * sc + extra, hem), (bk_ - 0.8 * sc - extra, hem)]), fr_ + extra
         return self.P([(tb, top), (tf, top), (kf, ky), (front, hem), (back, hem), (kb, ky)]), front
+
+    def _skirt_seat(self, hem, top, extra):
+        st = self.st
+        nh, nk, na = self.nl
+        fh, fk, fa = self.fl
+        sc = st.thigh_w / 5.8
+        th = st.knee_y - st.crotch_y
+        kx, ky = max(nk[0], fk[0]), min(nk[1], fk[1])
+        tw = st.thigh_w * 0.5 + 0.8 * sc
+        tf, tb = 0.43 * self.Dw, -0.52 * self.Dw - (0.5 if self.f else 0)
+        seat = -0.55 * self.Dh - (0.4 if self.f else 0) - extra
+        if hem <= th + 1:
+            u = max(0.0, hem) / th
+            ex = max(0.5 * self.Dh, kx * u) + 1.0 * sc + extra
+            ey = ky * u
+            pl = [(tb, top), (tf, top), (0.47 * self.Dh, -tw), (ex, ey - tw), (ex + 0.6 * sc, ey), (ex, ey + tw), (seat + 1.0, tw), (seat, 0.0)]
+            return self.P(pl), ex
+        shin = math.hypot(na[0] - nk[0], na[1] - nk[1]) or 1.0
+        u = min(1.0, (hem - th) / shin)
+        hxp, hyp = nk[0] + (na[0] - nk[0]) * u, nk[1] + (na[1] - nk[1]) * u
+        front = max(kx, hxp) + 2.4 * sc + extra
+        back = min(nk[0], fk[0], hxp) - 2.2 * sc - extra
+        pl = [(tb, top), (tf, top), (0.47 * self.Dh, -tw), (kx + 0.5 * sc, ky - tw), (kx + 2.6 * sc, ky + 0.5), (front, hyp),
+              (back, hyp), (back + 0.5 * sc, ky + tw + 0.5), (seat + 1.0, tw), (seat, 0.0)]
+        return self.P(pl), front
+
+    def sjed(self, pl):
+        """Kad lik sjedi, ogrtač ne visi ispod sjedala: donji dio se skrati na visinu bedara."""
+        if self.spec.get('kind') != 'seat':
+            return pl
+        tw = self.st.thigh_w * 0.5
+        return [(x - (0.4 * y if y > tw else 0.0), min(y, tw)) for x, y in pl]
 
     # =================================================================== KOŽA
     def r_koza(self, skin, under='#d9d4c8'):
@@ -322,7 +367,7 @@ class R:
             for sd in ('L', 'R'):
                 self.add(self.arm_f_mask(side=sd), S, 'ruka', 'koza')
                 hold = (sd == 'L' and self.pose == 'stap')
-                x, y = self.arm['hd']
+                x, y = (self.arm if sd == 'L' else self.arm_r)['hd']
                 if hold:
                     hm = ell(x - 0.5, y - st.hand_r * 0.3, st.hand_r * 1.1, st.hand_r * 1.0)
                     self.add(hm, S, 'ispred', 'koza')

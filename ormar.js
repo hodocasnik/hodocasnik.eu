@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const KEY = 'hodocasnik2:ormar';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.Slagac.ucitaj('likovi/') : Promise.reject(new Error('nema slagac.js')));
+const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.Slagac.ucitaj('likovi/', '4') : Promise.reject(new Error('nema slagac.js')));
 
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
@@ -245,7 +245,7 @@ function slika() {
   const ff = reduce ? 0 : fr % 4;
   fig.classList.toggle('zrak', mjesto === 'avion');
   if (vozilo()) { fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : avionSlika(o.avion, o.avionBoja, ff, cls)); return; }
-  // chibi: naizmjence stoji sprijeda (4 s) i hoda (6 s)
+  // chibi: naizmjence stoji sprijeda, hoda i maše
   const lik = proba && proba.m === 'skin' ? skinLik(proba.v) : nos.chibi;
   let c = fig.querySelector('canvas.ochibi');
   if (!c) { c = platno('ovel'); fig.replaceChildren(c); }
@@ -257,8 +257,11 @@ function slika() {
 function okvir() {
   const c = $('#ormFig canvas.ochibi'); if (!c || !velikiList) return;
   if (reduce) { crtaj(c, velikiList, 0, 0); return; }
-  const t = fr % 40, hod = t >= 16;
-  crtaj(c, velikiList, hod ? t % 8 : [0, 0, 2, 2][Math.floor(t / 2) % 4], hod ? 1 : 0);
+  // stoji (oko 3,5 s), hoda (4,5 s), pa maše (2,5 s)
+  const t = fr % 48;
+  if (t < 16) crtaj(c, velikiList, [0, 0, 2, 2][Math.floor(t / 2) % 4], 0);
+  else if (t < 36) crtaj(c, velikiList, t % 8, 1);
+  else crtaj(c, velikiList, 4 + Math.floor(t / 2) % 2, 0);
 }
 function poruka(t) { const m = $('#ormMsg'); if (m) m.textContent = t; }
 function statHTML() {
