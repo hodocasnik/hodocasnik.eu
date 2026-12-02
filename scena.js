@@ -135,7 +135,9 @@ function drawHi(g, s, x, y, P, flip) {
 let THUMBS = [];
 function plocica(t) {
   const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(t.z * dpr)), c = t.c;
-  c.width = t.w * Z; c.height = t.h * Z; c.style.width = (t.w * Z / dpr) + 'px';
+  c.width = t.w * Z; c.height = t.h * Z;
+  // sličicama iz ormara (oauto) širinu određuje CSS; inače bi ponovno crtanje vratilo punu širinu i sličica bi izašla iz kartice
+  if (!c.classList.contains('oauto')) c.style.width = (t.w * Z / dpr) + 'px';
   const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false;
   t.paint(g);
 }

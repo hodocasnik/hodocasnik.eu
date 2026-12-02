@@ -1,5 +1,12 @@
 [
   {
+    "id": "mobitel-raspored",
+    "d": "2026-12-02",
+    "tip": "kamen",
+    "naslov": "Uredan raspored na mobitelu",
+    "opis": "Na nekim Android mobitelima stranica se umanjila, pa scena nije sezala do ruba, a kartica je izlazila preko ekrana. Sada sve stane u širinu zaslona: naslov i gumbi su u jednom redu, kilometri i vatrica ispod, a okvir na kraju puta cijeli se vidi na sceni."
+  },
+  {
     "id": "krug-brezje-trsat",
     "d": "2026-12-02",
     "tip": "dionica",
