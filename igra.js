@@ -266,7 +266,24 @@ function wrongTry(text, msg) {
   inp.value = ''; inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus();
   SCN.mood('no', 900);
   // Gospa pomaže nakon svakog krivog odgovora: ruka na rame, pa pokaže prema Isusu (usp. Iv 2,5)
-  if (SCN.gospa && SCN.gospa(450)) setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 3600), 500);
+  if (SCN.gospa && SCN.gospa(450)) { setTimeout(pokaziGospu, 60); setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 6000), 500); }
+}
+/* Kad igrač pogriješi, a scena nije u vidiku (npr. na mobitelu je ekran spušten do polja za odgovor), ekran se sam
+   pomakne gore da se vidi Gospa. Kad Gospa ode, a pitanje je još otvoreno, polje za odgovor se vrati u vidik. */
+let gospaT = null;
+function pokaziGospu() {
+  const st = $('#stage'); if (!st || S.phase !== 'q') return;
+  const vh = window.visualViewport ? visualViewport.height : innerHeight, r = st.getBoundingClientRect();
+  const vidi = r.top + r.height * .3 >= 0 && r.top + r.height * .9 <= vh;   // Gospa se već vidi
+  if (!vidi) st.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  if (vidi && !gospaT) return;
+  clearTimeout(gospaT);   // novi krivi odgovor dok je Gospa tu: ona ostaje dulje, pa i povratak čeka
+  gospaT = setTimeout(() => {
+    gospaT = null;
+    const inp = $('#ans'); if (S.phase !== 'q' || !inp) return;
+    const q = inp.getBoundingClientRect(), vh2 = window.visualViewport ? visualViewport.height : innerHeight;
+    if (q.top < 0 || q.bottom > vh2) inp.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }, (SCN.gospaJos ? SCN.gospaJos() : 7600) + 300);
 }
 function submit(text, skip, timeout) {
   if (S.phase !== 'q') return;

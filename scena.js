@@ -255,7 +255,8 @@ function jesus(f = 0, seat = false, arm = 'down') {
    Javlja se nakon svakog krivog odgovora: stavi ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Ne govori ništa. */
 const MAN = '#2f63b8', MANd = '#1f437f', MANl = '#5c8fd8', VEO = '#f6f3ec';
 function gospa(poza = 'mir') {
-  const ch = likOkvir('g', poza === 'pokazuje' ? 'su' : 's');
+  // ruka na rame (ruka naprijed), pa pokazuje prema Isusu (ruka više)
+  const ch = likOkvir('g', poza === 'pokazuje' ? 'su2' : poza === 'rame' ? 'su' : 's');
   if (ch) return ch;
   return spr(`g${poza}`, () => mk(18, 29, P => {
     P.O(8, 8, 7, 7, GOLD); P.Oarc(8, 8, 7, 7, '#fff0a6', -2.7, -1.2); P.Oarc(8, 8, 7, 7, '#d9a32e', .2, 1.5);
@@ -1688,14 +1689,16 @@ function skok(who, x, y, h) {
   drawHi(ctx, big, x - o[0], y - o[1], Pb + (Pk - Pb) * Math.min(1, h / .8));
 }
 function drawPos(v) { const V = VEH[v], T = vozT(V, S.vx, 0); return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: V.hipJ ? [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])] : null, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null }; }
-/* Gospa nakon krivog odgovora: svjetlo, ruka na rame, pokazuje na Isusa, odlazi (oko 3,7 s). */
+/* Gospa nakon krivog odgovora: dolazi u svjetlu, stavi ruku na rame, pokaže prema Isusu i ode. Traje oko 7,6 s,
+   da je igrač stigne vidjeti i kad se scena tek pomiče u vidik (igra.js). Vremena su u sekundama od dolaska. */
+const GOSPA = { ulaz: .8, rame: 1.0, pokazuje: 3.4, mir: 6.0, izlaz: 6.8, kraj: 7.6 };
 function gospaFaza(now) {
   if (!S.gospa || S.veh || S.step) return null;
-  const t = (now - S.gospa) / 1000;
+  const t = (now - S.gospa) / 1000, G = GOSPA;
   if (t < 0) return null;
-  if (t > 3.7) { S.gospa = null; return null; }
-  const a = t < .6 ? t / .6 : t > 3 ? Math.max(0, 1 - (t - 3) / .7) : 1;
-  return { t, a: Math.round(a * 5) / 5, p: t < .7 ? 'mir' : t < 1.9 ? 'rame' : t < 3 ? 'pokazuje' : 'mir' };
+  if (t > G.kraj) { S.gospa = null; return null; }
+  const a = t < G.ulaz ? t / G.ulaz : t > G.izlaz ? Math.max(0, 1 - (t - G.izlaz) / (G.kraj - G.izlaz)) : 1;
+  return { t, a: Math.round(a * 5) / 5, p: t < G.rame ? 'mir' : t < G.pokazuje ? 'rame' : t < G.mir ? 'pokazuje' : 'mir' };
 }
 function sparkles(x, y, t) { for (let i = 0; i < 8; i++) { const a = i * .8 + t * 2, rr = 8 + t * 26, X = Math.round(x + Math.cos(a) * rr), Y = Math.round(y + Math.sin(a) * rr * .6), k = t < .5 ? 2 : 1; ctx.fillStyle = t < .7 ? '#f7d36a' : '#fff3c0'; ctx.fillRect(X - k, Y, k * 2 + 1, 1); ctx.fillRect(X, Y - k, 1, k * 2 + 1); } }
 function shadowAt(x, w, alt = 0) { ctx.fillStyle = `rgba(30,20,40,${(.22 - Math.min(.16, alt / 300)).toFixed(3)})`; const ww = Math.max(6, w - alt / 2); ctx.fillRect(Math.round(x - ww / 2), VG, Math.round(ww), 2); }
@@ -1726,12 +1729,12 @@ function render(now, dt) {
     const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;
     shadowAt(PX, 12 * LIK.k); draw(pilgrim(walkJ ? wf : 0, false, mm === 'yay' ? 'up' : 'down', false, ODJ, walkJ), PX - 7 + shk, FEET - 26 + jump);
     if (gp) {
-      const gx = PX - 12 - LIK.dx - (gp.t > 1.9 ? Math.round(Math.min(1, (gp.t - 1.9) / .3) * 5) : 0);
+      const gx = PX - 12 - LIK.dx - (gp.t > GOSPA.pokazuje ? Math.round(Math.min(1, (gp.t - GOSPA.pokazuje) / .3) * 5) : 0);
       ctx.save(); ctx.fillStyle = '#fff4c8';
       ctx.globalAlpha = gp.a * .22; { const g = LIK.k; ctx.fillRect(gx - 14 * g, FEET - 40 * g, 28 * g, 40 * g + 2); }
       ctx.globalAlpha = gp.a * .3; { const g = LIK.k; ctx.fillRect(gx - 10 * g, FEET - 48 * g, 20 * g, 48 * g + 2); }
       ctx.globalAlpha = gp.a; shadowAt(gx, 12 * LIK.k); draw(gospa(gp.p), gx - 8, FEET - 28); ctx.restore();
-      if (gp.t < .8) sparkles(gx, FEET - 16, gp.t / .8); else if (gp.t > 3) sparkles(gx, FEET - 16, Math.min(1, (gp.t - 3) / .7));
+      if (gp.t < GOSPA.ulaz) sparkles(gx, FEET - 16, gp.t / GOSPA.ulaz); else if (gp.t > GOSPA.izlaz) sparkles(gx, FEET - 16, Math.min(1, (gp.t - GOSPA.izlaz) / (GOSPA.kraj - GOSPA.izlaz)));
     }
     if (S.jIn || st === 'jin') { shadowAt(S.jxs, 14 * LIK.k); const js = jesus(S.walking ? (wf + 2) % 4 : 0, false, walkJ || (gp && gp.p === 'pokazuje') ? 'you' : 'down'); if (S.jFlip && st === 'jout') drawFlip(js, S.jxs - 8, FEET - 28); else draw(js, S.jxs - 8, FEET - 28); anchor = [S.jxs + 1, FEET - 30 - (likOn() ? LIK.up : 0)]; }
   }
@@ -1741,7 +1744,7 @@ function render(now, dt) {
     const pt = (x, y, s, c, k = 1) => { for (const ch of s) { const gl = (GL[ch] || GL[' ']).split('|'); gl.forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(x + xx * k, y + yy * k, k, k, c))); x += (gl[0].length + 1) * k; } };
     const bubble = (x, y, w, h) => { R(x, y, w, h, OUT); R(x + 1, y + 1, w - 2, h - 2, '#ffffff'); R(x + w - 4, y + h, 3, 2, OUT); R(x + w - 3, y + h - 1, 1, 2, '#ffffff'); };
     const drop = (x, y) => { R(x - 1, y - 1, 4, 5, OUT); R(x, y, 2, 3, '#7fc4f0'); R(x, y, 1, 1, '#e6f6ff'); };
-    if (gp && gp.t > .9 && gp.t < 3.2) { bubble(hx - 22, hy - 22, 14, 14); ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'].forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(hx - 19 + xx, hy - 18 + yy, 1, 1, '#e0533a'))); }
+    if (gp && gp.t > GOSPA.rame - .1 && gp.t < GOSPA.pokazuje + .8) { bubble(hx - 22, hy - 22, 14, 14); ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'].forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(hx - 19 + xx, hy - 18 + yy, 1, 1, '#e0533a'))); }
     else if (m === 'think') { const b = Math.floor(now / 500) % 2; R(hx - 5, hy - 2, 4, 4, OUT); R(hx - 4, hy - 1, 2, 2, '#ffffff'); bubble(hx - 27, hy - 22 - b, 20, 14); pt(hx - 24, hy - 20 - b, '?', '#c0392f', 2); pt(hx - 16, hy - 20 - b, '?', OUT, 2); }
     if (m === 'hurry') { const d = Math.floor(now / 110) % 7, bl = Math.floor(now / 250) % 2; bubble(hx - 20, hy - 22, 10, 14); if (bl) pt(hx - 16, hy - 20, '!', '#c0392f', 2); drop(hx - 4, hy + 2 + d); drop(hx + 13, hy + 5 + ((d + 3) % 7)); }
     if (m === 'no') { bubble(hx - 22, hy - 22, 14, 14); for (let k = 0; k < 5; k++) { R(hx - 20 + 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); R(hx - 12 - 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); } }
@@ -1828,7 +1831,9 @@ const API = {
   confetti(n = 46) { const cols = ['#f2b134', '#e2573c', '#24a0a0', '#ffffff', '#b39ce0', '#5f8a3e']; for (let i = 0; i < n; i++) CONF.push({ x: PX + 8 + (Math.random() - .5) * 20, y: FEET - 30, vx: (Math.random() - .5) * 110, vy: -50 - Math.random() * 70, c: cols[i % cols.length], s: Math.random() < .3 ? 2 : 1, l: 1.2 + Math.random() * .8 }); },
   toast(text, ms = 4200) { overlay('#toast', text, ms, 'toast'); },
   // ako je Gospa već tu, odmah opet stavi ruku na rame; inače dolazi u svjetlu nakon kratke stanke
-  gospa(delay = 0) { if (S.veh || S.step) return false; const now = performance.now(), t = S.gospa ? (now - S.gospa) / 1000 : -1; S.gospa = t >= .6 && t < 3.7 ? now - 700 : now + delay; return true; },
+  gospa(delay = 0) { if (S.veh || S.step) return false; const now = performance.now(), t = S.gospa ? (now - S.gospa) / 1000 : -1; S.gospa = t >= GOSPA.ulaz * .75 && t < GOSPA.kraj ? now - GOSPA.rame * 1000 : now + delay; return true; },
+  // koliko još ms Gospa ostaje u sceni (0 ako je nema); igra po tome vraća pitanje u vidik
+  gospaJos() { return S.gospa ? Math.max(0, S.gospa + GOSPA.kraj * 1000 - performance.now()) : 0; },
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
   // ormar: vozila (auto, heli, avion, avionBoja) i chibi lik { spol, odabir } u o.chibi
