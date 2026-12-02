@@ -1,5 +1,12 @@
 [
   {
+    "id": "banka-600",
+    "d": "2026-12-02",
+    "tip": "kruh",
+    "naslov": "600 kategorija u banci",
+    "opis": "Banka je narasla na 600 kategorija: 123 nove, od europskih opatija i gregorijanskih tonova do biblijskih rekorda, glagoljice, svetaca po mjesecima i latinskih izraza. Dnevni raspored ide do 13. travnja 2027., a ista se kategorija rijetko ponavlja."
+  },
+  {
     "id": "gospa-dulje",
     "d": "2026-12-02",
     "tip": "dionica",
