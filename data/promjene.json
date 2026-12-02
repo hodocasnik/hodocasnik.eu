@@ -7,6 +7,13 @@
     "opis": "U Ormaru je nova kartica Motor. Uz plavi sportski motor igrom osvajaš još šest: žuti krosaš, zeleni klasik, bordo cruiser, tirkizni enduro s putnom torbom, bijelo-zlatni trkaći i električni motor sa svjetlećim kotačima bez glavčine. Odabrani motor dolazi po tebe na dionici Motor. Isus vozi, a ti sjediš iza njega s kacigom i držiš se čvrsto."
   },
   {
+    "id": "krug-brezje-trsat",
+    "d": "2026-12-02",
+    "tip": "dionica",
+    "naslov": "Krug preko Slovenije: Brezje i Gospa Trsatska",
+    "opis": "Iz Loreta put više ne ide trajektom, nego kopnom preko Slovenije. Nove postaje su Brezje s bazilikom Marije Pomagaj i Rijeka s Gospom Trsatskom, gdje je prema predaji stajala Sveta kuća prije Loreta. Cijeli put i dalje ima 1200 km. Na kraju dana gumb Put na karti pokazuje današnji put na pikselnoj karti, a uz postaju na kojoj staneš stoji njezina šala."
+  },
+  {
     "id": "gospa-dulje",
     "d": "2026-12-02",
     "tip": "dionica",

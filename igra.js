@@ -87,7 +87,7 @@ function joke(kind, ok) {
 }
 const once = (id, text) => { if (!text || seen.has(id)) return ''; seen.add(id); return text; };
 /* Šale uz put: kad vožnja prođe pokraj nečega što se vidi u sceni. */
-const ROADSIDE = [[100, 'more'], [152, 'ribic'], [194, 'galeb'], [976, 'more'], [1066, 'more'], [1155, 'jafa'], [1171, 'ribic']];
+const ROADSIDE = [[152, 'ribic'], [194, 'galeb'], [976, 'more'], [1066, 'more'], [1155, 'jafa'], [1171, 'ribic']];
 function roadJoke(from, to) {
   for (const [km, id] of ROADSIDE) if (km > from && km <= to) {
     const t = id === 'more' ? HUM && HUM.vozilo && HUM.vozilo.more && HUM.vozilo.more[0] : HUM && HUM.usput && HUM.usput[id];
@@ -174,7 +174,7 @@ function renderCard() {
     <p class="arrive"><b>${at.n}:</b> ${esc(at.t)}</p>
     ${jokeHTML(HUM && HUM.kraj && HUM.kraj[0])}
     <pre class="share">${esc(shareText())}</pre>
-    <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
+    <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="kartaBtn" type="button">Put na karti</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
     <div id="cpMsg"></div>
     <div id="vatraKraj"></div>
     <div id="ormarKraj"></div>
@@ -188,6 +188,7 @@ function renderCard() {
       }).join('')}</details>`;
     }).join('')}</div>`;
     $('#cp').onclick = copyShare; $('#prac').onclick = startPractice;
+    $('#kartaBtn').onclick = () => { if (window.Karta) Karta.otvori({ prije: 0, sada: S.km }); };
     if (window.Profil) Profil.kraj($('#vatraKraj'), S.mode === 'daily' && !preview);
     if (window.Ormar) Ormar.kraj($('#ormarKraj'), S.mode === 'daily' && !preview, dKey);
     return;
