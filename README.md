@@ -6,7 +6,10 @@ Igra je na [hodocasnik.eu](https://hodocasnik.eu).
 
 ## Kako radi
 
-- Stranica je obična statična stranica: `index.html`, `igra.js` (tijek igre), `scena.js` (pikselna scena, likovi, odjeća i vozila iz ormara), `motor.js` (prepoznavanje odgovora), `ormar.js` (ormar i izbor lika), `profil.js` (vatrice, profil hodočasnika i praćenje) i `o-igri.html`.
+- Stranica je obična statična stranica: `index.html`, `igra.js` (tijek igre), `scena.js` (pikselna scena i vozila iz ormara), `motor.js` (prepoznavanje odgovora), `ormar.js` (ormar, skinovi i izbor lika), `profil.js` (vatrice, profil hodočasnika i praćenje) i `o-igri.html`.
+- Likovi su chibi (64×96) i slažu se iz dijelova u pregledniku: `likovi/slagac.js` čita `likovi/ormar.json` i atlase `likovi/atlas_A_*.png`. U sceni je jedan piksel lika pola piksela krajolika, a krajolik i vozila ostaju crtani kodom. `likovi/index.html` je alat za isprobavanje dijelova, a `likovi/pregled/` ima sve gotove likove.
+- Atlase i `ormar.json` izrađuje generator u `alati/likovi/` (Python, numpy i Pillow): `python3 export_ormar.py izlaz/`. Popis dijelova i boja je u `catalog.py`, gotovi likovi u `presets.py`. Koža je samo u svijetlim i svijetlo smeđim tonovima.
+- Ormar: 20 gotovih likova (skinova) otključava se igrom, a otključani skin otključa i svoje dijelove. Uvjeti su u `ormar.js` (`PREDMETI`). Za testnu fazu `TEST = true` otvara skinove, dijelove i vozila.
 - `put.html` je Stanje na putu, dnevnik promjena za igrače. Vijesti su u `data/promjene.json`: nova ide na vrh, s novim `id`-om, a `vijesti.js` u igri pali zlatnu točkicu kad stigne nešto novo.
 - Pitanja, raspored i šale dolaze iz baze igre (Supabase, Frankfurt). Kad baza ne odgovori, igra radi iz datoteka u `data/`.
 - U kodu je samo javni ključ baze. Igra smije samo pozvati javne funkcije baze; tablice se izvana ne mogu čitati.

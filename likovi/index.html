@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hodočasnik – likovi</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* VOICE: topla, igriva, kao ekran za odabir lika u maloj igri
+   IDEA: hodočasnička ormarica – pozornica s putem pod nebom, ispod police s odjećom
+   PICTURE: chibi lik (stil A) koji stoji ili hoda po putu
+   COLOUR and TYPE: marijanska plava, kamen, zlatni naglasak; Baloo 2 + Nunito (slova igre)
+   LAYOUT: pozornica gore, kontrole, kompleti u traci, ormar po utorima, kopiranje odabira */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0f4,#0f1526);--panel:light-dark(#ffffff,#18213a);--ink:light-dark(#1b2236,#e9ecf5);
+ --muted:light-dark(#5b6378,#9aa3bb);--line:light-dark(#d7dbe5,#2a3554);--blue:#1f3a68;--blue2:#2c5292;--gold:#e8b730;--goldink:#3a2a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.px{font-family:"Baloo 2",Nunito,sans-serif}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 14px}
+header h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:980px;margin:0 auto}
+.stage{position:relative;background:linear-gradient(#2c5292 0%,#6d93c9 52%,#b9cde6 70%,#9b8b6a 70%,#8a7a5a 100%);
+ padding:18px 12px 22px;overflow-x:auto}
+.stage .row{display:flex;gap:14px;justify-content:center;align-items:flex-end;min-width:max-content;margin:0 auto}
+.fig{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;border:0;background:none;padding:0;color:#fff}
+.fig canvas{image-rendering:pixelated;display:block}
+.fig span{font:600 13px Nunito,sans-serif;background:rgba(15,25,50,.55);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.fig[aria-pressed=true] span{background:var(--gold);color:var(--goldink)}
+.loading{color:#fff;text-align:center;padding:80px 0;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line);background:none;color:var(--ink);font:600 15px Nunito,sans-serif;min-height:44px;padding:0 14px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--blue2);color:#fff}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px Nunito,sans-serif;padding:0 16px;cursor:pointer}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{padding:18px max(4vw,16px) 8px}
+h2{font-size:24px;margin:0 0 10px;font-weight:700}
+.note{color:var(--muted);font-size:14px;margin:-4px 0 10px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.card{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 8px 6px;
+ display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);font:600 13px Nunito,sans-serif;width:118px}
+.card canvas{image-rendering:pixelated;background:linear-gradient(transparent 82%,light-dark(#e7e1d2,#25304d) 82%);border-radius:8px}
+.card span{text-align:center;line-height:1.2;min-height:2.4em}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;min-height:48px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary b{font-weight:700}summary em{font-style:normal;color:var(--muted);text-align:right}
+.body{padding:0 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;min-height:38px;padding:0 12px;font:600 14px Nunito,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.sw{margin-top:10px}.sw small{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.dot[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+footer{padding:16px max(4vw,16px) 40px;color:var(--muted);font-size:14px}
+textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.stage{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Hodočasnik · likovi</h1><p>Složi lika iz dijelova i pogledaj ga u oba stila.</p></div></header>
+<div class="stage" id="stage"><div class="loading" id="loading">Učitavam ormar…</div><div class="row" id="figs"></div></div>
+<div class="bar">
+  <div class="seg" id="anim" role="group" aria-label="Animacija">
+    <button data-a="stoji" aria-pressed="true">Stoji</button><button data-a="lijevo" aria-pressed="false">← Hoda</button><button data-a="desno" aria-pressed="false">Hoda →</button>
+  </div>
+  <div class="seg" id="spol" role="group" aria-label="Spol">
+    <button data-s="m" aria-pressed="true">Muško</button><button data-s="f" aria-pressed="false">Žensko</button>
+  </div>
+  <button class="btn" id="rnd">Nasumično</button>
+</div>
+<div class="wrap">
+<section>
+  <h2>Gotovi kompleti</h2>
+  <p class="note" id="kmNote">Dodirni komplet da ga obučeš, pa mijenjaj dijelove ispod.</p>
+  <div class="strip" id="kompleti"></div>
+</section>
+<section>
+  <h2>Ormar</h2>
+  <div class="slots" id="slots"></div>
+</section>
+<section>
+  <h2>Odabir za igru</h2>
+  <p class="note">Ovaj zapis spremi uz igrača (npr. u Supabase), a igra ga složi sa slagac.js.</p>
+  <button class="btn gold" id="copy">Kopiraj odabir (JSON)</button>
+  <textarea id="json" readonly hidden></textarea>
+</section>
+</div>
+<footer><div class="wrap">Svi dijelovi postoje za oba spola. Lik je chibi (stil A, 64×96), isti kao u igri.</div></footer>
+<script src="slagac.js"></script>
+<script>
+{
+const STY = ['A'];
+const NAZ = { D: 'D · Hodočasnik', A: 'A · Chibi' };
+const KAN = { boja: 'Boja', boja2: 'Druga boja', oci: 'Boja očiju', obrve: 'Obrve' };
+const S = window.innerWidth >= 560 ? 3 : 2;
+let o, lik, stil = 'A', anim = 'stoji', sheets = {}, token = 0;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function save() { try { localStorage.setItem('hod-likovi', JSON.stringify({ lik, stil, v: 3 })); } catch (e) {} }
+function load() { try { return JSON.parse(localStorage.getItem('hod-likovi')); } catch (e) { return null; } }
+
+function buildStage() {
+  $('figs').innerHTML = STY.map(s => {
+    const st = o.m.stilovi[s];
+    return `<button class="fig" data-st="${s}" aria-pressed="${s === stil}"><canvas width="${st.W * S}" height="${96 * S}" style="width:${st.W * S}px;height:${96 * S}px"></canvas><span>${NAZ[s]}</span></button>`;
+  }).join('');
+  $('figs').querySelectorAll('.fig').forEach(b => b.onclick = () => { stil = b.dataset.st; markStil(); thumbs(); save(); });
+}
+function markStil() { $('figs').querySelectorAll('.fig').forEach(b => b.setAttribute('aria-pressed', b.dataset.st === stil)); }
+
+async function refresh() {
+  const t = ++token;
+  const res = await Promise.all(STY.map(s => o.slozi(s, lik)));
+  if (t !== token) return;
+  STY.forEach((s, i) => sheets[s] = res[i]);
+  $('json').value = JSON.stringify(lik, null, 1);
+  save();
+}
+
+function tick(time) {
+  $('figs').querySelectorAll('.fig').forEach(b => {
+    const s = b.dataset.st, st = o.m.stilovi[s], sh = sheets[s], c = b.querySelector('canvas');
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (!sh) return;
+    const row = anim === 'stoji' ? 0 : anim === 'desno' ? 1 : 2, n = row ? 8 : 4, fps = row ? 10 : 4;
+    const f = Math.floor(time / 1000 * fps) % n;
+    ctx.drawImage(sh, f * st.W, row * st.H, st.W, st.H, 0, c.height - st.H * S, st.W * S, st.H * S);
+  });
+  requestAnimationFrame(tick);
+}
+
+async function thumbs() {
+  const st = o.m.stilovi[stil], sc = stil === 'C' ? 2 : 1.5;
+  const box = $('kompleti');
+  box.innerHTML = o.m.kompleti.map(k => `<button class="card" data-id="${esc(k.id)}"><canvas width="${st.W}" height="${st.H}" style="width:${st.W * sc}px;height:${st.H * sc}px"></canvas><span>${esc(k.ime)}</span></button>`).join('');
+  box.querySelectorAll('.card').forEach(b => b.onclick = () => { lik = o.komplet(b.dataset.id); syncSpol(); renderSlots(); refresh(); });
+  for (const b of box.querySelectorAll('.card')) {
+    const sh = await o.slozi(stil, o.komplet(b.dataset.id));
+    const c = b.querySelector('canvas'), ctx = c.getContext('2d');
+    ctx.drawImage(sh, 0, 0, st.W, st.H, 0, 0, st.W, st.H);
+  }
+}
+
+function items(slot) { return o.m.predmeti.filter(p => p.slot === slot); }
+function syncSpol() { $('spol').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === lik.spol)); }
+
+function renderSlots() {
+  const open = new Set([...document.querySelectorAll('#slots details[open]')].map(d => d.dataset.slot));
+  $('slots').innerHTML = o.m.utori.map(u => {
+    const sel = lik.odabir[u.id];
+    const its = items(u.id);
+    const cur = sel ? o.predmeti[u.id + '/' + sel.id] : null;
+    let chips = '';
+    if (its.length > 1 || !u.obavezan) {
+      chips = '<div class="chips">' + (u.obavezan ? '' : `<button class="chip" data-slot="${u.id}" data-id="" aria-pressed="${!sel}">Bez</button>`) +
+        its.map(it => `<button class="chip" data-slot="${u.id}" data-id="${esc(it.id)}" aria-pressed="${sel && sel.id === it.id}">${esc(it.ime)}</button>`).join('') + '</div>';
+    }
+    let sw = '';
+    if (cur) {
+      for (const [ch, spec] of Object.entries(cur.kanali || {})) {
+        if (u.id === 'lice' && ch === 'obrve' && lik.odabir.kosa) continue;
+        const now = ((sel.boje || {})[ch] || spec.zadano).toLowerCase();
+        const pal = o.m.palete[spec.paleta];
+        sw += `<div class="sw"><small>${KAN[ch] || ch}</small><div class="dots">` + Object.entries(pal).map(([n, c]) =>
+          `<button class="dot" title="${esc(n)}" aria-label="${esc(n)}" data-slot="${u.id}" data-ch="${ch}" data-c="${c}" style="background:${c}" aria-pressed="${c.toLowerCase() === now}"></button>`).join('') + '</div></div>';
+      }
+    }
+    const label = cur ? cur.ime : 'bez';
+    return `<details data-slot="${u.id}" ${open.has(u.id) ? 'open' : ''}><summary><b>${esc(u.ime)}</b><em>${esc(u.id === 'koza' || u.id === 'lice' ? '' : label)}</em></summary><div class="body">${chips}${sw}</div></details>`;
+  }).join('');
+  $('slots').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const s = b.dataset.slot, id = b.dataset.id;
+    if (!id) delete lik.odabir[s];
+    else { const prev = lik.odabir[s]; lik.odabir[s] = { id, boje: prev ? { ...prev.boje } : {} }; prune(s); }
+    renderSlots(); refresh();
+  });
+  $('slots').querySelectorAll('.dot').forEach(b => b.onclick = () => {
+    const s = b.dataset.slot, sel = lik.odabir[s];
+    sel.boje = sel.boje || {}; sel.boje[b.dataset.ch] = b.dataset.c;
+    renderSlots(); refresh();
+  });
+}
+function prune(slot) {
+  const sel = lik.odabir[slot], it = o.predmeti[slot + '/' + sel.id];
+  for (const ch of Object.keys(sel.boje || {})) if (!(it.kanali || {})[ch]) delete sel.boje[ch];
+}
+
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function rndColors(it) {
+  const b = {};
+  for (const [ch, spec] of Object.entries(it.kanali || {})) b[ch] = pick(Object.values(o.m.palete[spec.paleta]));
+  return b;
+}
+function random() {
+  const spol = Math.random() < .5 ? 'm' : 'f', od = {};
+  const want = { koza: 1, lice: 1, kosa: .92, brada: spol === 'm' ? .4 : 0, gornji: 1, obuca: 1, pokrivalo: .4, ogrtac: .15, ruksak: .4, rekvizit: .3, u_ruci: .15, pojas: .2, vrat: .15, pregaca: .08, prsluk: .15 };
+  for (const [slot, p] of Object.entries(want)) {
+    if (Math.random() > p) continue;
+    let its = items(slot);
+    if (slot === 'kosa' && spol === 'm') its = its.filter(i => !['rep', 'punda', 'pletenice'].includes(i.id));
+    const it = pick(its);
+    od[slot] = { id: it.id, boje: rndColors(it) };
+  }
+  const g = od.gornji && od.gornji.id;
+  if (!['halja', 'mantija', 'haljina'].includes(g)) { const it = pick(items('donji')); od.donji = { id: it.id, boje: rndColors(it) }; }
+  lik = { spol, odabir: od };
+  syncSpol(); renderSlots(); refresh();
+}
+
+$('anim').querySelectorAll('button').forEach(b => b.onclick = () => {
+  anim = b.dataset.a;
+  $('anim').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('spol').querySelectorAll('button').forEach(b => b.onclick = () => { lik.spol = b.dataset.s; syncSpol(); refresh(); });
+$('rnd').onclick = random;
+$('copy').onclick = async () => {
+  const txt = JSON.stringify(lik);
+  $('json').hidden = false;
+  $('json').value = JSON.stringify(lik, null, 1);
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Kopirano ✓'; }
+  catch (e) { $('json').select(); $('copy').textContent = 'Označeno – kopiraj ručno'; }
+  setTimeout(() => $('copy').textContent = 'Kopiraj odabir (JSON)', 2200);
+};
+
+(async () => {
+  try {
+    o = await Slagac.ucitaj('');
+    const saved = load();
+    lik = (saved && saved.lik) || o.komplet('z01_mlada_hodocasnica');
+    if (saved && STY.includes(saved.stil) && saved.v === 3) stil = saved.stil;
+    $('loading').remove();
+    buildStage(); syncSpol(); renderSlots();
+    await refresh();
+    requestAnimationFrame(tick);
+    thumbs();
+  } catch (e) {
+    $('loading').textContent = 'Ormar se nije učitao. Otvori stranicu preko poslužitelja (npr. npx serve).';
+  }
+})();
+}
+</script>
+</body>
+</html>

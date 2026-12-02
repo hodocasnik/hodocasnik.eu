@@ -1,48 +1,51 @@
-/* Hodočasnik: Ormar. Predmeti za hodočasnika osvajaju se igrom, a sve se računa iz dnevnih rezultata
-   koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa se ne prodaje. Bez profila ništa ne ide u bazu;
-   s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil, a dani se vraćaju na drugom uređaju.
-   Mijenja se samo igračev lik (hodočasnik ili hodočasnica), Isus nikad. Crtež predmeta je u scena.js (pilgrim, auti u AUTI, helikopteri u HELI,
-   avioni u AVM), a ovdje su popis, uvjeti, ploča i izbor lika. Svaki lik pamti svoju odjeću, auto, helikopter i avion s bojom,
-   a osvojeni predmeti vrijede za oba. Boja aviona je slobodna. */
+/* Hodočasnik: Ormar. Lik je chibi složen iz dijelova (likovi/slagac.js i likovi/ormar.json), a predmeti se osvajaju igrom.
+   Sve se računa iz dnevnih rezultata koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa se ne prodaje.
+   Bez profila ništa ne ide u bazu; s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil.
+   Kartice: Skinovi (20 gotovih likova), Odjeća (svaki dio i njegove boje), Auto, Helikopter i Avion.
+   Otključani skin otključa i svoje dijelove za karticu Odjeća. Mijenja se samo igračev lik (hodočasnik ili hodočasnica),
+   Isus i Gospa nikad. Svaki lik pamti svoj izgled, auto, helikopter i avion s bojom. Crtež vozila je u scena.js.
+   TESTNA FAZA: TEST = true otključava skinove, dijelove i vozila. Oznaka „Novo”, najave na kraju dana i napredak
+   na putovima i dalje broje samo stvarno osvojeno, pa se poslije testa nagrade javljaju kako treba. */
 {
+const TEST = true;
 const SCN = window.Scena;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const KEY = 'hodocasnik2:ormar';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.Slagac.ucitaj('likovi/') : Promise.reject(new Error('nema slagac.js')));
 
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
 const ZENSKI = [['Ti si izgubio', 'Ti si izgubila'], ['ti si brzo odgovorio', 'ti si brzo odgovorila'], ['Brži od Petra', 'Brža od Petra']];
-const MJESTA = [{ id: 'kapa', n: 'Kapa' }, { id: 'sal', n: 'Šal' }, { id: 'odjeca', n: 'Odjeća' }, { id: 'oprema', n: 'Oprema' }, { id: 'auto', n: 'Auto' }, { id: 'heli', n: 'Helikopter' }, { id: 'avion', n: 'Avion' }];
-const POCETNO = { kapa: 'kacket', sal: 'bez', odjeca: 'majica', oprema: 'bez', auto: 'kupe', heli: 'civilni', avion: 'mlaznjak', avionBoja: 'crvena' };
+const MJESTA = [{ id: 'skin', n: 'Skinovi' }, { id: 'dio', n: 'Odjeća' }, { id: 'auto', n: 'Auto' }, { id: 'heli', n: 'Helikopter' }, { id: 'avion', n: 'Avion' }];
+const POCETNO = { auto: 'kupe', heli: 'civilni', avion: 'mlaznjak', avionBoja: 'crvena' };
+const POCETNI_SKIN = { m: 'm01_mladi_hodocasnik', z: 'z01_mlada_hodocasnica' };
 // boje aviona: oznake su iste kao u scena.js (AV_BOJE), a uzorak boje dolazi iz scene
 const BOJE = [['crvena', 'Crvena'], ['zuta', 'Žuta'], ['plava', 'Plava'], ['zelena', 'Zelena'], ['polarna', 'Polarna'], ['grafit', 'Grafit']].filter(([k]) => !SCN || !SCN.avionBoje || SCN.avionBoje[k]);
-/* Predmet bez puta je početni i uvijek otključan. p = prag na tom putu. */
+/* Predmet bez puta je početni i uvijek otključan. p = prag na tom putu. Skinovi su gotovi likovi iz likovi/ormar.json. */
 const PREDMETI = [
-  { m: 'kapa', v: 'kacket', n: 'Crvena šilterica' },   // id 'kacket' ostaje zbog spremljene odjeće
-  { m: 'kapa', v: 'slamnati', n: 'Slamnati šešir', put: 'dani', p: 3 },
-  { m: 'kapa', v: 'vunena', n: 'Vunena kapa', put: 'niz', p: 7 },
-  { m: 'kapa', v: 'pilotska', n: 'Pilotska kapa', put: 'jet', p: 1 },
-  { m: 'kapa', v: 'ribarska', n: 'Petrova ribarska kapa', put: 'izprve', p: 10, navod: 'usp. Mt 4,18-20' },
-  { m: 'kapa', v: 'hodocasnicki', n: 'Hodočasnički šešir sa školjkom', put: 'dani', p: 30 },
-  { m: 'kapa', v: 'pastirska', n: 'Pastirska marama', put: 'niz', p: 40, navod: 'usp. Lk 2,8' },
-  { m: 'sal', v: 'bez', n: 'Bez šala' },
-  { m: 'sal', v: 'zeleni', n: 'Zeleni šal', put: 'dani', p: 1 },
-  { m: 'sal', v: 'plavi', n: 'Plavi šal', put: 'niz', p: 3 },
-  { m: 'sal', v: 'mornarski', n: 'Mornarski šal', put: 'munja', p: 10 },
-  { m: 'sal', v: 'crveni', n: 'Crveni šal', put: 'veliki', p: 800 },
-  { m: 'sal', v: 'zlatni', n: 'Zlatni šal', put: 'veliki', p: 1200 },
-  { m: 'odjeca', v: 'majica', n: 'Tirkizna majica' },
-  { m: 'odjeca', v: 'jakna', n: 'Vunena jakna', put: 'dani', p: 14 },
-  { m: 'odjeca', v: 'kabanica', n: 'Crvena kabanica', put: 'niz', p: 21 },
-  { m: 'odjeca', v: 'plast', n: 'Hodočasnički plašt', put: 'dani', p: 50 },
-  { m: 'odjeca', v: 'ribarska', n: 'Ribarska košulja', put: 'izprve', p: 50 },
-  { m: 'oprema', v: 'bez', n: 'Bez opreme' },
-  { m: 'oprema', v: 'stap', n: 'Štap s tikvicom', put: 'dani', p: 7 },
-  { m: 'oprema', v: 'svjetiljka', n: 'Svjetiljka', put: 'niz', p: 14, navod: 'usp. Ps 119,105' },
-  { m: 'oprema', v: 'skoljka', n: 'Školjka na ruksaku', put: 'dani', p: 100 },
+  { m: 'skin', v: 'm01_mladi_hodocasnik', n: 'Mladi hodočasnik' },
+  { m: 'skin', v: 'z01_mlada_hodocasnica', n: 'Mlada hodočasnica' },
+  { m: 'skin', v: 'm02_planinar', n: 'Planinar', put: 'dani', p: 3 },
+  { m: 'skin', v: 'z02_planinarka', n: 'Planinarka', put: 'dani', p: 3 },
+  { m: 'skin', v: 'm07_student', n: 'Student', put: 'niz', p: 3 },
+  { m: 'skin', v: 'z06_studentica', n: 'Studentica', put: 'niz', p: 3 },
+  { m: 'skin', v: 'm06_djed', n: 'Djed', put: 'dani', p: 7 },
+  { m: 'skin', v: 'z05_baka', n: 'Baka', put: 'dani', p: 7 },
+  { m: 'skin', v: 'm04_franjevac', n: 'Franjevac', put: 'niz', p: 7 },
+  { m: 'skin', v: 'z04_casna_sestra', n: 'Časna sestra', put: 'niz', p: 7 },
+  { m: 'skin', v: 'z10_izvidjacica', n: 'Izviđačica', put: 'munja', p: 10 },
+  { m: 'skin', v: 'm03_jakovski_hodocasnik', n: 'Jakovski hodočasnik', put: 'dani', p: 14, navod: 'put sv. Jakova' },
+  { m: 'skin', v: 'z03_jakovska_hodocasnica', n: 'Jakovska hodočasnica', put: 'dani', p: 14, navod: 'put sv. Jakova' },
+  { m: 'skin', v: 'm09_pastir', n: 'Pastir', put: 'niz', p: 14, navod: 'usp. Lk 2,8' },
+  { m: 'skin', v: 'z08_pastirica', n: 'Pastirica', put: 'niz', p: 14, navod: 'usp. Lk 2,8' },
+  { m: 'skin', v: 'm08_srednjovjekovni_hodocasnik', n: 'Srednjovjekovni hodočasnik', put: 'izprve', p: 25 },
+  { m: 'skin', v: 'z07_srednjovjekovna_hodocasnica', n: 'Srednjovjekovna hodočasnica', put: 'izprve', p: 25 },
+  { m: 'skin', v: 'm10_narodna_nosnja', n: 'Hodočasnik u nošnji', put: 'dani', p: 30 },
+  { m: 'skin', v: 'z09_narodna_nosnja', n: 'Hodočasnica u nošnji', put: 'dani', p: 30 },
+  { m: 'skin', v: 'm05_svecenik', n: 'Svećenik', put: 'izprve', p: 50 },
   // auto kojim Isus vozi na dionici „Auto”; bijeli kupe je početni
   { m: 'auto', v: 'kupe', n: 'Bijeli kupe' },
   { m: 'auto', v: 'zuti', n: 'Žuti hatchback', put: 'dani', p: 5 },
@@ -72,6 +75,10 @@ const PREDMETI = [
   { m: 'avion', v: 'krilo', n: 'Leteće krilo', put: 'jet', p: 25 }
 ].map(x => ({ ...x, id: x.m + ':' + x.v }));
 const byId = Object.fromEntries(PREDMETI.map(x => [x.id, x]));
+const SKINOVI = PREDMETI.filter(x => x.m === 'skin');
+/* dijelovi koje igrač ne nosi: Isusova kosa i plašt, aureola, a kaciga ide sama na motor */
+const NE_NOSI = new Set(['kosa/isusova', 'ogrtac/isusov', 'aureola/aureola', 'pokrivalo/kaciga']);
+const KAN = { boja: 'Boja', boja2: 'Druga boja', oci: 'Boja očiju', obrve: 'Obrve' };
 
 const jd = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11) ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
 const PUTOVI = [
@@ -115,13 +122,9 @@ function brojac() {
   st.nizSad = gap <= 1 ? run : 0;
   return st;
 }
+/* otkljucan = stvarno osvojeno igrom; dostupan = smije se odabrati (u testnoj fazi sve) */
 const otkljucan = (x, st) => !x.put || (st[x.put] || 0) >= x.p;
-/* TESTNA FAZA: sva vozila (auti, helikopteri i avioni) su otključana, da ih se može isprobati.
-   Uvjeti (put i p) ostaju zapisani u PREDMETI. Za pravu igru stavi TEST_VOZILA = false i vozila se opet osvajaju igrom.
-   Testno otključavanje ne pali oznaku „Novo” ni najave na kraju dana, pa se prave nagrade poslije javljaju kako treba. */
-const TEST_VOZILA = true;
-const VOZILA = ['auto', 'heli', 'avion'];
-const dostupan = (x, st) => otkljucan(x, st) || (TEST_VOZILA && VOZILA.includes(x.m));
+const dostupan = (x, st) => TEST || otkljucan(x, st);
 
 /* ===== STANJE ORMARA ===== */
 function ucitaj() {
@@ -129,17 +132,29 @@ function ucitaj() {
   const o = s && typeof s === 'object' ? s : { prvi: true };
   o.nosiLik = o.nosiLik && typeof o.nosiLik === 'object' ? o.nosiLik : { m: o.nosi || {} };
   delete o.nosi;
-  for (const k of Object.keys(LIKOVI)) o.nosiLik[k] = Object.assign({}, POCETNO, o.nosiLik[k] || {});
+  for (const k of Object.keys(LIKOVI)) {
+    const n = Object.assign({}, POCETNO, o.nosiLik[k] || {});
+    ['kapa', 'sal', 'odjeca', 'oprema'].forEach(x => delete n[x]);   // stara odjeća malog lika
+    if (!n.chibi || typeof n.chibi !== 'object' || !n.chibi.odabir) { n.chibi = null; n.skin = null; }
+    o.nosiLik[k] = n;
+  }
   if (o.lik && !LIKOVI[o.lik]) o.lik = 'm';
   o.vidjeno = Array.isArray(o.vidjeno) ? o.vidjeno : [];
   o.najavljeno = Array.isArray(o.najavljeno) ? o.najavljeno : null;
   return o;
 }
 const likOd = o => o.lik || 'm';
+const spolOd = k => k === 'z' ? 'f' : 'm';
+let SL = null;   // slagač likova, kad se učita
+const skinLik = id => SL && SL.komplet(id);
+/* lik koji se nosi: spremljeni chibi ili početni skin za taj lik (dok se slagač ne učita: null) */
+const chibiOd = (o, k) => o.nosiLik[k].chibi || skinLik(POCETNI_SKIN[k]) || null;
 function obuceno(st, o) {
   const n = { lik: likOd(o) }, nosi = o.nosiLik[n.lik];
-  MJESTA.forEach(({ id }) => { const x = byId[id + ':' + nosi[id]]; n[id] = x && dostupan(x, st) ? x.v : POCETNO[id]; });
+  ['auto', 'heli', 'avion'].forEach(id => { const x = byId[id + ':' + nosi[id]]; n[id] = x && dostupan(x, st) ? x.v : POCETNO[id]; });
   n.avionBoja = BOJE.some(([k]) => k === nosi.avionBoja) ? nosi.avionBoja : POCETNO.avionBoja;
+  const ch = chibiOd(o, n.lik);
+  if (ch) n.chibi = ch;
   return n;
 }
 function rod(t) {
@@ -150,7 +165,8 @@ function rod(t) {
 }
 let ST = brojac(), O = ucitaj();
 const novi = () => PREDMETI.filter(x => x.put && otkljucan(x, ST) && !O.vidjeno.includes(x.id));
-if (!O.najavljeno) { O.najavljeno = PREDMETI.filter(x => x.put && otkljucan(x, ST)).map(x => x.id); delete O.prvi; store.set(KEY, O); }
+// skinovi su novi popis: već osvojeni se ne najavljuju naknadno, nego samo dobiju oznaku „Novo” u ormaru
+if (!O.najavljeno || !O.skinovi) { O.najavljeno = [...new Set([...(O.najavljeno || []), ...PREDMETI.filter(x => x.put && otkljucan(x, ST)).map(x => x.id)])]; O.skinovi = 1; delete O.prvi; store.set(KEY, O); }
 const spremi = () => { store.set(KEY, O); if (window.Profil && Profil.ormar) Profil.ormar(); };
 const primijeni = () => {
   if (SCN && SCN.odjeca) SCN.odjeca(obuceno(ST, O));
@@ -159,13 +175,27 @@ const primijeni = () => {
 primijeni();
 
 /* ===== CRTEŽI ===== */
-function lik(outfit, f = 0, cls = '') {
-  const src = SCN.lik(outfit, f), c = document.createElement('canvas');   // kopija: sprajt iz scene je u međuspremniku i dijeli se
-  c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
-  c.className = 'olik' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
+const LISTOVI = new Map();
+/* složeni list chibi lika (8×4 sličice): red 0 stoji sprijeda (stupci 0-3), red 1 hoda (0-7) */
+function list(lik) {
+  const k = JSON.stringify(lik);
+  if (!LISTOVI.has(k)) { if (LISTOVI.size > 60) LISTOVI.clear(); LISTOVI.set(k, SL.slozi('A', lik)); }
+  return LISTOVI.get(k);
+}
+function platno(cls = '') {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 96;
+  c.className = 'olik ochibi' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
   return c;
 }
-const saPredmetom = (x, osnova) => Object.assign({}, osnova, { [x.m]: x.v });
+function crtaj(c, sh, col = 0, row = 0) {
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 64, 96);
+  g.drawImage(sh, col * 64, row * 96, 64, 96, 0, 0, 64, 96);
+}
+function chibiSlika(lik, cls = '') {
+  const c = platno(cls);
+  if (SL && lik) list(lik).then(sh => crtaj(c, sh)).catch(() => {});
+  return c;
+}
 /* auto s Isusom i likom u njemu; f = sličica vrtnje kotača */
 function autoSlika(id, f = 0, cls = '') {
   const c = SCN.auto(id, true, 1, f);
@@ -184,7 +214,15 @@ function avionSlika(id, boja, f = 0, cls = '') {
   c.style.width = ''; c.className = 'olik oauto oavion' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
   return c;
 }
-const slicica = (x, nos, f = 0, cls = '') => x.m === 'auto' ? autoSlika(x.v, f, cls) : x.m === 'heli' ? heliSlika(x.v, f, cls) : x.m === 'avion' ? avionSlika(x.v, nos.avionBoja, f, cls) : lik(saPredmetom(x, nos), f, cls);
+const slicica = (x, nos, f = 0, cls = '') => x.m === 'auto' ? autoSlika(x.v, f, cls) : x.m === 'heli' ? heliSlika(x.v, f, cls) : x.m === 'avion' ? avionSlika(x.v, nos.avionBoja, f, cls) : chibiSlika(skinLik(x.v), cls);
+
+/* ===== DIJELOVI: dio je otključan ako je u nekom dostupnom skinu ili ga nema ni u jednom skinu ===== */
+function skinoviSDijelom(slot, id) { return SL ? SKINOVI.filter(x => { const k = SL.komplet(x.v); return k && k.odabir[slot] && k.odabir[slot].id === id; }) : []; }
+function dioOtvoren(slot, id) { const L = skinoviSDijelom(slot, id); return !L.length || L.some(x => dostupan(x, ST)); }
+function dioUvjet(slot, id) {
+  const L = skinoviSDijelom(slot, id).filter(x => x.put).sort((a, b) => (ST[b.put] || 0) / b.p - (ST[a.put] || 0) / a.p);
+  return L.length ? `stiže sa skinom ${L[0].n} (${PUT[L[0].put].u(L[0].p)})` : '';
+}
 
 /* ===== GUMB U ZAGLAVLJU ===== */
 const btn = $('#ormBtn');
@@ -198,14 +236,29 @@ function tockica() {
 
 /* ===== PLOČA ===== */
 const box = $('#ormar');
-let mjesto = 'kapa', proba = null, anim = null, fr = 0;
+let mjesto = 'skin', utor = 'kosa', proba = null, anim = null, fr = 0, velikiKey = '', velikiList = null;
+const vozilo = () => ['auto', 'heli', 'avion'].includes(mjesto);
 function slika() {
   const fig = $('#ormFig'); if (!fig) return;
-  const o = proba ? saPredmetom(proba, obuceno(ST, O)) : obuceno(ST, O);
+  const nos = obuceno(ST, O), o = proba && proba.m !== 'skin' ? Object.assign({}, nos, { [proba.m]: proba.v }) : nos;
   const cls = proba && !dostupan(proba, ST) ? 'proba' : '';
-  const ff = reduce ? 0 : fr;
+  const ff = reduce ? 0 : fr % 4;
   fig.classList.toggle('zrak', mjesto === 'avion');
-  fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : mjesto === 'avion' ? avionSlika(o.avion, o.avionBoja, ff, cls) : lik(o, ff, cls));
+  if (vozilo()) { fig.replaceChildren(mjesto === 'auto' ? autoSlika(o.auto, ff, cls) : mjesto === 'heli' ? heliSlika(o.heli, ff, cls) : avionSlika(o.avion, o.avionBoja, ff, cls)); return; }
+  // chibi: naizmjence stoji sprijeda (4 s) i hoda (6 s)
+  const lik = proba && proba.m === 'skin' ? skinLik(proba.v) : nos.chibi;
+  let c = fig.querySelector('canvas.ochibi');
+  if (!c) { c = platno('ovel'); fig.replaceChildren(c); }
+  c.classList.toggle('proba', !!cls);
+  if (!SL || !lik) return;
+  const k = JSON.stringify(lik);
+  if (k !== velikiKey) { velikiKey = k; velikiList = null; list(lik).then(sh => { if (velikiKey === k) { velikiList = sh; okvir(); } }).catch(() => {}); } else okvir();
+}
+function okvir() {
+  const c = $('#ormFig canvas.ochibi'); if (!c || !velikiList) return;
+  if (reduce) { crtaj(c, velikiList, 0, 0); return; }
+  const t = fr % 40, hod = t >= 16;
+  crtaj(c, velikiList, hod ? t % 8 : [0, 0, 2, 2][Math.floor(t / 2) % 4], hod ? 1 : 0);
 }
 function poruka(t) { const m = $('#ormMsg'); if (m) m.textContent = t; }
 function statHTML() {
@@ -214,17 +267,39 @@ function statHTML() {
     + row('Mlažnjaci', s.jet) + row('Munjevito', s.munja) + row('Najbolji dan', `${s.veliki} km`);
 }
 function gridHTML() {
-  const nos = obuceno(ST, O);
+  const nos = obuceno(ST, O), sk = O.nosiLik[likOd(O)].skin;
   return PREDMETI.filter(x => x.m === mjesto).map(x => {
-    const ok = dostupan(x, ST), on = nos[x.m] === x.v, nov = otkljucan(x, ST) && x.put && !O.vidjeno.includes(x.id);
-    const voz = x.m === 'auto' || x.m === 'heli' || x.m === 'avion', sub = on ? (voz ? 'Na putu' : 'Nosiš') : ok ? (voz ? 'Odaberi' : 'Obuci') : `Zaključano: ${PUT[x.put].u(x.p)}`;
+    const ok = dostupan(x, ST), on = x.m === 'skin' ? sk === x.v : nos[x.m] === x.v, nov = otkljucan(x, ST) && x.put && !O.vidjeno.includes(x.id);
+    const voz = x.m !== 'skin', uvjet = x.put ? PUT[x.put].u(x.p) : '';
+    const sub = on ? (voz ? 'Na putu' : 'Nosiš') : !x.put ? (voz ? 'Odaberi' : 'Početni lik') : otkljucan(x, ST) ? (voz ? 'Odaberi' : 'Obuci') : TEST ? `Test · inače: ${uvjet}` : `Zaključano: ${uvjet}`;
     return `<li><button type="button" class="otile${on ? ' on' : ''}${ok ? '' : ' lock'}" data-id="${x.id}" aria-pressed="${on}">
       <span class="ofr" data-lik="${x.id}"></span><b>${esc(x.n)}</b><small>${esc(sub)}</small>${nov ? '<span class="onew">Novo</span>' : ''}</button></li>`;
   }).join('');
 }
+function utori() { return SL.m.utori.filter(u => u.id !== 'aureola' && !(u.id === 'brada' && likOd(O) === 'z')); }
+function dioHTML() {
+  const lik = chibiOd(O, likOd(O)); if (!lik) return '';
+  const L = utori(), u = L.find(x => x.id === utor) || L[0]; utor = u.id;
+  const sel = lik.odabir[u.id], its = SL.m.predmeti.filter(p => p.slot === u.id && !NE_NOSI.has(p.slot + '/' + p.id));
+  let h = `<div class="oslots" role="group" aria-label="Dio odjeće">${L.map(x => `<button type="button" class="ochip" data-utor="${x.id}" aria-pressed="${x.id === u.id}">${esc(x.ime)}</button>`).join('')}
+    <button type="button" class="ochip orand" id="ormRnd">Nasumično</button></div>`;
+  if (its.length > 1 || !u.obavezan) {
+    h += `<div class="odio" role="group" aria-label="${esc(u.ime)}">` + (u.obavezan ? '' : `<button type="button" class="ochip" data-dio="" aria-pressed="${!sel}">Bez</button>`)
+      + its.map(it => { const ok = dioOtvoren(u.id, it.id); return `<button type="button" class="ochip${ok ? '' : ' lock'}" data-dio="${esc(it.id)}" aria-pressed="${!!sel && sel.id === it.id}"${ok ? '' : ` title="${esc(dioUvjet(u.id, it.id))}"`}>${esc(it.ime)}</button>`; }).join('') + '</div>';
+  }
+  const cur = sel && SL.predmeti[u.id + '/' + sel.id];
+  if (cur) for (const [ch, spec] of Object.entries(cur.kanali || {})) {
+    if (u.id === 'lice' && ch === 'obrve' && lik.odabir.kosa) continue;
+    const now = ((sel.boje || {})[ch] || spec.zadano).toLowerCase(), pal = SL.m.palete[spec.paleta];
+    h += `<div class="okan"><small>${KAN[ch] || ch}</small><div class="odots" role="group" aria-label="${KAN[ch] || ch}">` + Object.entries(pal).map(([n, c]) =>
+      `<button type="button" class="odot" title="${esc(n)}" aria-label="${esc(n)}" data-ch="${ch}" data-c="${c}" style="background:${c}" aria-pressed="${c.toLowerCase() === now}"></button>`).join('') + '</div></div>';
+  }
+  return h;
+}
 function putHTML() {
   return PUTOVI.map(p => {
     const L = PREDMETI.filter(x => x.put === p.id).sort((a, b) => a.p - b.p), v = ST[p.id] || 0, nx = L.find(x => v < x.p);
+    if (!L.length) return '';
     const goal = nx ? nx.p : L[L.length - 1].p, prev = (L.filter(x => x.p <= v).pop() || { p: 0 }).p;
     const pct = nx ? Math.max(0, Math.min(100, (v - prev) / (goal - prev) * 100)) : 100;
     return `<div class="oput"><div class="oputh"><b>${p.n}</b><span>${nx ? `${Math.min(v, goal)} / ${goal}` : 'Sve osvojeno'}</span></div>
@@ -237,17 +312,18 @@ function crtajPlocu() {
   const prazno = ST.dani === 0;
   box.innerHTML = `<div class="card orm" role="dialog" aria-modal="true" aria-labelledby="ormT">
     <div class="ohd"><h2 class="px" id="ormT">Ormar</h2><button class="btn line" id="ormX" type="button">Zatvori</button></div>
+    ${TEST ? '<p class="note otest">Testna faza: svi skinovi, dijelovi odjeće i vozila su otključani. U pravoj igri osvajat će se putovima ispod.</p>' : ''}
     <div class="otop"><div class="ofig" id="ormFig"></div>
       <div class="oinfo"><div class="olikovi" role="group" aria-label="Lik">${Object.entries(LIKOVI).map(([k, n]) => `<button type="button" class="otab" data-lik="${k}" aria-pressed="${likOd(O) === k}">${n}</button>`).join('')}</div>
       <dl class="ostat">${statHTML()}</dl>
-      <p class="omsg" id="ormMsg" aria-live="polite">${prazno ? 'Prvi predmet stiže kad završiš prvi dnevni put.' : 'Odaberi predmet. Zaključane možeš probati.'}</p></div></div>
-    <div class="otabs" role="tablist" aria-label="Mjesta na liku">${MJESTA.map(m => `<button type="button" role="tab" class="otab" data-m="${m.id}" aria-selected="${m.id === mjesto}">${m.n}</button>`).join('')}</div>
-    <p class="note otest" id="ormTest" hidden>Testna faza: sva vozila su otključana. U pravoj igri osvajat će se putovima ispod.</p>
+      <p class="omsg" id="ormMsg" aria-live="polite">${prazno && !TEST ? 'Prvi novi predmet stiže kad završiš prvi dnevni put.' : 'Odaberi skin ili složi svoj lik u kartici Odjeća.'}</p></div></div>
+    <div class="otabs" role="tablist" aria-label="Ormar">${MJESTA.map(m => `<button type="button" role="tab" class="otab" data-m="${m.id}" aria-selected="${m.id === mjesto}">${m.n}</button>`).join('')}</div>
     <ul class="ogrid" id="ormGrid" role="tabpanel"></ul>
+    <div class="odijelovi" id="ormDio" role="tabpanel" hidden></div>
     <div class="oboje" id="ormBoje" role="group" aria-label="Boja aviona" hidden></div>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
-    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Svaki lik pamti svoju odjeću, auto, helikopter i avion. Isus se ne presvlači: mijenja se samo tvoj lik, a auto, helikopter i avion uvijek vodi on.</p></div>`;
+    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Otključani skin otključa i svoje dijelove za karticu Odjeća. Svaki lik pamti svoj izgled, auto, helikopter i avion. Isus i Gospa se ne presvlače: mijenja se samo tvoj lik, a auto, helikopter i avion uvijek vodi Isus.</p></div>`;
   crtajMjesto();
   slika();
   box.querySelector('#ormX').onclick = zatvori;
@@ -255,13 +331,21 @@ function crtajPlocu() {
     const b = e.target.closest('[data-lik]'); if (!b || b.dataset.lik === likOd(O)) return;
     O.lik = b.dataset.lik; proba = null; spremi(); primijeni();
     box.querySelectorAll('.olikovi [data-lik]').forEach(t => t.setAttribute('aria-pressed', t === b));
-    crtajMjesto(); slika(); poruka(`Na put kreće: ${LIKOVI[O.lik]}. Odjeća je zapamćena za svaki lik posebno.`);
+    crtajMjesto(); slika(); poruka(`Na put kreće: ${LIKOVI[O.lik]}. Izgled je zapamćen za svaki lik posebno.`);
   };
-  box.querySelector('.otabs').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mjesto = b.dataset.m; proba = null; box.querySelectorAll('.otab').forEach(t => t.setAttribute('aria-selected', t === b)); crtajMjesto(); slika(); };
+  box.querySelector('.otabs').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mjesto = b.dataset.m; proba = null; box.querySelectorAll('.otabs .otab').forEach(t => t.setAttribute('aria-selected', t === b)); crtajMjesto(); slika(); };
+}
+/* obuci skin: skin određuje i lik (hodočasnik ili hodočasnica) */
+function obuciSkin(x) {
+  const k = x.v.startsWith('z') ? 'z' : 'm';
+  O.lik = k; O.nosiLik[k].chibi = skinLik(x.v); O.nosiLik[k].skin = x.v; proba = null; spremi(); primijeni();
+  box.querySelectorAll('.olikovi [data-lik]').forEach(t => t.setAttribute('aria-pressed', t.dataset.lik === k));
 }
 function crtajMjesto() {
-  const g = $('#ormGrid'); g.innerHTML = gridHTML();
-  const tn = $('#ormTest'); if (tn) tn.hidden = !(TEST_VOZILA && VOZILA.includes(mjesto));
+  const g = $('#ormGrid'), d = $('#ormDio');
+  g.hidden = mjesto === 'dio'; d.hidden = mjesto !== 'dio';
+  if (mjesto === 'dio') { crtajDio(); crtajBoje(obuceno(ST, O)); return; }
+  g.innerHTML = gridHTML();
   const nos = obuceno(ST, O);
   g.querySelectorAll('[data-lik]').forEach(el => el.appendChild(slicica(byId[el.dataset.lik], nos)));
   crtajBoje(nos);
@@ -269,7 +353,8 @@ function crtajMjesto() {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const x = byId[b.dataset.id];
     if (dostupan(x, ST)) {
-      O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni(); crtajMjesto(); slika();
+      if (x.m === 'skin') obuciSkin(x); else { O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni(); }
+      crtajMjesto(); slika();
       poruka(x.m === 'auto' ? `Na put idete autom: ${x.n}. Isus vozi.` : x.m === 'heli' ? `Letite helikopterom: ${x.n}. Isus pilotira.` : x.m === 'avion' ? `Letite avionom: ${x.n}. Isus pilotira.` : `Nosiš: ${x.n}${x.navod ? ` (${x.navod})` : ''}.`);
       const nb = $(`#ormGrid [data-id="${x.id}"]`); if (nb) nb.focus();
     } else {
@@ -277,6 +362,49 @@ function crtajMjesto() {
       poruka(`Probaš: ${x.n}${x.navod ? ` (${x.navod})` : ''}. Otključava se: ${PUT[x.put].u(x.p)}. Sad imaš ${ST[x.put] || 0}${x.put === 'veliki' ? ' km' : ''}.`);
     }
   };
+}
+/* kartica Odjeća: utori, dijelovi i boje za lik koji se sad nosi */
+function crtajDio() {
+  const d = $('#ormDio'); d.innerHTML = dioHTML();
+  d.onclick = e => {
+    const k = likOd(O), lik = JSON.parse(JSON.stringify(chibiOd(O, k)));
+    const ut = e.target.closest('[data-utor]'), di = e.target.closest('[data-dio]'), dot = e.target.closest('[data-ch]');
+    let msg = '';
+    if (e.target.closest('#ormRnd')) { Object.assign(lik, nasumicno(k)); msg = 'Nasumični lik. Mijenjaj dijelove dok ti se ne svidi.'; }
+    else if (ut) { utor = ut.dataset.utor; crtajDio(); const nb = $(`#ormDio [data-utor="${utor}"]`); if (nb) nb.focus(); return; }
+    else if (di) {
+      const id = di.dataset.dio;
+      if (id && !dioOtvoren(utor, id)) { poruka(`Još zaključano: ${SL.predmeti[utor + '/' + id].ime} ${dioUvjet(utor, id)}.`); return; }
+      if (!id) { delete lik.odabir[utor]; msg = 'Skinuto.'; }
+      else {
+        const prev = lik.odabir[utor], it = SL.predmeti[utor + '/' + id], boje = {};
+        for (const ch of Object.keys(it.kanali || {})) if (prev && prev.boje && prev.boje[ch]) boje[ch] = prev.boje[ch];
+        lik.odabir[utor] = { id, boje }; msg = `Nosiš: ${it.ime}.`;
+      }
+    } else if (dot) {
+      const sel = lik.odabir[utor]; if (!sel) return;
+      sel.boje = Object.assign({}, sel.boje, { [dot.dataset.ch]: dot.dataset.c });
+    } else return;
+    O.nosiLik[k].chibi = lik; O.nosiLik[k].skin = null; spremi(); primijeni(); slika();
+    if (msg) poruka(msg);
+    const key = e.target.closest('button').dataset, sel = di ? `[data-dio="${key.dio}"]` : dot ? `[data-c="${key.c}"][data-ch="${key.ch}"]` : '#ormRnd';
+    crtajDio(); const nb = $('#ormDio ' + sel); if (nb) nb.focus();
+  };
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function nasumicno(k) {
+  const spol = spolOd(k), od = {}, its = slot => SL.m.predmeti.filter(p => p.slot === slot && !NE_NOSI.has(p.slot + '/' + p.id) && dioOtvoren(slot, p.id));
+  const boje = it => { const b = {}; for (const [ch, sp] of Object.entries(it.kanali || {})) b[ch] = pick(Object.values(SL.m.palete[sp.paleta])); return b; };
+  const want = { koza: 1, lice: 1, kosa: .92, brada: spol === 'm' ? .4 : 0, gornji: 1, obuca: 1, pokrivalo: .4, ogrtac: .15, ruksak: .5, rekvizit: .3, u_ruci: .15, pojas: .2, vrat: .15, pregaca: .08, prsluk: .15 };
+  for (const [slot, p] of Object.entries(want)) {
+    if (Math.random() > p) continue;
+    let L = its(slot);
+    if (slot === 'kosa' && spol === 'm') L = L.filter(i => !['rep', 'punda', 'pletenice'].includes(i.id));
+    if (!L.length) continue;
+    const it = pick(L); od[slot] = { id: it.id, boje: boje(it) };
+  }
+  if (!od.gornji || !['halja', 'mantija', 'haljina'].includes(od.gornji.id)) { const L = its('donji'); if (L.length) { const it = pick(L); od.donji = { id: it.id, boje: boje(it) }; } }
+  return { spol, odabir: od };
 }
 /* Boja aviona: slobodna za svaki avion osim izvornog mlažnjaka, koji ima svoje boje. Vrijedi i za probu zaključanog aviona. */
 function crtajBoje(nos) {
@@ -292,11 +420,17 @@ function crtajBoje(nos) {
     const nb = $(`#ormBoje [data-boja="${b.dataset.boja}"]`); if (nb) nb.focus();
   };
 }
-function otvori() {
+async function otvori() {
+  if (!box) return;
   ST = brojac(); O = ucitaj(); proba = null;
-  crtajPlocu(); box.hidden = false;
+  box.innerHTML = '<div class="card orm"><p class="omsg">Otvaram ormar…</p></div>'; box.hidden = false;
+  try { await spreman; } catch (e) {
+    box.innerHTML = '<div class="card orm"><p class="omsg">Likovi se nisu učitali. Osvježi stranicu.</p><button class="btn line" type="button" id="ormX">Zatvori</button></div>';
+    $('#ormX').onclick = zatvori; return;
+  }
+  crtajPlocu();
   O.vidjeno = PREDMETI.filter(x => x.put && otkljucan(x, ST)).map(x => x.id); spremi(); tockica();
-  clearInterval(anim); if (!reduce) anim = setInterval(() => { fr = (fr + 1) % 4; slika(); }, 220);
+  clearInterval(anim); if (!reduce) anim = setInterval(() => { fr++; if (vozilo()) slika(); else okvir(); }, 220);
   $('#ormX').focus();
 }
 function zatvori() { box.hidden = true; clearInterval(anim); anim = null; proba = null; if (btn) btn.focus(); }
@@ -307,16 +441,17 @@ if (btn && box) {
 }
 
 /* ===== KRAJ DANA: što je danas osvojeno, ili koliko fali do sljedećeg ===== */
-function kraj(el, dnevni, dan) {
+async function kraj(el, dnevni, dan) {
   if (!el || !dnevni) return;
   ST = brojac(); O = ucitaj();
   let ids, prvi = false;
-  if (O.najava && O.najava.d === dan) ids = O.najava.ids;
+  if (O.najava && O.najava.d === dan) ids = O.najava.ids.filter(id => byId[id]);
   else {
     ids = PREDMETI.filter(x => x.put && otkljucan(x, ST) && !O.najavljeno.includes(x.id)).map(x => x.id);
     O.najava = { d: dan, ids }; O.najavljeno = [...new Set([...O.najavljeno, ...ids])]; spremi(); prvi = ids.length > 0;
   }
   tockica();
+  try { await spreman; } catch (e) { }
   const nos = obuceno(ST, O);
   if (ids.length) {
     el.innerHTML = `<div class="owon in"><b>U ormaru te čeka</b><ul>${ids.map(id => `<li data-lik="${id}"><span>${esc(byId[id].n)}</span></li>`).join('')}</ul>
@@ -337,15 +472,13 @@ function izborLika() {
   el.className = 'modal'; el.id = 'likBox';
   el.innerHTML = `<div class="card likc" role="dialog" aria-modal="true" aria-labelledby="likT">
     <h2 class="px" id="likT">Tko kreće na put?</h2>
-    <p>Odaberi lik. Isus ide s tobom cijelim putem od Rima do Jeruzalema. Lik možeš promijeniti kad god želiš u Ormaru.</p>
+    <p>Odaberi lik. Isus ide s tobom cijelim putem od Rima do Jeruzalema. Lik, odjeću i skin možeš promijeniti kad god želiš u Ormaru.</p>
     <div class="likovi">${Object.entries(LIKOVI).map(([k, n]) => `<button type="button" class="likb" data-lik="${k}"><span class="likf"></span><b>${n}</b></button>`).join('')}</div></div>`;
   document.body.appendChild(el);
+  const c = {};
+  el.querySelectorAll('[data-lik]').forEach(b => { const k = b.dataset.lik; c[k] = chibiSlika(chibiOd(O, k)); b.querySelector('.likf').appendChild(c[k]); });
   let f = 0, t = null;
-  const crtaj = () => el.querySelectorAll('[data-lik]').forEach(b => {
-    const o = Object.assign({}, obuceno(ST, Object.assign({}, O, { lik: b.dataset.lik })));
-    b.querySelector('.likf').replaceChildren(lik(o, reduce ? 0 : f));
-  });
-  crtaj(); if (!reduce) t = setInterval(() => { f = (f + 1) % 4; crtaj(); }, 240);
+  if (!reduce) t = setInterval(() => { f = (f + 1) % 4; for (const k of Object.keys(c)) list(chibiOd(O, k)).then(sh => crtaj(c[k], sh, [0, 0, 2, 2][f])).catch(() => {}); }, 260);
   el._stop = () => clearInterval(t);
   const izaberi = k => {
     O.lik = k; spremi(); primijeni(); clearInterval(t); el.remove();
@@ -356,7 +489,15 @@ function izborLika() {
   document.addEventListener('keydown', esc2);
   el.querySelector('[data-lik]').focus();
 }
-if (!O.lik) izborLika();
+
+/* ===== POKRETANJE: kad se slagač učita, lik bez spremljenog izgleda dobije početni skin ===== */
+const spreman = LIKOVI_P.then(sl => {
+  SL = sl;
+  primijeni();
+  if (!O.lik) izborLika();
+  return sl;
+});
+spreman.catch(() => {});
 
 tockica();
 /* Za profil hodočasnika: izgled lika (za prijatelje), stanje ormara i vraćanje s drugog uređaja. */
@@ -366,6 +507,6 @@ function vrati(o) {
   store.set(KEY, o); osvjezi();
   const lb = document.getElementById('likBox'); if (lb && O.lik) { if (lb._stop) lb._stop(); lb.remove(); }
 }
-window.Ormar = { otvori, kraj, rod, lik: () => likOd(O), brojac: () => brojac(), PREDMETI, PUTOVI,
+window.Ormar = { otvori, kraj, rod, lik: () => likOd(O), brojac: () => brojac(), PREDMETI, PUTOVI, TEST,
   izgled: () => obuceno(ST, O), stanje: () => JSON.parse(JSON.stringify(O)), vrati, osvjezi };
 }
