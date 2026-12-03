@@ -56,7 +56,8 @@
   function parse(c) {
     c.A = c.a.map(function (s) {
       var f = s.split('|');
-      return { n: f[0], t: +f[1], r: f[2] || '', note: f[4] || '', P: pats(f[3] || '') };
+      /* f[5] === 'i': odgovor koji je prvi pronašao igrač, a agent ga je dodao u banku (nagrada Istraživač) */
+      return { n: f[0], t: +f[1], r: f[2] || '', note: f[4] || '', i: f[5] === 'i', P: pats(f[3] || '') };
     });
     c.W = (c.w || []).map(function (s) { var f = s.split('|'); return { m: f[1] || '', P: pats(f[0]) }; });
     return c;
