@@ -67,6 +67,7 @@ const CSS = `.kar{position:relative}
 .khud .kkm{font:800 30px/1 'Baloo 2',Nunito,system-ui,sans-serif;color:#f2b134;font-variant-numeric:tabular-nums;white-space:nowrap}
 .khud .kkm i{font:800 15px Nunito,system-ui,sans-serif;font-style:normal;margin-left:3px}
 .khud small{display:block;font:700 13px/1.3 Nunito,system-ui,sans-serif;color:#bfe0da;white-space:nowrap}
+.khud .kvo{grid-column:1/-1;margin:4px 0 0;font:800 14px/1.2 Nunito,system-ui,sans-serif;color:#f2b134;white-space:nowrap}
 .khud .kzn{border-top:2px solid #3a3040;margin-top:6px;padding-top:5px;font:800 18px/1.15 'Baloo 2',Nunito,system-ui,sans-serif}
 .khud .kzn span{display:block;font:700 13px/1.25 Nunito,system-ui,sans-serif;color:#bfe0da}
 .kfin{position:absolute;left:14px;bottom:14px;max-width:min(440px,calc(100% - 28px));background:#f7efdc;color:#1f1724;border:3px solid #1f1724;box-shadow:4px 4px 0 rgba(0,0,0,.35);padding:10px 14px 12px;opacity:0;visibility:hidden;transform:translateY(8px)}
@@ -91,7 +92,7 @@ function mount(root, cfg) {
   root.classList.add('kar'); root.textContent = '';
   const st = el('div', 'kst'), cv = el('canvas'), lab = el('div', 'klab'), hud = el('div', 'khud'), bub = el('div', 'kbub'), fin = el('div', 'kfin'), lk = el('canvas', 'klik');
   cv.setAttribute('aria-hidden', 'true'); lk.setAttribute('aria-hidden', 'true'); bub.hidden = true; fin.setAttribute('aria-live', 'polite');
-  hud.innerHTML = '<div class="kkm"><span></span><i>km</i></div><small></small><div class="kzn"><b></b><span></span></div>';
+  hud.innerHTML = '<div class="kkm"><span></span><i>km</i></div><small></small><p class="kvo" hidden></p><div class="kzn"><b></b><span></span></div>';
   fin.innerHTML = '<h3></h3><p class="kop"></p><p class="kjoke"></p><p class="knx"></p>';
   st.append(cv, lab, hud, bub); lab.append(lk); root.append(st, fin);
   const g = cv.getContext('2d'), gl = lk.getContext('2d'), LANDP = new Path2D(D.kopno), BORDP = D.granice ? new Path2D(D.granice) : null;
@@ -125,30 +126,54 @@ function mount(root, cfg) {
     if (best >= 0) { e.stopPropagation(); pokazi(best, true); }
   });
 
-  let L = null, A = { prije: 0, sada: 0 }, raf = 0, t0 = 0, last = 0, mah = 0;
+  let L = null, A = { prije: 0, sada: 0, dionice: [] }, raf = 0, t0 = 0, last = 0, mah = 0;
   const T = { hold: 600, morph: 1800, lab: 1200 };
-  /* tempo hoda: milisekunde po kilometru igre. Dionice iz data/karta.json (tempo.sporije, npr. Hrvatska) idu sporije,
-     uz svaku postaju hodočasnik malo uspori, a na početku dana se zaleti i na kraju zakoči. Prijelazi su glatki. */
+  /* tempo: svaki točan odgovor je dionica s vozilom kojim se prešla (kao u igri). Kopnena vozila idu po putu:
+     milisekunde po km iz data/karta.json (tempo), puta faktor vozila; Hrvatska (tempo.sporije) ide sporije, uz postaje
+     se malo uspori, a svaka dionica se zaleti i zakoči. Helikopter i mlažnjak lete ravno preko karte, brzo.
+     Između dionica je kratka stanka dok se mijenja vozilo. */
+  const VOZ = { walk: ['Hodanje', 2.4], donkey: ['Magarac', 2], bike: ['Bicikl za dvoje', 1.4], car: ['Auto', .9], moto: ['Motor', .7], heli: ['Helikopter', 0, 5], jet: ['Mlažnjak', 0, 3] };
+  const leti = v => !!(VOZ[v] && VOZ[v][2]);
   let TEMPO = null;
   function tempo() {
-    const a = A.prije, b = A.sada, n = Math.max(1, Math.ceil(b - a)), TP = D.tempo || {}, base = TP.ms_po_km || 10, up = TP.uz_postaje == null ? 8 : TP.uz_postaje;
-    const w = km => {
-      let v = base;
-      for (const [p, q, f] of TP.sporije || []) { const r = 18, x = sm(cl((km - (p - r)) / r)) * sm(cl((q + r - km) / r)); v *= 1 + (f - 1) * x; }
-      for (const c of G) { const d = Math.abs(km - c.km); if (d < 10) v += up * (1 - d / 10) ** 2; }
-      const s = km - a, e = b - km; if (s < 20) v += 10 * (1 - s / 20) ** 2; if (e < 24) v += 16 * (1 - e / 24) ** 2;
-      return v;
-    };
-    const C = new Float64Array(n + 1), dk = (b - a) / n;
-    for (let i = 1; i <= n; i++) C[i] = C[i - 1] + w(a + (i - .5) * dk) * dk;
-    const max = TP.najdulje_ms || 18000, min = 1500, sc = C[n] > max ? max / C[n] : C[n] < min ? min / (C[n] || 1) : 1;
-    for (let i = 0; i <= n; i++) C[i] *= sc;
-    TEMPO = { C, n, a, b, tot: C[n] || min };
+    const TP = D.tempo || {}, base = TP.ms_po_km || 10, up = TP.uz_postaje == null ? 8 : TP.uz_postaje, VF = TP.vozila || {};
+    let legs = [], k = A.prije;
+    for (const d of A.dionice) { if (k >= GOAL - 1e-6) break; const b = Math.min(GOAL, k + d.km); if (b > k) legs.push({ v: VOZ[d.v] ? d.v : 'walk', a: k, b }); k = b; }
+    if (Math.abs(k - A.sada) > 1) legs = A.sada > A.prije ? [{ v: 'walk', a: A.prije, b: A.sada }] : [];
+    for (const L1 of legs) {
+      const f = VF[L1.v] != null ? VF[L1.v] : VOZ[L1.v][1];
+      if (leti(L1.v)) { L1.d = 700 + (L1.b - L1.a) * (VF[L1.v] != null ? VF[L1.v] : VOZ[L1.v][2]); continue; }
+      const w = km => {
+        let v = base * f;
+        for (const [p, q, x0] of TP.sporije || []) { const r = 18, x = sm(cl((km - (p - r)) / r)) * sm(cl((q + r - km) / r)); v *= 1 + (x0 - 1) * x; }
+        for (const c of G) { const d = Math.abs(km - c.km); if (d < 10) v += up * Math.min(1, f) * (1 - d / 10) ** 2; }
+        const s1 = km - L1.a, e1 = L1.b - km, r = Math.min(14, (L1.b - L1.a) / 3); if (s1 < r) v += 10 * (1 - s1 / r) ** 2; if (e1 < r) v += 14 * (1 - e1 / r) ** 2;
+        return v;
+      };
+      const n = Math.max(1, Math.ceil(L1.b - L1.a)), dk = (L1.b - L1.a) / n, C = new Float64Array(n + 1);
+      for (let i = 1; i <= n; i++) C[i] = C[i - 1] + w(L1.a + (i - .5) * dk) * dk;
+      L1.C = C; L1.n = n; L1.d = Math.max(500, C[n]);
+    }
+    const STANKA = 380, sum = legs.reduce((s1, L1) => s1 + L1.d, 0), max = (TP.najdulje_ms || 18000) - STANKA * Math.max(0, legs.length - 1), sc = sum > max ? max / sum : 1;
+    let t = 0;
+    legs.forEach((L1, i) => { if (i) t += STANKA; L1.d *= sc; L1.t0 = t; t += L1.d; L1.t1 = t; });
+    TEMPO = { legs, tot: legs.length ? t : 1500 };
   }
-  const kmAt = tau => {
-    const { C, n, a, b, tot } = TEMPO; if (tau <= 0) return a; if (tau >= tot) return b;
-    let lo = 0, hi = n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (C[mid] <= tau) lo = mid; else hi = mid; }
-    return a + (lo + (tau - C[lo]) / ((C[hi] - C[lo]) || 1)) * (b - a) / n;
+  /* stanje u trenutku tau: km do kojeg je put prijeđen, trenutna dionica i koliko je odmakla */
+  const stanje = tau => {
+    const legs = TEMPO ? TEMPO.legs : [];
+    if (!legs.length) return { km: A.sada, leg: null, u: 1 };
+    if (tau <= 0) return { km: legs[0].a, leg: legs[0], u: 0, stoji: true };
+    for (const L1 of legs) {
+      if (tau < L1.t0) return { km: L1.a, leg: L1, u: 0, stoji: true };
+      if (tau <= L1.t1) {
+        const u = (tau - L1.t0) / (L1.d || 1);
+        if (!L1.C) return { km: L1.a, leg: L1, u };
+        const T1 = u * L1.C[L1.n]; let lo = 0, hi = L1.n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (L1.C[mid] <= T1) lo = mid; else hi = mid; }
+        return { km: L1.a + (lo + (T1 - L1.C[lo]) / ((L1.C[hi] - L1.C[lo]) || 1)) * (L1.b - L1.a) / L1.n, leg: L1, u };
+      }
+    }
+    return { km: legs[legs.length - 1].b, leg: null, u: 1 };
   };
   const travelDur = () => TEMPO ? TEMPO.tot : 1500;
   const trStart = () => T.hold + T.morph + T.lab * .6, endT = () => trStart() + travelDur() + 500;
@@ -307,13 +332,27 @@ function mount(root, cfg) {
     if (big) { sprite(g, KUPOLA, x - 4, y - 5, { k: K.ink, x: on ? K.gold : K.dome, w: K.cream }); if (i === G.length - 1) { g.fillStyle = K.ink; g.fillRect(x - 1, y - 11, 3, 6); g.fillRect(x - 2, y - 10, 5, 3); g.fillStyle = K.gold; g.fillRect(x, y - 10, 1, 4); g.fillRect(x - 1, y - 9, 3, 1); } }
     else sprite(g, CRKVA, x - 3, y - 4, { k: K.ink, x: on ? K.gold : K.roof, w: K.cream });
   }
+  /* vozilo iz igre (Scena.thumb, s hodočasnikom i Isusom za volanom) na karti; okrenuto prema smjeru vožnje */
+  const VCACHE = {};
+  function crtajVozilo(sx, sy, v, lijevo, poskok) {
+    if (!(v in VCACHE)) { try { VCACHE[v] = cfg.vozilo ? cfg.vozilo(v) : null; } catch (e) { VCACHE[v] = null; } }
+    const c = VCACHE[v]; if (!c || !c.width) return false;
+    const dpr = window.devicePixelRatio || 1, s = Math.max(1, Math.round(dpr)), W = c.width, H = c.height;
+    if (lk.width !== W * s || lk.height !== H * s) { lk.width = W * s; lk.height = H * s; lk.style.width = W * s / dpr + 'px'; lk.style.height = H * s / dpr + 'px'; }
+    gl.imageSmoothingEnabled = false; gl.clearRect(0, 0, lk.width, lk.height); gl.save();
+    if (lijevo) { gl.translate(lk.width, 0); gl.scale(-1, 1); }
+    gl.drawImage(c, 0, 0, W, H, 0, 0, W * s, H * s); gl.restore();
+    lk.style.visibility = 'visible';
+    lk.style.transform = `translate(${Math.round(sx - W * s / dpr / 2)}px,${Math.round(sy - H * s / dpr - (poskok || 0))}px)`;
+    return true;
+  }
   /* igračev lik: hoda udesno ili ulijevo, a na kraju maše sprijeda; bez složenog lika crta se mali pikselni hodočasnik */
   function crtajLik(sx, sy, kadar, lijevo, PX) {
     const Lk = likIzvor();
     if (!Lk || !Lk.sh) { lk.style.visibility = 'hidden'; sprite(g, LIKR, Math.round(sx / PX) - 4, Math.round(sy / PX) - 11, LIKRB); return; }
     const dpr = window.devicePixelRatio || 1, s = Math.max(1, Math.round(dpr * (L.W >= 700 ? 1.25 : 1))), W = Lk.W, H = Lk.H;
     const [col, row, sid] = kadar === 'mah' ? [4 + mah, 0, Lk.sid.fu] : [kadar, lijevo ? 2 : 1, Lk.sid.hod];
-    if (lk.width !== W * s) { lk.width = W * s; lk.height = H * s; lk.style.width = W * s / dpr + 'px'; lk.style.height = H * s / dpr + 'px'; }
+    if (lk.width !== W * s || lk.height !== H * s) { lk.width = W * s; lk.height = H * s; lk.style.width = W * s / dpr + 'px'; lk.style.height = H * s / dpr + 'px'; }
     gl.imageSmoothingEnabled = false; gl.clearRect(0, 0, lk.width, lk.height);
     const ax = kadar !== 'mah' && lijevo ? W - 1 - sid[0] : sid[0];
     gl.drawImage(Lk.sh, col * W, row * H, W, H, 0, 0, W * s, H * s);
@@ -328,15 +367,31 @@ function mount(root, cfg) {
     else { const th = rv * 16; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, s = by(x, y) < th ? L.map : L.bg; fb[o] = s[o]; fb[o + 1] = s[o + 1]; fb[o + 2] = s[o + 2]; fb[o + 3] = 255; } }
     g.putImageData(L.fb, 0, 0);
     const P = pts.map(p => [p.s[0] + (p.m[0] - p.s[0]) * m, p.s[1] + (p.m[1] - p.s[1]) * m]);
-    const TD = travelDur(), tau = t - trStart(), tr = cl(tau / TD), cur = TEMPO ? kmAt(tau) : A.sada;
+    const TD = travelDur(), tau = t - trStart(), tr = cl(tau / TD), ST = stanje(tau), cur = ST.km, kraj = t >= trStart() + TD;
     drawRoute(P, cur, m);
     G.forEach((c, i) => marker(P[c.idx], c.km <= cur + 1e-6, i));
-    // lik: smjer hoda iz malog pomaka naprijed po putu
-    const tp = upTo(P, cur), e = tp[tp.length - 1], f = upTo(P, Math.min(GOAL, cur + 4)).pop(), ex = Math.round(e[0]), ey = Math.round(e[1]);
-    let hodano = 0; for (let i = 1; i < tp.length; i++) hodano += Math.hypot(tp[i][0] - tp[i - 1][0], tp[i][1] - tp[i - 1][1]);   // koraci prate prijeđeni put na karti
-    const hoda = tr > 0 && tr < 1, kraj = t >= trStart() + TD;
-    g.fillStyle = 'rgba(31,23,36,.35)'; g.fillRect(ex - 3, ey + 1, 7, 1);
-    crtajLik((ex + .5) * PX, (ey + 1) * PX, kraj ? 'mah' : hoda ? Math.floor(hodano / 2.2) % 8 : 0, f[0] < e[0] - .2, PX);
+    // letovi: točkasti luk preko karte (završeni ostaju), vozilo u zraku i sjena na tlu
+    const luk = L1 => { const A0 = upTo(P, L1.a).pop(), B0 = upTo(P, L1.b).pop(), d = Math.hypot(B0[0] - A0[0], B0[1] - A0[1]); return { A0, B0, h: Math.min(30, 6 + d * .3) }; };
+    const naLuku = (q, u) => { const k2 = sm(u); return [q.A0[0] + (q.B0[0] - q.A0[0]) * k2, q.A0[1] + (q.B0[1] - q.A0[1]) * k2, Math.sin(Math.PI * u) * q.h]; };
+    let e, alt = 0, v = 'walk', lijevo = false, hodano = 0;
+    for (const L1 of TEMPO ? TEMPO.legs : []) {
+      if (!leti(L1.v) || L1.t0 > tau) continue;
+      const q = luk(L1), do_ = Math.min(1, (tau - L1.t0) / (L1.d || 1));
+      for (let u = 0, n = 0; u <= do_; u += .008, n++) { if (n % 4 > 1) continue; const [x, y, a] = naLuku(q, u), X = Math.round(x), Y = Math.round(y - a); g.fillStyle = K.ink; g.fillRect(X - 1, Y - 1, 3, 3); g.fillStyle = L1.t1 <= tau ? K.gold2 : K.gold; g.fillRect(X, Y, 1, 1); }
+    }
+    if (ST.leg && leti(ST.leg.v) && !ST.stoji) {
+      const q = luk(ST.leg), [x, y, a] = naLuku(q, ST.u);
+      e = [x, y]; alt = a; v = ST.leg.v; lijevo = q.B0[0] < q.A0[0];
+    } else {
+      const tp = upTo(P, cur), f = upTo(P, Math.min(GOAL, cur + 4)).pop(); e = tp[tp.length - 1]; lijevo = f[0] < e[0] - .2;
+      if (ST.leg && !ST.stoji && !kraj) v = ST.leg.v;
+      for (let i = 1; i < tp.length; i++) hodano += Math.hypot(tp[i][0] - tp[i - 1][0], tp[i][1] - tp[i - 1][1]);   // koraci prate prijeđeni put na karti
+    }
+    const ex = Math.round(e[0]), ey = Math.round(e[1]);
+    g.fillStyle = 'rgba(31,23,36,.35)'; g.fillRect(ex - (alt ? 2 : 3), ey + 1, alt ? 5 : 7, 1);
+    const vozi = !kraj && v !== 'walk' && crtajVozilo((ex + .5) * PX, (ey + 2) * PX - Math.round(alt * PX), v, lijevo, leti(v) ? 0 : Math.floor(t / 110) % 2);
+    if (!vozi) crtajLik((ex + .5) * PX, (ey + 1) * PX, kraj ? 'mah' : ST.leg && !ST.stoji && v === 'walk' ? Math.floor(hodano / 2.2) % 8 : 0, lijevo, PX);
+    const vo = hud.querySelector('.kvo'); vo.textContent = ST.leg && !kraj ? `${VOZ[ST.leg.v][0]} · +${fmt(ST.leg.b - ST.leg.a)} km` : ''; vo.hidden = !vo.textContent;
     labs.forEach((b, i) => b.classList.toggle('on', !!b.dataset.ok && t >= T.hold + T.morph + i * 55));
     mora.forEach((m2, i) => m2.e.classList.toggle('on', !!m2.ok && t >= T.hold + T.morph + 300 + i * 80));
     const now = stationAt(A.sada); labs.forEach((b, i) => b.classList.toggle('dan', i === now && tr >= 1));
@@ -357,7 +412,8 @@ function mount(root, cfg) {
   let mahT = 0;
   const mahanje = on => { clearInterval(mahT); if (on && !(reduce && reduce.matches)) mahT = setInterval(() => { mah = 1 - mah; frame(last); }, 260); };
   function play(o) {
-    if (o) A = { prije: Math.max(0, Math.min(GOAL, +o.prije || 0)), sada: Math.max(0, Math.min(GOAL, +o.sada || 0)) };
+    if (o) A = { prije: Math.max(0, Math.min(GOAL, +o.prije || 0)), sada: Math.max(0, Math.min(GOAL, +o.sada || 0)),
+      dionice: (o.dionice || []).filter(d => d && d.v && +d.km > 0).map(d => ({ v: String(d.v), km: +d.km })) };
     if (A.sada < A.prije) A.prije = A.sada;
     cancelAnimationFrame(raf); mahanje(false); mah = 0; bub.hidden = true; tempo(); setFin(); layout();
     if (reduce && reduce.matches) { skip(); return; }
@@ -382,8 +438,8 @@ async function otvori(o = {}) {
   M.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target === M || (a && a.dataset.a === 'x')) zatvori(); else if (a && KTL) a.dataset.a === 'ponovi' ? KTL.play() : KTL.skip(); };
   try {
     const D = await podaci(); if (M.hidden) return;
-    KTL = mount(M.querySelector('.kmount'), { podaci: D, postaje: Scena.ST, cilj: Scena.GOAL, zona: km => Scena.zoneAt(km), lik: () => Scena.likKarta ? Scena.likKarta() : null });
-    KTL.play({ prije: o.prije || 0, sada: o.sada || 0 });
+    KTL = mount(M.querySelector('.kmount'), { podaci: D, postaje: Scena.ST, cilj: Scena.GOAL, zona: km => Scena.zoneAt(km), lik: () => Scena.likKarta ? Scena.likKarta() : null, vozilo: v => Scena.thumb(v, true, 1) });
+    KTL.play({ prije: o.prije || 0, sada: o.sada || 0, dionice: o.dionice || [] });
   } catch (e) { const k = M.querySelector('.kmount'); if (k) k.innerHTML = '<p class="ref">Karta se nije učitala. Pokušaj ponovno malo kasnije.</p>'; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const M = document.getElementById('karta'); if (M && !M.hidden) zatvori(); } });

@@ -1,5 +1,12 @@
 [
   {
+    "id": "karta-vozila",
+    "d": "2026-12-03",
+    "tip": "dionica",
+    "naslov": "Karta prati vozila",
+    "opis": "Na kraju dana karta se otvara sama. Svaki točan odgovor na njoj je jedna dionica s vozilom kojim je prijeđena: pješice se ide polako, magarac, bicikl, auto i motor sve brže po cesti, a helikopter i mlažnjak lete ravno preko karte i za sobom ostavljaju točkasti trag."
+  },
+  {
     "id": "vjezba-bez-ponavljanja",
     "d": "2026-12-02",
     "tip": "staza",

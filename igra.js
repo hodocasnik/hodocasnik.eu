@@ -138,6 +138,11 @@ function vehList(el) {
   });
 }
 const vehHTML = () => '<ol class="veh"></ol>';
+/* karta puta: današnje dionice redom, svaka s vozilom kojim je prijeđena */
+function otvoriKartu() {
+  if (!window.Karta) return;
+  Karta.otvori({ prije: 0, sada: S.km, dionice: S.res.filter(r => r && r.v && r.km > 0).map(r => ({ v: r.v, km: r.km })) });
+}
 function finalOverlay(on) {
   const f = $('#final');
   if (!on) { f.classList.remove('on'); return; }
@@ -188,7 +193,7 @@ function renderCard() {
       }).join('')}</details>`;
     }).join('')}</div>`;
     $('#cp').onclick = copyShare; $('#prac').onclick = startPractice;
-    $('#kartaBtn').onclick = () => { if (window.Karta) Karta.otvori({ prije: 0, sada: S.km }); };
+    $('#kartaBtn').onclick = otvoriKartu;
     if (window.Profil) Profil.kraj($('#vatraKraj'), S.mode === 'daily' && !preview);
     if (window.Ormar) Ormar.kraj($('#ormarKraj'), S.mode === 'daily' && !preview, dKey);
     return;
@@ -332,7 +337,11 @@ async function onNext() {
   if (rideP) { rush = true; if (SCN.busy) SCN.hurry(5); await rideP; }
   rideP = null; rush = false;
   S.i++;
-  if (S.i >= N) { S.phase = 'end'; SCN.mood(null); save(); render(); finalOverlay(true); logEnd(); }
+  if (S.i >= N) {
+    S.phase = 'end'; SCN.mood(null); save(); render(); finalOverlay(true); logEnd();
+    // karta puta dolazi sama nakon završne poruke, osim ako je igrač u međuvremenu otvorio nešto drugo
+    setTimeout(() => { if (S.phase === 'end' && !document.querySelector('.modal:not([hidden])')) otvoriKartu(); }, 2800);
+  }
   else { save(); ask(); }
 }
 /* Vježba bez ponavljanja: uređaj pamti viđene kategorije (od najstarije prema najnovijoj).
