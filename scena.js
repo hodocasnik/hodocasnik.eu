@@ -1551,16 +1551,16 @@ const ST = [
   { n: 'Carigrad', g: 'Carigrada', km: 664, off: 10, t: 'Aja Sofija nad Bosporom.' },
   { n: 'Nikeja', g: 'Nikeje', km: 700, off: 16, t: 'Prvi opći sabor 325. i Nicejsko vjerovanje.' },
   { n: 'Efez', g: 'Efeza', km: 838, off: 16, t: 'Sabor 431. Mariju naziva Bogorodicom.' },
-  { n: 'Mira', g: 'Mire', km: 959, off: 10, t: 'Ovdje je biskup bio sv. Nikola.' },
+  { n: 'Mira', g: 'Mire', km: 959, off: 10, t: 'Ovdje je sv. Nikola bio biskup.' },
   { n: 'Pafos', g: 'Pafosa', km: 1052, off: -10, t: 'Pavao i Barnaba propovijedaju na Cipru.' },
   { n: 'Jafa', g: 'Jafe', km: 1178, off: 20, t: 'Petar podiže Tabitu. Jona odavde bježi brodom.' },
   { n: 'Jeruzalem', g: 'Jeruzalema', km: 1200, off: -20, t: 'Grob je prazan. Uskrsnuo je!' }];
 // sn: koliko snijega zimi; hill: boja šume i brežuljaka; city: stil gradova u daljini
 const ZONES = [
-  { a: -99, b: 102, n: 'Italija', d: 'rimski lukovi i pinije', gr: '#a7a86c', far: '#86a274', hill: '#5f8452', amp: 46, jag: .15, p: 'it', sn: .5, city: 'it', forest: 1 },
-  { a: 102, b: 122, n: 'Slovenija', d: 'Alpe i Marija Pomagaj', gr: '#9db27a', far: '#7c8fa3', hill: '#58785a', amp: 165, jag: .8, p: 'cg', sn: 1, city: 'hr', forest: 1 },
-  { a: 122, b: 272, n: 'Hrvatska', d: 'kamen, more i zvonici', gr: '#b4b296', far: '#8b9a88', hill: '#6a8460', amp: 40, jag: .3, p: 'hr', sn: .35, city: 'hr', forest: 1 },
-  { a: 272, b: 316, n: 'Crna Gora', d: 'planine nad zaljevom', gr: '#8e9768', far: '#5f6c76', hill: '#4f6a52', amp: 150, jag: .9, p: 'cg', sn: .9, city: 'hr', forest: 1 },
+  { a: -99, b: 108, n: 'Italija', d: 'rimski lukovi i pinije', gr: '#a7a86c', far: '#86a274', hill: '#5f8452', amp: 46, jag: .15, p: 'it', sn: .5, city: 'it', forest: 1 },
+  { a: 108, b: 127, n: 'Slovenija', d: 'Alpe i Marija Pomagaj', gr: '#9db27a', far: '#7c8fa3', hill: '#58785a', amp: 165, jag: .8, p: 'cg', sn: 1, city: 'hr', forest: 1 },
+  { a: 127, b: 275, n: 'Hrvatska', d: 'kamen, more i zvonici', gr: '#b4b296', far: '#8b9a88', hill: '#6a8460', amp: 40, jag: .3, p: 'hr', sn: .35, city: 'hr', forest: 1 },
+  { a: 275, b: 316, n: 'Crna Gora', d: 'planine nad zaljevom', gr: '#8e9768', far: '#5f6c76', hill: '#4f6a52', amp: 150, jag: .9, p: 'cg', sn: .9, city: 'hr', forest: 1 },
   { a: 316, b: 366, n: 'Albanija', d: 'rimska cesta Via Egnatia', gr: '#9da266', far: '#6d806b', hill: '#57744f', amp: 105, jag: .6, p: 'al', sn: .7, city: 'al', forest: 1 },
   { a: 366, b: 420, n: 'Sjeverna Makedonija', d: 'jezero i stare crkve', gr: '#90a46c', far: '#5f7c70', hill: '#4e7058', amp: 115, jag: .5, p: 'mk', sn: .9, city: 'al', forest: 1 },
   { a: 420, b: 600, n: 'Grčka', d: 'masline i bizantske kupole', gr: '#bfb780', far: '#94a27c', hill: '#7f9160', amp: 62, jag: .3, p: 'gr', sn: .4, city: 'gr' },
