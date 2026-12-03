@@ -3,7 +3,8 @@
 (function (root) {
   'use strict';
   var STOP = new Set(('u i na od se je za s sa iz o po k a te sv sveti sveta sveto svetog svetoga svetom svetu svete svetih ' +
-    'bl blazena blazeni koji koja koje kad kada da ga mu nas bio bila bilo jer pod pred kod do prema to taj ta ono ja sam').split(' '));
+    'bl blazena blazeni koji koja koje kad kada da ga mu bio bila bilo jer pod pred kod do prema to taj ta ono ja sam').split(' '));
+  /* „nas” nije na popisu: bez njega „Oče naš” ili „Kruh naš” gube riječ „naš” i ne prepoznaju se. */
 
   function norm(s) {
     return String(s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -56,7 +57,8 @@
   function parse(c) {
     c.A = c.a.map(function (s) {
       var f = s.split('|');
-      return { n: f[0], t: +f[1], r: f[2] || '', note: f[4] || '', P: pats(f[3] || '') };
+      /* f[5] === 'i': odgovor koji je prvi pronašao igrač, a agent ga je dodao u banku (nagrada Istraživač) */
+      return { n: f[0], t: +f[1], r: f[2] || '', note: f[4] || '', i: f[5] === 'i', P: pats(f[3] || '') };
     });
     c.W = (c.w || []).map(function (s) { var f = s.split('|'); return { m: f[1] || '', P: pats(f[0]) }; });
     return c;
