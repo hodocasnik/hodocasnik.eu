@@ -3,8 +3,8 @@
     "id": "karta-vozila",
     "d": "2026-12-03",
     "tip": "dionica",
-    "naslov": "Karta prati vozila",
-    "opis": "Na kraju dana karta se otvara sama. Svaki točan odgovor na njoj je jedna dionica s vozilom kojim je prijeđena: pješice se ide polako, magarac, bicikl, auto i motor sve brže po cesti, a helikopter i mlažnjak lete ravno preko karte i za sobom ostavljaju točkasti trag."
+    "naslov": "Karta prati vozila i zumira",
+    "opis": "Na kraju dana karta se otvara sama. Kamera se približi mjestu odakle krećeš i prati te cijelim putem: svaki točan odgovor je jedna dionica s vozilom kojim je prijeđena, pješice polako, magarac, bicikl, auto i motor sve brže po cesti, a kad uzletiš helikopterom ili mlažnjakom, kamera se odmakne da se vidi preko čega letiš. Na kraju pokaže cijeli današnji put. Kartu možeš sam približiti i udaljiti (gumbi + i −, kotačić miša ili dva prsta) i povlačiti, a gumb Cijeli put vraća pogled od Rima do Jeruzalema."
   },
   {
     "id": "vjezba-bez-ponavljanja",
