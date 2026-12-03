@@ -71,6 +71,8 @@ const PREDMETI = [
   { m: 'heli', v: 'sivi', n: 'Sivi jurišni', put: 'jet', p: 3 },
   { m: 'heli', v: 'pjescani', n: 'Pješčani jurišni', put: 'dani', p: 40 },
   { m: 'heli', v: 'dvorotorni', n: 'Dvorotorni teretni', put: 'veliki', p: 500 },
+  // nagrada Istraživač: točan odgovor koji igra nije znala, a agent ga je provjerio i dodao
+  { m: 'heli', v: 'zlatni', n: 'Zlatni helikopter', put: 'istrazivac', p: 1 },
   // avion kojim Isus leti na dionici „Mlažnjak”; mlažnjak za dvoje je početni, a boja se bira slobodno
   { m: 'avion', v: 'mlaznjak', n: 'Mlažnjak za dvoje' },
   { m: 'avion', v: 'dvokrilac', n: 'Dvokrilac', put: 'jet', p: 2 },
@@ -95,7 +97,8 @@ const PUTOVI = [
   { id: 'izprve', n: 'Iz prve', u: p => `${p} ${jd(p, 'točan odgovor', 'točna odgovora', 'točnih odgovora')} iz prvog pokušaja` },
   { id: 'jet', n: 'Mlažnjak', u: p => p === 1 ? 'prvi mlažnjak, najrjeđi odgovor' : `${p} ${jd(p, 'mlažnjak', 'mlažnjaka', 'mlažnjaka')}` },
   { id: 'munja', n: 'Munjevito', u: p => `${p} ${jd(p, 'odgovor', 'odgovora', 'odgovora')} s bonusom ×1,3` },
-  { id: 'veliki', n: 'Veliki dani', u: p => p >= 1200 ? 'stići u Jeruzalem u jednom danu' : `${p} km u jednom danu` }
+  { id: 'veliki', n: 'Veliki dani', u: p => p >= 1200 ? 'stići u Jeruzalem u jednom danu' : `${p} km u jednom danu` },
+  { id: 'istrazivac', n: 'Istraživač', u: p => p === 1 ? 'pronađi točan odgovor koji igra još nije znala' : `${p} ${jd(p, 'pronađen odgovor', 'pronađena odgovora', 'pronađenih odgovora')} koje igra nije znala` }
 ];
 const PUT = Object.fromEntries(PUTOVI.map(x => [x.id, x]));
 
@@ -103,7 +106,7 @@ const PUT = Object.fromEntries(PUTOVI.map(x => [x.id, x]));
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ut = k => Date.parse(k + 'T12:00:00Z');
 function brojac() {
-  const st = { dani: 0, niz: 0, nizSad: 0, izprve: 0, jet: 0, munja: 0, veliki: 0 }, days = [];
+  const st = { dani: 0, niz: 0, nizSad: 0, izprve: 0, jet: 0, munja: 0, veliki: 0, istrazivac: 0 }, days = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i), m = /^hodocasnik2:(\d{4}-\d{2}-\d{2})$/.exec(k || '');
@@ -124,6 +127,7 @@ function brojac() {
       if (!r.tries || !r.tries.length) st.izprve++;
       if (r.v === 'jet') st.jet++;
       if (r.x > 1.2) st.munja++;
+      if (r.ist) st.istrazivac++;
     });
   }
   const today = dayKey(new Date()), gap = prev ? Math.round((ut(today) - ut(prev)) / 864e5) : 99;

@@ -430,6 +430,9 @@ async function loadDb() {
    igra pri sljedećem otvaranju ponovno provjeri zadnjih 7 dana i doda kilometre: vozilo prema razini
    i bonus za brzinu prema trenutku kad je pokušaj upisan. Rezultat dana smije samo narasti. */
 const NK_DAYS = 7, NKKEY = 'hodocasnik2:naknadno';
+/* Istraživač: odgovor koji igra nije znala, a agent (Claude) ga je provjerio i dodao u banku.
+   Tko ga je upisao prije nego što je dodan, dobiva +100 km i otključava zlatni helikopter u ormaru. */
+const ISTR_KM = 100;
 const dayBack = i => new Date(Date.parse(dKey + 'T12:00:00Z') - i * 864e5).toISOString().slice(0, 10);
 async function naknadno() {
   if (preview) return [];
@@ -460,16 +463,17 @@ async function naknadno() {
       r.tries.forEach((t, i) => {
         const m = M.judge(c, t); if (!m || m.kind !== 'a') return;
         const v = vOf(c, m.e.t); if (!v) return;
-        const s = r.ts && r.ts[i] != null ? r.ts[i] : null, x = s == null ? 1 : BONUS(s), km = Math.round(kmOf(v) * x);
-        if (!best || km > best.km) best = { i, v, t: m.e.t, a: m.e.n, r: m.e.r, note: (m.multi ? 'U odgovoru je više pojmova, pa brojimo najčešći. ' : '') + m.e.note, inp: t, s, x, km };
+        const s = r.ts && r.ts[i] != null ? r.ts[i] : null, x = s == null ? 1 : BONUS(s), ist = !!m.e.i,
+          km = Math.round(kmOf(v) * x) + (ist ? ISTR_KM : 0);
+        if (!best || km > best.km) best = { i, v, t: m.e.t, a: m.e.n, r: m.e.r, note: (m.multi ? 'U odgovoru je više pojmova, pa brojimo najčešći. ' : '') + m.e.note, inp: t, s, x, km, ist };
       });
       if (!best || best.km <= (r.km || 0)) return;
       const before = r.km || 0;
-      won.push({ d, k: c.k, a: best.a, inp: best.inp, plus: best.km - before });
+      won.push({ d, k: c.k, a: best.a, inp: best.inp, plus: best.km - before, ist: best.ist });
       const nk = { prije: before, bio: r.v ? r.a : null, kad: dKey };
       const ts = r.ts || [];
       Object.assign(r, { v: best.v, t: best.t, a: best.a, r: best.r, note: best.note, inp: best.inp, s: best.s, x: best.x, km: best.km,
-        tries: r.tries.slice(0, best.i), ts: ts.slice(0, best.i), nk, why: undefined });
+        tries: r.tries.slice(0, best.i), ts: ts.slice(0, best.i), nk, why: undefined, ist: best.ist || undefined, bon: best.ist ? ISTR_KM : undefined });
       changed = true;
     });
     if (!changed) continue;
@@ -484,13 +488,22 @@ async function naknadno() {
 function lateToast(won) {
   const when = d => d === dKey ? '' : d === dayBack(1) ? 'jučer · ' : `${+d.slice(8)}. ${+d.slice(5, 7)}. · `;
   const el = document.createElement('div');
-  el.className = 'late'; el.setAttribute('role', 'status');
-  el.innerHTML = `<b>Naknadno priznato</b><ul>${won.map(w => `<li>${when(w.d)}${esc(w.k)}: „${esc(w.inp)}”${M.norm(w.inp) !== M.norm(w.a) ? ` (${esc(w.a)})` : ''} <strong>+${w.plus} km</strong></li>`).join('')}</ul>
-    <p>Autor je dodao odgovor koji igra prije nije prepoznala. Kilometri su dodani tvom putu toga dana, s bonusom za brzinu kad si ga upisao.</p>
+  const ist = won.some(w => w.ist);
+  el.className = 'late' + (ist ? ' ist' : ''); el.setAttribute('role', 'status');
+  el.innerHTML = `${ist ? '<i class="golub" aria-hidden="true"></i>' : ''}<b>${ist ? 'Istraživač!' : 'Naknadno priznato'}</b><ul>${won.map(w => `<li>${when(w.d)}${esc(w.k)}: „${esc(w.inp)}”${M.norm(w.inp) !== M.norm(w.a) ? ` (${esc(w.a)})` : ''} <strong>+${w.plus} km</strong>${w.ist ? ' <span class="ref">s nagradom Istraživač</span>' : ''}</li>`).join('')}</ul>
+    <p>${ist ? `Pronašao si točan odgovor koji igra još nije znala. Provjerili smo ga i dodali u igru, a ti dobivaš +${ISTR_KM} km i zlatni helikopter u Ormaru.` : 'Dodali smo odgovor koji igra prije nije prepoznala.'} Kilometri su dodani tvom putu toga dana, s bonusom za brzinu kad si ga upisao.</p>
     <button class="btn gold" type="button">Hvala!</button>`;
   el.querySelector('button').onclick = () => el.remove();
   document.body.append(el);
+  if (ist && window.Ormar && Ormar.osvjezi) Ormar.osvjezi();
 }
+/* Novi dan u ponoć: ako je stranica ostala otvorena preko ponoći, učitaj novi put čim igrač nije usred pitanja. */
+if (!preview) setInterval(() => {
+  if (keyOf(new Date()) !== dKey && document.visibilityState === 'visible' && ['start', 'end', 'wait'].includes(S.phase)) location.reload();
+}, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!preview && document.visibilityState === 'visible' && keyOf(new Date()) !== dKey && ['start', 'end', 'wait'].includes(S.phase)) location.reload();
+});
 async function boot() {
   if (!(await loadDb()) && !(await loadFiles())) {
     $('#card').innerHTML = '<h2>Pitanja se nisu učitala</h2><p>Provjeri internetsku vezu i osvježi stranicu.</p>'; return;
