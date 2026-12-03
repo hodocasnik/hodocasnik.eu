@@ -3,7 +3,7 @@ name: Osvježi pričuvu iz baze
 on:
   workflow_dispatch:
   push:
-    branches: [banka-600]
+    branches: [banka-600, banka-900]
     paths:
       - 'data/raspored.json'
       - 'alati/osvjezi_podatke.py'

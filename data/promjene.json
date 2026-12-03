@@ -1,5 +1,12 @@
 [
   {
+    "id": "banka-900",
+    "d": "2026-12-03",
+    "tip": "kruh",
+    "naslov": "900 kategorija u banci",
+    "opis": "Banka je narasla na 900 kategorija: 300 novih laganih, od svetaca i biblijskih likova po slovima, biblijskih brojeva i Očenaša na stranim jezicima do ministranata, kumstva, zavjetnih darova i vjere na moru. Dnevni raspored do 13. travnja 2027. složen je iznova: svaki dan donosi 5 laganih, 2 srednje i 1 tešku kategoriju, sve različitog oblika, lagane prve, teška zadnja. Srednje i teške se ne ponavljaju, a lagana se vraća tek nakon najmanje 45 dana. Blagdani stižu na svoj dan: sv. Barbara 4. prosinca, sv. Lucija 13. prosinca, a Pepelnica, Lurd i Veliki tjedan u svoje vrijeme."
+  },
+  {
     "id": "vjezba-bez-ponavljanja",
     "d": "2026-12-02",
     "tip": "staza",
