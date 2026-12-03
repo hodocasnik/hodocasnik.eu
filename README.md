@@ -20,7 +20,19 @@ Igra je na [hodocasnik.eu](https://hodocasnik.eu).
 
 ## Sadržaj
 
-Pitanja priprema umjetna inteligencija (Claude), a prije objave ih pregledava i odobrava katolički svećenik i vjeroučitelj.
+Pitanja priprema umjetna inteligencija (Claude) i dodaje ih u igru odmah, a katolički svećenik i vjeroučitelj ih naknadno pregledava.
+
+## Agent za provjeru odgovora
+
+Zakazani zadatak (Claude) tri puta dnevno, u 6, 14 i 22 sata, uzima neprepoznate odgovore iz pogleda `igra.za_provjeru` i svaki zapisuje u `igra.provjere`:
+
+- `tocno`: novi točan odgovor ide u `igra.odgovori` s `dodao = agent` i `pronadjeno = dan`. Igra takav odgovor dobiva s oznakom `|i`, pa igrač koji ga je upisao dobiva naknadne kilometre i nagradu Istraživač (+100 km, zlatni helikopter u ormaru, put `istrazivac`).
+- `varijanta`: novi način pisanja postojećeg odgovora ide u njegove `uzorci`. Naknadno se priznaje, bez nagrade.
+- `krivo`: česta zabuna ide u `igra.krivi_odgovori` s objašnjenjem.
+- `nesigurno`: ništa se ne dodaje, a autor dobiva obavijest.
+- `besmisleno`: samo se zapiše.
+
+Sve odluke se naknadno pregledavaju (`pregledano_at`, `pregled`).
 
 ## Slova
 
