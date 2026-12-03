@@ -11600,6 +11600,33 @@
 "skupina": "Liturgija i molitva"
 },
 {
+"id": "q030-od-bozica-do-bogojavljenja",
+"k": "Od Božića do Bogojavljenja",
+"tema": "Liturgija",
+"q": "Navedi blagdan, svetkovinu ili spomendan između Božića i Bogojavljenja.",
+"a": [
+"Sv. Stjepan Prvomučenik|1|26. 12.|stjepan*",
+"Marija Bogorodica (Nova godina)|1|1. 1.|bogorodic*;nova* godin*;marij*",
+"Sv. Ivan apostol i evanđelist|2|27. 12.|ivan*",
+"Nevina dječica|2|28. 12.|nevin*;djecic*",
+"Sveta obitelj|3|nedjelja u osmini ili 30. 12.|obitelj*",
+"Sv. Silvestar I.|3|31. 12.|silvest*",
+"Presveto Ime Isusovo|4|3. 1.|ime*;imena*",
+"Sv. Bazilije Veliki i Grgur Nazijanski|4|2. 1.|bazilij*;grgur*",
+"Sv. Toma Becket|5|29. 12.|beck*;toma*",
+"Božićna osmina|5|25. 12.–1. 1.|osmin*;bozicn* osmin*",
+"Svjetski dan mira|6|1. 1.|dan* mir*;svjets* dan*",
+"Druga nedjelja po Božiću|7|Rimski misal|drug* nedjel*",
+"Zahvala na kraju godine (Te Deum)|7|31. 12., običaj|zahval*;deum*"
+],
+"w": [
+"bozic*|Božić nije između Božića i Bogojavljenja.",
+"bogojavlj*;tri* kralj*;svet* kralj*|Bogojavljenje nije između Božića i Bogojavljenja."
+],
+"razine": 7,
+"skupina": "Liturgija i molitva"
+},
+{
 "id": "q031-liturgijska-godina-na-v",
 "k": "Liturgijska godina na V",
 "tema": "Liturgija",
@@ -15849,6 +15876,39 @@
 "skupina": "Liturgija i molitva"
 },
 {
+"id": "q184-strane-bozicne-pjesme",
+"k": "Strane božićne pjesme",
+"tema": "Liturgija",
+"q": "Navedi božićnu pjesmu koja NIJE hrvatskoga podrijetla.",
+"a": [
+"Tiha noć (Stille Nacht)|1|Austrija, 1818.|tih* noc*;stille*",
+"Adeste fideles (Dođite, vjerni)|1|18. st.|adeste*;dodite* vjern*",
+"Gloria in excelsis Deo (Les anges dans nos campagnes)|2|Francuska|gloria*;excelsis*;anges*",
+"O Holy Night (Minuit, chrétiens)|2|Francuska, Adolphe Adam|holy* night*;minuit*",
+"Joy to the World|2|Engleska|joy*",
+"Il est né, le divin Enfant|3|Francuska|divin* enfant*;enfant*",
+"In dulci jubilo|3|Njemačka|dulci*;jubilo*",
+"Es ist ein Ros entsprungen|3|Njemačka|entsprung*;ros* entspr*",
+"Gaudete|4|Piae Cantiones, 1582.|gaudete*",
+"The First Noel|4|Engleska|noel*;first* noel*",
+"Hark! The Herald Angels Sing|4|Engleska, Charles Wesley|herald*;hark*;hark* herald*;herald* angel*",
+"Bóg się rodzi|5|Poljska|rodzi*;bog* rodzi*",
+"Puer natus est|5|gregorijanski napjev|puer* natus*",
+"We Three Kings|5|SAD|three* kings*",
+"Away in a Manger|6|Engleska i SAD|manger*",
+"Quem pastores laudavere|6|Njemačka|quem* pastor*",
+"Ihr Kinderlein, kommet|6|Njemačka|kinderlein*",
+"Narodil se Kristus Pán|7|Češka|narodil*",
+"Los peces en el río|7|Španjolska|peces*"
+],
+"w": [
+"narodi* nam*;radujte*|To je hrvatska božićna pjesma.",
+"jingle*;bells*;tannenbaum*|To je svjetovna pjesma."
+],
+"razine": 7,
+"skupina": "Liturgija i molitva"
+},
+{
 "id": "q185-skladatelji-klerici",
 "k": "Skladatelji klerici",
 "tema": "Liturgija",
@@ -16218,6 +16278,29 @@
 "w": [],
 "razine": 7,
 "skupina": "Crkva i sveci"
+},
+{
+"id": "q197-obicaji-sveta-tri-kralja",
+"k": "Običaji Sveta tri kralja",
+"tema": "Običaji",
+"q": "Navedi hrvatski običaj vezan uz Bogojavljenje (Sveta tri kralja).",
+"a": [
+"Blagoslov kuća|1|obiteljski blagoslov|blagoslov* kuc*;kuc*",
+"Pisanje G+M+B iznad vrata|1|ime mudraca i godina kredom|gmb;cmb;kred*;pisanj* vrat*;vrat*",
+"Bogojavljenska voda|2|blagoslov vode|bogojavljensk* vod*;blagoslov* vod*;vod*",
+"Zvjezdari (ophod sa zvijezdom)|2|pučki ophod|zvjezdar*;zvijezd*",
+"Kolednici|2|pučki ophod|koledn*;koled*",
+"Spremanje jaslica i bora|3|kraj božićnih blagdana|jaslic*;bor;bora;spreman*",
+"Darivanje svećenika pri blagoslovu|3|pučki običaj|dariv* svecenik*;dar* svecenik*",
+"Škropljenje doma blagoslovljenom vodom|3|pučki običaj|skropljenj*;skrop*;skropljenj* vod*;skropljenj* blagoslov* vod*",
+"Stavljanje mudraca u jaslice|4|pučki običaj|mudrac*;figur* mudrac*;mudrac* jaslic*",
+"Pjesma Tri kralja jahahu|5|pučka pjesma|jahahu*",
+"Vodokršće|6|dalmatinski naziv za Bogojavljenje|vodokrsc*",
+"Stališ duša (popis obitelji pri blagoslovu)|7|župna praksa|stalis*;popis*"
+],
+"w": [],
+"razine": 7,
+"skupina": "Zaigrano"
 },
 {
 "id": "q198-blagdanski-krijesovi",
@@ -19493,6 +19576,36 @@
 "serija": "Zapovijedi u Katekizmu"
 },
 {
+"id": "q312-duznosti-cetvrta-zapovijed",
+"k": "Dužnosti iz četvrte zapovijedi",
+"tema": "Život",
+"q": "Navedi dužnost koja proizlazi iz četvrte Božje zapovijedi („Poštuj oca i majku”) prema Katekizmu.",
+"a": [
+"Poštovanje roditelja|1|KKC 2214-2215|postovan* roditel*;postovan*",
+"Poslušnost roditeljima|1|KKC 2216-2217|poslusno* roditelj*;poslusno*",
+"Briga za roditelje u starosti i bolesti|2|KKC 2218|briga* roditel*;briga* boles*;briga*",
+"Zahvalnost roditeljima|2|KKC 2215|zahvalno* roditelj*;zahvalno*",
+"Odgoj djece|3|KKC 2221-2223|odgoj* djece*;odgoj*",
+"Vjerski odgoj djece|3|KKC 2225-2226|vjers* odgoj*;vjers* djece*;vjers*",
+"Sloga među braćom i sestrama|3|KKC 2219|sloga* medu*;sloga* sestra*;sestra*;sloga*",
+"Poštovanje učitelja i odgojitelja|4|KKC 2199|postovan* ucitel*;postovan* odgojite*",
+"Poslušnost zakonitoj vlasti|4|KKC 2238|poslusno* zakonit*;poslusno* vlast*",
+"Plaćanje poreza|4|KKC 2240|placan* porez*;placan*",
+"Glasovanje na izborima|5|KKC 2240|glasovan* izbori*;glasovan*",
+"Obrana domovine|5|KKC 2240|obran* domovi*;domovi*;obran*",
+"Poštovanje slobode djece u izboru zvanja|5|KKC 2230, 2232|postovan* slobo*;postovan* zvanj*",
+"Služenje vlasti općem dobru|6|KKC 2235-2237|sluzen* vlast*;sluzen* dobru*;sluzen*",
+"Primanje stranaca i useljenika|6|KKC 2241|priman* strana*;priman* useljeni*;useljeni*;priman*",
+"Molitva za one koji vrše vlast|6|1 Tim 2,1-2; KKC 2240|molit* one*;molit* vlast*;molit*",
+"Priziv savjesti protiv nepravednih zakona|7|KKC 2242|prizi* savjes*;prizi* zakon*;nepraved*;prizi*",
+"Poštovanje starijih i predaka|7|KKC 2199|postovan* starij*;postovan* preda*"
+],
+"w": [],
+"razine": 7,
+"skupina": "Liturgija i molitva",
+"serija": "Zapovijedi u Katekizmu"
+},
+{
 "id": "q313-istine-o-euharistiji",
 "k": "Istine o Euharistiji",
 "tema": "Liturgija",
@@ -19864,6 +19977,38 @@
 "Žrtvenik plemena s onu stranu Jordana|7|Jš 22,10|zrtven* pleme*;zrtven* jorda*;zrtven*",
 "Gideon prelazi Jordan|7|Suci 8,4|gideo* prela*;gideo* jorda*;prela*;gideo*",
 "Ilija kod potoka Kerita, istočno od Jordana|7|1 Kr 17,3|ilija* potok*;ilija* jorda*;kerit*"
+],
+"w": [],
+"razine": 7,
+"skupina": "Krist i Biblija"
+},
+{
+"id": "q325-betlehemske-osobe",
+"k": "Biblijske osobe povezane s Betlehemom",
+"tema": "Biblija",
+"q": "Navedi biblijsku osobu koja je rođena, živjela, umrla ili djelovala u Betlehemu.",
+"a": [
+"Isus|1|Mt 2,1|isus*",
+"David|1|1 Sam 16,1|david*",
+"Marija|2|Lk 2,4-7|marij*",
+"Josip|2|Lk 2,4|josip*",
+"Pastiri|2|Lk 2,8-15|pasti*",
+"Ruta|3|Rut 1,19|ruta*",
+"Boaz|3|Rut 2,4|boaz*",
+"Mudraci s Istoka|3|Mt 2,1-11|mudra* istok*;istok*;mudra*",
+"Noemi|4|Rut 1,19|noemi*",
+"Jišaj|4|1 Sam 16,1|jisaj*",
+"Herod (pokolj djece)|4|Mt 2,16|herod*;pokol* djece*;pokol*",
+"Samuel pomazuje Davida|4|1 Sam 16,4-13|samue* pomazu*;samue* david*;samue*",
+"Rahela, umrla na putu za Betlehem|5|Post 35,19|rahel* umrla*;rahel* betleh*;betleh*;rahel*",
+"Obed|5|Rut 4,17|obed*",
+"Elimelek|5|Rut 1,1-2|elimel*",
+"Mahlon i Kiljon|6|Rut 1,2|mahlo* kiljo*;kiljo*;mahlo*",
+"Mihej, prorok o Betlehemu|6|Mih 5,1|mihej* proro*;mihej* betlehe*;proro*;mihej*",
+"Asahel, pokopan u Betlehemu|6|2 Sam 2,32|asahe* pokop*;asahe* betlehe*;pokop*;asahe*",
+"Ibsan, sudac iz Betlehema|7|Suci 12,8|ibsan* sudac*;ibsan* betlehe*;ibsan*",
+"Elhanan, Dodov sin|7|2 Sam 23,24|elhan* dodov*;dodov*;elhan*",
+"Davidovi junaci s vodom iz betlehemskoga zdenca|7|2 Sam 23,15-16|davido* junac*;davido* zdenc*"
 ],
 "w": [],
 "razine": 7,
