@@ -7,6 +7,13 @@
     "opis": "Igra sada tri puta dnevno, u 6, 14 i 22 sata, provjerava odgovore koje nije prepoznala. Točne odmah dodaje, pa kilometre dobivaš već pri sljedećem otvaranju igre. Ako si pronašao odgovor koji igra uopće nije znala, dobivaš nagradu Istraživač: +100 km i zlatni helikopter u Ormaru, koji se presijava dok leti."
   },
   {
+    "id": "karta-vozila",
+    "d": "2026-12-03",
+    "tip": "dionica",
+    "naslov": "Karta prati vozila i zumira",
+    "opis": "Na kraju dana karta se otvara sama. Kamera se približi mjestu odakle krećeš i prati te cijelim putem: svaki točan odgovor je jedna dionica s vozilom kojim je prijeđena, pješice polako, magarac, bicikl, auto i motor sve brže po cesti, a kad uzletiš helikopterom ili mlažnjakom, kamera se odmakne da se vidi preko čega letiš. Na kraju pokaže cijeli današnji put. Kartu možeš sam približiti i udaljiti (gumbi + i −, kotačić miša ili dva prsta) i povlačiti, a gumb Cijeli put vraća pogled od Rima do Jeruzalema."
+  },
+  {
     "id": "banka-900",
     "d": "2026-12-03",
     "tip": "kruh",
