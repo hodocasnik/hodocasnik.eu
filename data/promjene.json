@@ -1,5 +1,12 @@
 [
   {
+    "id": "cijeli-ekran",
+    "d": "2026-12-04",
+    "tip": "putokaz",
+    "naslov": "Igra preko cijelog ekrana",
+    "opis": "Put se sada vidi preko cijelog ekrana. Pitanje visi na nebu iznad hodočasnika, a polje za odgovor je dolje na cesti, kao u pravoj igrici. Kad na mobitelu pišeš odgovor i otvori se tipkovnica, scena se umanji pa i dalje vidiš pitanje, hodočasnika i polje za odgovor. Osam točkica gore pokazuje kako ti ide današnji put."
+  },
+  {
     "id": "istrazivac",
     "d": "2026-12-03",
     "tip": "putokaz",

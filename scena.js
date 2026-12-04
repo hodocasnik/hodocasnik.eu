@@ -1680,16 +1680,44 @@ const cv = $('#cv'), vctx = cv.getContext('2d'), stage = $('#stage');
 const lo = document.createElement('canvas'), ctx = lo.getContext('2d');
 // SC: koliko CSS piksela ima jedan piksel igre; KD: koliko piksela uređaja (uvijek cijeli broj, zato je oštro)
 let Wi = 360, SC = 3, KD = 3, PX = 108, JX = 124, lastLay = '';
+/* Scena preko cijelog ekrana: traka scene (H redaka) stoji između prostora za pitanje gore i polja za odgovor dolje
+   (OKV, javlja ga igra.js), a iznad nje se nastavlja nebo, ispod zemlja. OY: gdje počinje traka (CSS pikseli), OYd u pikselima
+   uređaja. Hodočasnik s glavom (AKT0) i cesta s natpisima (AKT1) uvijek su u slobodnom prostoru, pa kad se na mobitelu
+   otvori tipkovnica i ekran postane niži, scena se umanji (zoom out) i sve ostane vidljivo. */
+const AKT0 = 86, AKT1 = 158, OKV = { gore: 140, dolje: 140 };
+let OY = 0, OYd = 0, Hs = 360;
 function layout() {
-  const W = stage.clientWidth, dpr = window.devicePixelRatio || 1;
-  let want = W >= 1000 ? 3 : W >= 600 ? 2 : 5 / 3; want = Math.min(want, Math.max(1.25, innerHeight * .46 / H));
-  KD = Math.max(2, Math.round(want * dpr)); SC = KD / dpr; likMjere(KD); Wi = Math.ceil(W / SC);
-  const key = `${W}|${KD}|${dpr}`; if (key === lastLay) return; lastLay = key;
+  const W = stage.clientWidth, dpr = window.devicePixelRatio || 1; Hs = Math.max(160, stage.clientHeight || innerHeight);
+  const gore = Math.min(OKV.gore, Hs * .45), dolje = Math.min(OKV.dolje, Hs * .35), slob = Math.max(60, Hs - gore - dolje);
+  const stane = slob / (AKT1 - AKT0);   // najveće mjerilo uz koje hodočasnik i cesta stanu u slobodni prostor
+  // uski ekran: 5/3, a visok mobitel ili tablet (uspravno, bez tipkovnice) korak veće, da hodočasnik nije sitan
+  let want = W >= 1700 ? 4 : W >= 1000 ? 3 : W >= 600 ? (Hs >= W * 1.2 ? 3 : 2) : Hs >= W * 1.6 ? 2 : 5 / 3; want = Math.min(want, Math.max(1, Hs * .62 / H), stane);
+  KD = Math.max(2, Math.round(want * dpr)); if (KD / dpr > stane) KD = Math.max(2, Math.floor(stane * dpr));
+  const SC0 = SC, OY0 = OY, PX0 = PX;
+  SC = KD / dpr; likMjere(KD); Wi = Math.ceil(W / SC);
+  // sredina između glave i natpisa ide malo ispod sredine slobodnog prostora (cesta nisko, kao u igrici po uzoru, a nebo
+  // ostaje za pitanje); traka je poravnata na cijele piksele igre
+  const sl = Math.max(0, Hs - gore - dolje - (AKT1 - AKT0) * SC);
+  OY = Math.round((gore + sl * .62 - AKT0 * SC) / SC) * SC; OYd = Math.round(OY * dpr);
+  const key = `${W}|${Hs}|${KD}|${dpr}|${OY}`; if (key === lastLay) return;
+  const prvi = !lastLay; lastLay = key;
   lo.width = Wi * KD; lo.height = H * KD; ctx.setTransform(KD, 0, 0, KD, 0, 0); ctx.imageSmoothingEnabled = false;   // scena u pikselima ekrana, zbog sitnijih piksela lika
-  cv.width = Wi * KD; cv.height = H * KD; cv.style.width = (Wi * KD / dpr) + 'px'; cv.style.height = (H * KD / dpr) + 'px'; stage.style.height = (H * KD / dpr) + 'px';
+  cv.width = Wi * KD; cv.height = Math.ceil(Hs * dpr); cv.style.width = (Wi * KD / dpr) + 'px'; cv.style.height = Hs + 'px';
   vctx.imageSmoothingEnabled = false; PX = Math.max(54, Math.min(124, Math.round(Wi * .3))); JX = PX + 16 + LIK.dx;
+  // igra.js po ovome slaže pitanje, ploče i polje za odgovor: nebo = vrh glave, tlo = ispod natpisa, noge = cesta
+  const root = document.documentElement.style;
+  root.setProperty('--nebo', Math.round(OY + AKT0 * SC) + 'px'); root.setProperty('--noge', Math.round(OY + FEET * SC) + 'px');
+  root.setProperty('--tlo', Math.round(OY + AKT1 * SC) + 'px');
+  if (!prvi && SC0 && SC0 !== SC) zumiraj(SC0 / SC, PX0 * SC0, OY0 + FEET * SC0);
 }
-new ResizeObserver(layout).observe(stage); addEventListener('resize', layout); layout();
+/* Kad se mjerilo promijeni (npr. otvori se tipkovnica), slika se glatko umanji ili poveća oko hodočasnikovih nogu. */
+function zumiraj(k, x0, y0) {
+  if (reduce || !cv.animate) return;
+  const x = PX * SC, y = OY + FEET * SC, from = `translate(${(x0 - x).toFixed(1)}px,${(y0 - y).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  for (const el of [cv, lblWrap]) if (el) { el.style.transformOrigin = `${x}px ${y}px`; el.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
+}
+let lblWrap = null;
+new ResizeObserver(() => layout()).observe(stage); addEventListener('resize', () => layout()); layout();
 const pat = {};
 function dith(c) { if (pat[c]) return pat[c]; const p = document.createElement('canvas'); p.width = p.height = 2; const g = p.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 1, 1); g.fillRect(1, 1, 1, 1); return (pat[c] = ctx.createPattern(p, 'repeat')); }
 const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
@@ -1817,7 +1845,41 @@ function scene(now, dt) {
     ctx.fillStyle = 'rgba(255,224,138,.25)'; for (let y = RB + 2; y < H; y += 3) ctx.fillRect(A, y, Bx - A, 1);
     for (let wx = Math.ceil((z.a * K + 40) / 80) * 80; wx < z.b * K - 20; wx += 80) { const x = sx(wx); if (x < -4 || x > Wi + 4) continue; R(x, RT - 10, 1, 10, '#c9a24a'); R(x - 1, RT - 13, 3, 3, Math.floor(now / 400 + wx) % 3 ? '#fff3b0' : '#ffe08a'); ctx.fillStyle = 'rgba(255,243,176,.22)'; ctx.fillRect(x - 3, RT - 15, 7, 7); }
   }
-  return P2;
+  LASTP = P2; return P2;
+}
+let LASTP = null;
+/* Nebo iznad trake i zemlja ispod nje, da scena ispuni cijeli ekran. Nebo nastavlja trake od 9 redaka prema gore,
+   sve tamnije, s istim noćnim i večernjim tonom (dk, wm) kao scena, a noću ima i zvijezde. Zemlja je zadnji redak trake,
+   razvučen prema dolje i postupno zatamnjen. Crta se izravno na vidljivo platno, u pikselima uređaja. */
+const STARS2 = (() => { const r = rnd(9); return Array.from({ length: 140 }, () => [r(), r(), r()]); })();
+const ditV = {};
+function ditherV(c) { const k = c + KD; if (ditV[k]) return ditV[k]; const p = document.createElement('canvas'); p.width = p.height = 2 * KD; const g = p.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, KD, KD); g.fillRect(KD, KD, KD, KD); return (ditV[k] = vctx.createPattern(p, 'repeat')); }
+function tonNeba(c, P2) { if (P2.dk > .01) c = mix(c, '#0a1236', P2.dk); if (P2.wm > .01) c = mix(c, '#ff7a3c', P2.wm); return c; }
+function prosiri(now) {
+  const P2 = LASTP; if (!P2) return;
+  const Wd = cv.width, B = 9 * KD, top = OYd, dno = OYd + lo.height;
+  if (top > 0) {
+    const n = Math.ceil(top / B);
+    let ispod = tonNeba(P2.top, P2);
+    for (let i = 1; i <= n; i++) {
+      const c = tonNeba(mix(P2.top, '#14102a', Math.min(.5, i * .06)), P2), y = top - i * B;
+      vctx.fillStyle = c; vctx.fillRect(0, y, Wd, B);
+      vctx.fillStyle = ditherV(ispod); vctx.fillRect(0, y + B - 2 * KD, Wd, 2 * KD); ispod = c;
+    }
+    if (P2.star > .05) {
+      const rows = top / KD;
+      for (const [x, y, tw] of STARS2) {
+        const yy = Math.floor(y * Math.max(rows, 200)); if (yy >= rows - 2) continue;
+        const a = P2.star * (.55 + .45 * Math.sin(now / 400 + tw * 20)); if (a <= .3) continue;
+        vctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; vctx.fillRect(Math.round(x * Wi) * KD, top - (yy + 1) * KD, KD, KD);
+      }
+    }
+  }
+  if (dno < cv.height) {
+    vctx.drawImage(lo, 0, lo.height - 1, lo.width, 1, 0, dno, Wd, cv.height - dno);
+    const R12 = 12 * KD;
+    for (let j = 0, y = dno; y < cv.height; j++, y += R12) { vctx.fillStyle = `rgba(22,12,26,${Math.min(.5, .08 + j * .07).toFixed(2)})`; vctx.fillRect(0, y, Wd, R12); }
+  }
 }
 
 /* ===== STANJE I TIJEK ===== */
@@ -1884,7 +1946,7 @@ function tick(now) {
     }
   } else S.walking = false;
   render(now, dt);
-  vctx.imageSmoothingEnabled = false; vctx.drawImage(lo, 0, 0, cv.width, cv.height);
+  vctx.imageSmoothingEnabled = false; vctx.drawImage(lo, 0, OYd); prosiri(now);
   placeLabels();
   requestAnimationFrame(tick);
 }
@@ -2038,7 +2100,7 @@ function render(now, dt) {
   }
   // oblačić, zona, ploča
   const showB = S.tier && ['say', 'walk', 'board', 'ride', 'rest'].includes(st) && anchor;
-  if (showB) { if (bub.textContent !== S.say) bub.textContent = S.say; bub.style.display = 'block'; const bw = bub.offsetWidth; let x = anchor[0] * SC; x = Math.min(Math.max(x, 22), stage.clientWidth - bw + 6); bub.style.left = x + 'px'; bub.style.top = Math.max(bub.offsetHeight + 16, anchor[1] * SC) + 'px'; }
+  if (showB) { if (bub.textContent !== S.say) bub.textContent = S.say; bub.style.display = 'block'; const bw = bub.offsetWidth; let x = anchor[0] * SC; x = Math.min(Math.max(x, 22), stage.clientWidth - bw + 6); bub.style.left = x + 'px'; bub.style.top = Math.max(bub.offsetHeight + 16, OY + anchor[1] * SC) + 'px'; }
   else bub.style.display = 'none';
   const z = zoneAt(S.cam / K);
   if (z !== S.zone) { S.zone = z; zoneEl.innerHTML = `${z.n}<span>${z.d}</span>`; zoneEl.classList.remove('pulse'); void zoneEl.offsetWidth; zoneEl.classList.add('pulse'); }
@@ -2053,11 +2115,11 @@ const LABELS = [['Rim', 14, 'Koloseum', 1], ['Rim', 61, 'Bazilika sv. Petra', 0]
   ['Kotor', 74, 'Katedrala sv. Tripuna', 0], ['Drač', 37, 'Rimski amfiteatar', 0], ['Drač', 83, 'Via Egnatia', 1], ['Ohrid', 44, 'Sv. Ivan Kaneo', 0], ['Solun', 20, 'Bijeli toranj', 1], ['Solun', 73, 'Rotonda sv. Jurja', 0],
   ['Carigrad', 61, 'Aja Sofija', 0], ['Nikeja', 46, 'Vrata Nikeje', 0], ['Efez', 41, 'Celzijeva knjižnica', 1], ['Efez', 88, 'Kuća Majke Božje', 0], ['Mira', 34, 'Likijski grobovi', 1], ['Mira', 83, 'Crkva sv. Nikole', 0],
   ['Pafos', 38, 'Lučka utvrda', 0], ['Jafa', 44, 'Crkva sv. Petra', 0], ['Jeruzalem', 25, 'Bazilika Svetoga groba', 1], ['Jeruzalem', 80, 'Prazan grob', 0]];
-const lblWrap = document.createElement('div'); lblWrap.className = 'labels'; stage.insertBefore(lblWrap, $('#zone'));
+lblWrap = document.createElement('div'); lblWrap.className = 'labels'; stage.insertBefore(lblWrap, $('#zone'));
 const LBL = LABELS.map(([n, dx, t, row]) => { const s = ST.find(q => q.n === n), el = document.createElement('span'); el.className = 'lbl'; el.textContent = t; el.style.display = 'none'; lblWrap.append(el); return { wx: s.km * K + s.off + dx, el, row, on: false }; });
 function placeLabels() {
   const w0 = Math.round(S.cam) - PX, W = stage.clientWidth;
-  for (const L of LBL) { const x = (L.wx - w0) * SC, vis = x > -160 && x < W + 160; if (vis !== L.on) { L.el.style.display = vis ? 'block' : 'none'; L.on = vis; } if (vis) L.el.style.transform = `translate(${Math.round(x)}px,${Math.round((FG + 2) * SC + L.row * (SC < 2.5 ? 22 : 26))}px) translateX(-50%)`; }
+  for (const L of LBL) { const x = (L.wx - w0) * SC, vis = x > -160 && x < W + 160; if (vis !== L.on) { L.el.style.display = vis ? 'block' : 'none'; L.on = vis; } if (vis) L.el.style.transform = `translate(${Math.round(x)}px,${Math.round(OY + (FG + 2) * SC + L.row * (SC < 2.5 ? 22 : 26))}px) translateX(-50%)`; }
 }
 
 /* ===== JAVNO SUČELJE ZA IGRU ===== */
@@ -2086,6 +2148,8 @@ const API = {
   get km() { return S.km; }, get busy() { return !!S.step; },
   ride: (v, km, say) => go(v, km, say),
   reset: km => resetState(km || 0),
+  // prostor koji igra zauzima gore (naslov i pitanje) i dolje (polje za odgovor), u CSS pikselima; scena se smjesti između
+  okvir(o) { if (o.gore === OKV.gore && o.dolje === OKV.dolje) return; Object.assign(OKV, o); layout(); },
   mood(m, ms) { if (ms) { S.mood = m; S.moodUntil = performance.now() + ms; } else { S.moodBase = m; S.mood = null; } },
   confetti(n = 46) { const cols = ['#f2b134', '#e2573c', '#24a0a0', '#ffffff', '#b39ce0', '#5f8a3e']; for (let i = 0; i < n; i++) CONF.push({ x: PX + 8 + (Math.random() - .5) * 20, y: FEET - 30, vx: (Math.random() - .5) * 110, vy: -50 - Math.random() * 70, c: cols[i % cols.length], s: Math.random() < .3 ? 2 : 1, l: 1.2 + Math.random() * .8 }); },
   toast(text, ms = 4200) { overlay('#toast', text, ms, 'toast'); },

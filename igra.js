@@ -104,7 +104,7 @@ SCN.onFrame = km => {
   const k = Math.round(km); if (k === shownKm) return; shownKm = k;
   $('#kmNow').innerHTML = `${k}<span> / ${GOAL} km</span>`;
   const nx = nextSt(km);
-  $('#kmNext').textContent = nx ? `Sljedeća postaja: ${nx.n}, još ${Math.round(nx.km - km)} km` : 'Cilj: Jeruzalem!';
+  $('#kmNext').innerHTML = nx ? `<span class="sp">Sljedeća postaja: </span>${esc(nx.n)}, još ${Math.round(nx.km - km)} km` : 'Cilj: Jeruzalem!';
   $('#fill').style.width = `${Math.min(100, km / GOAL * 100)}%`;
 };
 $('#bar').insertAdjacentHTML('beforeend', ST.slice(1, -1).map(s => `<u style="left:${s.km / GOAL * 100}%"></u>`).join(''));
@@ -150,36 +150,41 @@ function finalOverlay(on) {
   f.innerHTML = `<h2>${S.km >= GOAL ? 'Stigli ste u Jeruzalem!' : `Danas ste stigli do ${at.g}`}</h2><p class="q">Tko je cijelo vrijeme upravljao?</p><p>Uzdaj se u Gospodina svim srcem i on će ravnati tvoje staze (usp. Izr 3,5-6).</p>`;
   f.classList.add('on');
 }
+/* Kartica je sloj preko scene: ploča na nebu (.ploca) i traka dolje (.dno), kao u igrici po uzoru.
+   U pitanju je ploča natpis s pitanjem, a dolje su sekunde, polje za odgovor i gumb. */
+const PL = (cls, html) => `<div class="card ploca in ${cls || ''}">${html}</div>`;
+const DNO = (cls, html) => `<div class="dno ${cls || ''}">${html}</div>`;
+const FOOT = '<p class="malo">Rijetkost odgovora procjena je autora igre, a ne statistika igrača. Uz svaki odgovor stoji izvor. Svi crteži nacrtani su kodom. <a href="o-igri.html">O igri</a> · <a href="put.html">Stanje na putu</a></p>';
 function renderCard() {
   const C = $('#card');
   if (S.phase === 'wait') {
-    C.innerHTML = `<div class="in"><div class="meta"><span>Uskoro</span><span>${N} kategorija · ${SECS} s</span></div>
+    C.innerHTML = PL('', `<div class="meta"><span>Uskoro</span><span>${N} kategorija · ${SECS} s</span></div>
     <h2 class="px">Prvi dnevni put kreće u nedjelju, 29. studenoga</h2>
     <p>Na prvu nedjelju došašća. Svaki dan osam pitanja iz katoličke vjere, iste za sve igrače. Do tada možeš vježbati.</p>
-    ${vehHTML()}<div class="row"><button class="btn gold" id="prac" type="button">Vježbaj</button></div></div>`;
+    ${vehHTML()}${FOOT}`) + DNO('', '<div class="row"><button class="btn gold" id="prac" type="button">Vježbaj</button></div>');
     vehList(C.querySelector('.veh')); $('#prac').onclick = startPractice; return;
   }
   if (S.phase === 'start') {
-    C.innerHTML = `<div class="in"><div class="meta"><span>${S.mode === 'daily' ? 'Današnji put' : 'Vježba'}</span><span>${N} kategorija · ${SECS} s</span></div>
+    C.innerHTML = PL('', `<div class="meta"><span>${S.mode === 'daily' ? `Današnji put #${dayNo}` : 'Vježba'}</span><span>${N} kategorija · ${SECS} s</span></div>
     <h2 class="px">${S.i ? `Nastavi put iz ${stationAt(S.km).g}` : 'Osam pitanja, od Rima do Jeruzalema'}</h2>
     <p>U svakoj kategoriji upiši jedan točan odgovor. Ako pogriješiš, pokušaj ponovno dok ne istekne vrijeme. Što je odgovor rjeđi, to brže vozilo dolazi po tebe. Upravlja uvijek Isus.</p>
     ${vehHTML()}
     ${S.i ? '' : jokeHTML(HUM && HUM.usput && HUM.usput.rim)}
-    ${S.mode === 'daily' && !preview && window.Profil ? Profil.poticaj() : ''}
-    <div class="row"><button class="btn gold" id="go" type="button">${S.i ? 'Nastavi put' : 'Kreni na put'}</button>${S.mode === 'daily' ? '<button class="btn line" id="prac" type="button">Vježbaj</button>' : ''}</div></div>`;
+    ${S.mode === 'daily' && !preview && window.Profil ? Profil.poticaj() : ''}${FOOT}`)
+    + DNO('', `<div class="row"><button class="btn gold" id="go" type="button">${S.i ? 'Nastavi put' : 'Kreni na put'}</button>${S.mode === 'daily' ? '<button class="btn line" id="prac" type="button">Vježbaj</button>' : ''}</div>`);
     vehList(C.querySelector('.veh'));
     $('#go').onclick = begin;
     const p = $('#prac'); if (p) p.onclick = startPractice; return;
   }
   if (S.phase === 'end') {
     const at = stationAt(S.km);
-    C.innerHTML = `<div class="in"><div class="meta"><span>${S.mode === 'daily' ? `Hodočasnik #${dayNo}` : 'Vježba'}</span><span>${S.res.filter(r => r && r.v).length} od ${N} točno · ${S.res.reduce((s, r) => s + attempts(r), 0)} pokušaja</span></div>
+    C.innerHTML = PL('kraj', `<div class="meta"><span>${S.mode === 'daily' ? `Hodočasnik #${dayNo}` : 'Vježba'}</span><span>${S.res.filter(r => r && r.v).length} od ${N} točno · ${S.res.reduce((s, r) => s + attempts(r), 0)} pokušaja</span></div>
     <h2 class="px">${S.km >= GOAL ? 'Cilj je Jeruzalem. Krist je uskrsnuo!' : `Današnji put vodi do ${at.g}`}</h2>
     <p class="big">${S.km} km</p>
     <p class="arrive"><b>${at.n}:</b> ${esc(at.t)}</p>
+    <p class="note"><b>Tko je cijelo vrijeme upravljao?</b> Uzdaj se u Gospodina svim srcem i on će ravnati tvoje staze (usp. Izr 3,5-6).</p>
     ${jokeHTML(HUM && HUM.kraj && HUM.kraj[0])}
     <pre class="share">${esc(shareText())}</pre>
-    <div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="kartaBtn" type="button">Put na karti</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>
     <div id="cpMsg"></div>
     <div id="vatraKraj"></div>
     <div id="ormarKraj"></div>
@@ -191,52 +196,94 @@ function renderCard() {
         const L = cc.A.filter(e => e.t === t), v = vOf(cc, t);
         return L.length && v ? `<p><b>${EMO[v]} ${NAME[v]} (${T[v].km} km):</b> ${L.map(e => `${esc(e.n)} <span class="ref">${esc(e.r)}</span>`).join(', ')}</p>` : '';
       }).join('')}</details>`;
-    }).join('')}</div>`;
+    }).join('')}${FOOT}`)
+    + DNO('', `<div class="row"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="kartaBtn" type="button">Put na karti</button><button class="btn line" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj' : 'Nova vježba'}</button></div>`);
     $('#cp').onclick = copyShare; $('#prac').onclick = startPractice;
     $('#kartaBtn').onclick = otvoriKartu;
     if (window.Profil) Profil.kraj($('#vatraKraj'), S.mode === 'daily' && !preview);
     if (window.Ormar) Ormar.kraj($('#ormarKraj'), S.mode === 'daily' && !preview, dKey);
     return;
   }
-  const c = byId[S.cats[S.i]], head = `<div class="meta"><span>Kategorija ${S.i + 1} od ${N}${S.phase === 'cd' ? '' : `<span class="chip">${esc(c.k)}</span>`}</span>`;
+  const c = byId[S.cats[S.i]], head = `<div class="meta"><span>Kategorija ${S.i + 1} od ${N}${S.phase === 'cd' ? '' : `<span class="chip">${esc(c.k)}</span>`}</span></div>`;
   if (S.phase === 'cd') {
-    C.innerHTML = `${head}<span>Pripremi se</span></div><p class="cd" id="cd" aria-live="assertive"></p><p class="ref" style="text-align:center">Vrijeme kreće kad se pojavi pitanje.</p>`; return;
+    C.innerHTML = PL('qban', `${head}<p class="cd" id="cd" aria-live="assertive"></p><p class="ref">Vrijeme kreće kad se pojavi pitanje.</p>`); return;
   }
   if (S.phase === 'q') {
-    C.innerHTML = `<div class="in">${head}<span class="clock"><span class="boost" id="boost">⚡×1,3</span><span class="secs" id="secs">${SECS}</span></span></div>
+    C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><div id="jk"></div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
+    + DNO('qdno', `<p class="err" id="err" role="status" aria-live="assertive"></p>
     <div class="tbar" id="tbar"><i></i>${[26, 17, 7].map(s => `<u style="left:${s / SECS * 100}%"></u>`).join('')}</div>
-    <p class="q">${esc(c.q)}</p>
-    <form id="f" autocomplete="off"><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="Upiši odgovor" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
-    <p class="err" id="err" role="status" aria-live="assertive"></p>
-    <div id="jk"></div>
-    <ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>
-    <button class="skip" id="skip" type="button">Ne znam, idem dalje</button></div>`;
+    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="Upiši odgovor" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn gold" type="submit">Odgovori</button></form>
+    <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span></div>`);
     $('#f').onsubmit = e => { e.preventDefault(); submit($('#ans').value); };
     $('#skip').onclick = () => submit('', true);
-    $('#ans').focus({ preventScroll: matchMedia('(min-width:900px)').matches }); return;
+    $('#ans').focus({ preventScroll: true }); return;
   }
   if (S.phase === 'fb') {
     const r = S.res[S.i], others = c.A.filter(e => e.n !== r.a);
     const pick = t => others.filter(e => e.t === t);
     const sample = [...pick(1).slice(0, 2), ...pick(3).slice(0, 1), ...pick(4).slice(0, 2), ...[5, 6, 7].flatMap(t => pick(t).slice(0, 1))];
     const bn = r.x > 1 ? `Odgovor za ${XL(r.s)} s: bonus za brzinu ×${XL(r.x)} (${kmOf(r.v)} km postaje ${r.km} km).` : r.x < 1 ? `Odgovor za ${XL(r.s)} s: sporiji odgovor ×0,9 (${kmOf(r.v)} km postaje ${r.km} km).` : r.s != null ? `Odgovor za ${XL(r.s)} s.` : '';
-    C.innerHTML = `<div class="in">${head}<span></span></div>
+    C.innerHTML = PL('fbploca', `${head}
     <div class="fbtop">${r.v ? `<div class="hit" id="hit"><div><p class="res">${esc(r.a)}</p><p class="gain">${NAME[r.v]} · +${r.km} km${r.x > 1 ? ' ⚡' : ''}<small>${RAR[r.v]} ${bn}</small></p></div></div>`
-      : `<div><p class="res miss">${r.why}</p><p class="ref" style="margin:0">Za ovu kategoriju nema kilometara.</p></div>`}<button class="btn gold" id="nx" type="button">${S.i + 1 < N ? 'Dalje' : 'Vidi rezultat'}</button></div>
+      : `<div><p class="res miss">${r.why}</p><p class="ref" style="margin:0">Za ovu kategoriju nema kilometara.</p></div>`}</div>
     ${r.v ? `<p class="ref">Izvor: ${esc(r.r)}</p>` : ''}
     ${r.inp && !r.v ? `<p class="you">Tvoj odgovor: ${esc(r.inp)}</p>` : ''}
     ${r.tries && r.tries.length ? `<p class="you">${r.v ? 'Prije toga' : 'Pokušaji'}: ${r.tries.map(esc).join(', ')}</p>` : ''}
     ${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
     <div id="arr"></div>${jokeHTML(fbJoke)}
-    <p class="others"><b>${r.v ? 'Još neki točni odgovori' : 'Točni odgovori bili bi npr.'}:</b> ${sample.map(e => `${esc(e.n)} <span class="ref">(${(NAME[vOf(c, e.t)] || '').toLowerCase()})</span>`).join(', ')}</p></div>`;
+    <p class="others"><b>${r.v ? 'Još neki točni odgovori' : 'Točni odgovori bili bi npr.'}:</b> ${sample.map(e => `${esc(e.n)} <span class="ref">(${(NAME[vOf(c, e.t)] || '').toLowerCase()})</span>`).join(', ')}</p>`)
+    + DNO('', `<div class="row"><button class="btn gold" id="nx" type="button">${S.i + 1 < N ? 'Dalje' : 'Vidi rezultat'}</button></div>`);
     if (r.v) $('#hit').prepend(thumb(r.v, 2));
     $('#nx').onclick = onNext;
   }
 }
-function render() { renderTop(); renderLog(); renderCard(); }
+/* točkice gore: osam kategorija dana (zlatna točno, crvena bez kilometara, bijela trenutna) */
+function renderDots() {
+  const D = $('#tocke'); if (!D) return;
+  D.innerHTML = Array.from({ length: N }, (_, k) => {
+    const r = S.res[k], cur = k === S.i && ['q', 'cd', 'fb'].includes(S.phase);
+    const cls = r ? (r.v ? 'ok' : 'ne') : cur ? 'sad' : '';
+    return `<li class="${cls}" title="${k + 1}. ${r ? (r.v ? 'točno' : 'bez kilometara') : cur ? 'sada' : 'još nije'}"></li>`;
+  }).join('');
+}
+function render() { $('#igra').dataset.faza = S.phase; renderTop(); renderLog(); renderDots(); renderCard(); okvir(); }
+
+/* ===== EKRAN I TIPKOVNICA =====
+   Igra je visoka koliko i vidljivi dio ekrana (visualViewport). Kad se na mobitelu otvori tipkovnica, vidljivi dio postane
+   niži: igra se smjesti iznad tipkovnice, gornja traka i pitanje se zbiju (klasa .nisko), a scena se umanji (zoom out) tako
+   da hodočasnik, pitanje i polje za odgovor ostanu vidljivi. Scena dobiva koliko mjesta zauzimaju gore i dolje (okvir). */
+const VV = window.visualViewport, ROOT = document.documentElement;
+let najvisa = { w: 0, h: 0 };
+function okvir() {
+  const hud = $('#hud'), st = $('#stage'); if (!hud || !st) return;
+  const hh = Math.round(hud.getBoundingClientRect().height), H = st.clientHeight, nisko = ROOT.classList.contains('nisko');
+  ROOT.style.setProperty('--hud', hh + 'px');
+  // gore: traka i natpis s pitanjem; dolje: polje za odgovor (oboje procjena, da scena ne skače od pitanja do pitanja)
+  SCN.okvir && SCN.okvir({ gore: hh + (nisko ? 86 : H < 700 ? 112 : 128), dolje: nisko ? 132 : 150 });
+}
+function vidljivo() {
+  const h = Math.round(VV ? VV.height : innerHeight), t = Math.round(VV ? VV.offsetTop : 0), w = Math.round(VV ? VV.width : innerWidth);
+  if (Math.abs(w - najvisa.w) > 40) najvisa = { w, h: 0 };   // okretanje ekrana: nova najveća visina
+  najvisa.h = Math.max(najvisa.h, h);
+  const a = document.activeElement, pise = !!(a && a.matches && a.matches('input[type=text],textarea') && a.closest('#igra'));
+  const tipk = pise && h < najvisa.h * .8;
+  ROOT.style.setProperty('--vh', h + 'px'); ROOT.style.setProperty('--vt', t + 'px');
+  const nisko = tipk || h < 560;
+  if (nisko !== ROOT.classList.contains('nisko')) ROOT.classList.toggle('nisko', nisko);
+  ROOT.classList.toggle('tipk', tipk);
+  okvir();
+  // iOS ponekad pomakne stranicu kad se fokusira polje: igra je ionako vidljivi dio, pa stranica ostaje na vrhu
+  if (!VV && scrollY) scrollTo(0, 0);
+}
+if (VV) { VV.addEventListener('resize', vidljivo); VV.addEventListener('scroll', vidljivo); }
+addEventListener('resize', vidljivo);
+document.addEventListener('focusin', () => setTimeout(vidljivo, 60));
+document.addEventListener('focusout', () => setTimeout(vidljivo, 120));
+if (window.ResizeObserver) new ResizeObserver(okvir).observe($('#hud'));
+vidljivo();
 
 /* ===== TIJEK IGRE ===== */
-const toTop = () => { if (scrollY > 0) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
+const toTop = () => { if (scrollY > 0) window.scrollTo(0, 0); };
 async function begin() {
   finalOverlay(false); toTop();
   if (S.i === 0 && !reduce) {
@@ -246,7 +293,7 @@ async function begin() {
   }
   ask();
 }
-function ask() { S.phase = 'q'; tries = []; tryS = []; if (innerWidth >= 900 && $('#stage').getBoundingClientRect().top < 0) toTop(); render(); SCN.mood('think'); startTimer(); }
+function ask() { S.phase = 'q'; tries = []; tryS = []; render(); SCN.mood('think'); startTimer(); }
 function startTimer() {
   stopTimer(); tStart = performance.now(); hurried = false;
   const tick = () => {
@@ -272,25 +319,9 @@ function wrongTry(text, msg) {
   inp.value = ''; inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus();
   SCN.mood('no', 900);
   // Gospa pomaže nakon svakog krivog odgovora: ruka na rame, pa pokaže prema Isusu (usp. Iv 2,5)
-  if (SCN.gospa && SCN.gospa(450)) { setTimeout(pokaziGospu, 60); setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 6000), 500); }
+  if (SCN.gospa && SCN.gospa(450)) { setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 6000), 500); }
 }
-/* Kad igrač pogriješi, a scena nije u vidiku (npr. na mobitelu je ekran spušten do polja za odgovor), ekran se sam
-   pomakne gore da se vidi Gospa. Kad Gospa ode, a pitanje je još otvoreno, polje za odgovor se vrati u vidik. */
-let gospaT = null;
-function pokaziGospu() {
-  const st = $('#stage'); if (!st || S.phase !== 'q') return;
-  const vh = window.visualViewport ? visualViewport.height : innerHeight, r = st.getBoundingClientRect();
-  const vidi = r.top + r.height * .3 >= 0 && r.top + r.height * .9 <= vh;   // Gospa se već vidi
-  if (!vidi) st.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  if (vidi && !gospaT) return;
-  clearTimeout(gospaT);   // novi krivi odgovor dok je Gospa tu: ona ostaje dulje, pa i povratak čeka
-  gospaT = setTimeout(() => {
-    gospaT = null;
-    const inp = $('#ans'); if (S.phase !== 'q' || !inp) return;
-    const q = inp.getBoundingClientRect(), vh2 = window.visualViewport ? visualViewport.height : innerHeight;
-    if (q.top < 0 || q.bottom > vh2) inp.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-  }, (SCN.gospaJos ? SCN.gospaJos() : 7600) + 300);
-}
+/* Scena je uvijek preko cijelog ekrana, pa se Gospa vidi i dok igrač piše odgovor (tipkovnica samo umanji scenu). */
 function submit(text, skip, timeout) {
   if (S.phase !== 'q') return;
   const c = byId[S.cats[S.i]]; let r;
@@ -319,8 +350,6 @@ function submit(text, skip, timeout) {
   rideP = celebrate(r, old);
 }
 async function celebrate(r, old) {
-  const st = $('#stage').getBoundingClientRect();
-  if (st.top < -20 || st.bottom > innerHeight + 20) setTimeout(() => $('#stage').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 120);
   const hot = ['moto', 'heli', 'jet'].includes(r.v);
   SCN.stamp(`<b>${RAR[r.v]}</b><span>${NAME[r.v]} +${r.km} km${r.x > 1 ? ` ⚡×${XL(r.x)}` : ''}</span>`, 1700);
   $('#stamp').classList.toggle('hot', hot);
@@ -376,7 +405,7 @@ async function startPractice() {
   const cats = await practiceCats(); practiceBusy = false; seenAdd(cats);
   S = { mode: 'practice', phase: 'start', cats, i: 0, res: [], km: 0, igra: newId() };
   seen = new Set(); for (const k in bags) delete bags[k];
-  SCN.reset(0); SCN.mood(null); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  SCN.reset(0); SCN.mood(null);
   begin();
 }
 function save() { if (S.mode === 'daily') store.set(SKEY, { cats: S.cats, i: S.phase === 'fb' ? S.i + 1 : S.i, res: S.res, km: S.km, phase: S.phase === 'end' ? 'end' : 'mid' }); }
