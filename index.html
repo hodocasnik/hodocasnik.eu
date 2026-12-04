@@ -757,6 +757,20 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .nisko .igra .banner{display:none}
 .nisko .igra .toast{top:4px;font-size:13px;padding:4px 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stamp.on{opacity:1}}
+/* ===== UČITAVANJE =====
+   Dok igra ne učita današnji put i tvoj napredak, preko svega stoji tamni ekran s hodočasnikom.
+   Tek kad je sve na mjestu (igra.js makne ekran), igra se pokaže odjednom, bez skakanja iz Rima.
+   Ako se nešto zaglavi, ekran sam nestane nakon 10 sekundi. */
+.ucitavanje{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:#0f2830;color:#fff8e6;transition:opacity .35s ease,visibility 0s linear .35s;animation:ucitVan 0s linear 10s forwards}
+.ucitavanje.gotovo{opacity:0;visibility:hidden;pointer-events:none}
+.ucitavanje b{font-family:Cinzel,Georgia,serif;font-size:26px;letter-spacing:.06em}
+.ucitavanje .tk{display:flex;gap:8px}
+.ucitavanje .tk i{width:8px;height:8px;background:#f2b134;animation:ucitTk 1s steps(2) infinite}
+.ucitavanje .tk i:nth-child(2){animation-delay:.2s}.ucitavanje .tk i:nth-child(3){animation-delay:.4s}
+@keyframes ucitTk{50%{opacity:.25}}
+@keyframes ucitVan{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.ucitavanje .tk i{animation:none}.ucitavanje{transition:none}}
 </style>
 </head>
 <body>
@@ -794,6 +808,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </main>
 </div>
 <footer class="band foot">Rijetkost odgovora procjena je autora igre, a ne statistika igrača. Uz svaki odgovor stoji izvor: Sveto pismo, Katekizam Katoličke Crkve (KKC) ili liturgijske knjige. Svi crteži nacrtani su kodom. <a href="o-igri.html">O igri</a> · <a href="put.html">Stanje na putu</a></footer>
+<div class="ucitavanje" id="ucitavanje" role="status" aria-label="Učitavam igru"><b>Hodočasnik</b><span class="tk" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <div class="modal" id="ormar" hidden></div>
 <div class="modal" id="profil" hidden></div>
 <div class="modal" id="karta" hidden></div>
@@ -821,7 +836,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <script src="postignuca.js?v=1"></script>
 <script src="profil.js?v=3"></script>
 <script src="karta.js?v=4"></script>
-<script src="igra.js?v=14"></script>
+<script src="igra.js?v=15"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

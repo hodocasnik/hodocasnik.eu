@@ -52,6 +52,12 @@ const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const SKEY = 'hodocasnik2:' + dKey + (preview ? ':pregled' : '');
+/* Odmah, prije čekanja baze: današnji napredak spremljen u pregledniku. Scena (i gornja traka preko
+   SCN.onFrame) odmah stoji na pravom kilometru, pa ne kreće iz Rima i ne skače kad stignu podaci. */
+let rano = 0;
+{ const sv = store.get(SKEY); if (sv && sv.km > 0) SCN.reset(rano = Math.min(GOAL, sv.km)); }
+/* Ekran za učitavanje (index.html) nestaje tek kad je igra iscrtana u konačnom stanju. */
+const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); }));
 /* Slučajna oznaka igre vrijedi jedan dan na jednom uređaju: upisi se ne mogu povezati s drugim danima. */
 function dayId() { const k = 'hodocasnik2:igra:' + dKey; let v = store.get(k); if (!v) { v = newId(); store.set(k, v); } return v; }
 function logTries(c, r, timeout) {
@@ -631,14 +637,14 @@ document.addEventListener('visibilitychange', () => {
 });
 async function boot() {
   if (!(await loadDb()) && !(await loadFiles())) {
-    $('#card').innerHTML = '<h2>Pitanja se nisu učitala</h2><p>Provjeri internetsku vezu i osvježi stranicu.</p>'; return;
+    $('#card').innerHTML = '<h2>Pitanja se nisu učitala</h2><p>Provjeri internetsku vezu i osvježi stranicu.</p>'; pokazi(); return;
   }
   S.cats = M.dayCats(dKey, CATS, RASP, N);
   seenAdd(S.cats);
   /* Profil hodočasnika usklađuje putove s bazom tek kad je dan učitan. Ako s drugog uređaja stigne
      današnji završeni put, stranica se smije ponovno učitati samo dok igrač nije usred pitanja. */
   const profil = () => { if (window.Profil) Profil.pokreni({ mozeOsvjeziti: () => ['start', 'end', 'wait'].includes(S.phase) && S.mode === 'daily' }); };
-  if (beforeStart && !preview) { S.phase = 'wait'; render(); profil(); return; }
+  if (beforeStart && !preview) { S.phase = 'wait'; render(); pokazi(); profil(); return; }
   const won = await naknadno();
   const sv = store.get(SKEY);
   if (sv && Array.isArray(sv.res) && JSON.stringify(sv.cats) === JSON.stringify(S.cats)) {
@@ -647,11 +653,12 @@ async function boot() {
     S.phase = sv.phase === 'end' || S.i >= N ? 'end' : 'start';
     S.res.forEach(x => x && x.v && seen.add('v:' + x.v));
     SCN.reset(S.km);
-  }
+  } else if (rano) SCN.reset(0);   // spremljeni put nije današnji raspored: natrag na početak
   render();
+  pokazi();
   if (won.length) lateToast(won);
   profil();
 }
 window.HOD = { judge: (id, s) => M.judge(byId[id], s), get CATS() { return CATS; }, get S() { return S; }, get SRC() { return SRC; }, get DBVER() { return DBVER; } };
-boot();
+boot().catch(pokazi);
 }
