@@ -1528,13 +1528,43 @@ Object.assign(PROPSF, {
   orahF: [40, 40, P => { const G = 39; P.R(19, G - 14, 3, 14, '#6a4a30'); P.R(21, G - 14, 1, 14, '#8a6a48'); P.L(20, G - 12, 12, G - 20, '#6a4a30'); P.L(21, G - 12, 29, G - 21, '#6a4a30');
     for (const [dx, dy, r] of [[-10, -20, 8], [10, -20, 8], [0, -28, 9], [0, -19, 9], [-6, -27, 7], [7, -27, 7]]) jastuk(P, 20 + dx, G + dy, r, ['#3f6a34', '#5f8a42', '#86b05a']); }],
   duvanF: [50, 30, P => { const G = 29; for (const x of [3, 45]) { P.R(x, G - 24, 2, 24, '#6a4a2a'); P.X(x + 1, G - 24, '#8a6a48'); }
-    for (const y of [G - 22, G - 13]) { P.R(4, y, 42, 1, '#8a7a5a'); for (let x = 6; x < 45; x += 3) { const c = ['#c8a050', '#b88a3a', '#a8783a', '#d8b860', '#9a8a3a'][Math.floor(hsh(x, y) * 5)]; P.R(x, y + 1, 2, 6 + Math.floor(hsh(y, x) * 2), c); P.X(x, y + 1, shade(c, .15)); } } }]
+    for (const y of [G - 22, G - 13]) { P.R(4, y, 42, 1, '#8a7a5a'); for (let x = 6; x < 45; x += 3) { const c = ['#c8a050', '#b88a3a', '#a8783a', '#d8b860', '#9a8a3a'][Math.floor(hsh(x, y) * 5)]; P.R(x, y + 1, 2, 6 + Math.floor(hsh(y, x) * 2), c); P.X(x, y + 1, shade(c, .15)); } } }],
+  // Grčka: bijela kuća s plavim vratima i bugenvilijom, kapelica s plavom kupolom, antička ruševina, koza
+  kucaGrF: [40, 34, P => { const G = 33, w = '#f6f4ee', bl = '#2f6fc0';
+    P.R(6, G - 22, 26, 22, w); P.R(6, G - 22, 1, 22, '#dcd8ce'); P.R(31, G - 22, 1, 22, '#ffffff'); P.R(5, G - 23, 28, 2, '#e8e4da'); P.R(24, G - 30, 8, 8, w); P.R(23, G - 31, 10, 1, '#e8e4da'); P.R(24, G - 30, 1, 8, '#dcd8ce');
+    P.R(16, G - 12, 5, 12, bl); P.R(18, G - 12, 1, 12, shade(bl, -.2)); P.lit(9, G - 17, 3, 4, '#3e2c22'); P.R(8, G - 17, 1, 4, bl); P.R(12, G - 17, 1, 4, bl); P.lit(25, G - 17, 3, 4, '#3e2c22'); P.R(24, G - 17, 1, 4, bl); P.R(28, G - 17, 1, 4, bl); P.lit(27, G - 28, 2, 3, '#3e2c22');
+    jastuk(P, 34, G - 16, 4, ['#3f6a34', '#5f8a42', '#86b05a']); for (let k = 0; k < 9; k++) P.X(31 + Math.floor(hsh(k, 1) * 8), G - 21 + Math.floor(hsh(k, 2) * 10), hsh(k, 3) < .6 ? '#d8508a' : '#a8306a'); P.R(13, G - 3, 2, 3, '#b8603a'); P.X(13, G - 4, '#6f9a4e'); P.X(14, G - 5, '#e2402c'); }],
+  kapelicaGrF: [28, 40, P => { const G = 39, w = '#f6f4ee', bl = '#2f6fc0';
+    P.R(4, G - 18, 20, 18, w); P.R(4, G - 18, 1, 18, '#dcd8ce'); P.R(23, G - 18, 1, 18, '#ffffff'); P.R(12, G - 10, 4, 10, bl); P.E(13.5, G - 10, 2, 2, bl, true);
+    P.R(9, G - 22, 10, 4, w); P.E(14, G - 22, 6, 6, bl, true); P.E(15, G - 24, 2, 3, '#6a9ad8', true); P.R(14, G - 33, 1, 5, '#e2b84a'); P.R(12, G - 31, 5, 1, '#e2b84a');
+    P.R(3, G - 27, 6, 9, w); P.R(5, G - 25, 2, 4, '#3e2c22'); P.X(5, G - 23, '#c9a04a'); P.T([[2, G - 27], [6, G - 30], [10, G - 27]], w); P.R(1, G, 26, 1, '#e8e4da'); }],
+  ruinaGrF: [44, 36, P => { const G = 35, m = '#ece6d6'; P.R(0, G - 3, 44, 3, '#d8d0bc'); P.R(0, G - 3, 44, 1, '#f4efe2');
+    stupF(P, 4, G - 3, 26, m); stupF(P, 16, G - 3, 26, m); P.R(1, G - 32, 23, 3, m); P.R(1, G - 32, 23, 1, '#fbf8f0'); P.R(1, G - 29, 23, 1, '#c8c0aa'); for (let x = 3; x < 23; x += 3) P.X(x, G - 31, '#d8d0bc');
+    stupF(P, 30, G - 3, 12, m, false); P.X(30, G - 15, m); P.R(33, G - 7, 10, 4, m); P.E(43, G - 5, 1, 2, '#d8d0bc'); P.R(33, G - 7, 10, 1, '#fbf8f0'); P.X(26, G - 4, '#6f9a4e'); P.X(27, G - 5, '#83ad58'); }],
+  kozaF: [16, 14, P => { const G = 13, w = '#f0ece4'; P.R(3, G - 8, 9, 5, w); P.R(3, G - 4, 9, 1, '#d8d2c6'); for (const x of [4, 6, 9, 11]) P.R(x, G - 3, 1, 3, '#5a4a3a');
+    P.R(11, G - 11, 3, 4, w); P.X(14, G - 9, w); P.L(12, G - 12, 10, G - 14, '#8a7a5a'); P.X(13, G - 7, '#d8d0c0'); P.X(13, G - 10, '#2a2a20'); P.X(2, G - 9, w); P.R(5, G - 7, 2, 2, '#8a6a48'); P.X(9, G - 6, '#8a6a48'); }],
+  // Turska: osmanska drvena kuća s erkerom, platana, nar, stolić s čajem, česma
+  kucaTrF: [44, 44, P => { const G = 43; kamenZid(P, 6, G - 14, 32, 14, '#d8ccb4', 3); P.R(3, G - 30, 38, 16, '#e8b870'); for (let x = 4; x < 41; x += 2) P.R(x, G - 29, 1, 14, '#d8a860'); P.R(3, G - 15, 38, 1, '#8a5a32'); P.R(3, G - 30, 38, 1, '#8a5a32');
+    P.R(16, G - 32, 12, 19, '#e0a860'); P.R(16, G - 32, 1, 19, '#b8803a'); for (const x of [18, 22, 25]) P.lit(x, G - 28, 2, 5, '#3e2c22'); for (const x of [6, 33]) P.lit(x, G - 26, 3, 5, '#3e2c22'); P.L(16, G - 13, 13, G - 16, '#8a5a32'); P.L(27, G - 13, 30, G - 16, '#8a5a32');
+    crijep(P, 0, G - 37, 44, 3, '#a85a3a'); vrataF(P, 9, G - 1, 4, 9, '#5a3a26'); P.X(36, G - 5, '#e2402c'); P.X(37, G - 6, '#5f8a3e'); }],
+  cinarF: [48, 50, P => { const G = 49; P.R(21, G - 22, 5, 22, '#a8a090'); for (let y = G - 22; y < G; y += 3) { P.X(22 + (y % 2), y, '#c8c0a8'); P.X(24, y + 1, '#8a8270'); }
+    P.L(23, G - 18, 12, G - 28, '#9a9282', 2); P.L(24, G - 18, 35, G - 30, '#9a9282', 2);
+    for (const [dx, dy, r] of [[-13, -28, 9], [13, -29, 9], [0, -36, 10], [-4, -26, 9], [6, -25, 9], [-8, -36, 7], [9, -37, 7]]) jastuk(P, 24 + dx, G + dy, r, ['#4a6a34', '#6a8a44', '#94b05e']); }],
+  narF: [30, 30, P => { const G = 29; P.R(14, G - 10, 2, 10, '#6a4a30'); P.L(15, G - 9, 9, G - 15, '#6a4a30'); P.L(15, G - 9, 21, G - 16, '#6a4a30');
+    for (const [dx, dy, r] of [[-6, -15, 6], [6, -16, 6], [0, -20, 7], [0, -13, 6]]) jastuk(P, 15 + dx, G + dy, r, ['#355e30', '#4f7a3c', '#78a052']);
+    for (const [x, y] of [[9, G - 13], [19, G - 18], [13, G - 22], [21, G - 11], [7, G - 18]]) { P.R(x, y, 2, 2, '#c8302a'); P.X(x + 1, y, '#f06050'); P.X(x, y - 1, '#e8a040'); } }],
+  cayF: [26, 20, P => { const G = 19; P.R(4, G - 10, 18, 2, '#8a5a32'); P.R(4, G - 10, 18, 1, '#aa7a4a'); P.R(6, G - 8, 1, 8, '#6a4a2a'); P.R(19, G - 8, 1, 8, '#6a4a2a');
+    for (const x of [7, 11]) { P.R(x, G - 11, 4, 1, '#f0f0f0'); P.R(x + 1, G - 15, 2, 4, '#c8603a'); P.X(x + 1, G - 15, '#f0d0a0'); P.X(x + 2, G - 13, '#e08050'); }
+    P.R(15, G - 16, 5, 6, '#c8c8d0'); P.R(15, G - 16, 1, 6, '#a8a8b0'); P.R(16, G - 19, 3, 3, '#d8d8e0'); P.X(17, G - 20, '#a8a8b0'); P.X(20, G - 14, '#a8a8b0'); P.R(0, G - 6, 4, 6, '#6a4a2a'); P.R(0, G - 6, 4, 1, '#c8302a'); P.R(22, G - 6, 4, 6, '#6a4a2a'); P.R(22, G - 6, 4, 1, '#c8302a'); }],
+  cesmaF: [30, 34, P => { const G = 33, m = '#ece8e0'; P.R(4, G - 28, 22, 28, m); P.R(4, G - 28, 1, 28, '#c8c2b6'); P.R(25, G - 28, 1, 28, '#ffffff'); P.R(9, G - 22, 12, 14, '#c8c2b6'); P.E(15, G - 22, 6, 4, '#c8c2b6', true);
+    P.R(8, G - 27, 14, 3, '#d8d2c6'); for (let x = 9; x < 21; x += 2) P.X(x, G - 26, '#9a9488'); P.R(14, G - 14, 2, 2, '#b8a060'); P.R(15, G - 12, 1, 6, '#7ab4d8'); P.X(15, G - 12, '#d8f0fc'); P.R(7, G - 6, 16, 3, '#d8d2c6'); P.R(8, G - 6, 14, 1, '#7ab4d8');
+    P.R(2, G - 31, 26, 3, '#a85a3a'); P.R(2, G - 31, 26, 1, '#c87a5a'); P.E(15, G - 31, 4, 3, '#8e9aa6', true); P.R(15, G - 36, 1, 2, '#e2b84a'); }]
 });
 
 for (const [k, v] of Object.entries(PROPSF)) PROPS[k] = [v[0], v[1], v[2], null, 'fine'];
 const PSET = { sl: ['smrekaF', 'livadaF', 'hisaSlF', 'smrekaF', 'kozolecF', 'lipaF', 'kravaF', 'znamenjeF', 'livadaF', 'smrekaF', 'hisaSlF'], it: ['pineF', 'livadaF', 'cypressF', 'houseItF', 'oliveF', 'livadaF', 'aqueductF', 'edicolaF', 'cypressF', 'balaF', 'pineF', 'oliveF', 'livadaF', 'cypressF'], hr: ['oliveF', 'suhozidF', 'kucaDalmF', 'cypressF', 'lavandaF', 'oliveF', 'kapelicaHrF', 'smokvaF', 'suhozidF', 'pineF', 'kucaDalmF', 'livadaF'], cg: ['cypressF', 'kucaBokaF', 'oleandarF', 'oliveF', 'palmaBF', 'agavaF', 'kapelicaHrF', 'cypressF', 'smokvaF', 'oleandarF', 'kucaBokaF', 'oliveF'],
-  al: ['oliveF', 'kullaF', 'topolaF', 'bunkerF', 'oliveF', 'miljokazF', 'cypressF', 'topolaF', 'kullaF', 'bunkerF', 'oliveF'], mk: ['topolaF', 'ohridKucaF', 'orahF', 'crkvicaMkF', 'topolaF', 'duvanF', 'orahF', 'ohridKucaF', 'topolaF', 'duvanF'], gr: ['olive', 'houseGr', 'chapelGr', 'cypress', 'olive', 'houseGr'],
-  tr: ['orange', 'houseTr', 'ruins', 'planeTree', 'teaTable', 'cypress', 'orange'], cy: ['carob', 'houseGr', 'olive'], sz: ['olive', 'houseHl', 'palm', 'sheep', 'olive', 'houseHl'] };
+  al: ['oliveF', 'kullaF', 'topolaF', 'bunkerF', 'oliveF', 'miljokazF', 'cypressF', 'topolaF', 'kullaF', 'bunkerF', 'oliveF'], mk: ['topolaF', 'ohridKucaF', 'orahF', 'crkvicaMkF', 'topolaF', 'duvanF', 'orahF', 'ohridKucaF', 'topolaF', 'duvanF'], gr: ['oliveF', 'kucaGrF', 'cypressF', 'kapelicaGrF', 'oliveF', 'ruinaGrF', 'kozaF', 'oliveF', 'kucaGrF', 'cypressF'],
+  tr: ['narF', 'kucaTrF', 'cypressF', 'cinarF', 'cayF', 'cesmaF', 'narF', 'ruinaGrF', 'kucaTrF', 'cinarF'], cy: ['carob', 'houseGr', 'olive'], sz: ['olive', 'houseHl', 'palm', 'sheep', 'olive', 'houseHl'] };
 
 /* ===== RIM U FINIM PIKSELIMA =====
    Rim se crta u istim sitnim pikselima kao likovi (fine: likP(KD)/KD piksela scene po pikselu), pa stane puno više detalja:
@@ -2389,9 +2419,9 @@ function dracScena(P) {
    kuće s bijelim istaknutim katovima i tamnim gredama, sv. Sofija s galerijom lukova i dvije kule, sv. Ivan Kaneo na
    litici, Ohridsko jezero s drvenim mostićem, čamcem, ribarom i labudovima. */
 const OHR_W = 320, OHR_H = 190;
-function ohrKuca(P, x, by, w, h, roof = '#b85a3a') {
+function ohrKuca(P, x, by, w, h, roof = '#b85a3a', plast = '#f6f2ea') {
   const g = Math.round(h * .42), t = by - h; kamenZid(P, x + 2, by - g, w - 4, g, '#d8ccb4', x);
-  P.R(x, t, w, h - g, '#f6f2ea'); P.R(x, t, w, 1, '#5a3a26'); P.R(x, by - g - 2, w, 2, '#5a3a26'); P.R(x, t, 1, h - g, '#5a3a26'); P.R(x + w - 1, t, 1, h - g, '#5a3a26'); P.R(x + 1, t + 1, 1, h - g - 3, '#e6e0d4');
+  P.R(x, t, w, h - g, plast); P.R(x, t, w, 1, '#5a3a26'); P.R(x, by - g - 2, w, 2, '#5a3a26'); P.R(x, t, 1, h - g, '#5a3a26'); P.R(x + w - 1, t, 1, h - g, '#5a3a26'); P.R(x + 1, t + 1, 1, h - g - 3, shade(plast, -.07));
   P.L(x + 2, by - g, x, by - g - 2, '#5a3a26'); P.L(x + w - 3, by - g, x + w - 1, by - g - 2, '#5a3a26');
   const nw = Math.max(1, Math.floor((w - 4) / 5)), sp = (w - 2) / nw; for (let i = 0; i < nw; i++) { const k = Math.round(x + 1 + sp * i + sp / 2 - 1); P.lit(k, t + 3, 2, 3, '#3e2c22'); P.R(k - 1, t + 2, 4, 1, '#8a6a48'); P.R(k - 1, t + 6, 4, 1, '#8a6a48'); P.R(k + 2, t + 3, 1, 3, '#6a8a5a'); if (hsh(k, by) < .35) P.X(k, t + 7, '#e2402c'); }
   crijep(P, x - 2, t - 6, w + 4, 3, roof); if (g > 7) vrataF(P, x + Math.floor(w / 2) - 1, by - 1, 3, 6);
@@ -2442,6 +2472,106 @@ function ohridScena(P) {
   for (const x of [252, 264]) { P.E(x, G - 6, 3, 2, '#fbfbf8'); P.R(x + 2, G - 11, 1, 5, '#fbfbf8'); P.R(x + 2, G - 12, 2, 1, '#fbfbf8'); P.X(x + 4, G - 12, '#e8903a'); P.X(x - 2, G - 7, '#e8e8e4'); }
 }
 
+/* ===== SOLUN U FINIM PIKSELIMA =====
+   More s jedrilicom, riva s Kišobranima (Zongolopulosova skulptura), Bijeli toranj s grčkom zastavom, Galerijev slavoluk
+   (mramorni reljefi na stupovima, luk od opeke, trava na ruševnom vrhu), Rotonda sv. Jurja od opeke s minaretom,
+   bazilika sv. Dimitrija s pojasevima opeke i zvonikom, Gornji grad sa šarenim kućama i bizantskim zidinama. */
+const SOL_W = 320, SOL_H = 176;
+function solunScena(P) {
+  const G = SOL_H - 1, C = { wt: '#f3efe4', wtL: '#ffffff', wtD: '#d8d2c2', st: '#e4dac4', stL: '#f2eadc', stD: '#c8bca0', br: '#b8603a', brL: '#d07a52', brD: '#8a4428', mar: '#ece8e0', marD: '#bfb8aa', roof: '#b85a3a', win: '#3e3428', dark: '#4e3e32', gold: '#e2b84a',
+    sea: '#3d7fb0', seaL: '#7fb6d8', seaD: '#2d6290', blue: '#2f6fc0', pav: '#e8e0cc' };
+  const otv = (x, y, w, h, c = C.win) => { P.R(x, y, w, h, c); P.E(x + (w - 1) / 2, y, Math.floor((w - 1) / 2), 2, c, true); };
+  const zupci = (x0, x1, y, c, step = 4) => { for (let x = x0; x < x1; x += step) { P.R(x, y - 3, 2, 3, c); P.X(x + 1, y - 3, shade(c, .15)); } };
+  const valjak = (cx, hw, y0, y1, base, L, D, rows = 3) => { for (let x = cx - hw; x <= cx + hw; x++) { const u = (x - cx) / hw; for (let y = y0; y < y1; y++) { let c = u > .4 ? L : u < -.5 ? D : base; if ((y1 - y) % rows === 0) c = shade(c, -.07); P.X(x, y, c); } } };
+  // 0) riva i more
+  P.R(26, G - 3, SOL_W - 26, 4, C.pav); P.R(26, G - 3, SOL_W - 26, 1, '#f6f0e2'); for (let x = 28; x < SOL_W; x += 6) P.X(x, G - 1, '#d8d0bc');
+  P.R(0, G - 9, 27, 10, C.sea); for (let x = 0; x < 26; x++) { if (hsh(x, 5) < .3) P.X(x, G - 9, C.seaL); if (hsh(x, 6) < .25) P.X(x, G - 4, C.seaD); } P.R(26, G - 10, 2, 11, C.stD); P.R(26, G - 10, 2, 1, C.stL);
+  P.T([[3, G - 12], [19, G - 12], [17, G - 8], [5, G - 8]], '#f4f1ea'); P.R(5, G - 10, 12, 1, C.blue); P.R(11, G - 30, 1, 18, '#6a4a2a'); P.T([[12, G - 29], [12, G - 13], [19, G - 13]], '#fbf8f0'); P.T([[10, G - 26], [10, G - 13], [5, G - 13]], '#e6dfcf');
+  // 1) Kišobrani na rivi
+  P.R(29, G - 5, 30, 2, C.marD); P.R(29, G - 5, 30, 1, C.mar);
+  for (const [px, top] of [[33, G - 56], [41, G - 70], [48, G - 48], [55, G - 62]]) { P.R(px, top, 1, G - 5 - top, '#8a9098'); P.X(px + 1, top + 2, '#a8b0b8');
+    P.E(px, top, 8, 4, '#e8ecf0', true); P.E(px + 2, top - 1, 4, 2, '#ffffff', true); for (let k = -8; k <= 8; k += 4) { P.L(px, top - 4, px + k, top, '#c4ccd4'); P.X(px + k, top + 1, '#d8dee4'); } P.R(px - 8, top, 17, 1, '#b8c0c8'); }
+  // 2) Bijeli toranj
+  valjak(80, 18, G - 72, G - 3, C.wt, C.wtL, C.wtD); for (const [x, y] of [[70, G - 62], [86, G - 54], [76, G - 42], [90, G - 32], [72, G - 24]]) otv(x, y, 2, 5);
+  P.R(77, G - 14, 6, 11, C.dark); P.E(79.5, G - 14, 3, 2, C.dark, true); P.R(76, G - 15, 8, 1, C.wtD);
+  P.R(60, G - 75, 41, 3, C.wtL); P.R(60, G - 72, 41, 1, C.wtD); zupci(60, 101, G - 75, C.wt);
+  valjak(80, 8, G - 93, G - 75, C.wt, C.wtL, C.wtD); P.R(71, G - 96, 19, 3, C.wtL); zupci(71, 90, G - 96, C.wt, 3); P.R(80, G - 86, 1, 4, C.win);
+  P.R(80, G - 113, 1, 17, '#6a4a2a'); for (let k = 0; k < 9; k++) P.R(81, G - 113 + k, 12, 1, k % 2 ? '#ffffff' : C.blue); P.R(81, G - 113, 5, 5, C.blue); P.R(83, G - 113, 1, 5, '#ffffff'); P.R(81, G - 111, 5, 1, '#ffffff');
+  // 3) Galerijev slavoluk
+  for (let x = 104; x <= 150; x++) { const inArch = x >= 118 && x <= 136, yb = inArch ? G - 44 - Math.round(8 * Math.sqrt(Math.max(0, 1 - ((x - 127) / 9.5) ** 2))) : G - 50, top = G - 62 - Math.round(hsh(x, 4) * 4);
+    for (let y = top; y < yb; y++) P.X(x, y, (y - top) % 3 === 2 ? C.brD : x > 144 ? C.brL : C.br); if (inArch) { P.X(x, yb - 1, C.brL); P.X(x, yb - 2, C.brD); } if (hsh(x, 6) < .22) P.X(x, top - 1, '#6f8a4e'); }
+  for (const px of [106, 136]) { for (let y = G - 50; y < G - 42; y++) P.R(px, y, 12, 1, (y % 3) ? C.br : C.brD);
+    for (let k = 0; k < 6; k++) { const y = G - 42 + k * 6; P.R(px, y, 12, 6, C.mar); P.R(px - 1, y, 14, 1, C.marD); for (let i = 0; i < 4; i++) { P.R(px + 1 + i * 3, y + 2, 1, 3, C.marD); P.X(px + 1 + i * 3, y + 1, C.marD); if (hsh(i, y) < .5) P.X(px + 2 + i * 3, y + 3, C.marD); } }
+    P.R(px - 1, G - 6, 14, 3, C.mar); P.R(px, G - 50, 1, 47, shade(C.mar, -.12)); P.R(px + 11, G - 50, 1, 47, '#ffffff'); }
+  // 4) Rotonda i minaret
+  valjak(176, 23, G - 60, G - 3, C.br, C.brL, C.brD); for (const x of [161, 171, 181, 191]) otv(x, G - 50, 3, 8); for (const x of [160, 192]) otv(x, G - 32, 4, 12); P.R(172, G - 18, 8, 15, C.dark); P.E(175.5, G - 18, 4, 3, C.dark, true); P.R(152, G - 61, 49, 1, C.brL); P.R(152, G - 38, 49, 1, C.brL);
+  for (let y = G - 72; y < G - 60; y++) { const hw = Math.round(25 * Math.sqrt(Math.max(0, 1 - ((G - 60 - y) / 12) ** 2))); for (let x = 176 - hw; x <= 176 + hw; x++) P.X(x, y, (G - 60 - y) % 3 === 0 ? shade(C.roof, -.12) : x > 182 ? shade(C.roof, .16) : C.roof); } P.R(176, G - 75, 1, 3, C.gold);
+  P.R(202, G - 104, 5, 101, C.wt); P.R(202, G - 104, 1, 101, C.wtD); P.R(200, G - 84, 9, 2, C.wtD); P.R(200, G - 85, 9, 1, C.wtL); P.T([[201, G - 104], [204.5, G - 116], [208, G - 104]], '#8a949c'); P.R(204, G - 120, 1, 4, C.gold); P.R(204, G - 60, 1, 4, C.win);
+  // 5) sv. Dimitrije
+  { const pj = (x, y, w, h) => { for (let yy = y + 4; yy < y + h; yy += 5) { P.R(x, yy, w, 1, C.br); P.R(x, yy + 1, w, 1, C.brL); } };
+    kamenZid(P, 210, G - 70, 12, 67, C.st, 3); pj(210, G - 70, 12, 67); P.R(210, G - 70, 1, 67, C.stD); otv(213, G - 62, 2, 8); otv(217, G - 62, 2, 8); otv(214, G - 40, 3, 8); P.T([[209, G - 70], [216, G - 80], [223, G - 70]], C.roof); P.R(216, G - 86, 1, 6, C.gold); P.R(214, G - 84, 5, 1, C.gold);
+    kamenZid(P, 222, G - 36, 50, 33, C.st, 5); pj(222, G - 36, 50, 33); P.T([[221, G - 32], [234, G - 40], [234, G - 32]], C.roof); P.T([[260, G - 40], [260, G - 32], [273, G - 32]], C.roof);
+    kamenZid(P, 234, G - 52, 26, 49, C.st, 7); pj(234, G - 52, 26, 22); P.T([[233, G - 52], [247, G - 62], [261, G - 52]], C.roof); P.L(247, G - 62, 261, G - 52, shade(C.roof, .18)); P.R(247, G - 68, 1, 6, C.gold); P.R(245, G - 66, 5, 1, C.gold);
+    for (const x of [241, 246, 251]) otv(x, G - 48, 2, 8); for (const x of [225, 229, 264, 268]) otv(x, G - 30, 2, 7);
+    for (let k = 0; k < 6; k++) { otv(225 + k * 8, G - 16, 5, 13, C.dark); P.R(224 + k * 8, G - 17, 1, 14, C.stL); } P.R(222, G - 19, 50, 1, C.stL); P.R(245, G - 14, 5, 11, '#6a4a30'); }
+  // 6) Gornji grad: brijeg, bizantske zidine s kulom Trigonion, šarene kuće
+  const crest = x => Math.round(G - 8 - (x - 272) * 1.6 + hsh(x, 3) * 2);
+  for (let x = 272; x < SOL_W; x++) { const t = crest(x); for (let y = t; y <= G - 3; y++) P.X(x, y, y === t ? '#c8bc8c' : hsh(x * 3, y) < .2 ? '#9a9668' : '#b4a878'); }
+  for (let x = 286; x < SOL_W; x += 2) { const y = crest(x) - 1; P.R(x, y - 2, 2, 4, C.st); if (x % 4 === 0) P.R(x, y - 4, 2, 2, C.stL); }
+  valjak(312, 7, crest(318) - 20, crest(306) + 2, C.st, C.stL, C.stD); zupci(305, 320, crest(318) - 20, C.st, 3);
+  ohrKuca(P, 276, G - 3, 16, 20, C.roof, '#ecc870'); ohrKuca(P, 293, G - 14, 14, 18, '#a84e30', '#e8b8a8'); ohrKuca(P, 306, G - 30, 13, 16, C.roof, '#a8c8e0'); cempresF(P, 291, G - 3, 14);
+}
+
+/* ===== CARIGRAD U FINIM PIKSELIMA =====
+   Aja Sofija (velika kupola s prstenom prozora, polukupole, potporni stupovi, dva minareta), Hipodrom (egipatski obelisk
+   s hijeroglifima, zmijski stup, Njemačka fontana sa zelenom kupolom), kolica sa simitima, lale, Plava džamija (slap
+   kupola i šest minareta, vide se četiri), Bospor s trajektom, galebovima i Djevojačkom kulom na otočiću. */
+const CAR_W = 380, CAR_H = 156;
+function carigradScena(P) {
+  const G = CAR_H - 1, C = { hs: '#d79c6a', hsL: '#e8b88a', hsD: '#b87a4a', lead: '#8e9aa6', leadL: '#b8c4ce', leadD: '#6e7a86', bm: '#e6e2da', bmL: '#f6f4ee', bmD: '#c8c4bc', wt: '#f0ece4',
+    win: '#3e3428', dark: '#4e3e32', gold: '#e2b84a', red: '#c8302a', sea: '#3a7aa8', seaL: '#7ab4d8', seaD: '#2a5a88', gran: '#b8a0a0', granL: '#d4c0bc', pav: '#e2dccc' };
+  const otv = (x, y, w, h, c = C.win) => { P.R(x, y, w, h, c); P.E(x + (w - 1) / 2, y, Math.floor((w - 1) / 2), 2, c, true); };
+  const kupola = (cx, cy, rx, ry, B = C.lead, L = C.leadL, D = C.leadD) => { for (let dy = -ry; dy <= 0; dy++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + .5) * (ry + .5))))); for (let x = cx - hw; x <= cx + hw; x++) { const u = (x - cx) / Math.max(1, rx); P.X(x, cy + dy, u > .35 ? L : u < -.5 ? D : B); } } P.R(cx - rx, cy, rx * 2 + 1, 1, D); };
+  const vrh = (cx, y) => { P.R(cx, y - 5, 1, 5, C.gold); P.X(cx - 1, y - 6, C.gold); P.X(cx + 1, y - 6, C.gold); };
+  const minaret = (x, top, n, col = C.wt) => { P.R(x, top, 4, G - 3 - top, col); P.R(x, top, 1, G - 3 - top, shade(col, -.12)); P.R(x + 3, top, 1, G - 3 - top, '#ffffff');
+    for (let k = 0; k < n; k++) { const y = top + 10 + k * 15; P.R(x - 1, y, 6, 2, shade(col, -.1)); P.R(x - 1, y - 1, 6, 1, col); for (let xx = x - 1; xx < x + 5; xx += 2) P.X(xx, y - 2, shade(col, -.1)); }
+    P.T([[x - .5, top], [x + 2, top - 13], [x + 4.5, top]], C.lead); P.L(x + 2, top - 12, x + 4, top - 1, C.leadL); P.R(x + 2, top - 17, 1, 4, C.gold); P.X(x + 1, top - 18, C.gold); P.X(x + 3, top - 18, C.gold); };
+  P.R(0, G - 3, 330, 4, C.pav); P.R(0, G - 3, 330, 1, '#f0ead8'); for (let x = 2; x < 330; x += 6) P.X(x, G - 1, '#cfc8b6');
+  // 1) Aja Sofija
+  for (const [x0, d] of [[12, 1], [106, -1]]) for (let x = x0; x < x0 + 14; x++) { const t = G - 46 - Math.round((d > 0 ? x - x0 : x0 + 13 - x) * .9); P.R(x, t, 1, G - 3 - t, x - x0 < 2 || x0 + 13 - x < 2 ? C.hsD : C.hs); if ((G - t) % 3 === 0) P.X(x, t, C.hsL); }
+  kamenZid(P, 20, G - 50, 92, 47, C.hs, 3); P.R(20, G - 50, 92, 1, C.hsL); for (let x = 24; x < 108; x += 8) { otv(x, G - 40, 3, 8); otv(x, G - 22, 3, 8); } P.R(60, G - 16, 12, 13, C.dark); P.E(66, G - 16, 6, 4, C.dark, true);
+  kamenZid(P, 34, G - 66, 64, 16, C.hs, 5); for (let x = 50; x < 84; x += 4) P.lit(x, G - 63, 2, 9, C.win); P.R(48, G - 54, 38, 1, C.hsL);
+  kupola(40, G - 66, 14, 9); kupola(92, G - 66, 14, 9); vrh(40, G - 75); vrh(92, G - 75);
+  P.R(42, G - 74, 49, 8, C.hs); P.R(42, G - 74, 49, 1, C.hsL); for (let x = 44; x < 90; x += 3) P.lit(x, G - 72, 1, 4, C.win);
+  kupola(66, G - 74, 26, 17); for (let k = -4; k <= 4; k++) P.L(66, G - 90, 66 + k * 6, G - 75, shade(C.lead, -.08)); vrh(66, G - 91);
+  minaret(4, G - 104, 2); minaret(122, G - 108, 2);
+  // 2) kolica sa simitima, Hipodrom
+  P.R(129, G - 16, 13, 7, C.red); P.R(129, G - 16, 13, 1, '#e85a4a'); P.R(130, G - 23, 11, 7, '#d8e8f0'); P.R(130, G - 23, 11, 1, '#f4f8fc'); for (const [x, y] of [[132, G - 20], [136, G - 21], [139, G - 19], [134, G - 18]]) { P.O(x, y, 1, 1, '#b8783a'); }
+  P.E(131, G - 7, 2, 2, '#2a2a2a'); P.E(140, G - 7, 2, 2, '#2a2a2a'); P.L(142, G - 14, 146, G - 18, '#6a4a2a');
+  P.R(146, G - 20, 16, 17, '#ece8e0'); P.R(146, G - 20, 1, 17, '#c8c2b6'); P.R(145, G - 21, 18, 1, '#ffffff'); for (let k = 0; k < 4; k++) { P.R(148 + k * 3, G - 15, 1, 3, '#a8a296'); P.X(148 + k * 3, G - 16, '#a8a296'); }
+  P.T([[150, G - 21], [152, G - 82], [156, G - 82], [158, G - 21]], C.gran); P.T([[154, G - 82], [156, G - 82], [158, G - 21], [154, G - 21]], C.granL); P.T([[152, G - 82], [154, G - 88], [156, G - 82]], C.granL);
+  for (let y = G - 78; y < G - 24; y += 3) { P.X(153 + ((y >> 1) & 1), y, '#8a7070'); P.X(156, y + 1, '#9a8080'); }
+  for (let y = G - 26; y < G - 3; y++) P.X(165 + ((y >> 1) % 3), y, ((y >> 1) % 3) === 1 ? '#8a7a4a' : '#5a4a2a'); P.R(164, G - 4, 5, 1, '#5a4a2a');
+  P.R(172, G - 6, 26, 3, '#d8d2c6'); for (const x of [174, 180, 186, 192]) { P.R(x, G - 30, 2, 24, '#7a5a6a'); P.X(x, G - 30, '#9a7a8a'); } P.R(172, G - 32, 26, 2, '#ece8e0'); P.lit(177, G - 26, 2, 4, C.gold); P.lit(189, G - 26, 2, 4, C.gold);
+  kupola(185, G - 33, 12, 9, '#5a8a6a', '#8ab89a', '#3a6a4a'); vrh(185, G - 42);
+  for (let x = 199; x < 210; x += 2) { P.R(x, G - 6, 1, 3, '#5f8a3e'); P.R(x, G - 8, 1, 2, hsh(x, 1) < .5 ? '#e2402c' : '#f2c14e'); }
+  // 3) Plava džamija
+  kamenZid(P, 214, G - 42, 102, 39, C.bm, 7); P.R(214, G - 42, 102, 1, C.bmL); for (let x = 218; x < 314; x += 7) { otv(x, G - 34, 3, 7); otv(x, G - 20, 3, 8); } P.R(258, G - 22, 14, 19, C.dark); P.E(265, G - 22, 7, 5, C.dark, true); P.O(265, G - 22, 8, 6, C.bmD, true);
+  kupola(220, G - 42, 6, 5, C.lead, C.leadL, C.leadD); kupola(310, G - 42, 6, 5); vrh(220, G - 47); vrh(310, G - 47);
+  P.R(226, G - 50, 78, 8, C.bm); kupola(238, G - 50, 13, 9); kupola(292, G - 50, 13, 9); kupola(265, G - 52, 10, 7); vrh(238, G - 59); vrh(292, G - 59);
+  for (const x of [244, 286]) { P.R(x - 2, G - 66, 5, 10, C.bm); P.R(x - 2, G - 66, 1, 10, C.bmD); kupola(x, G - 66, 3, 3); vrh(x, G - 69); }
+  P.R(243, G - 66, 45, 8, C.bm); P.R(243, G - 66, 45, 1, C.bmL); for (let x = 245; x < 287; x += 3) P.lit(x, G - 64, 1, 4, C.win);
+  kupola(265, G - 66, 24, 16); for (let k = -3; k <= 3; k++) P.L(265, G - 81, 265 + k * 7, G - 67, shade(C.lead, -.08)); vrh(265, G - 82);
+  minaret(204, G - 130, 3); minaret(222, G - 112, 2); minaret(306, G - 112, 2); minaret(323, G - 130, 3);
+  // 4) Bospor: trajekt, galebovi, Djevojačka kula
+  P.R(328, G - 10, 4, 11, C.bmD); P.R(328, G - 10, 4, 1, C.bmL); P.R(332, G - 9, CAR_W - 332, 10, C.sea); for (let x = 332; x < CAR_W; x++) { if (hsh(x, 5) < .3) P.X(x, G - 9, C.seaL); if (hsh(x, 6) < .22) P.X(x, G - 4, C.seaD); }
+  P.E(368, G - 9, 9, 3, '#8a8a84', true); P.R(359, G - 10, 19, 2, '#a8a8a0'); P.R(362, G - 26, 12, 16, C.wt); P.R(362, G - 26, 1, 16, '#d0ccc4'); P.R(361, G - 27, 14, 1, '#ffffff'); P.lit(364, G - 22, 2, 3, C.win); P.lit(370, G - 22, 2, 3, C.win);
+  P.R(366, G - 42, 4, 16, C.wt); P.R(366, G - 42, 1, 16, '#d0ccc4'); P.R(365, G - 34, 6, 1, '#d0ccc4'); P.T([[365.5, G - 42], [368, G - 50], [370.5, G - 42]], C.lead); P.R(368, G - 54, 1, 4, C.gold); P.R(367, G - 38, 1, 2, C.win);
+  P.T([[333, G - 11], [358, G - 11], [355, G - 6], [336, G - 6]], '#f4f4f0'); P.R(336, G - 8, 20, 2, '#2a2a30'); P.R(338, G - 16, 16, 5, '#f4f4f0'); P.R(338, G - 17, 16, 1, '#c8c8c4'); for (let x = 339; x < 353; x += 3) P.lit(x, G - 15, 2, 2, C.win);
+  P.R(345, G - 22, 3, 6, '#2a2a30'); P.R(345, G - 20, 3, 1, '#f4f4f0'); P.smoke(346, G - 24);
+  for (const [x, y] of [[340, G - 40], [352, G - 52], [376, G - 62], [330, G - 66]]) { P.X(x - 2, y - 1, '#f8f8f8'); P.X(x - 1, y, '#f8f8f8'); P.X(x, y, '#d8d8d8'); P.X(x + 1, y, '#f8f8f8'); P.X(x + 2, y - 1, '#f8f8f8'); P.X(x - 3, y - 1, '#4a4a4a'); P.X(x + 3, y - 1, '#4a4a4a'); }
+}
+
 const SCN = {
   Rim: [RIM_W, RIM_H, rimScena, 'fine'],
   Asiz: [ASIZ_W, ASIZ_H, asizScena, 'fine'],
@@ -2454,18 +2584,8 @@ const SCN = {
   Kotor: [KOT_W, KOT_H, kotorScena, 'fine'],
   'Drač': [DRA_W, DRA_H, dracScena, 'fine'],
   Ohrid: [OHR_W, OHR_H, ohridScena, 'fine'],
-  Solun: [98, 60, P => {
-    P.R(8, 12, 24, 48, '#f3efe4'); P.R(26, 12, 6, 48, '#e0dbcc'); P.R(6, 8, 28, 4, '#e8e2d2'); cren(P, 6, 8, 28, '#e8e2d2'); P.R(14, 0, 12, 8, '#f3efe4'); cren(P, 14, 0, 12, '#f3efe4');
-    for (const y of [20, 34, 46]) for (const x of [12, 18, 24]) litArch(P, x, y, 2, 4);
-    P.R(50, 34, 46, 26, C2.brick); for (let x = 53; x < 94; x += 7) litArch(P, x, 46, 4, 9); P.E(73, 34, 22, 9, C2.tile, true); cross(P, 73, 25);
-  }],
-  Carigrad: [122, 76, P => {
-    const min = x => { P.R(x, 12, 3, 64, '#efe7da'); P.R(x - 1, 28, 5, 1, '#ddd3c2'); P.R(x - 1, 42, 5, 1, '#ddd3c2'); P.T([[x - .5, 12], [x + 1.5, 1], [x + 3.5, 12]], C2.grey); };
-    min(4); min(114); P.R(24, 50, 74, 26, '#d79c6a'); P.R(28, 42, 6, 34, '#cf9461'); P.R(88, 42, 6, 34, '#cf9461');
-    P.E(42, 50, 9, 7, C2.grey, true); P.E(80, 50, 9, 7, C2.grey, true); P.R(38, 42, 46, 5, '#d79c6a'); for (let x = 41; x < 82; x += 5) P.lit(x, 43, 2, 3);
-    P.E(61, 42, 22, 14, C2.grey, true); P.E(56, 34, 8, 4, '#a9b3bd', true); P.R(60, 24, 2, 5, '#c9a24a'); for (let x = 30; x < 94; x += 8) litArch(P, x, 64, 4, 10);
-    min(12); min(106);
-  }],
+  Solun: [SOL_W, SOL_H, solunScena, 'fine'],
+  Carigrad: [CAR_W, CAR_H, carigradScena, 'fine'],
   Nikeja: [94, 42, P => {
     P.R(0, 18, 94, 24, '#cbb48c'); cren(P, 0, 18, 94, '#cbb48c'); P.R(22, 8, 12, 34, '#c2aa80'); cren(P, 22, 8, 12, '#c2aa80'); P.R(58, 8, 12, 34, '#c2aa80'); cren(P, 58, 8, 12, '#c2aa80');
     P.R(39, 28, 14, 14, '#3a2a18'); P.E(46, 28, 7, 5, '#3a2a18', true); P.R(38, 13, 16, 9, '#f4e4c0'); P.txt(40, 15, '325.', '#3b2a18');
@@ -2535,9 +2655,10 @@ const FGP = {
   travaF: [16, 13, (P, f) => { for (const [x, h, c] of [[2, 7, '#4f7d3a'], [4, 10, '#6f9a4e'], [6, 12, '#5f8a3e'], [8, 9, '#83ad58'], [10, 11, '#6f9a4e'], [12, 7, '#4f7d3a'], [14, 5, '#5f8a3e']]) P.L(x, 12, x + (f ? 1 : 0) + (x > 8 ? 1 : x < 6 ? -1 : 0), 12 - h, c); }, null, 'fine'],
   makF: [16, 15, P => { for (const [x, h] of [[3, 10], [8, 13], [12, 8]]) { P.L(x, 14, x, 14 - h, '#5f8a3e'); P.R(x - 1, 13 - h, 3, 3, '#e2402c'); P.X(x + 1, 13 - h, '#f26a50'); P.X(x, 14 - h, '#2a1a1a'); } P.R(5, 9, 2, 1, '#5f8a3e'); P.X(6, 8, '#c03020'); P.L(1, 14, 0, 9, '#6f9a4e'); P.L(14, 14, 15, 10, '#6f9a4e'); }, null, 'fine'],
   cvijetF: [18, 12, P => { for (const [x, h, k] of [[2, 7, 0], [6, 9, 1], [10, 6, 0], [14, 8, 2]]) { P.L(x, 11, x, 11 - h, '#5f8a3e'); const y = 10 - h; if (k === 0) { P.X(x, y - 1, '#f4f1ea'); P.X(x - 1, y, '#f4f1ea'); P.X(x + 1, y, '#f4f1ea'); P.X(x, y + 1, '#f4f1ea'); P.X(x, y, '#f2b134'); } else if (k === 1) { P.R(x - 1, y - 1, 3, 2, '#4a7ad8'); P.X(x, y - 2, '#6a8ae8'); } else { P.R(x - 1, y, 3, 1, '#f2c14e'); P.X(x, y - 1, '#f2c14e'); } } }, null, 'fine'],
+  lalaF: [14, 13, P => { for (const [x, h, c] of [[2, 8, '#e2402c'], [6, 10, '#f2c14e'], [10, 7, '#e2402c'], [12, 9, '#f08aa0']]) { P.L(x, 12, x, 12 - h, '#5f8a3e'); P.R(x - 1, 10 - h, 3, 3, c); P.X(x, 10 - h, shade(c, .25)); P.X(x - 1, 9 - h, c); P.X(x + 1, 9 - h, c); } P.L(4, 12, 5, 8, '#6f9a4e'); P.L(9, 12, 8, 9, '#6f9a4e'); }, null, 'fine'],
   kamenF: [14, 7, P => { P.E(7, 4, 6, 3, '#9a9286'); P.E(8, 3, 4, 2, '#b6aea0'); P.R(6, 2, 4, 1, '#d2cabc'); P.R(2, 6, 10, 1, '#7a7268'); P.R(3, 3, 3, 1, '#6f9a4e'); P.X(4, 2, '#83ad58'); }, null, 'fine']
 };
-const FGSET = { sl: ['travaF', 'cvijetF', 'travaF', 'kamenF', 'cvijetF'], it: ['travaF', 'makF', 'travaF', 'cvijetF', 'kamenF', 'travaF', 'makF'], hr: ['travaF', 'kamenF', 'cvijetF', 'travaF', 'kamenF', 'lavc'], cg: ['travaF', 'kamenF', 'cvijetF', 'travaF', 'kamenF'], al: ['travaF', 'kamenF', 'cvijetF', 'travaF', 'makF'], mk: ['travaF', 'makF', 'cvijetF', 'travaF', 'kamenF'], gr: ['grass', 'stone', 'flowers', 'bush'], tr: ['grass', 'stone', 'cactus', 'flowers'], cy: ['grass', 'cactus', 'stone'], sz: ['grass', 'cactus', 'stone', 'flowers'] };
+const FGSET = { sl: ['travaF', 'cvijetF', 'travaF', 'kamenF', 'cvijetF'], it: ['travaF', 'makF', 'travaF', 'cvijetF', 'kamenF', 'travaF', 'makF'], hr: ['travaF', 'kamenF', 'cvijetF', 'travaF', 'kamenF', 'lavc'], cg: ['travaF', 'kamenF', 'cvijetF', 'travaF', 'kamenF'], al: ['travaF', 'kamenF', 'cvijetF', 'travaF', 'makF'], mk: ['travaF', 'makF', 'cvijetF', 'travaF', 'kamenF'], gr: ['travaF', 'kamenF', 'cvijetF', 'travaF', 'makF'], tr: ['travaF', 'lalaF', 'kamenF', 'cvijetF', 'travaF', 'lalaF'], cy: ['grass', 'cactus', 'stone'], sz: ['grass', 'cactus', 'stone', 'flowers'] };
 const fgSpr = (n, f) => spr('fg' + n + f, () => mk(FGP[n][0], FGP[n][1], P => FGP[n][2](P, f), { tex: FGP[n][3], sel: true }));
 
 /* ===== PUT ===== */
@@ -2594,7 +2715,9 @@ const SKYF = {
   sl: { zid: ['#f4f0e6', '#efe8d8', '#f6efe0', '#ece4d2'], roof: '#5a4a42', rows: 4, sh: '#4f7a4a', kup: false, drvo: 's' },
   hr: { zid: ['#e9e2d0', '#e2dac6', '#efe8d8', '#ddd4c0', '#e6dcc8'], roof: '#c45a3a', rows: 2, sh: '#4f7a4a', kup: false, drvo: 'c' },
   al: { zid: ['#ece6d8', '#e2dac8', '#d8ccb4', '#efe8da'], roof: '#9a5a3a', rows: 2, sh: '#5a4a3a', kup: true, min: true, kupC: '#9aa4ac', kupL: '#bcc4cc', drvo: 'c' },
-  mk: { zid: ['#f4f0e6', '#ece4d2', '#f2ead8', '#e6dcc4'], roof: '#b85a3a', rows: 2, sh: '#5a3a26', kup: true, kupC: '#b85a3a', kupL: '#d07a52', drvo: 'p' }
+  mk: { zid: ['#f4f0e6', '#ece4d2', '#f2ead8', '#e6dcc4'], roof: '#b85a3a', rows: 2, sh: '#5a3a26', kup: true, kupC: '#b85a3a', kupL: '#d07a52', drvo: 'p' },
+  gr: { zid: ['#f6f4ee', '#efece4', '#f2efe8', '#e8e4da'], roof: '#c45a3a', rows: 2, sh: '#2f6fc0', kup: true, kupC: '#2f6fc0', kupL: '#6a9ad8', drvo: 'c' },
+  tr: { zid: ['#e8c890', '#e8b8a0', '#d8c8a8', '#f0e0c0', '#c8d0c8'], roof: '#a85a3a', rows: 2, sh: '#5a3a26', kup: true, min: true, kupC: '#8e9aa6', kupL: '#b8c4ce', drvo: 'c' }
 };
 function skylineF(style, seed) {
   // gradić kao grozd: zvonik i (u Italiji) kupola u sredini, kuće sve niže prema rubovima, na krajevima stabla i praznine,
@@ -3332,8 +3455,8 @@ function render(now, dt) {
 const LABELS = [['Rim', 256, 'Koloseum', 1], ['Rim', 95, 'Bazilika sv. Petra', 0], ['Asiz', 173, 'Bazilika sv. Franje', 0], ['Asiz', 346, 'Bazilika sv. Klare', 1], ['Loreto', 145, 'Bazilika Svete kuće', 0], ['Brezje', 112, 'Bazilika Marije Pomagaj', 0],
   ['Rijeka', 58, 'Trsatska gradina', 1], ['Rijeka', 135, 'Gospa Trsatska', 0], ['Rijeka', 218, 'Gradski toranj', 1],
   ['Zadar', 22, 'Rimski forum', 0], ['Zadar', 82, 'Sv. Donat', 1], ['Zadar', 155, 'Katedrala sv. Stošije', 0], ['Zadar', 262, 'Morske orgulje i Pozdrav Suncu', 1], ['Split', 56, 'Dioklecijanova palača', 0], ['Split', 160, 'Peristil', 1], ['Split', 226, 'Katedrala sv. Duje', 0], ['Split', 279, 'Grgur Ninski', 1], ['Dubrovnik', 26, 'Minčeta', 1], ['Dubrovnik', 80, 'Vrata od Pila', 0], ['Dubrovnik', 117, 'Onofrijeva fontana', 1], ['Dubrovnik', 170, 'Stradun', 0], ['Dubrovnik', 243, 'Gradski zvonik', 1], ['Dubrovnik', 294, 'Crkva sv. Vlaha', 0],
-  ['Kotor', 34, 'Vrata od mora', 0], ['Kotor', 104, 'Tvrđava sv. Ivana', 1], ['Kotor', 122, 'Katedrala sv. Tripuna', 0], ['Kotor', 184, 'Crkva sv. Nikole', 1], ['Drač', 22, 'Venecijanska kula', 0], ['Drač', 124, 'Rimski amfiteatar', 1], ['Drač', 210, 'Via Egnatia', 0], ['Drač', 260, 'Velika džamija', 1], ['Ohrid', 36, 'Sv. Sofija', 0], ['Ohrid', 96, 'Samuilova tvrđava', 1], ['Ohrid', 134, 'Plaošnik', 0], ['Ohrid', 212, 'Sv. Ivan Kaneo', 1], ['Ohrid', 286, 'Ohridsko jezero', 0], ['Solun', 20, 'Bijeli toranj', 1], ['Solun', 73, 'Rotonda sv. Jurja', 0],
-  ['Carigrad', 61, 'Aja Sofija', 0], ['Nikeja', 46, 'Vrata Nikeje', 0], ['Efez', 41, 'Celzijeva knjižnica', 1], ['Efez', 88, 'Kuća Majke Božje', 0], ['Mira', 34, 'Likijski grobovi', 1], ['Mira', 83, 'Crkva sv. Nikole', 0],
+  ['Kotor', 34, 'Vrata od mora', 0], ['Kotor', 104, 'Tvrđava sv. Ivana', 1], ['Kotor', 122, 'Katedrala sv. Tripuna', 0], ['Kotor', 184, 'Crkva sv. Nikole', 1], ['Drač', 22, 'Venecijanska kula', 0], ['Drač', 124, 'Rimski amfiteatar', 1], ['Drač', 210, 'Via Egnatia', 0], ['Drač', 260, 'Velika džamija', 1], ['Ohrid', 36, 'Sv. Sofija', 0], ['Ohrid', 96, 'Samuilova tvrđava', 1], ['Ohrid', 134, 'Plaošnik', 0], ['Ohrid', 212, 'Sv. Ivan Kaneo', 1], ['Ohrid', 286, 'Ohridsko jezero', 0], ['Solun', 80, 'Bijeli toranj', 1], ['Solun', 127, 'Galerijev slavoluk', 0], ['Solun', 176, 'Rotonda sv. Jurja', 1], ['Solun', 245, 'Sv. Dimitrije', 0],
+  ['Carigrad', 66, 'Aja Sofija', 0], ['Carigrad', 154, 'Obelisk na Hipodromu', 1], ['Carigrad', 265, 'Plava džamija', 0], ['Carigrad', 362, 'Bospor i Djevojačka kula', 1], ['Nikeja', 46, 'Vrata Nikeje', 0], ['Efez', 41, 'Celzijeva knjižnica', 1], ['Efez', 88, 'Kuća Majke Božje', 0], ['Mira', 34, 'Likijski grobovi', 1], ['Mira', 83, 'Crkva sv. Nikole', 0],
   ['Pafos', 38, 'Lučka utvrda', 0], ['Jafa', 44, 'Crkva sv. Petra', 0], ['Jeruzalem', 25, 'Bazilika Svetoga groba', 1], ['Jeruzalem', 80, 'Prazan grob', 0]];
 lblWrap = document.createElement('div'); lblWrap.className = 'labels'; stage.insertBefore(lblWrap, $('#zone'));
 const LBL = LABELS.map(([n, dx, t, row]) => { const s = ST.find(q => q.n === n), el = document.createElement('span'); el.className = 'lbl'; el.textContent = t; el.style.display = 'none'; lblWrap.append(el); return { x0: s.km * K + s.off, dx, el, row, on: false, fine: SCN[n][3] === 'fine' }; });
