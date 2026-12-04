@@ -1706,15 +1706,102 @@ function asizScena(P) {
   for (let x = 236; x < ASIZ_W - 2; x += 3) if (hsh(x, 91) < .4) { P.X(x, G - 1, '#6f9a4e'); if (hsh(x, 92) < .35) P.X(x, G - 2, CVJ[Math.floor(hsh(x, 93) * 4)]); }
 }
 
+/* ===== LA VERNA =====
+   Planina između Asiza i Loreta gdje je sv. Franjo 1224. primio stigme: golema okomita stijena od vapnenca s pukotinama
+   i izbočinama, svetište na rubu litice (samostan, Hodnik stigmi s lukovima, crkva sa zvonikom, kapelica Stigmi), šuma jela
+   i bukava na vrhu i niz padine, veliki drveni križ na stijeni. Crta se kao znamenitost u daljini (ZNAM, sporija od ceste),
+   a iznad kapelice tiho trepere zlatne iskre. */
+const VERNA_W = 200, VERNA_H = 172;
+function vernaScena(P) {
+  const G = VERNA_H - 1, K0 = '#d3d0c4', KL = '#ebe8dd', KD = '#aeab9d', KDD = '#8a8778', F = ['#2f5233', '#3e6a40', '#527f4c'], B = ['#4a6e3c', '#62874c', '#82a660'];
+  // tijelo planine pod šumom: zaobljeni vrh i blaža desna padina
+  const OBR = [[0, G - 30], [14, G - 46], [26, G - 66], [34, G - 132], [60, G - 146], [96, G - 151], [126, G - 152], [146, G - 148], [160, G - 138], [170, G - 124], [178, G - 108], [186, G - 92], [194, G - 78], [200, G - 70]];
+  const rub = x => { for (let i = 1; i < OBR.length; i++) if (x <= OBR[i][0]) { const [a, ya] = OBR[i - 1], [b2, yb] = OBR[i]; return Math.round(ya + (yb - ya) * (x - a) / (b2 - a)); } return G - 70; };
+  for (let x = 0; x < VERNA_W; x++) { const t = rub(x); P.R(x, t, 1, G - t + 1, F[1]); }
+  // stijena: okomita litica pod svetištem
+  const rockTop = x => G - 130 + Math.round(Math.sin(x * .2) * 1.5), rockBot = x => G - 50 - Math.round(10 * Math.sin((x - 26) / 90 * Math.PI)) - (x % 7 < 2 ? 2 : 0);
+  for (let x = 28; x < 116; x++) { const t = rockTop(x), b = rockBot(x), e = (x - 28) / 88;
+    for (let y = t; y < b; y++) { let c = e < .22 ? KD : e > .72 ? KL : K0; if ((y - t) % 9 === 0) c = shade(c, -.08); if (y < t + 3) c = KDD; P.X(x, y, c); }
+    if (hsh(x >> 1, 3) < .16) P.R(x, t + 4, 1, b - t - 8, KDD);   // okomite pukotine
+    if (hsh(x, 5) < .07) jastuk(P, x, t + 14 + Math.floor(hsh(x, 6) * (b - t - 20)), 2, F);   // grmići na izbočinama
+  }
+  for (let x = 30; x < 114; x += 3) P.X(x, rockBot(x), KDD);
+  // šuma: jele i bukve na vrhu i niz padine
+  // unutra: redovi jela i bukava, svaki red malo pomaknut, pa šuma nema pruga
+  for (let y = G - 4; y > G - 150; y -= 7) for (let x = 2 + ((y >> 1) % 6); x < VERNA_W - 2; x += 6) { const t = rub(x); if (y < t + 8 || (x > 27 && x < 116 && y < rockBot(x) + 4)) continue; const r = hsh(x, y);
+    if (r < .45) jela(P, x, y, 7 + Math.floor(hsh(y, x) * 6), F); else if (r < .9) jastuk(P, x, y - 3, 3, B); }
+  // na rubu: krošnje koje strše iznad obrisa
+  for (let x = 2; x < VERNA_W - 1; x += 4) { if (x > 36 && x < 112) continue; const t = rub(x); if (hsh(x, 9) < .5) jela(P, x, t + 5, 8 + Math.floor(hsh(x, 10) * 7), F); else jastuk(P, x, t + 2, 4, B); }
+  // svetište na rubu litice
+  const b = G - 130;
+  for (let x = 34; x < 72; x += 5) { P.R(x, b, 5, 7, '#e2ddd0'); P.R(x + 1, b + 2, 3, 4, '#3e3428'); P.X(x + 2, b + 1, '#3e3428'); } P.R(33, b, 40, 1, '#f2eee4'); P.R(33, b + 7, 40, 1, '#b8b3a4');   // Hodnik stigmi
+  kamenZid(P, 40, b - 16, 56, 16, '#e2ddd0', 3); crijep(P, 38, b - 20, 60, 2, '#a8583a'); for (let x = 43; x < 94; x += 6) prozor(P, x, b - 12, null, null);
+  kamenZid(P, 60, b - 30, 18, 14, '#e8e3d6', 5); P.T([[59, b - 30], [69, b - 37], [79, b - 30]], '#e8e3d6'); P.L(59, b - 30, 69, b - 37, '#f6f2e8'); P.L(69, b - 37, 79, b - 30, '#f6f2e8'); vrataF(P, 67, b - 17, 4, 6); P.E(69, b - 25, 2, 2, '#4a3a48');
+  kamenZid(P, 80, b - 46, 9, 30, '#e2ddd0', 7); P.R(80, b - 46, 1, 30, '#b8b3a4'); P.R(82, b - 42, 2, 5, '#3e2e22'); P.R(86, b - 42, 1, 5, '#3e2e22'); P.R(79, b - 47, 11, 1, '#f2eee4'); P.T([[79, b - 47], [84.5, b - 54], [90, b - 47]], '#a8583a'); P.R(84, b - 59, 1, 5, '#6a4a2a'); P.R(82, b - 57, 5, 1, '#6a4a2a');
+  kamenZid(P, 96, b - 12, 14, 12, '#e8e3d6', 9); crijep(P, 94, b - 16, 18, 2, '#a8583a'); P.R(101, b - 21, 4, 5, '#e8e3d6'); P.R(102, b - 20, 2, 3, '#3e2e22'); P.X(103, b - 23, '#6a4a2a'); vrataF(P, 102, b - 1, 3, 5);
+  // veliki drveni križ na stijeni
+  P.E(132, G - 148, 6, 3, KL, true); P.R(126, G - 148, 12, 2, K0); P.R(131, G - 170, 3, 22, '#5a3a22'); P.R(133, G - 170, 1, 22, '#7a5236'); P.R(126, G - 164, 13, 3, '#5a3a22'); P.R(126, G - 164, 13, 1, '#7a5236');
+}
+// znamenitosti u daljini koje nisu postaje: idu sporije od ceste (fk), dx je pomak u pikselima scene od mjesta postaje
+const ZNAM = [{ km: 52, fk: .55, dx: 300, s: () => spr('verna', () => mk(VERNA_W, VERNA_H, vernaScena, { sel: true })), iskre: [103, 171 - 158], lbl: 'La Verna, stigme sv. Franje', lx: 100 }];
+
+/* ===== LORETO U FINIM PIKSELIMA =====
+   Apostolska palača s Bramanteovim lođama u dva reda, Velika fontana, Vanvitellijev zvonik s osmerokutnim vrhom, pročelje
+   Bazilike Svete kuće od bijelog kamena (pilastri, troja brončana vrata, sat), kip pape Siksta V., Sangallova osmerokutna
+   kupola s lanternom, utvrđena apsida od opeke s kruništem (bazilika-tvrđava protiv gusara) i renesansni bedem s rubom. */
+const LOR_W = 232, LOR_H = 182;
+function loretoScena(P) {
+  const G = LOR_H - 1, C = { st: '#f0e8d8', stL: '#fbf6ec', stD: '#d2c6ae', stDD: '#ad9f84', br: '#c98462', brL: '#dc9c7a', brD: '#a6664a', dome: '#8ea4b6', domeL: '#bacadb', domeD: '#6d8299', rib: '#e3ebf2', win: '#3e3428', bronze: '#5a4a32', gold: '#e2b84a', water: '#9fd0ea' };
+  // 1) Apostolska palača: dva reda lukova (Bramante), balustrada, krov
+  kamenZid(P, 0, G - 46, 70, 46, C.st, 1); crijep(P, -1, G - 50, 72, 2, '#b8613a');
+  for (let x = 2; x < 68; x += 8) { P.R(x, G - 19, 6, 19, C.win); P.E(x + 3, G - 19, 3, 3, C.win, true); P.R(x + 4, G - 18, 2, 18, '#2e261e'); P.R(x + 6, G - 21, 2, 21, C.stL);
+    P.R(x, G - 40, 6, 14, C.win); P.E(x + 3, G - 40, 3, 3, C.win, true); P.R(x + 4, G - 39, 2, 13, '#2e261e'); P.R(x + 6, G - 42, 2, 16, C.stL); for (let k = x; k < x + 7; k += 2) P.R(k, G - 27, 1, 2, C.stL); }
+  P.R(0, G - 24, 70, 2, C.stL); P.R(0, G - 22, 70, 1, C.stDD); P.R(0, G - 45, 70, 1, C.stL);
+  // 2) Velika fontana ispred palače
+  { const fx = 40; P.R(fx - 12, G - 4, 24, 4, C.stD); P.R(fx - 12, G - 4, 24, 1, C.stL); P.R(fx - 10, G - 5, 20, 1, C.water); P.R(fx - 4, G - 10, 8, 6, C.stD); P.R(fx - 5, G - 11, 10, 1, C.stL); P.R(fx - 1, G - 18, 2, 7, C.bronze); P.E(fx, G - 19, 2, 2, C.bronze);
+    for (const [dx, dy] of [[-4, -14], [4, -14], [-7, -9], [7, -9], [0, -21]]) P.X(fx + dx, G + dy, C.water); P.X(fx - 2, G - 12, C.water); P.X(fx + 2, G - 12, C.water); }
+  // 3) Vanvitellijev zvonik: četvrtasti donji dio, zvonik s lukovima i pilastrima, osmerokutni vrh s lukovičastom kapom
+  { const x = 74, t = G - 150; kamenZid(P, x, t + 60, 16, 90, C.st, 3); P.R(x, t + 60, 2, 90, C.stD); P.R(x + 14, t + 60, 2, 90, C.stL);
+    for (const y of [t + 60, t + 90, t + 120]) { P.R(x - 1, y, 18, 2, C.stL); P.R(x - 1, y + 2, 18, 1, C.stDD); }
+    kamenZid(P, x + 1, t + 30, 14, 30, C.st, 5); P.R(x + 2, t + 36, 4, 14, C.win); P.R(x + 10, t + 36, 4, 14, C.win); P.X(x + 3, t + 35, C.win); P.X(x + 11, t + 35, C.win); P.R(x + 1, t + 30, 1, 30, C.stL); P.R(x + 14, t + 30, 1, 30, C.stL); P.R(x, t + 29, 16, 2, C.stL);
+    kamenZid(P, x + 3, t + 14, 10, 16, C.st, 7); P.R(x + 5, t + 18, 2, 8, C.win); P.R(x + 9, t + 18, 2, 8, C.win); P.R(x + 2, t + 13, 12, 1, C.stL);
+    P.E(x + 8, t + 13, 5, 7, C.dome, true); P.E(x + 9, t + 10, 2, 3, C.domeL, true); P.R(x + 7, t + 2, 2, 4, C.st); P.E(x + 8, t + 1, 2, 2, C.dome, true); P.R(x + 8, t - 6, 1, 6, C.gold); P.R(x + 6, t - 4, 5, 1, C.gold); }
+  // 4) kupola: osmerokutni tambur s prozorima, kupola s rebrima, lanterna i križ
+  { const cx = 150, dT = G - 102, dB = G - 66;
+    kamenZid(P, cx - 22, dT, 44, dB - dT, C.br, 9); P.R(cx - 22, dT, 3, dB - dT, C.brD); P.R(cx + 19, dT, 3, dB - dT, C.brL);
+    for (let x = cx - 18; x <= cx + 14; x += 8) { P.R(x, dT + 6, 4, 14, C.win); P.E(x + 2, dT + 6, 2, 2, C.win, true); P.R(x - 1, dT + 20, 6, 1, C.stL); }
+    P.R(cx - 24, dT, 48, 2, C.stL); P.R(cx - 24, dT + 2, 48, 1, C.brD); P.R(cx - 22, dB - 2, 44, 2, C.stL);
+    for (let dy = -40; dy <= 0; dy++) { const hw = Math.round(24 * Math.sqrt(Math.max(0, 1 - (dy * dy) / (40.5 * 40.5)))), y = dT + dy; P.R(cx - hw, y, hw * 2 + 1, 1, C.dome); P.R(cx - hw, y, Math.max(1, Math.round(hw * .45)), 1, C.domeD); P.R(cx + Math.round(hw * .25), y, Math.max(1, Math.round(hw * .5)), 1, C.domeL); }
+    for (const k of [-2, -1, 0, 1, 2]) for (let dy = -37; dy <= 0; dy++) { const f = Math.sqrt(Math.max(0, 1 - (dy * dy) / (40.5 * 40.5))); P.X(Math.round(cx + k * 9 * f), dT + dy, k < 0 ? C.domeD : C.rib); }
+    P.R(cx - 5, dT - 52, 10, 12, C.st); for (let x = cx - 4; x <= cx + 3; x += 3) P.R(x, dT - 50, 1, 9, C.stL); P.R(cx - 6, dT - 41, 12, 1, C.stDD); P.E(cx, dT - 52, 5, 4, C.dome, true); P.E(cx, dT - 57, 1, 1, C.gold); P.R(cx, dT - 64, 1, 6, C.gold); P.R(cx - 2, dT - 62, 5, 1, C.gold); }
+  // 5) utvrđena apsida od opeke: okrugle kapele, puškarnice, konzole i krunište
+  { const x0 = 168, x1 = 232, t = G - 64;
+    kamenZid(P, x0, t, x1 - x0, 64, C.br, 11); P.R(x0, t, 2, 64, C.brD);
+    for (const cx of [180, 204, 226]) { P.E(cx, t + 26, 10, 10, C.br, true); P.R(cx - 10, t + 26, 21, 38, C.br); P.R(cx - 10, t + 26, 3, 38, C.brD); P.R(cx + 8, t + 26, 3, 38, C.brL); P.R(cx - 1, t + 34, 2, 10, C.win); P.X(cx, t + 33, C.win); for (let y = t + 30; y < G; y += 4) P.R(cx - 10, y, 21, 1, shade(C.br, -.06)); }
+    for (let x = x0; x < x1; x++) { P.X(x, t - 2, C.stL); if (x % 4 === 0) P.R(x, t, 1, 4, C.brD); if (x % 6 < 3) P.R(x, t - 6, 1, 4, C.br); else P.X(x, t - 3, C.br); }   // konzole i krunište
+    P.R(x0, t - 3, x1 - x0, 1, C.br); P.R(x0, G - 14, x1 - x0, 2, C.stL); P.R(x0, G - 12, x1 - x0, 1, C.brD); }
+  // 6) pročelje Bazilike Svete kuće: dva reda s pilastrima, troja brončana vrata, sat, balustrada
+  { const x0 = 92, x1 = 152, w = x1 - x0, t = G - 66, rc = (x0 + x1) / 2;
+    kamenZid(P, x0, t + 30, w, 36, C.st, 13); kamenZid(P, x0 + 8, t, w - 16, 30, C.st, 15);
+    P.T([[x0, t + 30], [x0 + 8, t + 18], [x0 + 8, t + 30]], C.st); P.T([[x1, t + 30], [x1 - 8, t + 18], [x1 - 8, t + 30]], C.st);   // volute
+    for (const o of [0, 10, 22, 36, 48, 58]) { P.R(x0 + o, t + 32, 2, 34, C.stL); P.R(x0 + o, t + 32, 1, 34, C.stD); }
+    for (const o of [8, 20, 38, 50]) P.R(x0 + o, t + 2, 2, 28, C.stL);
+    P.R(x0 - 1, t + 30, w + 2, 2, C.stL); P.R(x0 - 1, t + 32, w + 2, 1, C.stDD); P.R(x0 + 7, t, w - 14, 2, C.stL);
+    for (let x = x0 + 8; x < x1 - 8; x += 2) P.X(x, t - 2, C.stL); P.R(x0 + 8, t - 1, w - 16, 1, C.stD);
+    for (const [cx, ww, hh] of [[rc, 10, 20], [x0 + 15, 7, 15], [x1 - 15, 7, 15]]) { P.R(cx - ww / 2 - 1, G - hh - 1, ww + 2, hh + 1, C.stD); P.R(cx - ww / 2, G - hh, ww, hh, C.bronze); P.R(cx - ww / 2 + 1, G - hh + 2, ww - 2, 1, C.gold); P.R(cx - .5, G - hh, 1, hh, shade(C.bronze, -.2)); for (let y = G - hh + 5; y < G - 2; y += 5) P.R(cx - ww / 2 + 1, y, ww - 2, 1, shade(C.bronze, .18)); }
+    P.E(rc, t + 14, 5, 5, C.stL); P.O(rc, t + 14, 5, 5, C.stDD); P.R(rc, t + 11, 1, 4, C.win); P.R(rc, t + 14, 3, 1, C.win);   // sat
+    for (const cx of [x0 + 14, x1 - 15]) { P.R(cx, t + 8, 3, 10, C.win); P.T([[cx - 1, t + 8], [cx + 1.5, t + 5], [cx + 4, t + 8]], C.stL); }
+    P.R(rc - 1, t - 8, 2, 6, C.st); P.X(rc, t - 9, C.gold); }
+  // 7) kip pape Siksta V. na postolju
+  { const x = 86; P.R(x - 4, G - 10, 9, 10, C.stD); P.R(x - 5, G - 11, 11, 2, C.stL); P.R(x - 2, G - 19, 5, 8, C.bronze); P.R(x - 1, G - 22, 3, 3, C.bronze); P.X(x, G - 23, C.gold); P.R(x + 2, G - 17, 2, 1, C.bronze); P.X(x + 3, G - 18, shade(C.bronze, .25)); }
+  // 8) čempresi i pinija uz bedem
+  cempresF(P, 162, G, 30); cempresF(P, 228, G - 14, 22);
+}
+
 const SCN = {
   Rim: [RIM_W, RIM_H, rimScena, 'fine'],
   Asiz: [ASIZ_W, ASIZ_H, asizScena, 'fine'],
-  Loreto: [76, 56, P => {
-    P.R(0, 30, 56, 26, '#efe6d6'); cren(P, 0, 30, 56, '#efe6d6'); for (let x = 4; x < 52; x += 9) litArch(P, x, 40, 4, 8);
-    P.E(41, 18, 9, 10, '#8fa6b8', true); P.R(32, 18, 18, 12, '#e8dcc6'); for (const x of [35, 40, 45]) P.lit(x, 21, 2, 4); P.R(39, 4, 4, 5, '#e8dcc6'); cross(P, 41, 4);
-    P.R(60, 10, 10, 46, '#efe6d6'); P.E(65, 10, 5, 4, '#8fa6b8', true); arch(P, 63, 16, 4, 8, '#8a7458'); arch(P, 63, 32, 4, 8, '#8a7458'); cross(P, 65, 6);
-  }],
-  // Brezje: bazilika Marije Pomagaj pod Karavankama
+  Loreto: [LOR_W, LOR_H, loretoScena, 'fine'],
   Brezje: [96, 66, P => {
     P.T([[0, 66], [8, 44], [22, 20], [30, 28], [40, 12], [54, 32], [62, 26], [74, 40], [74, 66]], '#8e9aa6'); P.T([[18, 27], [22, 20], [26, 25], [23, 27]], '#f4f6fa'); P.T([[35, 20], [40, 12], [46, 21], [41, 19]], '#f4f6fa');
     P.R(8, 44, 22, 22, '#e8cd88'); P.T([[6, 45], [19, 37], [32, 45]], C2.tile); for (const x of [12, 20]) litArch(P, x, 50, 3, 7);
@@ -1971,7 +2058,7 @@ function buildItems() {
   npc(stX('Kotor') + 30, 'catO', 9, 8, cat('#e8903a')); npc(stX('Dubrovnik') + 52, 'catG', 9, 8, cat('#8a8a90')); npc(stX('Split') + 62, 'catB', 9, 8, cat('#3a3440')); npc(stX('Carigrad') + 104, 'catW', 9, 8, cat('#f0ece4')); npc(stX('Carigrad') + 6, 'catO2', 9, 8, cat('#e8903a'));
   npc(152 * K, 'fish', 22, 16, fisher); npc(203 * K + 4, 'fish', 22, 16, fisher); npc(1171 * K, 'fish', 22, 16, fisher);
   npc(350 * K, 'shep', 32, 18, shep); npc(520 * K, 'shep', 32, 18, shep); npc(1189 * K, 'shep', 32, 18, shep);
-  for (const km of [99.2, 975, 1065.2, 1168.6]) { const x = Math.round(km * K) - 5; items.push({ x, h: 36, s: spr('lighthouse', () => mk(10, 36, light, { sel: true, pad: [0, 3, 0, 0] })), beam: [5, 5], big: true }); sceneX.push([x - 3, x + 10 * ZG + 3]); }
+  for (const km of [975, 1065.2, 1168.6]) { const x = Math.round(km * K) - 5; items.push({ x, h: 36, s: spr('lighthouse', () => mk(10, 36, light, { sel: true, pad: [0, 3, 0, 0] })), beam: [5, 5], big: true }); sceneX.push([x - 3, x + 10 * ZG + 3]); }
   ZONES.forEach((z, zi) => {
     if (z.sea) return;
     const r = rnd(101 + zi * 17), set = PSET[z.p];
@@ -2342,6 +2429,10 @@ function scene(now, dt) {
   // gradovi u daljini oko postaja
   for (const s of ST) { s._sk = null; const z = zoneAt(s.km); if (!z.city) continue; const fi = z.city === 'it', zz = fi ? likP(KD) / KD : PZ, sk = fi ? skylineIt(900 + s.km) : skyline(z.city, 900 + s.km);
     const x = Math.round(PX + (s.km * K - cam) * .45) - Math.round(sk.w * zz / 2); if (x > Wi || x < -sk.w * zz) continue; ctx.globalAlpha = .9; drawZ(sk, x, HOR + 2 - sk.h, zz); ctx.globalAlpha = 1; s._sk = [x, sk, zz]; }
+  // znamenitosti u daljini (La Verna) s treperavim zlatnim iskrama iznad kapelice
+  for (const zn of ZNAM) { const zz = likP(KD) / KD, sp = zn.s(), x = Math.round(PX + (zn.km * K - cam) * zn.fk + zn.dx) - Math.round(sp.w * zz / 2); zn._x = x; zn._z = zz; if (x > Wi || x + sp.w * zz < 0) continue;
+    drawZ(sp, x, HOR + 2 - sp.h, zz);
+    if (zn.iskre) for (let k = 0; k < 5; k++) { const a = Math.max(0, Math.sin(now / 600 + k * 1.9)); if (a < .2) continue; ctx.fillStyle = `rgba(255,224,120,${(a * .9).toFixed(2)})`; ctx.fillRect(Math.round(x + (zn.iskre[0] + Math.sin(k * 2.3) * 7) * zz), Math.round(HOR + 2 - (sp.h - zn.iskre[1] + 6 + k * 4) * zz), 1, 1); } }
   // tlo do ceste: boja se stapa između zemalja, s mrljama i travkama
   for (let x = 0; x < Wi; x++) {
     const wx = x + w0, km2 = wx / K; let g = zoneCol(km2, 'gr', 4); if (WINTER) g = mix(g, '#eef3f8', .55 + zoneNum(km2, 'sn', 4) * .35);
@@ -2628,7 +2719,7 @@ function render(now, dt) {
 
 /* ===== NATPISI ISPOD GRAĐEVINA (pravi tekst, uvijek oštar) ===== */
 // [postaja, položaj u crtežu, natpis, red]
-const LABELS = [['Rim', 256, 'Koloseum', 1], ['Rim', 95, 'Bazilika sv. Petra', 0], ['Asiz', 173, 'Bazilika sv. Franje', 0], ['Asiz', 346, 'Bazilika sv. Klare', 1], ['Loreto', 38, 'Bazilika Svete kuće', 0], ['Brezje', 47, 'Bazilika Marije Pomagaj', 0],
+const LABELS = [['Rim', 256, 'Koloseum', 1], ['Rim', 95, 'Bazilika sv. Petra', 0], ['Asiz', 173, 'Bazilika sv. Franje', 0], ['Asiz', 346, 'Bazilika sv. Klare', 1], ['Loreto', 130, 'Bazilika Svete kuće', 0], ['Brezje', 47, 'Bazilika Marije Pomagaj', 0],
   ['Rijeka', 38, 'Gospa Trsatska', 0], ['Rijeka', 97, 'Gradski toranj', 1],
   ['Zadar', 19, 'Sv. Donat', 1], ['Zadar', 51, 'Katedrala sv. Stošije', 0], ['Split', 42, 'Peristil i katedrala sv. Duje', 0], ['Dubrovnik', 15, 'Zidine i Minčeta', 1], ['Dubrovnik', 66, 'Crkva sv. Vlaha', 0],
   ['Kotor', 74, 'Katedrala sv. Tripuna', 0], ['Drač', 37, 'Rimski amfiteatar', 0], ['Drač', 83, 'Via Egnatia', 1], ['Ohrid', 44, 'Sv. Ivan Kaneo', 0], ['Solun', 20, 'Bijeli toranj', 1], ['Solun', 73, 'Rotonda sv. Jurja', 0],
@@ -2636,8 +2727,10 @@ const LABELS = [['Rim', 256, 'Koloseum', 1], ['Rim', 95, 'Bazilika sv. Petra', 0
   ['Pafos', 38, 'Lučka utvrda', 0], ['Jafa', 44, 'Crkva sv. Petra', 0], ['Jeruzalem', 25, 'Bazilika Svetoga groba', 1], ['Jeruzalem', 80, 'Prazan grob', 0]];
 lblWrap = document.createElement('div'); lblWrap.className = 'labels'; stage.insertBefore(lblWrap, $('#zone'));
 const LBL = LABELS.map(([n, dx, t, row]) => { const s = ST.find(q => q.n === n), el = document.createElement('span'); el.className = 'lbl'; el.textContent = t; el.style.display = 'none'; lblWrap.append(el); return { x0: s.km * K + s.off, dx, el, row, on: false, fine: SCN[n][3] === 'fine' }; });
+const LBLZ = ZNAM.filter(z => z.lbl).map(zn => { const el = document.createElement('span'); el.className = 'lbl'; el.textContent = zn.lbl; el.style.display = 'none'; lblWrap.append(el); return { zn, el, on: false }; });
 function placeLabels() {
   const w0 = Math.round(S.cam) - PX, W = stage.clientWidth;
+  for (const L of LBLZ) { const zn = L.zn, x = zn._x === undefined ? -999 : (zn._x + zn.lx * zn._z) * SC, vis = x > -160 && x < W + 160; if (vis !== L.on) { L.el.style.display = vis ? 'block' : 'none'; L.on = vis; } if (vis) L.el.style.transform = `translate(${Math.round(x)}px,${Math.round(OY + (FG + 2) * SC + (SC < 2.5 ? 22 : 26))}px) translateX(-50%)`; }
   for (const L of LBL) { const x = (L.x0 + L.dx * (L.fine ? likP(KD) / KD : PZ) - w0) * SC, vis = x > -160 && x < W + 160; if (vis !== L.on) { L.el.style.display = vis ? 'block' : 'none'; L.on = vis; } if (vis) L.el.style.transform = `translate(${Math.round(x)}px,${Math.round(OY + (FG + 2) * SC + L.row * (SC < 2.5 ? 22 : 26))}px) translateX(-50%)`; }
 }
 
