@@ -2135,7 +2135,7 @@ function paintVehicle0(g, v, f, w, h, riders, V = VEH[v]) {
 const TILE = { walk: [44, 36], donkey: [60, 46], bike: [54, 44], car: [99, 40], moto: [62, 44], heli: [116, 56], jet: [150, 56] };
 const overlay = (id, html, ms, cls) => { const el = $(id); if (!el) return; el.innerHTML = html; el.className = cls; void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t); if (ms) el._t = setTimeout(() => el.classList.remove('on'), ms); };
 const API = {
-  ST, TIERS, GOAL, onFrame: null,
+  ST, TIERS, GOAL, ZONES, onFrame: null,
   get km() { return S.km; }, get busy() { return !!S.step; },
   ride: (v, km, say) => go(v, km, say),
   reset: km => resetState(km || 0),

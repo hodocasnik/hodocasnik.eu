@@ -460,7 +460,8 @@ async function onNext() {
   S.i++;
   if (S.i >= N) {
     // kraj dana: odmah ide karta puta, a kad se zatvori, ispod čeka stranica s rezultatom
-    S.phase = 'end'; SCN.mood(null); save(); render(); logEnd();
+    // sat završetka (0–23) treba za postignuća Rani hodočasnik i Bdjenje na profilu; točno vrijeme se ne sprema
+    S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); render(); logEnd();
     otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => { const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); } } });
   }
   else { save(); ask(); }
@@ -500,7 +501,10 @@ async function startPractice() {
   SCN.reset(0); SCN.mood(null);
   begin();
 }
-function save() { if (S.mode === 'daily') store.set(SKEY, { cats: S.cats, i: S.phase === 'fb' ? S.i + 1 : S.i, res: S.res, km: S.km, phase: S.phase === 'end' ? 'end' : 'mid' }); }
+function save() {
+  if (S.mode !== 'daily') return;
+  store.set(SKEY, Object.assign({ cats: S.cats, i: S.phase === 'fb' ? S.i + 1 : S.i, res: S.res, km: S.km, phase: S.phase === 'end' ? 'end' : 'mid' }, typeof S.sat === 'number' ? { sat: S.sat } : {}));
+}
 function shareText() {
   const head = S.mode === 'daily' ? `Hodočasnik #${dayNo} · ${today.getDate()}. ${today.getMonth() + 1}. ${today.getFullYear()}.` : 'Hodočasnik · vježba';
   const row = S.cats.map((_, k) => { const r = S.res[k], a = attempts(r); return (r && r.v ? EMO[r.v] : '❌') + (a > 1 || (r && !r.v && a) ? SUP(a) : ''); }).join(' ');
@@ -639,6 +643,7 @@ async function boot() {
   const sv = store.get(SKEY);
   if (sv && Array.isArray(sv.res) && JSON.stringify(sv.cats) === JSON.stringify(S.cats)) {
     S.res = sv.res; S.km = sv.km || 0; S.i = Math.min(N, sv.i ?? sv.res.length);
+    if (typeof sv.sat === 'number') S.sat = sv.sat;
     S.phase = sv.phase === 'end' || S.i >= N ? 'end' : 'start';
     S.res.forEach(x => x && x.v && seen.add('v:' + x.v));
     SCN.reset(S.km);

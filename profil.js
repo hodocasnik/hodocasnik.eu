@@ -68,12 +68,6 @@ function vatre() {
 }
 const attempts = r => r ? (r.tries ? r.tries.length : 0) + (r.v ? 1 : 0) : 0;
 const zaBazu = ({ d, v }) => ({ dan: d, km: v.km || 0, tocnih: v.res.filter(r => r && r.v).length, pokusaja: v.res.reduce((s, r) => s + attempts(r), 0), podaci: v });
-function tjedanHTML(set) {
-  return `<ol class="vtjedan" aria-label="Zadnjih sedam dana">${[6, 5, 4, 3, 2, 1, 0].map(i => {
-    const d = dayBack(DAN, i), on = set.has(d), dt = new Date(ut(d));
-    return `<li class="${on ? 'on' : ''}${i === 0 ? ' dan' : ''}"><span class="sr">${dt.getUTCDate()}. ${dt.getUTCMonth() + 1}.: ${on ? 'vatrica' : 'bez vatrice'}</span>${plamen(on)}<b aria-hidden="true">${KRATKO[dt.getUTCDay()]}</b></li>`;
-  }).join('')}</ol>`;
-}
 
 /* ===== GUMB U ZAGLAVLJU ===== */
 const btn = $('#vatraBtn');
@@ -191,7 +185,15 @@ function avatar(iz, w) {
 }
 const avatarMjesto = (iz, velik) => `<span class="pav${velik ? ' velik' : ''}" data-iz="${esc(JSON.stringify(iz || {}))}"></span>`;
 function nacrtajAvatare(el) {
-  el.querySelectorAll('.pav[data-iz]').forEach(s => { let iz = {}; try { iz = JSON.parse(s.dataset.iz); } catch (e) { } s.replaceChildren(avatar(iz, s.classList.contains('velik') ? 44 : 24)); });
+  el.querySelectorAll('.pav[data-iz]').forEach(s => { let iz = {}; try { iz = JSON.parse(s.dataset.iz); } catch (e) { } s.replaceChildren(avatar(iz, s.classList.contains('golem') ? 110 : s.classList.contains('velik') ? 44 : 24)); });
+  // u junaku profila Isus stoji uz hodočasnika, kao u igri
+  const isus = el.querySelector('.pf-isus'), S = window.Scena;
+  if (isus && S && S.likovi) S.likovi().then(sl => sl.slozi('A', sl.komplet('isus'))).then(sh => {
+    if (!sh || !isus.isConnected) return;
+    const c = document.createElement('canvas'); c.width = 64; c.height = 96; c.className = 'olik ochibi';
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, 0, 0, 64, 96, 0, 0, 64, 96);
+    isus.replaceChildren(c);
+  }).catch(() => { });
 }
 function danasTekst(x) {
   if (x.danas != null) return `danas ${x.danas} km`;
@@ -208,13 +210,132 @@ let stanje = { pogled: 'glavni' }, zadnjiFokus = null;
 function poruka(t, greska) { const m = $('#pMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('err', !!greska); } }
 function zauzet(gumb, on) { if (gumb) { gumb.disabled = on; gumb.setAttribute('aria-busy', on); } }
 
-function vatreHTML(v) {
-  const pod = v.danas ? 'Današnja vatrica gori. Vrati se sutra da vatra ne utrne.'
-    : v.niz ? 'Završi današnji put da vatra ne utrne.' : 'Završi dnevni put i upali prvu vatricu.';
-  return `<div class="vglava">${plamen(v.danas, 'velik')}<div><p class="vbroj"><b>${v.niz}</b> ${jd(v.niz, 'dan', 'dana', 'dana')} zaredom</p><p class="vpod">${pod}</p></div></div>
-    ${tjedanHTML(v.set)}
-    <dl class="ostat vstat"><div><dt>Vatrice</dt><dd>${v.ukupno}</dd></div><div><dt>Najdulji niz</dt><dd>${v.najdulji}</dd></div>${MOJ ? `<div><dt>Pratiš</dt><dd>${MOJ.pratim}</dd></div><div><dt>Prate te</dt><dd>${MOJ.prate_me}</dd></div>` : ''}</dl>`;
+/* ===== PROFIL KAO NA DUOLINGU: junak, graf, pregled, rekordi, postignuća ===== */
+const PG = () => window.Postignuca;
+const lokalniDani = () => dani().map(({ d, v }) => ({ d, km: v.km || 0, sat: v.sat, res: v.res }));
+const tudjiDani = x => (x && x.dani || []).map(d => ({ d: d.dan, km: d.km || 0, sat: d.sat, res: d.res || [] }));
+const mojLik = () => (izgled().lik === 'z' ? 'z' : 'm');
+const datum = d => d ? `${Number(d.slice(8))}. ${Number(d.slice(5, 7))}. ${d.slice(0, 4)}.` : '';
+const kratkiDatum = d => d ? `${Number(d.slice(8))}. ${Number(d.slice(5, 7))}.` : '';
+const KRIZIC = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="3"/></svg>';
+const STRELICA = '<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M9 2L2 9l7 7M2 9h16" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+
+function junakHTML(iz, km, tudji) {
+  const z = PG().zonaZa(km || 0);
+  const boje = `--pfg:${z.gr || '#b4b296'};--pfh:${z.hill || '#6a8460'};--pff:${z.far || '#8b9a88'}`;
+  const lijevo = tudji ? `<button class="pf-ik" type="button" data-a="natrag" aria-label="Natrag na moj profil">${STRELICA}</button>`
+    : `<button class="pf-ik" id="pX" type="button" aria-label="Zatvori profil">${KRIZIC}</button>`;
+  const desno = tudji ? '<span class="pf-ik prazno" aria-hidden="true"></span>' : '<button class="btn gold mali" type="button" data-a="ormar">Ormar</button>';
+  return `<div class="pf-junak" style="${boje}"><div class="pf-traka">${lijevo}<span class="pf-zona">${esc(z.n)}${z.d ? ` · ${esc(z.d)}` : ''}</span>${desno}</div>
+    <div class="pf-tlo" aria-hidden="true"></div><span class="pav golem" data-iz="${esc(JSON.stringify(iz || {}))}"></span><span class="pf-isus" aria-hidden="true"></span></div>`;
 }
+function zastaveHTML(km) {
+  const z = PG().zemlje(km), pok = z.vidjene.slice(0, 3), vise = z.vidjene.length - pok.length;
+  return `<div class="pf-stat"><div class="pf-zast">${pok.map(x => `<span class="zast zast-${x.k}" title="${esc(x.n)}"></span>`).join('')}${vise > 0 ? `<b>+${vise}</b>` : ''}${pok.length < 3 && z.vidjene.length < z.ukupno ? '<span class="zast zast-nema" title="Sljedeća zemlja"></span>' : ''}</div>
+    <span>${z.vidjene.length} od ${z.ukupno} ${jd(z.ukupno, 'zemlje', 'zemlje', 'zemalja')}</span></div>`;
+}
+function imeHTML(o) {
+  return `<div class="pf-pad"><h2 class="pf-ime" id="pT">${esc(o.ime)}</h2><p class="pf-pod">${esc(o.pod)}</p>
+    <div class="pf-stats">${zastaveHTML(o.km)}${o.stat.map(([n, t]) => `<div class="pf-stat"><b>${PG().broj(n)}</b><span>${t}</span></div>`).join('')}</div>
+    ${o.gumbi ? `<div class="pf-gumbi">${o.gumbi}</div>` : ''}</div>`;
+}
+/* Tjedni graf: km po danu. Na tuđem profilu prijateljeva linija je puna, a tvoja isprekidana. */
+function grafHTML(t, t2, ime2) {
+  const X = i => 42 + i * (270 / 6), Y = km => 140 - Math.min(1200, km || 0) / 10, f = n => n.toFixed(1);
+  const dan = d => KRATKO[new Date(ut(d)).getUTCDay()];
+  const glavni = t2 || t, cls = t2 ? 'l2' : 'l1';
+  const naj = glavni.reduce((m, x, i) => (x.km || 0) > (glavni[m].km || 0) ? i : m, 0);
+  const crta = (T, c) => `<polyline class="pf-${c}" points="${T.map((x, i) => `${f(X(i))},${f(Y(x.km))}`).join(' ')}"/>`;
+  const tocke = (T, c) => T.map((x, i) => `<circle class="pf-t${c}${x.km === null ? ' prazna' : ''}${i === 6 ? ' danas' : ''}" cx="${f(X(i))}" cy="${f(Y(x.km))}" r="${i === 6 ? 6.5 : 4.5}"><title>${dan(x.d)} ${kratkiDatum(x.d)}: ${x.km === null ? 'bez puta' : x.km + ' km'}</title></circle>`).join('');
+  const zbr = T => T.reduce((s, x) => s + (x.km || 0), 0);
+  const opis = (t2 ? `${ime2}: ${glavni.map(x => x.km || 0).join(', ')}; ti: ` : 'Kilometri po danu, zadnjih 7 dana: ') + t.map(x => x.km || 0).join(', ');
+  return `<section class="pf-sek"><h3 class="pf-h">${t2 ? 'Ovaj tjedan' : 'Tjedni napredak'} <small>km po danu</small></h3><div class="pf-kut pf-graf">
+    <svg viewBox="0 0 330 172" role="img" aria-label="${esc(opis)}">
+      <g class="pf-mreza"><path d="M36 20H318M36 60H318M36 100H318"/><path class="nula" d="M36 140H318"/></g>
+      <g class="pf-os"><text x="28" y="24">1200</text><text x="28" y="64">800</text><text x="28" y="104">400</text><text x="28" y="144">0</text></g>
+      ${t2 ? crta(t, 'l1 isprek') : ''}${crta(glavni, cls)}${tocke(glavni, cls === 'l2' ? '2' : '1')}
+      ${glavni[naj].km ? `<text class="pf-vr" x="${f(X(naj))}" y="${f(Y(glavni[naj].km) - 12)}">${glavni[naj].km}</text>` : ''}
+      <g class="pf-dani">${glavni.map((x, i) => `<text x="${f(X(i))}" y="164"${i === 6 ? ' class="danas"' : ''}>${dan(x.d)}</text>`).join('')}</g>
+    </svg>
+    <div class="pf-leg">${t2 ? `<div><span><i class="l2"></i>${esc(ime2)}</span><b class="c2">${PG().broj(zbr(t2))} km</b></div>` : ''}<div><span><i class="l1${t2 ? ' tanka' : ''}"></i>Ti</span><b>${PG().broj(zbr(t))} km</b></div></div>
+  </div></section>`;
+}
+const IK_KRIZ = '<svg class="pf-pik" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h2v3h3v2H8v9H6V5H3V3h3z" fill="#f2b134"/></svg>';
+const IK_TITULA = '<svg class="pf-pik" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h10v6l-1 2-2 2-2 2-2-2-2-2-1-2z" fill="#5fd6bb"/><path d="M5 4h4v3H5z" fill="#1f1724"/></svg>';
+const IK_PUT = '<svg class="pf-pik" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 12h12v2H1zM3 4h2v8H3zM9 4h2v8H9zM2 2h10v2H2zM6 1h2v1H6z" fill="#bfd6e0"/></svg>';
+function pregledHTML(s, tit) {
+  const G = PG().GOAL, pct = Math.round(((s.ukupno % G) / G) * 100), n = s.hodocasca + 1;
+  const pl = (b, t, ik) => `<div class="pf-kut pf-pl">${ik}<div><b${String(b).length > 11 ? ' class="dug"' : ''}>${b}</b><span>${t}</span></div></div>`;
+  return `<section class="pf-sek"><h3 class="pf-h">Pregled</h3><div class="pf-mreza2">
+    ${pl(s.niz, `${jd(s.niz, 'dan', 'dana', 'dana')} zaredom`, plamen(s.niz > 0, 'pf-pik'))}
+    ${pl(s.hodocasca, `${jd(s.hodocasca, 'hodočašće', 'hodočašća', 'hodočašća')} do Jeruzalema`, IK_KRIZ)}
+    ${pl(esc(tit), 'titula tjedna', IK_TITULA)}
+    ${pl(PG().broj(s.ukupno), 'km ukupno', IK_PUT)}</div>
+    <div class="pf-kut pf-do"><div><span>Do ${n}. Jeruzalema</span><b>još ${PG().broj(s.doSljedeceg)} km</b></div><div class="pf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Napredak do sljedećeg Jeruzalema"><i style="width:${pct}%"></i></div></div></section>`;
+}
+function rekordiHTML(s) {
+  const st = s.najdalje.km ? PG().postajaZa(s.najdalje.km) : null;
+  const k = (b, cls, t, d) => `<div class="pf-rek"><b class="${cls}">${b}</b><span>${t}</span><small>${d || '—'}</small></div>`;
+  return `<section class="pf-sek"><h3 class="pf-h">Osobni rekordi</h3><div class="pf-rekordi">
+    ${k(s.najdulji.n, 'r1', 'Najdulji niz', datum(s.najdulji.d))}
+    ${k(PG().broj(s.najdalje.km), 'r2', 'Najdalje u danu', s.najdalje.d ? `${kratkiDatum(s.najdalje.d)}${st ? ` · ${esc(st.n)}` : ''}` : '')}
+    ${k(s.jetDan.n, 'r3', 'Mlažnjaka u danu', datum(s.jetDan.d))}</div></section>`;
+}
+const znacka = n => `<span class="pf-oct${n.otkljucano ? '' : ' zak'}" style="--b:${n.boja}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n.ik}"/></svg></span>`;
+function nagradePregledHTML(L) {
+  const top = L.slice().sort((a, b) => b.razina - a.razina || b.pct - a.pct).slice(0, 3);
+  return `<section class="pf-sek"><div class="pf-hred"><h3 class="pf-h">Postignuća</h3><button class="pf-link" type="button" data-a="postignuca">Sva →</button></div>
+    <div class="pf-nag3">${top.map(n => `<div class="pf-nag">${znacka(n)}<b>${esc(n.ime)}</b><span>${n.razina ? `razina ${n.razina} od ${n.max}` : 'zaključano'}</span></div>`).join('')}</div></section>`;
+}
+function nagradeHTML(L) {
+  return `<section class="pf-sek"><h3 class="pf-h">Nagrade</h3><ul class="pf-nagrade">${L.map(n => `<li class="pf-nag">${znacka(n)}<b>${esc(n.ime)}</b><small>${esc(n.opis)}</small>
+    <span class="raz">${n.razina ? `razina ${n.razina} od ${n.max}` : 'zaključano'}</span><span class="pf-bar mali" aria-hidden="true"><i style="width:${n.pct}%"></i></span><small class="nap">${esc(n.napredak)}</small></li>`).join('')}</ul>
+    <p class="pf-nap">Svaka nova razina dolazi iz istih brojki kao i ormar: munje, odgovori iz prve, mlažnjaci i istraživanja.</p></section>`;
+}
+/* Brojke za profil: vlastiti iz preglednika, prijateljev iz baze. */
+function mojeBrojke() {
+  const L = lokalniDani(), uz = PRIJ ? PRIJ.pratim.filter(x => x.prati_mene).length : 0;
+  const s = PG().zbroj(L, DAN, { uzajamnih: uz }), t = PG().tjedan(L, DAN), lik = mojLik();
+  const zadnji = L.find(x => x.d === DAN) || L[L.length - 1];
+  return { L, s, t, lik, km: zadnji ? zadnji.km : 0, tit: PG().titula(t, lik), nag: PG().nagrade(s, lik) };
+}
+function tudjeBrojke(x) {
+  const L = tudjiDani(x), lik = x.izgled && x.izgled.lik === 'z' ? 'z' : 'm';
+  const s = PG().zbroj(L, DAN, { uzajamnih: x.uzajamnih || 0 }), t = PG().tjedan(L, DAN);
+  const zadnji = L.find(d => d.d === DAN) || L[L.length - 1];
+  return { L, s, t, lik, km: zadnji ? zadnji.km : 0, tit: PG().titula(t, lik), nag: PG().nagrade(s, lik) };
+}
+function mojProfilHTML() {
+  const b = mojeBrojke(), iz = Object.assign({}, MOJ && MOJ.izgled, izgled());
+  const pod = (P ? `Kod ${P.kod || '…'} · ` : '') + (b.s.prvi ? `na putu od ${datum(b.s.prvi)}` : 'put tek počinje');
+  const stat = P ? [[MOJ ? MOJ.pratim : 0, 'Pratiš'], [MOJ ? MOJ.prate_me : 0, 'Prate te']] : [[b.s.dani, jd(b.s.dani, 'vatrica', 'vatrice', 'vatrica')], [b.s.najdulji.n, 'najdulji niz']];
+  const gumbi = P ? '<button class="btn gold" type="button" data-a="dijeli">Pozovi prijatelje</button><button class="btn line" type="button" data-a="dodaj">Dodaj prijatelja</button>' : '';
+  return junakHTML(iz, b.km) + imeHTML({ ime: P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]'), pod, km: b.s.najdalje.km, stat, gumbi })
+    + `<div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${pozivHTML()}</div>`
+    + grafHTML(b.t) + pregledHTML(b.s, b.tit) + rekordiHTML(b.s) + nagradePregledHTML(b.nag)
+    + `<div class="pf-pad pf-dno">${P ? prijateljiHTML() : bezProfilaHTML()}</div>`;
+}
+function tudjiProfilHTML() {
+  const x = stanje.prijatelj;
+  if (!x) return `<div class="pf-pad pf-vrh"><button class="pf-ik" type="button" data-a="natrag" aria-label="Natrag na moj profil">${STRELICA}</button><h2 class="pf-ime" id="pT">Profil</h2></div>
+    <div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p><p class="ref">${stanje.greskaP ? esc(stanje.greskaP) : 'Učitavam profil…'}</p></div>`;
+  const b = tudjeBrojke(x), ja = mojeBrojke(), zena = b.lik === 'z';
+  const gumbi = x.ja_pratim
+    ? `<button class="btn line pf-pratis" type="button" data-a="prestani" data-id="${esc(x.id)}"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7l5 5L15 2" fill="none" stroke="currentColor" stroke-width="3"/></svg>Pratiš</button>`
+    : `<button class="btn gold" type="button" data-a="zaprati" data-id="${esc(x.id)}">${x.prati_mene ? 'Zaprati i ti' : 'Zaprati'}</button>`;
+  return junakHTML(x.izgled, b.km, true)
+    + imeHTML({ ime: x.nadimak, pod: b.s.prvi ? `na putu od ${datum(b.s.prvi)}` : 'put tek počinje', km: b.s.najdalje.km, stat: [[x.pratim || 0, 'Prati'], [x.prate_me || 0, zena ? 'Prate je' : 'Prate ga']], gumbi })
+    + `<div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${x.prati_mene ? `<p class="pf-nap">${esc(x.nadimak)} prati tebe.</p>` : ''}</div>`
+    + grafHTML(ja.t, b.t, x.nadimak) + pregledHTML(b.s, b.tit) + rekordiHTML(b.s) + nagradePregledHTML(b.nag);
+}
+function postignucaHTML() {
+  const x = stanje.od, b = x ? tudjeBrojke(x) : mojeBrojke(), ime = x ? x.nadimak : (P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]'));
+  const n = b.nag.filter(y => y.otkljucano).length;
+  return `<div class="pf-pad pf-vrh"><button class="pf-ik" type="button" data-a="natrag-nagrade" aria-label="Natrag na profil">${STRELICA}</button>
+    <div><h2 class="pf-ime" id="pT">Postignuća</h2><p class="pf-pod">${esc(ime)} · ${n} od ${b.nag.length} otključano</p></div></div>
+    ${rekordiHTML(b.s)}${nagradeHTML(b.nag)}`;
+}
+
 function pozivHTML() {
   if (!poziv || !poziv.profil) return '';
   const x = poziv.profil;
@@ -236,12 +357,13 @@ function bezProfilaHTML() {
     </details>`;
 }
 function redHTML(x, k, ja) {
-  return `<li class="pred${ja ? ' ja' : ''}"><span class="prk">${k + 1}.</span>${avatarMjesto(ja ? Object.assign({}, x.izgled, izgled()) : x.izgled)}
-    <span class="pime"><b>${esc(x.nadimak)}${ja ? ' <small>(ti)</small>' : ''}</b><small>${plamen(x.niz > 0 && x.danas != null, 'mali')} ${x.niz} · ${esc(danasTekst(x))}</small></span>
-    <span class="pkm">${x.tjedan} km</span>
+  const lice = `${avatarMjesto(ja ? Object.assign({}, x.izgled, izgled()) : x.izgled)}
+    <span class="pime"><b>${esc(x.nadimak)}${ja ? ' <small>(ti)</small>' : ''}</b><small>${plamen(x.niz > 0 && x.danas != null, 'mali')} ${x.niz} · ${esc(danasTekst(x))}</small></span>`;
+  return `<li class="pred${ja ? ' ja' : ''}"><span class="prk">${k + 1}.</span>${ja ? `<span class="pred-lice">${lice}</span>` : `<button class="pred-lice" type="button" data-a="profil" data-id="${esc(x.id)}" aria-label="Profil: ${esc(x.nadimak)}">${lice}</button>`}
+    <span class="pkm">${PG().broj(x.tjedan)} km</span>
     ${ja ? '' : `<button class="px-ne" type="button" data-a="ne-prati" data-id="${esc(x.id)}" aria-label="Prestani pratiti: ${esc(x.nadimak)}" title="Prestani pratiti">×</button>`}</li>`;
 }
-function profilHTML() {
+function prijateljiHTML() {
   const p = PRIJ, ja = MOJ || { nadimak: P.nadimak, kod: P.kod, izgled: izgled(), niz: 0, danas: null, tjedan: 0 };
   let lista = '<p class="ref">Učitavam prijatelje…</p>';
   if (p) {
@@ -249,7 +371,7 @@ function profilHTML() {
     lista = `<ol class="plista">${svi.map((x, k) => redHTML(x, k, x._ja)).join('')}</ol>`
       + (p.pratim.length ? '' : '<p class="ref">Još nikoga ne pratiš. Pošalji prijateljima svoj kod ili upiši njihov.</p>');
   }
-  const prate = p && p.prate_me.length ? `<h3 class="oh3">Prate te</h3><ul class="plista prate">${p.prate_me.map(x => `<li class="pred">${avatarMjesto(x.izgled)}
+  const prate = p && p.prate_me.length ? `<h3 class="pf-h">Prate te</h3><ul class="plista prate">${p.prate_me.map(x => `<li class="pred">${avatarMjesto(x.izgled)}
       <span class="pime"><b>${esc(x.nadimak)}</b><small>${plamen(x.niz > 0 && x.danas != null, 'mali')} ${x.niz} · ${esc(danasTekst(x))}</small></span>
       <span class="pgumbi">${x.pratim ? '<span class="ref">pratiš</span>' : `<button class="btn line mali" type="button" data-a="prati-id" data-id="${esc(x.id)}">Zaprati i ti</button>`}
       <button class="skip" type="button" data-a="ukloni" data-id="${esc(x.id)}" aria-label="Ukloni pratitelja: ${esc(x.nadimak)}">Ukloni</button></span></li>`).join('')}</ul>` : '';
@@ -257,10 +379,8 @@ function profilHTML() {
       <span class="pime"><b>${esc(x.nadimak)}</b><small>${plamen(x.niz > 0 && x.danas != null, 'mali')} ${x.niz} ${jd(x.niz, 'dan', 'dana', 'dana')} zaredom</small></span>
       <span class="pgumbi">${x.pratim ? '<span class="ref">pratiš</span>' : `<button class="btn gold mali" type="button" data-a="prati-id" data-id="${esc(x.id)}">Zaprati</button>`}</span></li>`).join('')}</ul>`
     : '<p class="ref">Nitko s tim nadimkom ne dopušta pretragu. Zamoli prijatelja za kod.</p>') : '';
-  return `<div class="pja">${avatarMjesto(Object.assign({}, ja.izgled, izgled()), true)}<div><b class="pnad">${esc(ja.nadimak)}</b><span>Tvoj kod za praćenje: <b class="pkod">${esc(P.kod || '')}</b></span></div>
-      <button class="btn line mali" type="button" data-a="dijeli">Pozovi prijatelje</button></div>
-    <h3 class="oh3">Prijatelji <small>· km u zadnjih 7 dana</small></h3>${lista}
-    <h3 class="oh3">Zaprati</h3>
+  return `<h3 class="pf-h">Prijatelji <small>km u zadnjih 7 dana</small></h3>${lista}
+    <h3 class="pf-h" id="pfZaprati">Zaprati</h3>
     <form class="pform" id="pTrazi" autocomplete="off"><div class="prow"><input type="text" id="pQ" placeholder="Kod ili nadimak" spellcheck="false" aria-label="Kod ili nadimak hodočasnika"><button class="btn" type="submit">Traži</button></div></form>
     ${nadjeni}${prate}
     <details class="ppost"${stanje.postOtvoren ? ' open' : ''}><summary>Postavke profila</summary>
@@ -271,7 +391,8 @@ function profilHTML() {
       <p class="ref">Ključem vraćaš profil na drugom uređaju. Tko ima tvoj ključ, ulazi u tvoj profil, pa ga ne šalji drugima.</p>
       <div class="row"><button class="btn line" type="button" data-a="pokazi-kljuc">Prikaži ključ</button><button class="btn line" type="button" data-a="novi-kljuc">Napravi novi ključ</button></div>
       <div class="row"><button class="btn line" type="button" data-a="odjava">Odjavi se s ovog uređaja</button><button class="btn line opasno" type="button" data-a="obrisi">Obriši profil</button></div>
-    </details>`;
+    </details>
+    <p class="pf-priv">Tvoj profil s grafom i postignućima vide samo oni koje pratiš i koji tebe prate. Bez imena, slike i poruka.</p>`;
 }
 function kljucHTML() {
   return `<h3 class="oh3">${stanje.novi ? 'Tvoj profil je spreman!' : 'Tvoj ključ hodočasnika'}</h3>
@@ -287,23 +408,36 @@ function tudjiKljucHTML() {
     <div class="row"><button class="btn gold" type="button" data-a="tudji-da">Prijavi se tim ključem</button><button class="btn line" type="button" data-a="tudji-ne">Ostani ${esc(P.nadimak)}</button></div>`;
 }
 function crtaj() {
-  const v = vatre();
+  const pogled = stanje.pogled;
   let tijelo;
-  if (stanje.pogled === 'kljuc' && P) tijelo = kljucHTML();
-  else if (stanje.pogled === 'tudji' && P && tudjiKljuc) tijelo = tudjiKljucHTML();
-  else tijelo = vatreHTML(v) + pozivHTML() + (P ? profilHTML() : bezProfilaHTML());
-  box.innerHTML = `<div class="card orm prof" role="dialog" aria-modal="true" aria-labelledby="pT">
-    <div class="ohd"><h2 class="px" id="pT">${P ? 'Vatrice i prijatelji' : 'Vatrice'}</h2><button class="btn line" id="pX" type="button">Zatvori</button></div>
-    <p class="omsg" id="pMsg" role="status" aria-live="polite"></p>
-    ${tijelo}</div>`;
+  if (pogled === 'kljuc' && P) tijelo = `<div class="pf-pad pf-vrh"><h2 class="pf-ime" id="pT">Ključ hodočasnika</h2><button class="btn line mali" id="pX" type="button">Zatvori</button></div><div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${kljucHTML()}</div>`;
+  else if (pogled === 'tudji' && P && tudjiKljuc) tijelo = `<div class="pf-pad pf-vrh"><h2 class="pf-ime" id="pT">Prijava</h2><button class="btn line mali" id="pX" type="button">Zatvori</button></div><div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${tudjiKljucHTML()}</div>`;
+  else if (pogled === 'prijatelj' && P) tijelo = tudjiProfilHTML();
+  else if (pogled === 'postignuca') tijelo = postignucaHTML();
+  else tijelo = mojProfilHTML();
+  const stari = box.querySelector('.card'), vrh = stanje.naVrh || !stari ? 0 : stari.scrollTop;
+  stanje.naVrh = false;
+  box.innerHTML = `<div class="card orm prof pf" role="dialog" aria-modal="true" aria-labelledby="pT">${tijelo}</div>`;
+  box.querySelector('.card').scrollTop = vrh;
   if (stanje.poruka) { poruka(stanje.poruka, stanje.greska); stanje.poruka = null; stanje.greska = false; }
   nacrtajAvatare(box);
-  box.querySelector('#pX').onclick = zatvori;
+  const x = box.querySelector('#pX'); if (x) x.onclick = zatvori;
   veze();
-  if (P && !PRIJ && stanje.pogled === 'glavni' && !stanje.ucitavam) {
+  if (P && !PRIJ && (pogled === 'glavni' || pogled === 'prijatelj') && !stanje.ucitavam) {
     stanje.ucitavam = true;
-    ucitajPrijatelje().then(() => { stanje.ucitavam = false; if (!box.hidden && stanje.pogled === 'glavni') crtaj(); })
+    ucitajPrijatelje().then(() => { stanje.ucitavam = false; if (!box.hidden && (stanje.pogled === 'glavni' || stanje.pogled === 'prijatelj')) crtaj(); })
       .catch(e => { stanje.ucitavam = false; if (e.kljuc) odjavi('Ključ s ovog uređaja više ne vrijedi. Prijavi se novim ključem.'); else poruka(e.message, true); });
+  }
+}
+/* Prijateljev profil: podaci iz baze (vide ga samo oni koji se prate). */
+async function otvoriPrijatelja(id) {
+  stanje = { pogled: 'prijatelj', id, naVrh: true }; crtaj();
+  try {
+    const x = await rpc('profil_pogled', { kljuc: P.kljuc, dan: DAN, id });
+    if (stanje.pogled === 'prijatelj' && stanje.id === id) { stanje.prijatelj = x; stanje.naVrh = true; crtaj(); }
+  } catch (e) {
+    if (e.kljuc) { odjavi('Ključ s ovog uređaja više ne vrijedi. Prijavi se novim ključem.'); return; }
+    if (stanje.pogled === 'prijatelj' && stanje.id === id) { stanje.greskaP = e.message; crtaj(); }
   }
 }
 function veze() {
@@ -359,6 +493,14 @@ const dvaput = (b, tekst) => { if (b.dataset.sigurno) return true; b.dataset.sig
 async function akcija(a, b) {
   try {
     if (a === 'gotovo') { stanje = { pogled: 'glavni' }; crtaj(); return; }
+    if (a === 'profil') { await otvoriPrijatelja(b.dataset.id); return; }
+    if (a === 'natrag') { stanje = { pogled: 'glavni', naVrh: true }; crtaj(); return; }
+    if (a === 'postignuca') { stanje = { pogled: 'postignuca', od: stanje.pogled === 'prijatelj' ? stanje.prijatelj : null, id: stanje.id, naVrh: true }; crtaj(); return; }
+    if (a === 'natrag-nagrade') { stanje = stanje.od ? { pogled: 'prijatelj', id: stanje.id, prijatelj: stanje.od, naVrh: true } : { pogled: 'glavni', naVrh: true }; crtaj(); return; }
+    if (a === 'dodaj') { const q = box.querySelector('#pQ'), h = box.querySelector('#pfZaprati'); if (h) h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); if (q) q.focus({ preventScroll: true }); return; }
+    if (a === 'ormar') { zatvori(); if (window.Ormar && Ormar.otvori) Ormar.otvori(); return; }
+    if (a === 'zaprati') { zauzet(b, true); await prati({ id: b.dataset.id }); stanje.prijatelj.ja_pratim = true; stanje.prijatelj.prate_me = (stanje.prijatelj.prate_me || 0) + 1; stanje.poruka = `Sad pratiš: ${stanje.prijatelj.nadimak}.`; crtaj(); return; }
+    if (a === 'prestani') { if (!dvaput(b, 'Ne prati?')) { b.setAttribute('aria-label', 'Klikni ponovno za potvrdu'); return; } zauzet(b, true); await rpc('ne_prati', { kljuc: P.kljuc, id: b.dataset.id }); PRIJ = null; stanje.prijatelj.ja_pratim = false; stanje.prijatelj.prate_me = Math.max(0, (stanje.prijatelj.prate_me || 1) - 1); stanje.poruka = `Više ne pratiš: ${stanje.prijatelj.nadimak}.`; crtaj(); return; }
     if (a === 'pokazi-kljuc') { stanje = { pogled: 'kljuc' }; crtaj(); return; }
     if (a === 'kopiraj-kljuc') { poruka(await kopiraj(P.kljuc) ? 'Ključ je kopiran.' : 'Kopiranje ovdje nije dopušteno. Označi ključ i kopiraj ga ručno.'); return; }
     if (a === 'kopiraj-prijavu') { poruka(await kopiraj(poveznica('kljuc', cistiKljuc(P.kljuc))) ? 'Poveznica za prijavu je kopirana. Otvori je na drugom uređaju.' : 'Kopiranje ovdje nije dopušteno.'); return; }
@@ -380,9 +522,9 @@ async function akcija(a, b) {
 }
 function otvori() {
   zadnjiFokus = document.activeElement;
-  if (stanje.pogled !== 'kljuc' && stanje.pogled !== 'tudji') stanje = { pogled: 'glavni', poruka: stanje.poruka, greska: stanje.greska, kljucOtvoren: stanje.kljucOtvoren };
+  if (stanje.pogled !== 'kljuc' && stanje.pogled !== 'tudji') stanje = { pogled: 'glavni', poruka: stanje.poruka, greska: stanje.greska, kljucOtvoren: stanje.kljucOtvoren, naVrh: true };
   PRIJ = null; box.hidden = false; crtaj();
-  const fokus = box.querySelector('#pNad, #pX'); if (fokus) fokus.focus({ preventScroll: true });
+  const fokus = box.querySelector('#pX, #pNad'); if (fokus) fokus.focus({ preventScroll: true });
   if (P) sinkroniziraj().catch(() => { });
 }
 function zatvori() {
@@ -428,7 +570,7 @@ function kraj(el, dnevni) {
   const v = vatre();
   el.innerHTML = `<div class="vkraj in">${plamen(true, 'velik')}<div><b>${v.niz > 1 ? `${v.niz} dana zaredom!` : 'Prva vatrica gori!'}</b>
     <span>${P ? 'Vrati se sutra da vatra ne utrne. Prijatelji vide tvoju vatricu.' : 'Vrati se sutra da vatra ne utrne. S profilom hodočasnika vatrice ostaju spremljene, a prijatelji ih vide.'}</span></div>
-    <button class="skip" type="button">${P ? 'Prijatelji' : 'Napravi profil'}</button></div>`;
+    <button class="skip" type="button">${P ? 'Moj profil' : 'Napravi profil'}</button></div>`;
   el.querySelector('button').onclick = otvori;
   if (P && !PREGLED) sinkroniziraj().catch(() => { });
 }
