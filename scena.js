@@ -94,7 +94,7 @@ const KOSA = ['#8a4526', '#5e2c17', '#b0633a'];
    Krajolik ostaje u svojim krupnim pikselima, a lik se crta sitnije: jedan piksel lika je pola piksela scene,
    pa mu se vide lice i odjeća. Zato platno scene radi u pikselima ekrana (KD piksela po pikselu scene).
    Dok se likovi ne slože, ili ako se ne učitaju, crtaju se stari mali likovi (pilgrim, jesus, gospa ispod). */
-const LIK_R = .5;
+const LIK_R = .84;   // piksel lika u pikselima scene: hodočasnik i Isus su oko 1,5 puta veći nego prije
 const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, HS: 36, sidra: null, sidraS: null, ceka: null, bez: false, mini: false, r: .5, up: 0, dx: 0, k: 1 };
 const likP = Z => Math.max(1, Math.round(Z * LIK_R));
 /* pomaci zbog većeg lika kad hoda: oblačići (up), razmak do Isusa (dx), sjene i svjetlo (k) */
@@ -1385,14 +1385,103 @@ const PSET = { it: ['pine', 'cypress', 'houseIt', 'cypress', 'aqueduct', 'pine',
   al: ['milestone', 'slateHouse', 'olive', 'poplar', 'rocks'], mk: ['brickChapel', 'poplar', 'slateHouse', 'poplar', 'rocks'], gr: ['olive', 'houseGr', 'chapelGr', 'cypress', 'olive', 'houseGr'],
   tr: ['orange', 'houseTr', 'ruins', 'planeTree', 'teaTable', 'cypress', 'orange'], cy: ['carob', 'houseGr', 'olive'], sz: ['olive', 'houseHl', 'palm', 'sheep', 'olive', 'houseHl'] };
 
+/* ===== RIM U FINIM PIKSELIMA =====
+   Rim se crta u istim sitnim pikselima kao likovi (fine: likP(KD)/KD piksela scene po pikselu), pa stane puno više detalja:
+   Bazilika sv. Petra (tambur, kupola s rebrima, lanterna, pročelje sa stupovima i kipovima), Berninijeva kolonada, obelisk,
+   pinije i Koloseum, iza njih rimske kuće s crijepom i zvonik. Svjetlo je odozgo i zdesna. */
+const RIM_W = 300, RIM_H = 168;
+function rimScena(P) {
+  const G = RIM_H - 1, C = {
+    tr: '#e8d9b8', trL: '#f8efda', trD: '#cbb690', trDD: '#a89470', dome: '#8da2b8', domeL: '#b9c9d9', domeD: '#6c8098', rib: '#e2eaf1', ribD: '#9fb2c5',
+    terra: '#c8643c', terraL: '#e2805a', terraD: '#9c4a2c', win: '#4a3626', shut: '#5f7f4e', gold: '#e2b84a',
+    col: '#dcc39a', colL: '#efdcb6', colD: '#b9996f', colDD: '#9a7c58', arch: '#5c4430', archD: '#3e2e22',
+    gra: '#d3c5a8', graL: '#ece2cc', graD: '#a99c82', trunk: '#7a5236', pin: ['#2f5230', '#3f6b3a', '#4f7d45', '#6a9a58']
+  };
+  // rimska kuća: zid, crijep u redovima, prozori s grilijama i kapcima
+  const kuca = (x, w, h, wall) => {
+    const t = G - h, wD = shade(wall, -.1), wL = shade(wall, .08);
+    P.R(x, t, w, h, wall); P.R(x, t, 2, h, wD); P.R(x + w - 1, t, 1, h, wL);
+    P.R(x - 1, t - 3, w + 2, 3, C.terra); for (let k = x - 1; k < x + w + 1; k += 2) P.X(k, t - 3, C.terraL); P.R(x - 1, t, w + 2, 1, C.terraD);
+    for (let y = t + 5; y < G - 8; y += 9) for (let k = x + 3; k + 3 < x + w - 1; k += 7) { P.lit(k + 1, y, 2, 4, C.win); P.X(k, y, C.shut); P.R(k, y, 1, 4, C.shut); P.R(k + 3, y, 1, 4, C.shut); P.R(k, y + 4, 4, 1, wL); }
+    P.R(x + Math.floor(w / 2) - 2, G - 7, 4, 7, C.win);
+  };
+  // 1) kuće iza svega i zvonik
+  for (const [x, w, h, c] of [[0, 20, 50, '#e6b36c'], [19, 22, 58, '#ecc890'], [150, 18, 46, '#d9955a'], [167, 16, 62, '#e8c27e'], [196, 22, 54, '#e3a866'], [217, 20, 60, '#ecc890']]) kuca(x, w, h, c);
+  { const x = 183, t = G - 86; P.R(x, t, 12, 86, '#e6c58e'); P.R(x, t, 2, 86, '#cfab72'); for (const y of [t + 10, t + 26, t + 42, t + 58]) P.R(x - 1, y, 14, 1, '#f3dcae');
+    for (const y of [t + 3, t + 13]) { P.R(x + 3, y, 2, 6, C.archD); P.R(x + 7, y, 2, 6, C.archD); P.X(x + 3, y - 1, C.archD); P.X(x + 8, y - 1, C.archD); }
+    P.T([[x - 1, t], [x + 6, t - 9], [x + 13, t]], C.terra); P.T([[x + 6, t - 9], [x + 13, t], [x + 6, t]], C.terraD); P.X(x + 6, t - 10, C.gold); }
+  // 2) kupola sv. Petra: tambur sa stupovima i prozorima, kupola s rebrima, lanterna, kugla i križ
+  const fx0 = 38, fx1 = 152, cx = 95, dT = 66, dB = 104;
+  P.R(cx - 25, dT, 50, dB - dT, C.tr); P.R(cx - 25, dT, 3, dB - dT, C.trD); P.R(cx + 22, dT, 3, dB - dT, C.trL);
+  for (let x = cx - 22; x <= cx + 18; x += 8) { P.R(x, dT + 4, 1, dB - dT - 6, C.trL); P.R(x + 2, dT + 4, 1, dB - dT - 6, C.trL); P.lit(x + 4, dT + 10, 3, 8, C.win); P.R(x + 3, dT + 8, 5, 1, C.trD); P.X(x + 5, dT + 7, C.trD); }
+  P.R(cx - 27, dT, 54, 2, C.trL); P.R(cx - 27, dT + 2, 54, 1, C.trDD); P.R(cx - 26, dB - 4, 52, 1, C.trL);
+  for (let dy = -40; dy <= 0; dy++) { const hw = Math.round(27 * Math.sqrt(Math.max(0, 1 - (dy * dy) / (40.5 * 40.5)))), y = dT + dy;
+    P.R(cx - hw, y, hw * 2 + 1, 1, C.dome); P.R(cx - hw, y, Math.max(1, Math.round(hw * .45)), 1, C.domeD); P.R(cx + Math.round(hw * .25), y, Math.max(1, Math.round(hw * .5)), 1, C.domeL); }
+  for (let k = -3; k <= 3; k++) { for (let dy = -38; dy <= 0; dy++) { const f = Math.sqrt(Math.max(0, 1 - (dy * dy) / (40.5 * 40.5))), x = Math.round(cx + k * 7.6 * f); P.X(x, dT + dy, k < 0 ? C.ribD : C.rib); } }
+  for (let k = -2; k <= 2; k++) P.X(cx + k * 9, dT - 12 + Math.abs(k) * 2, C.trD);   // okrugli prozorčići na kupoli
+  P.R(cx - 6, dT - 52, 12, 12, C.tr); for (let x = cx - 5; x <= cx + 4; x += 3) P.R(x, dT - 50, 1, 9, C.trL); P.R(cx - 7, dT - 41, 14, 1, C.trD); P.R(cx - 7, dT - 52, 14, 1, C.trL);
+  P.E(cx, dT - 52, 6, 5, C.dome, true); P.R(cx + 1, dT - 56, 3, 1, C.domeL); P.E(cx, dT - 58, 1, 1, C.gold); P.R(cx, dT - 65, 1, 6, C.gold); P.R(cx - 2, dT - 63, 5, 1, C.gold);
+  // male kupole sa strane
+  for (const x of [52, 138]) { P.R(x - 6, 96, 12, 8, C.tr); P.E(x, 96, 6, 8, C.dome, true); P.R(x + 1, 90, 3, 2, C.domeL); P.R(x - 1, 85, 2, 4, C.tr); P.X(x - 1, 83, C.gold); }
+  // 3) pročelje: atika s kipovima, vijenac s natpisom, osam golemih stupova, lođa, vrata i stube
+  const fT = 104, w = fx1 - fx0;
+  P.R(fx0, fT, w, G - fT, C.tr); P.R(fx0, fT, 2, G - fT, C.trD); P.R(fx1 - 2, fT, 2, G - fT, C.trL);
+  for (let x = fx0 + 4; x < fx1 - 4; x += 8) P.R(x, fT + 3, 3, 3, C.trD);
+  P.R(fx0 - 2, fT + 8, w + 4, 2, C.trL); P.R(fx0 - 2, fT + 10, w + 4, 1, C.trDD); P.R(fx0, fT + 11, w, 5, C.trL); for (let x = fx0 + 6; x < fx1 - 6; x += 3) P.X(x, fT + 13, C.trD); P.R(fx0 - 1, fT + 16, w + 2, 1, C.trD);
+  for (let i = 0; i < 13; i++) { const x = Math.round(fx0 + 5 + i * (w - 10) / 12), big = i === 6; P.R(x, fT - (big ? 8 : 6), 2, big ? 8 : 6, C.trL); P.X(x, fT - (big ? 9 : 7), C.trL); P.X(x + 1, fT - 3, C.trD); }
+  for (const x of [fx0 + 1, fx1 - 7]) { P.R(x, fT - 6, 6, 6, C.tr); P.E(x + 3, fT - 6, 3, 3, C.dome, true); P.O(x + 3, fT - 2, 1, 1, C.gold); }   // satovi
+  const colY = fT + 18, colH = G - 8 - colY;
+  for (const o of [5, 19, 33, 47, 64, 78, 92, 106]) { const x = fx0 + o; P.R(x, colY, 4, colH, C.trL); P.R(x, colY, 1, colH, C.trD); P.R(x + 3, colY, 1, colH, shade(C.trL, .1)); P.R(x - 1, colY, 6, 2, C.trL); P.R(x - 1, colY + 2, 6, 1, C.trD); P.R(x - 1, G - 9, 6, 2, C.trD); }
+  for (const [a, b] of [[9, 19], [23, 33], [37, 47], [68, 78], [82, 92], [96, 106]]) { const x = fx0 + a + 2, ww = b - a - 4;
+    P.T([[x - 1, colY + 6], [x + ww / 2, colY + 3], [x + ww + 1, colY + 6]], C.trL); P.lit(x, colY + 6, ww, 7, C.win); P.R(x - 1, colY + 13, ww + 2, 1, C.trL);
+    P.lit(x + 1, colY + 20, ww - 2, 6, C.win); P.R(x, colY + 19, ww, 1, C.trL); }
+  P.lit(cx - 5, colY + 3, 10, 11, C.win); P.E(cx, colY + 3, 5, 3, C.win, true); P.R(cx - 7, colY + 14, 14, 1, C.trL); P.R(cx - 7, colY + 15, 14, 1, C.trDD);   // lođa blagoslova
+  for (const x of [fx0 + 12, fx0 + 26, cx - 3, fx1 - 30, fx1 - 16]) { P.R(x, G - 22, 6, 14, C.archD); P.E(x + 3, G - 22, 3, 2, C.archD, true); P.R(x + 1, G - 20, 1, 12, C.arch); }
+  P.R(fx0 - 4, G - 7, w + 8, 2, C.trL); P.R(fx0 - 8, G - 5, w + 16, 2, C.tr); P.R(fx0 - 12, G - 3, w + 24, 3, C.trD); P.R(fx0 - 12, G - 3, w + 24, 1, C.trL);
+  // 4) Berninijeva kolonada: stupovi u četiri reda, gređe, ograda i kipovi
+  const kolonada = (x0, x1) => { const t = G - 30;
+    P.R(x0, t + 6, x1 - x0, 24, C.archD); for (let x = x0 + 2; x < x1; x += 4) P.R(x, t + 8, 1, 20, C.trDD);
+    for (let x = x0; x < x1 - 1; x += 4) { P.R(x, t + 7, 3, 21, C.tr); P.X(x + 2, t + 7, C.trL); P.R(x + 2, t + 8, 1, 20, shade(C.tr, .08)); P.R(x, t + 8, 1, 20, C.trD); }
+    P.R(x0 - 1, t + 2, x1 - x0 + 2, 5, C.tr); P.R(x0 - 1, t + 2, x1 - x0 + 2, 1, C.trL); P.R(x0 - 1, t + 6, x1 - x0 + 2, 1, C.trDD);
+    P.R(x0, t, x1 - x0, 2, C.trL); for (let x = x0 + 1; x < x1; x += 2) P.X(x, t + 1, C.trD);
+    for (let x = x0 + 2; x < x1 - 1; x += 6) { P.R(x, t - 5, 2, 5, C.trL); P.X(x, t - 6, C.trL); P.X(x + 1, t - 2, C.trD); }
+    P.R(x0 - 1, G - 2, x1 - x0 + 2, 3, C.trD); };
+  kolonada(0, 34); kolonada(156, 214);
+  // 5) obelisk iz Egipta s križem na vrhu
+  { const ox = 170; P.R(ox - 6, G - 9, 13, 9, C.graD); P.R(ox - 5, G - 9, 11, 2, C.gra); P.R(ox - 4, G - 12, 9, 3, C.gra);
+    P.T([[ox - 3, G - 12], [ox - 1.5, G - 64], [ox + 1.5, G - 64], [ox + 3, G - 12]], C.gra); P.L(ox + 2, G - 13, ox + 1, G - 63, C.graL); P.L(ox - 2, G - 13, ox - 1, G - 63, C.graD);
+    P.T([[ox - 2, G - 64], [ox, G - 68], [ox + 2, G - 64]], C.graL); P.R(ox, G - 75, 1, 7, C.gold); P.R(ox - 2, G - 73, 5, 1, C.gold); }
+  // 6) Koloseum: tri reda lukova i atika, desna strana urušena, kroz lukove se vidi unutarnji prsten
+  { const x0 = 216, x1 = 299, rows = [[G - 22, 22], [G - 42, 20], [G - 62, 20]], aT = G - 78;
+    const topAt = x => x < 262 ? aT : x < 266 ? G - 66 : Math.min(G - 26, G - 62 + Math.floor((x - 266) * .95) + Math.floor(hsh(x >> 1, 5) * 3) * 2);   // urušeni, nepravilni rub
+    // unutarnji prsten, viši od urušenog vanjskog, tamniji
+    for (let x = 262; x <= x1 - 2; x++) { const t = G - 52 + (x % 9 < 2 ? 1 : 0); P.R(x, t, 1, G - t, C.colD); if (x % 7 === 3) P.R(x, t + 6, 3, 9, C.archD); }
+    P.R(262, G - 52, x1 - 263, 1, shade(C.colL, -.05));
+    for (let x = x0; x <= x1; x++) { const t = topAt(x), e = (x - x0) / (x1 - x0), s = e < .12 ? -.12 : e > .9 ? .06 : 0; P.R(x, t, 1, G - t, shade(C.col, s)); }
+    for (const [ry, rh] of rows) {
+      for (let x = x0; x <= x1; x++) if (ry >= topAt(x) + 1) { P.X(x, ry, C.colL); P.X(x, ry + 1, C.colL); P.X(x, ry + 2, C.colDD); }   // vijenac samo gdje zid još stoji
+      for (let x = x0 + 3; x < x1 - 4; x += 8) { if (ry < topAt(x + 3) + 3) continue; const ah = rh - 8, ay = ry + 5;
+        P.R(x, ay, 5, ah, C.arch); P.E(x + 2, ay, 2, 2, C.arch, true); P.R(x + 3, ay + 1, 2, ah - 1, C.archD); if (ry === G - 62 || x > 262) P.R(x + 1, ay + 3, 2, ah - 4, shade(C.colD, -.1));
+        P.R(x + 6, ry + 3, 1, rh - 3, C.colL); P.R(x - 2, ry + 3, 1, rh - 3, C.colD); P.lit(x + 1, ay + ah - 3, 1, 2, C.archD); }
+    }
+    for (let x = x0; x < 262; x++) { if (x % 8 === 4) { P.R(x, aT + 5, 2, 3, C.arch); } if (x % 8 === 0) P.R(x, aT + 2, 1, 14, C.colL); }
+    P.R(x0, aT, 262 - x0, 2, C.colL); P.R(x0, aT + 2, 262 - x0, 1, C.colDD); P.R(x0, aT + 16, 262 - x0, 1, C.colD);
+    for (const [hx, hy] of [[230, G - 70], [247, G - 33], [276, G - 50], [288, G - 17], [239, G - 52]]) { P.R(hx, hy, 2, 1, C.colD); P.X(hx + 1, hy + 1, C.colDD); }
+    P.R(x0 - 2, G - 1, x1 - x0 + 4, 2, C.colD); }
+  // 7) pinije ispred Koloseuma
+  // pinija: deblo sa svjetlom zdesna, grane i široka krošnja od jastučića (sjena dolje, svjetlo gore desno)
+  const pinija3 = (x, h, rw) => { const by = G, top = G - h, tc = shade(C.trunk, .18);
+    P.L(x, by, x + 2, top + 5, C.trunk, 2); P.L(x + 1, by, x + 3, top + 5, tc); P.L(x + 2, top + 7, x - 6, top + 2, C.trunk); P.L(x + 2, top + 7, x + 9, top + 1, C.trunk); P.L(x + 2, top + 8, x + 1, top + 1, C.trunk);
+    const puffs = [[-rw + 5, 1, 6, 4], [-rw / 2, -1, 7, 5], [0, -3, 8, 5], [rw / 2, -2, 7, 5], [rw - 5, 0, 6, 4], [-3, 1, 9, 4], [5, 1, 9, 4]];
+    for (const [dx, dy, rx, ry] of puffs) P.E(Math.round(x + 2 + dx), top + dy + 1, rx, ry, C.pin[0]);
+    for (const [dx, dy, rx, ry] of puffs) P.E(Math.round(x + 3 + dx), top + dy, rx - 1, ry - 1, C.pin[1]);
+    for (const [dx, dy, rx, ry] of puffs) P.E(Math.round(x + 4 + dx), top + dy - 1, Math.max(1, rx - 4), Math.max(1, ry - 3), C.pin[2]);
+    for (const [dx, dy, rx] of puffs.slice(1, 5)) P.R(Math.round(x + 4 + dx), top + dy - 3, Math.max(1, rx - 5), 1, C.pin[3]); };
+  pinija3(206, 74, 17); pinija3(232, 62, 14);
+}
+
 const SCN = {
-  Rim: [98, 54, P => {
-    P.R(0, 24, 18, 30, '#d6b688'); P.R(18, 30, 6, 24, '#d6b688'); P.R(24, 38, 5, 16, '#d6b688');
-    for (const [y, n] of [[46, 5], [38, 5], [29, 3]]) for (let i = 0; i < n; i++) arch(P, 2 + i * 5, y, 3, 6, '#8a6a42');
-    P.T([[33, 36], [61, 27], [89, 36]], '#e3d5b5'); P.R(35, 36, 52, 18, '#efe3c8'); for (let x = 37; x < 86; x += 6) P.R(x, 38, 2, 15, '#d3c39f'); P.lit(57, 44, 6, 10, '#6b5236');
-    P.E(61, 20, 12, 12, C2.dome, true); P.R(53, 12, 2, 8, '#7e93a6'); P.R(67, 12, 2, 8, '#7e93a6'); P.R(51, 20, 20, 9, '#e8dcc0'); for (const x of [54, 60, 66]) P.lit(x, 22, 2, 4);
-    P.R(59, 4, 4, 4, '#e8dcc0'); P.E(61, 4, 2, 1, C2.dome, true); cross(P, 61, 2);
-  }],
+  Rim: [RIM_W, RIM_H, rimScena, 'fine'],
   Asiz: [92, 52, P => {
     P.E(46, 54, 46, 16, '#8fa266', true); P.R(20, 36, 52, 9, C2.s); for (let x = 22; x < 70; x += 6) arch(P, x, 39, 3, 6, '#b9a47e');
     P.R(24, 20, 12, 16, '#efe2c6'); P.T([[22, 21], [30, 14], [38, 21]], C2.terra); P.O(30, 26, 2, 2, '#b9a47e'); P.lit(28, 30, 4, 6);
@@ -1544,7 +1633,7 @@ const fgSpr = (n, f) => spr('fg' + n + f, () => mk(FGP[n][0], FGP[n][1], P => FG
 
 /* ===== PUT ===== */
 const ST = [
-  { n: 'Rim', g: 'Rima', km: 0, off: 40, t: 'Grobovi apostola Petra i Pavla. Put počinje.' },
+  { n: 'Rim', g: 'Rima', km: 0, off: 12, t: 'Grobovi apostola Petra i Pavla. Put počinje.' },
   { n: 'Asiz', g: 'Asiza', km: 52, off: 20, t: 'Ovdje je živio sv. Franjo.' },
   { n: 'Loreto', g: 'Loreta', km: 88, off: 10, t: 'Sveta kuća. Prema predaji je prije stajala na Trsatu.' },
   { n: 'Brezje', g: 'Brezja', km: 112, off: 14, t: 'Marija Pomagaj, slovensko narodno Marijino svetište.' },
@@ -1613,10 +1702,11 @@ let items = [];
 function buildItems() {
   items = [];
   const snow = WINTER;
-  const sceneX = ST.map(s => [s.km * K + s.off - 6, s.km * K + s.off + SCN[s.n][0] * ZG + 6]).concat(ST.map(s => [s.km * K - 50, s.km * K - 8]));
+  const sceneX = ST.map(s => [s.km * K + s.off - 6, s.km * K + s.off + SCN[s.n][0] * (SCN[s.n][3] === 'fine' ? 1 : ZG) + 6]).concat(ST.map(s => [s.km * K - 50, s.km * K - 8]));
   ST.forEach(s => {
-    const [w, h, fn] = SCN[s.n];
-    items.push({ x: s.km * K + s.off, s: spr('scn' + s.n + snow, () => mk(w, h, fn, { pad: [2, 8, 2, 0], tex: 'brick', sel: true, snow })), h, big: true });
+    const [w, h, fn, fine] = SCN[s.n];
+    if (fine) items.push({ x: s.km * K + s.off, s: spr('scn' + s.n + snow, () => mk(w, h, fn, { pad: [2, 12, 2, 0], sel: true, snow })), h, fine: true });
+    else items.push({ x: s.km * K + s.off, s: spr('scn' + s.n + snow, () => mk(w, h, fn, { pad: [2, 8, 2, 0], tex: 'brick', sel: true, snow })), h, big: true });
     if (s.n !== 'Jeruzalem') { const name = s.n.toUpperCase(), tw = textW(name) + 6; items.push({ x: s.km * K - 30 - tw / 2, h: 18, s: spr('sign' + s.n + snow, () => mk(tw, 18, P => { P.R(tw / 2 - 1, 8, 2, 10, '#6b4a2a'); P.R(0, 0, tw, 9, '#f4e4c0'); P.txt(3, 2, name, '#3b2a18'); }, { pad: [0, 3, 0, 0], snow })) }); }
   });
   // putokazi: koliko još do Jeruzalema
@@ -1693,7 +1783,7 @@ let Wi = 360, SC = 3, KD = 3, PX = 108, JX = 124, lastLay = '';
    (OKV, javlja ga igra.js), a iznad nje se nastavlja nebo, ispod zemlja. OY: gdje počinje traka (CSS pikseli), OYd u pikselima
    uređaja. Hodočasnik s glavom (AKT0) i cesta s natpisima (AKT1) uvijek su u slobodnom prostoru, pa kad se na mobitelu
    otvori tipkovnica i ekran postane niži, scena se umanji (zoom out) i sve ostane vidljivo. */
-const ZG = 1.5, AKT0 = 86, AKT1 = 160, OKV = { gore: 200, dolje: 100 };   // AKT0: vrh glave, oblačića i letjelica na mobitelu; AKT1: ispod prvog reda natpisa
+const ZG = 1.5, AKT0 = 60, AKT1 = 160, OKV = { gore: 200, dolje: 100 };   // AKT0: vrh glave, oblačića i letjelica na mobitelu; AKT1: ispod prvog reda natpisa
 let OY = 0, OYd = 0, Hs = 360, TOPR = 0, HB = H, PZ = 1.5;   // PZ: koliko su veće zgrade, crkve i drveća (oko 1,5, u cijelim pikselima uređaja)   // TOPR: redaka neba iznad trake; HB: redak do kojeg seže zemlja ispod trake
 function layout() {
   const W = stage.clientWidth, dpr = window.devicePixelRatio || 1; Hs = Math.max(160, stage.clientHeight || innerHeight);
@@ -1778,232 +1868,183 @@ function crtajSloj(id, fk, paint, y) {
   for (let i = i0; i <= i1; i++) { const p = ploca(id, i, paint), x = i * PT - off; ctx.drawImage(p.c, x, y); vid.push([p, x]); }
   return vid;
 }
-/* izmaglica u boji neba: prema obzoru sve gušća, u šest stepenica s ditheringom (ostaje pikselna, bez mutnog prijelaza) */
-const MGL = {};
-function mgla(id, y0, y1, col, aMax) {
-  const key = col + aMax + y0 + y1; let m = MGL[id];
-  if (!m || m.key !== key) {
-    const h = y1 - y0, c = document.createElement('canvas'); c.width = 2; c.height = h; const g = c.getContext('2d'), [r, gg, b] = hx(col);
-    for (let y = 0; y < h; y++) { const t = y / (h - 1) * 6, s = Math.floor(t), f = t - s;
-      for (let x = 0; x < 2; x++) { const a = Math.min(6, s + (((x + y) & 1) && f > .5 ? 1 : 0)) / 6; g.fillStyle = `rgba(${r},${gg},${b},${(a * a * aMax).toFixed(3)})`; g.fillRect(x, y, 1, 1); } }
-    m = MGL[id] = { key, p: ctx.createPattern(c, 'repeat'), c };
-  }
-  if (m.p.setTransform && window.DOMMatrix) { m.p.setTransform(new DOMMatrix([1, 0, 0, 1, 0, y0])); ctx.fillStyle = m.p; ctx.fillRect(0, y0, Wi, y1 - y0); }
-  else ctx.drawImage(m.c, 0, 0, 2, y1 - y0, 0, y0, Wi, y1 - y0);
+/* --- Pozadina po uzoru (pikselna slikovnica): čiste siluete s dva do četiri tona, svjetlo odozgo zdesna, sjena dolje lijevo.
+   Što je sloj dalje, to je bljeđi i više preuzima boju neba (izmaglica po koracima, crtajSlojT). Krošnje i oblaci su od
+   zaobljenih jastučića sjenčanih istim svjetlom, a sprijeda je tamni okvir od grmlja koji vodi pogled prema cesti. --- */
+const A_FK = .05, A_TH = 130, B_FK = .13, B_TH = 112, C_FK = .3, C_TH = 78;
+const vrh = t => 1 - Math.abs(Math.sin(t));   // oštar vrh planine
+// ton točke u krugu polumjera r: 2 = svjetlo (krug pomaknut gore desno), 0 = sjena (polumjesec dolje lijevo), inače 1
+const tonK = (dx, dy, r) => { const a = dx - r * .3, b = dy + r * .36, c = dx - r * .14, d = dy + r * .2; return a * a + b * b < r * r * .38 ? 2 : c * c + d * d < r * r * .86 ? 1 : 0; };
+// jastučić: krug sa svjetlom gore desno i sjenom dolje lijevo; T = [sjena, osnova, svjetlo]; lim: najniži redak
+function jastuk(P, cx, cy, r, T, lim = 1e9) {
+  for (let dy = -r; dy <= r; dy++) { const y = cy + dy; if (y > lim) break;
+    for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r + r * .8) continue; P.X(cx + dx, y, T[tonK(dx, dy, r)]); } }
+}
+// crnogorica u katovima: lijeva strana u sjeni, desna na svjetlu, vrh osvijetljen
+function jela(P, cx, by, h, T) {
+  for (let k = 0; k < h; k++) { const y = by - h + 1 + k, hw = Math.max(0, Math.floor(k * .45) - (k > 3 && k % 3 === 0 ? 1 : 0));
+    for (let dx = -hw; dx <= hw; dx++) P.X(cx + dx, y, k === 0 ? T[2] : dx < 0 ? T[0] : dx === hw && hw > 0 ? T[2] : T[1]); }
+}
+// sloj se iscrta u svoje platno, prekrije bojom neba (samo siluete, ne nebo iza) i tek onda prenese na scenu
+const SLOJC = {};
+function crtajSlojT(id, fk, paint, y, th, tint, a) {
+  let L = SLOJC[id]; if (!L || L.width !== Wi || L.height !== th) { L = SLOJC[id] = document.createElement('canvas'); L.width = Wi; L.height = th; L.g = L.getContext('2d'); }
+  const g = L.g; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, Wi, th);
+  const off = Math.round(S.cam * fk) - PX, i0 = Math.floor(off / PT), i1 = Math.floor((off + Wi) / PT), vid = [];
+  for (let i = i0; i <= i1; i++) { const p = ploca(id, i, paint), x = i * PT - off; g.drawImage(p.c, x, 0); vid.push([p, x]); }
+  if (a > 0) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = tint; g.fillRect(0, 0, Wi, th); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  ctx.drawImage(L, 0, y);
+  return vid;
 }
 
-/* --- daleki greben: blijede planine na rubu vidika, nad morem samo otoci --- */
-const D_FK = .07, D_TH = 104, HZ = [222, 232, 242];
-function hDal(u) {
-  const kf = u / (K * D_FK), A = zoneNum(kf, 'amp'), sea = zoneNum(kf, 'sea', 10);
-  const n = .5 + .22 * Math.sin(u * .0095 + .7) + .13 * Math.sin(u * .027 + 2.1) + .1 * Math.abs(Math.sin(u * .071 + .3));
-  return Math.max(0, Math.round((26 + A * .34) * n - sea * 16));
+/* sloj A: najdalje planine, plavkaste, dva tona i svijetli rub grebena */
+function hA(u) {
+  const kf = u / (K * A_FK), A = zoneNum(kf, 'amp'), J = zoneNum(kf, 'jag'), sea = zoneNum(kf, 'sea', 10);
+  const n = .42 + .2 * Math.sin(u * .0071 + .5) + .12 * Math.sin(u * .019 + 1.7) + J * .3 * vrh(u * .021 + .4) + .07 * vrh(u * .061);
+  return Math.max(0, Math.min(A_TH - 2, Math.round((30 + A * .42) * n - sea * 24)));
 }
-function slojDal(i) {
-  const P = pikseli(PT, D_TH), u0 = i * PT;
+function slojA(i) {
+  const P = pikseli(PT, A_TH), u0 = i * PT;
   for (let x = 0; x < PT; x++) {
-    const u = u0 + x, h = Math.min(D_TH, hDal(u)); if (h < 1) continue;
-    const base = mixA(rgb(zoneCol(u / (K * D_FK), 'far')), [128, 148, 182], .5), lit = hDal(u + 1) <= hDal(u - 1), top = D_TH - h;
-    for (let y = top; y < D_TH; y++) {
-      let C = lit ? shA(base, .08) : shA(base, -.05);
-      if (y === top) C = shA(base, lit ? .24 : .08);
-      else if (!lit && mod(u + y, 7) === 0 && hsh(u, y) < .55) C = shA(base, -.1);
-      const m = D_TH - y; if (m < 14 && (m < 7 || ((u + y) & 1))) C = mixA(C, HZ, (14 - m) / 14 * .55);
-      P.X(x, y, C);
-    }
+    const u = u0 + x, h = hA(u); if (h < 1) continue;
+    const kf = u / (K * A_FK), b = mixA(rgb(zoneCol(kf, 'far')), [110, 126, 170], .5), lit = hA(u + 1) <= hA(u - 1), top = A_TH - h, J = zoneNum(kf, 'jag');
+    const Lc = shA(b, .14), Bc = shA(b, -.04);
+    for (let y = top; y < A_TH; y++) { const d = y - top; let C = lit ? Lc : Bc;
+      if (d === 0) C = lit ? shA(b, .32) : shA(b, .07);
+      else if (J > .4 && lit && d > 2 && d < h * .4 && mod(u + (d >> 1), 9) === 0) C = Bc;   // žljebovi na osvijetljenoj strani
+      P.X(x, y, C); }
   }
   return { c: P.done() };
 }
 
-/* --- planine: osvijetljena i sjenovita strana, kameni slojevi, svijetli vapnenac, crnogorična šuma do granice šume --- */
-const M_FK = .22, M_TH = 124, SUMA_UZ = [[0, 0, 2, 0], [0, 1, 2, 2], [1, 1, 1, 2], [0, 1, 1, 1]];
-function hPl(u) {
-  const kf = u / (K * M_FK), A = zoneNum(kf, 'amp'), J = zoneNum(kf, 'jag'), sea = zoneNum(kf, 'sea', 10);
-  const n = .5 + .26 * Math.sin(u * .011 + 1) + .14 * Math.sin(u * .032 + 2) + J * .24 * Math.sin(u * .1 + 3) + J * .13 * Math.sin(u * .23);
-  return Math.max(0, Math.min(M_TH - 2, Math.round((12 + A * .5) * n - sea * 9)));
+/* sloj B: srednje planine, četiri tona i pukotine niz padinu, šumarci na donjim padinama */
+function hB(u) {
+  const kf = u / (K * B_FK), A = zoneNum(kf, 'amp'), J = zoneNum(kf, 'jag'), sea = zoneNum(kf, 'sea', 10);
+  const n = .4 + .2 * Math.sin(u * .013 + 2) + .12 * Math.sin(u * .037 + .3) + J * .32 * vrh(u * .034 + 1.1) + J * .1 * vrh(u * .09);
+  return Math.max(0, Math.min(B_TH - 2, Math.round((16 + A * .36) * n - sea * 14)));
 }
-function slojPlan(i) {
-  const P = pikseli(PT, M_TH), u0 = i * PT;
+function slojB(i) {
+  const P = pikseli(PT, B_TH), u0 = i * PT;
   for (let x = 0; x < PT; x++) {
-    const u = u0 + x, kf = u / (K * M_FK), h = hPl(u); if (h < 1) continue;
-    const s = hPl(u + 2) - hPl(u - 2), lit = s <= 0, J = zoneNum(kf, 'jag'), forest = zoneNum(kf, 'forest', 4);
-    const far = rgb(zoneCol(kf, 'far')), hill = rgb(zoneCol(kf, 'hill'));
-    const rock = mixA(far, [184, 180, 168], .2 + J * .4), rL = shA(rock, .1 + J * .06), rD = shA(rock, -.13), crest = mixA(rL, [236, 233, 222], J * .55);
-    const tree = mixA(hill, far, .4), T = [shA(tree, -.2), tree, shA(tree, .13)], scrub = shA(mixA(hill, far, .3), -.08), earth = mixA(rock, hill, .4);
-    const top = M_TH - h, line = Math.round(h * (.44 + .12 * Math.sin(u * .043) + .06 * Math.sin(u * .17)));   // granica šume, od dna
-    const gully = hsh(u >> 1, 3) < .1 && h > 14;
-    for (let y = top; y < M_TH; y++) {
-      const d = y - top, fb = M_TH - 1 - y; let C;
-      if (forest > .3 && fb < line) {
-        const st = ((y >> 2) & 1) * 2, lx = mod(u + st, 4), cx = Math.floor((u + st) / 4), cy = y >> 2;
-        C = fb >= line - 4 && hsh(cx, cy + 40) < .5 ? (lit ? rL : rD) : T[SUMA_UZ[y & 3][lx]];
-        if (forest < 1 && hsh(cx, cy) > forest + .2) C = lit ? rL : rD;
-      } else if (forest <= .3 && fb < line * .8) {
-        C = hsh(u >> 1, y >> 1) < .26 ? (mod(u, 2) ? scrub : shA(scrub, .1)) : (lit ? shA(earth, .06) : shA(earth, -.08));
-      } else {
-        C = lit ? rL : rD;
-        if (J > .45 && d < h * .18 + (hsh(u, 9) < .5 ? 1 : 0)) C = lit ? crest : mixA(crest, rD, .45);   // svijetli vapnenac pri vrhu
-        if (mod(u * 2 + (lit ? y : -y) * 3, 13) === 0 && hsh(u >> 2, y >> 2) < .6) C = shA(C, -.1);   // kameni slojevi uz nagib
-        if (gully && d > 2 && d < h * .6) C = shA(C, -.14);   // jaruga
-        if (hsh(u, y + 300) < .03) C = shA(C, .12);   // sipar
-      }
-      if (d === 0) C = lit ? shA(C, .22) : shA(C, .06); else if (d === 1 && lit) C = shA(C, .1);
-      const m = M_TH - y; if (m < 9 && (m < 4 || ((u + y) & 1))) C = mixA(C, HZ, (9 - m) / 9 * .45);
-      P.X(x, y, C);
-    }
+    const u = u0 + x, h = hB(u); if (h < 1) continue;
+    const kf = u / (K * B_FK), base = mixA(rgb(zoneCol(kf, 'far')), rgb(zoneCol(kf, 'hill')), .35), lit = hB(u + 2) - hB(u - 2) <= 0, top = B_TH - h;
+    const T = [shA(base, -.16), base, shA(base, .12), shA(base, .3)];
+    for (let y = top; y < B_TH; y++) { const d = y - top; let C = lit ? T[2] : T[0];
+      if (d === 0) C = lit ? T[3] : T[1];
+      else if (lit && d > 1 && d < h * .75 && mod(u * 2 + d * 3, 17) < 2 && hsh(u >> 3, 7) < .7) C = T[1];   // pukotine na svjetlu
+      else if (!lit && d > 1 && d < h * .55 && mod(u * 2 - d * 3, 19) === 0) C = T[1];
+      P.X(x, y, C); }
+  }
+  // šumarci: crnogorica u šumovitim zemljama, okrugle krošnje drugdje
+  for (let c = Math.floor(u0 / 4) - 4; c <= Math.floor((u0 + PT) / 4) + 4; c++) {
+    const u = c * 4 + Math.floor(hsh(c, 11) * 3), kf = u / (K * B_FK), z = zoneAt(kf), h = hB(u); if (z.sea || h < 10 || hsh(c >> 3, 15) > .7) continue;
+    const forest = zoneNum(kf, 'forest', 4), hill = rgb(zoneCol(kf, 'hill')), tb = mixA(hill, mixA(rgb(zoneCol(kf, 'far')), hill, .35), .5), T = [shA(tb, -.2), shA(tb, -.06), shA(tb, .1)];
+    const by = B_TH - 1 - Math.floor(hsh(c, 14) * Math.min(26, h * .45));
+    if (forest > .3) jela(P, u - u0, by, 6 + Math.floor(hsh(c, 13) * 7), T); else if (hsh(c, 12) < .45) jastuk(P, u - u0, by, 2 + Math.floor(hsh(c, 13) * 2), T, B_TH - 1);
   }
   return { c: P.done() };
 }
 
-/* --- brežuljci: krpice polja po zemljama, živice i suhozidi, čempresi i pinije, sela s dimom i svjetlima --- */
-const H_FK = .45, H_TH = 52;
-const hBr = u => Math.max(4, Math.round(18 + 7 * Math.sin(u * .019) + 5 * Math.sin(u * .047 + 1.3) + 3 * Math.sin(u * .113 + .4)));
-const POLJA = {
-  it: ['psenica', 'zeleno', 'oranica', 'vinograd', 'maslinik', 'suncokret', 'psenica', 'suma', 'zeleno', 'vinograd'],
-  hr: ['makija', 'maslinik', 'kamen', 'vinograd', 'makija', 'lavanda', 'maslinik', 'suma'],
-  cg: ['suma', 'livada', 'suma', 'makija', 'suma', 'livada'],
-  al: ['livada', 'suma', 'oranica', 'zeleno', 'suma', 'maslinik'],
-  mk: ['suma', 'livada', 'zeleno', 'suma', 'oranica', 'livada'],
-  gr: ['maslinik', 'suho', 'maslinik', 'vinograd', 'makija', 'terasa'],
-  tr: ['suho', 'psenica', 'crvena', 'maslinik', 'suho', 'hrast', 'crvena'],
-  cy: ['maslinik', 'suho', 'kamen', 'terasa'],
-  sz: ['maslinik', 'terasa', 'kamen', 'suho', 'maslinik']
-};
-const ZIDOVI = { hr: 1, gr: 1, cy: 1, sz: 1, tr: 1 };   // gdje su međe suhozidi, a ne živice
-const PB = Object.fromEntries(Object.entries({
-  psen: '#d9c47e', psen2: '#c9b26a', psen3: '#e8d79a', zel: '#93ad62', zel2: '#a3bc70', ora: '#ad875c', ora2: '#93704a', crv: '#b8774e', crv2: '#9c603e',
-  vin: '#adb070', loza: '#5f7f3e', loza2: '#76944a', sunc0: '#7f9a4e', sunc: '#e8c23a', lav0: '#7d8a5e', lav: '#9a86c4', liv: '#9fbd6a', liv2: '#b0cb7a',
-  suho: '#cdb97e', suho2: '#b8a268', kam: '#cfcab8', kam2: '#aaa592', kamZ: '#8a9a62', mak: '#98a06e', mak2: '#5f7546', mak3: '#76905a',
-  masT: '#c4bb88', mas: '#7f9a5e', masL: '#a0b67c', masS: '#9d9668', sum0: '#3f6438', sum1: '#4f7a46', sum2: '#62905a', hras: '#55703e',
-  zid: '#dad3c1', zid2: '#b3ab96', ziv: '#587a42', ziv2: '#6d9050', ter: '#dcc79c', ter2: '#bba57a', terT: '#c9b483'
-}).map(([k, v]) => [k, rgb(v)]));
-const CVIJET = ['#f4f1ea', '#f2c14e', '#c9a0e0'].map(rgb);
-const UZ3 = [[1, 2, 1], [1, 1, 2], [0, 1, 1]];
-function poljePx(t, u, d, dd, band) {
-  switch (t) {
-    case 'psenica': return mod(u + d * 2, 5) === 0 ? PB.psen2 : dd === 1 ? PB.psen3 : PB.psen;
-    case 'zeleno': return dd % 3 === 1 ? PB.zel2 : PB.zel;
-    case 'oranica': return dd % 2 ? PB.ora2 : PB.ora;
-    case 'crvena': return dd % 2 ? PB.crv2 : PB.crv;
-    case 'vinograd': return dd % 3 === 2 ? (mod(u, 2) ? PB.loza : PB.loza2) : PB.vin;
-    case 'suncokret': return dd % 2 === 0 && mod(u + (dd >> 1), 2) === 0 ? PB.sunc : PB.sunc0;
-    case 'lavanda': return dd % 2 ? PB.lav : PB.lav0;
-    case 'livada': { const r = hsh(u, d + 7); return r < .035 ? CVIJET[mod(u + d, 3)] : r < .13 ? PB.liv2 : PB.liv; }
-    case 'suho': return hsh(u, d + 9) < .1 ? PB.suho2 : PB.suho;
-    case 'kamen': { const r = hsh(u, d + 11); return r < .08 ? PB.kam2 : r < .14 ? PB.kamZ : PB.kam; }
-    case 'makija': { const k = hsh(u >> 1, (d + 1) >> 1); return k < .3 ? (mod(u, 2) ? PB.mak3 : PB.mak2) : PB.mak; }
-    case 'suma': { const st = (Math.floor(d / 3) & 1), lx = mod(u + st, 3); return [PB.sum0, PB.sum1, PB.sum2][UZ3[mod(d, 3)][lx]]; }
-    case 'hrast': { const c = Math.floor(u / 7), lu = mod(u, 7); if (hsh(c, band) < .5 && dd >= 2 && dd <= 4 && lu >= 2 && lu <= 5) return dd === 4 ? (lu > 2 ? PB.suho2 : PB.suho) : lu >= 4 ? shA(PB.hras, .1) : PB.hras; return PB.suho; }
-    case 'terasa': if (dd <= 1) return mod(u, 4) === 0 && dd === 1 ? PB.ter2 : PB.ter; // zid terase, pa masline
-    // fallthrough
-    case 'maslinik': { const lu = mod(u + band * 3, 6), gr = t === 'terasa' ? PB.terT : PB.masT;
-      if ((dd === 2 || dd === 3) && lu <= 2) return dd === 2 ? (lu === 2 ? PB.masL : PB.mas) : (lu === 0 ? shA(PB.mas, -.1) : PB.mas);
-      if (dd === 4 && lu >= 1 && lu <= 3) return PB.masS; return gr; }
-  }
-  return PB.zel;
-}
+/* sloj C: brežuljci s krošnjama, čempresima, maslinama i kućicama */
+const hC = u => Math.max(6, Math.round(24 + 8 * Math.sin(u * .016) + 6 * Math.sin(u * .041 + 1.2) + 3 * Math.sin(u * .097 + .4)));
 // kućice na brežuljku, u stilu zemlje: [zidovi, krov (null = ravni krov), vrata]
 const KUCE = { it: [['#ebc58e', '#e9d3a8', '#dcb486'], '#c8643c'], hr: [['#eee6d2', '#e4dac2'], '#c4513a'], al: [['#e4dac4', '#d8ccb2'], '#9a5a3e'],
   gr: [['#f7f5ef', '#eeede6'], null, '#2f6fb3'], tr: [['#e8d8b6', '#dccaa4'], '#b0583a'], sz: [['#e9d3a4', '#dcc392'], null] };
 function kucica(P, x, by, w, stil, r, out) {
-  const [walls, roof, door] = KUCE[stil] || KUCE.hr, wall = rgb(walls[Math.floor(r * walls.length)]), wD = shA(wall, -.1), dark = rgb('#3a2c24');
+  const [walls, roof, door] = KUCE[stil] || KUCE.hr, wall = rgb(walls[Math.floor(r * walls.length)]), wD = shA(wall, -.12), dark = rgb('#3a2c24');
   if (r < .16) { const tx = x + 1; P.R(tx, by - 8, 2, 5, wall); P.X(tx + 1, by - 8, shA(wall, .08)); P.X(tx, by - 6, dark); P.X(tx + 1, by - 10, dark); P.R(tx, by - 9, 3, 1, dark); P.X(tx + 1, by - 11, dark); }   // zvonik s križem
   P.R(x, by - 3, w, 4, wall); P.R(x, by - 3, 1, 4, wD);
-  if (roof) { const R0 = rgb(roof), RL = shA(R0, .14), RD = shA(R0, -.14); P.R(x - 1, by - 4, w + 2, 1, RD); P.R(x, by - 5, w, 1, R0); P.R(x + Math.ceil(w / 2), by - 5, Math.floor(w / 2), 1, RL); if (w >= 6) P.R(x + 1, by - 6, w - 2, 1, RL);
+  if (roof) { const R0 = rgb(roof), RL = shA(R0, .16), RD = shA(R0, -.16); P.R(x - 1, by - 4, w + 2, 1, RD); P.R(x, by - 5, w, 1, R0); P.R(x + Math.ceil(w / 2), by - 5, Math.floor(w / 2), 1, RL); if (w >= 6) P.R(x + 1, by - 6, w - 2, 1, RL);
     if (r > .35) { P.X(x + w - 2, by - 7, rgb('#6a5a4a')); out.smokes.push([x + w - 2, by - 8]); } }
-  else { P.R(x - 1, by - 4, w + 2, 1, shA(wall, .12)); }
+  else P.R(x - 1, by - 4, w + 2, 1, shA(wall, .12));
   P.X(x + Math.floor(w / 2), by, door ? rgb(door) : dark); P.X(x + Math.floor(w / 2), by - 1, door ? rgb(door) : dark);
   P.X(x + 1, by - 2, dark); out.lights.push([x + 1, by - 2]); if (w >= 7) { P.X(x + w - 2, by - 2, dark); out.lights.push([x + w - 2, by - 2]); }
 }
 const CEMP = ['#2a4f30', '#36623b', '#4a7d4c', '#5c8f58'].map(rgb);
 function cempres(P, x, by, h) { for (let k = 0; k < h; k++) { const y = by - k; if (k < h - 2) { P.X(x - 1, y, CEMP[0]); P.X(x, y, CEMP[1]); P.X(x + 1, y, CEMP[2]); } else if (k === h - 2) { P.X(x, y, CEMP[1]); P.X(x + 1, y, CEMP[2]); } else P.X(x, y, CEMP[3]); } }
-function pinija(P, x, by) { const t = rgb('#6b4a2a'); P.R(x, by - 4, 1, 5, t); P.R(x - 3, by - 5, 7, 1, rgb('#3f6b3a')); P.R(x - 4, by - 6, 9, 1, rgb('#4f7d45')); P.R(x - 2, by - 7, 6, 1, rgb('#62915a')); P.X(x + 3, by - 6, rgb('#62915a')); }
-function stablo(P, x, by, c) { const C = rgb(c); P.X(x, by, rgb('#6b4a2a')); P.R(x - 1, by - 3, 3, 3, C); P.R(x - 2, by - 2, 5, 1, C); P.X(x + 1, by - 3, shA(C, .15)); P.X(x + 2, by - 2, shA(C, .12)); P.X(x - 2, by - 2, shA(C, -.12)); }
-function slojBrijeg(i) {
-  const P = pikseli(PT, H_TH), u0 = i * PT, out = { lights: [], smokes: [] };
-  const zU = u => zoneAt(u / (K * H_FK)), topY = u => H_TH - hBr(u);
+function pinija(P, x, by) { P.R(x, by - 4, 1, 5, rgb('#6b4a2a')); jastuk(P, x - 2, by - 6, 3, ['#3f6b3a', '#4f7d45', '#66955a'].map(rgb)); jastuk(P, x + 2, by - 6, 3, ['#3f6b3a', '#4f7d45', '#66955a'].map(rgb)); }
+function slojC(i) {
+  const P = pikseli(PT, C_TH), u0 = i * PT, out = { lights: [], smokes: [] }, topY = u => C_TH - hC(u), zU = u => zoneAt(u / (K * C_FK));
   for (let x = 0; x < PT; x++) {
     const u = u0 + x, z = zU(u); if (z.sea || !z.p) continue;
-    const h = hBr(u), top = H_TH - h, lit = hBr(u + 2) - hBr(u - 2) <= 0, set = POLJA[z.p] || POLJA.hr, zid = ZIDOVI[z.p];
-    for (let y = top; y < H_TH; y++) {
-      const d = y - top, dw = d + Math.round(2 * Math.sin(u * .04 + 1)), band = Math.floor(dw / 7), dd = dw - band * 7;
-      const pu = u + band * 41 + Math.round(5 * Math.sin(band * 2.3 + u * .021)), p = Math.floor(pu / 30), t = set[Math.floor(hsh(p, band + 50) * set.length)];
-      let C;
-      if (t !== 'suma' && t !== 'terasa' && d > 1 && (dd === 0 || mod(pu, 30) === 0)) C = zid ? (mod(u, 3) ? PB.zid : PB.zid2) : (hsh(u >> 1, band) < .25 ? PB.ziv2 : PB.ziv);
-      else C = poljePx(t, u, d, dd, band);
-      C = lit ? shA(C, .05) : shA(C, -.07);
-      if (d === 0) C = shA(C, .2); else if (d === 1) C = shA(C, .07);
-      C = mixA(C, HZ, .12); const m = H_TH - y; if (m < 4 && (m < 2 || ((u + y) & 1))) C = mixA(C, HZ, .22);
-      P.X(x, y, C);
-    }
+    const kf = u / (K * C_FK), h = hC(u), t0 = C_TH - h, lit = hC(u + 2) - hC(u - 2) <= 0, base = mixA(rgb(zoneCol(kf, 'hill')), rgb(zoneCol(kf, 'gr')), .35);
+    const polja = ['it', 'tr', 'al', 'mk'].includes(z.p), Lc = shA(base, .07), Dc = shA(base, -.08);
+    for (let y = t0; y < C_TH; y++) { const d = y - t0; let C = lit ? Lc : Dc;
+      if (d === 0) C = shA(base, .24); else if (d === 1) C = shA(C, .08);
+      else if (polja && d > 3) { const dw = d + Math.round(2 * Math.sin(u * .035)), band = Math.floor(dw / 6); if (band % 2 && hsh(Math.floor((u + band * 31) / 34), band) < .6) C = shA(C, band % 4 === 1 ? .07 : -.06); }   // široke trake polja
+      P.X(x, y, C); }
   }
-  // stabla i kuće: sidra su u stanicama sloja, pa ih susjedne pločice crtaju jednako
+  // krošnje: sidra u stanicama od 10 stupaca, pa ih susjedne pločice crtaju jednako
+  for (let c = Math.floor(u0 / 10) - 2; c <= Math.floor((u0 + PT) / 10) + 2; c++) {
+    const u = c * 10 + Math.floor(hsh(c, 21) * 7), z = zU(u); if (z.sea || !z.p) continue;
+    const kf = u / (K * C_FK), p = z.p, hill = rgb(zoneCol(kf, 'hill')), h = hC(u), r = hsh(c, 22), r2 = hsh(c, 23), x = u - u0;
+    const green = mixA(hill, [62, 104, 58], .35), TG = [shA(green, -.2), shA(green, -.04), shA(green, .14)];
+    const olive = mixA(hill, [140, 152, 108], .45), TO = [shA(olive, -.18), olive, shA(olive, .14)];
+    const deep = shA(mixA(hill, [40, 76, 56], .4), -.05), TJ = [shA(deep, -.2), deep, shA(deep, .14)];
+    if (['cg', 'al', 'mk'].includes(p)) { if (r < .85) jela(P, x, topY(u) + 3, 9 + Math.floor(r2 * 7), TJ); if (hsh(c, 24) < .7) jela(P, x + 5, topY(u + 5) + 8 + Math.floor(hsh(c, 25) * 10), 8 + Math.floor(hsh(c, 26) * 5), TJ); }
+    else if (p === 'it') { if (r < .2) cempres(P, x, topY(u) + 2, 8 + Math.floor(r2 * 5)); else if (r < .32) pinija(P, x, topY(u) + 2); else if (r < .8) jastuk(P, x, topY(u) + 2 + Math.floor(r2 * h * .55), 3 + Math.floor(hsh(c, 27) * 2), TG); }
+    else if (p === 'hr') { if (r < .16) cempres(P, x, topY(u) + 2, 8 + Math.floor(r2 * 4)); else if (r < .85) jastuk(P, x, topY(u) + 2 + Math.floor(r2 * h * .6), 2 + Math.floor(hsh(c, 27) * 2), TG); }
+    else if (p === 'tr') { if (r < .55) jastuk(P, x, topY(u) + 2 + Math.floor(r2 * h * .5), 3, TG); else if (r < .7) cempres(P, x, topY(u) + 2, 9); }
+    else { for (let k = 0; k < 2; k++) if (hsh(c, 30 + k) < .7) jastuk(P, x + k * 5, topY(u + k * 5) + 4 + Math.floor(hsh(c, 32 + k) * (h - 8)), 2, TO); if (p === 'gr' && r < .15) cempres(P, x + 2, topY(u + 2) + 2, 9); }
+  }
+  // kućice
   for (let c = Math.floor(u0 / 64) - 1; c <= Math.floor((u0 + PT) / 64) + 1; c++) {
     const ua = c * 64, z = zU(ua + 32); if (z.sea || !z.p) continue;
-    const r = hsh(c, 300), r2 = hsh(c, 301), stil = z.city || 'hr';
-    if (['it', 'hr', 'gr', 'tr'].includes(z.p) && r < .45) { const n = 3 + Math.floor(r2 * 4), s0 = ua + 6 + Math.floor(hsh(c, 302) * 20); for (let k = 0; k < n; k++) { const uu = s0 + k * 5; cempres(P, uu - u0, topY(uu) + 2, 7 + Math.floor(hsh(c, 310 + k) * 4)); } }
-    else if (z.p === 'it' && r < .72) { const uu = ua + 10 + Math.floor(r2 * 40); pinija(P, uu - u0, topY(uu) + 2); }
-    else if (['cg', 'al', 'mk'].includes(z.p) && r < .6) { for (let k = 0; k < 3; k++) { const uu = ua + 8 + k * 6 + Math.floor(hsh(c, 320 + k) * 4); stablo(P, uu - u0, topY(uu) + 2, '#4f7a46'); } }
-    else if (['tr', 'cy', 'sz'].includes(z.p) && r < .7) { const uu = ua + 14 + Math.floor(r2 * 30); stablo(P, uu - u0, topY(uu) + 2, z.p === 'tr' ? '#55703e' : '#6f8c4e'); }
-    const rk = hsh(c, 400), nk = rk < .5 ? 1 : rk < .68 ? 2 : 0;
-    for (let k = 0; k < nk; k++) { const uu = ua + 6 + Math.floor(hsh(c, 410 + k) * 48), w = 6 + Math.floor(hsh(c, 420 + k) * 3), by = topY(uu + (w >> 1)) + 5 + Math.floor(hsh(c, 430 + k) * 8); kucica(P, uu - u0, Math.min(H_TH - 2, by), w, stil, hsh(c, 440 + k), out); }
+    const rk = hsh(c, 400), nk = rk < .45 ? 1 : rk < .6 ? 2 : 0, stil = z.city || 'hr';
+    for (let k = 0; k < nk; k++) { const uu = ua + 6 + Math.floor(hsh(c, 410 + k) * 48), w = 6 + Math.floor(hsh(c, 420 + k) * 3), by = topY(uu + (w >> 1)) + 6 + Math.floor(hsh(c, 430 + k) * 10); kucica(P, uu - u0, Math.min(C_TH - 2, by), w, stil, hsh(c, 440 + k), out); }
   }
   out.c = P.done(); return out;
 }
 
-/* --- zemlja ispod ceste: travnato polje, slojevi zemlje, korijenje, kamenčići i poneko skriveno blago --- */
+/* prednji plan: travnato polje s čupercima, a ispod tamni okvir od grmlja (kao tamne siluete sprijeda na uzorima) */
 const Z_TH = 104, Z_Y = FG - 4;
-const KAMENCI = [['#9a9286', '#c3bcae', '#6f685e'], ['#b09a7a', '#d2bf9e', '#7d6a50'], ['#8e8478', '#b4aa9c', '#5f574e'], ['#a8826a', '#cba68a', '#74574a']].map(a => a.map(rgb));
-const BLAGO = {
-  skoljka: ['..###..', '.#####.', '#######', '#######', '.#####.', '..###..'],   // jakovska kapica, znak hodočasnika
-  novcic: ['.#.', '###', '.#.'],
-  amfora: ['..####', '.#....', '#.....'],
-  crv: ['.#..#', '#.##.']
-};
-function slojZemlja(i) {
+const tamno = g => { const b = mixA(shA(g, -.55), [30, 62, 56], .5); return [shA(b, -.38), shA(b, -.16), b, mixA(b, [128, 156, 92], .32)]; };
+function slojZ(i) {
   const P = pikseli(PT, Z_TH), u0 = i * PT, Y = y => y - Z_Y;
-  const rootC = rgb('#c9a878');
   for (let x = 0; x < PT; x++) {
     const wx = u0 + x, km2 = wx / K, z = zoneAt(km2); if (z.sea) continue;
-    const g = rgb(zoneCol(km2, 'gr', 4)), field = shA(g, -.04), soil = mixA(shA(g, -.45), [107, 74, 50], .45), dS = Math.floor(hsh(wx >> 1, 51) * 4), edge = FS + dS;
-    // polje
-    for (let y = FG - 1; y < edge; y++) {
-      let C = y === FG - 1 ? shA(g, .14) : field; const r = hsh(wx, y);
-      if (y > FG && r < .05) C = shA(field, .1); else if (y > FG + 1 && r > .955) { C = shA(field, -.12); P.X(x, Y(y - 1), shA(field, .07)); }
-      P.X(x, Y(y), C);
-    }
+    const g = rgb(zoneCol(km2, 'gr', 4)), field = shA(g, -.03), D = tamno(g), edge = FS + Math.floor(hsh(wx >> 1, 51) * 3);
+    for (let y = FG - 1; y < edge; y++) P.X(x, Y(y), y === FG - 1 ? shA(g, .16) : y === FG ? shA(g, .05) : field);
     const r2 = hsh(wx, 42); if (r2 > .965) { P.X(x, Y(FG - 2), rgb('#5f8a3e')); P.X(x, Y(FG - 3), rgb(['#f4f1ea', '#f2b134', '#e2573c', '#b39ce0'][Math.floor(r2 * 1000) % 4])); }
-    // rub: trava visi preko zemlje
-    const over = hsh(wx, 44) < .32 ? 1 + (hsh(wx, 47) < .4 ? 1 : 0) : 0;
-    const w1 = Math.round(2 * Math.sin(wx * .045) + Math.sin(wx * .11 + 1)), w2 = Math.round(1.5 * Math.sin(wx * .031 + 2));
-    const clay = mixA(soil, [168, 128, 90], .26), deep = shA(soil, -.08);
-    for (let y = edge; y < Z_Y + Z_TH; y++) {
-      const dep = y - edge; let C = soil;
-      if (dep === 0) C = shA(soil, -.25); else if (dep <= 3) C = shA(soil, -.12);
-      const cb = dep - (15 + w1); if (cb >= 0 && cb < 3 && (cb !== 2 || ((wx + y) & 1))) C = clay;   // svjetliji sloj gline
-      const db = dep - (31 + w2); if (db >= 0 && db < 2 && (db !== 1 || ((wx + y) & 1))) C = deep;
-      const r = hsh(wx, y + 500); if (dep > 3 && r < .02) C = shA(C, .07); else if (dep > 3 && r > .982) C = shA(C, -.09);
-      if (dep < over) C = shA(field, -.2 - dep * .08);
-      P.X(x, Y(y), C);
-    }
+    for (let y = edge; y < Z_Y + Z_TH; y++) P.X(x, Y(y), D[0]);
+    const bl = hsh(wx, 64) < .55 ? Math.floor(hsh(wx, 65) * 4) + (hsh(wx >> 2, 66) < .4 ? 2 : 0) : 0;   // vlati iznad ruba
+    for (let k = 1; k <= bl; k++) P.X(x, Y(edge - k), k === bl ? D[2] : D[1]);
   }
-  // korijenje, kamenčići i blago: sidra u stanicama od 10 stupaca
-  for (let c = Math.floor(u0 / 10) - 1; c <= Math.floor((u0 + PT) / 10) + 1; c++) {
-    const wx = c * 10, z = zoneAt(wx / K); if (z.sea) continue;
-    const edge = FS + Math.floor(hsh(wx >> 1, 51) * 4), r = hsh(c, 900), px = wx + Math.floor(hsh(c, 901) * 7) - u0;
-    if (hsh(c, 950) < .35) { let rx = px, len = 2 + Math.floor(hsh(c, 951) * 5), dir = hsh(c, 952) < .5 ? -1 : 1; for (let k = 1; k <= len; k++) { P.X(rx, Y(edge + k), rootC); if (k % 2 === 0) rx += dir; } }
-    if (r < .4) {
-      const K3 = KAMENCI[Math.floor(hsh(c, 902) * KAMENCI.length)], w = 3 + Math.floor(hsh(c, 903) * 3), h = w > 4 ? 3 : 2, y0 = edge + 5 + Math.floor(hsh(c, 904) * 38);
-      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) { if ((yy === 0 || yy === h - 1) && (xx === 0 || xx === w - 1)) continue; P.X(px + xx, Y(y0 + yy), yy === h - 1 ? K3[2] : K3[0]); }
-      P.X(px + 1, Y(y0), K3[1]); if (w > 3) P.X(px + 2, Y(y0), K3[1]);
-    } else if (r > .6 && r < .62) {
-      const kind = r < .607 ? 'skoljka' : r < .611 ? 'novcic' : r < .616 && ['it', 'gr', 'tr', 'hr'].includes(z.p) ? 'amfora' : 'crv';
-      const M = BLAGO[kind], y0 = edge + 7 + Math.floor(hsh(c, 905) * 22);
-      const col = { skoljka: ['#f3e9d2', '#cdb994'], novcic: ['#e8c04a', '#fff2b0'], amfora: ['#c46a3c', '#e08a5a'], crv: ['#e3958f', '#f2b8b0'] }[kind].map(rgb);
-      M.forEach((row, yy) => [...row].forEach((v, xx) => { if (v !== '#') return; let C = col[0]; if (kind === 'skoljka' && yy >= 2 && yy <= 4 && xx % 2 === 1) C = col[1]; if (kind === 'novcic' && yy === 0) C = col[1]; if (kind === 'amfora' && yy === 0) C = col[1]; P.X(px + xx, Y(y0 + yy), C); }));
-    }
+  // čuperci trave u polju: tri vlati, srednja najviša
+  for (let c = Math.floor(u0 / 7) - 1; c <= Math.floor((u0 + PT) / 7) + 1; c++) {
+    const wx = c * 7 + Math.floor(hsh(c, 3) * 4), z = zoneAt(wx / K); if (z.sea || hsh(c, 4) > .7) continue;
+    const g = rgb(zoneCol(wx / K, 'gr', 4)), y = FG + 3 + Math.floor(hsh(c, 5) * (FS - FG - 5)), x = wx - u0, Lc = shA(g, .14), Dc = shA(g, -.12);
+    P.X(x - 1, Y(y), Lc); P.X(x, Y(y), Lc); P.X(x, Y(y - 1), Lc); P.X(x + 1, Y(y), Lc); P.X(x, Y(y + 1), Dc); P.X(x - 1, Y(y + 1), Dc);
   }
+  // grmlje uz rub polja i veći tamni grmovi niže
+  for (let c = Math.floor(u0 / 9) - 2; c <= Math.floor((u0 + PT) / 9) + 2; c++) {
+    const wx = c * 9 + Math.floor(hsh(c, 61) * 5), z = zoneAt(wx / K); if (z.sea) continue;
+    if (hsh(c, 60) > .45) continue; const D = tamno(rgb(zoneCol(wx / K, 'gr', 4))), r = 3 + Math.floor(hsh(c, 62) * 6);
+    jastuk(P, wx - u0, Y(FS + 3 + Math.floor(hsh(c, 63) * 4)), r, [D[0], D[1], D[2]]);
+  }
+  // dublje tamnije, u dvije stepenice (bez krugova, da ne izgleda kao kaldrma)
+  for (let x = 0; x < PT; x++) { const wx = u0 + x; if (zoneAt(wx / K).sea) continue; const D = tamno(rgb(zoneCol(wx / K, 'gr', 4))), y1 = FS + 22 + Math.round(2 * Math.sin(wx * .05)), y2 = FS + 40 + Math.round(2 * Math.sin(wx * .037 + 1));
+    for (let y = y1; y < Z_Y + Z_TH; y++) P.X(x, Y(y), y < y2 && (y > y1 || (wx & 1)) ? shA(D[0], -.12) : shA(D[0], -.24)); }
   return { c: P.done() };
+}
+
+/* veliki oblaci od jastučića: svaki jastučić sjenčan istim svjetlom, prednji preklapaju stražnje, ravno dno u sjeni */
+const CLV = { day: ['#ffffff', '#eaf1f9', '#c6d4e8', '#a6b8d2'], dusk: ['#ffeedd', '#ffc9a6', '#df9a98', '#a87390'], night: ['#7e89b3', '#636e9c', '#4c5583', '#3a4169'], winter: ['#ffffff', '#e8edf4', '#c6d0de', '#a9b5c6'] };
+function oblakV(v, pal) {
+  return spr(`ov${v}${pal}`, () => {
+    const r = rnd(101 + v * 13), big = v < 3, w = big ? 170 + v * 45 : 70 + (v % 3) * 20, h = big ? 70 + (v % 2) * 18 : 32 + (v % 2) * 6, base = h - 3, C = [];
+    const n = big ? 9 + v : 5; for (let k = 0; k < n; k++) { const t = (k + .5) / n, rr = Math.round((big ? 9 : 6) + r() * (big ? 6 : 3) + Math.sin(t * Math.PI) * (big ? 9 : 5)); C.push([Math.round(6 + t * (w - 12) + (r() - .5) * 6), base - Math.round(rr * .5), rr]); }
+    const m = big ? 6 + v : 2; for (let k = 0; k < m; k++) { const t = .16 + .68 * r(), s = Math.sin(t * Math.PI), rr = Math.round((big ? 11 : 7) + r() * (big ? 8 : 3) + s * (big ? 10 : 4)); C.push([Math.round(t * w), Math.round(base - rr * .45 - s * h * (big ? .38 : .28) - r() * 5), rr]); }
+    C.sort((a, b) => a[1] - b[1]);   // gornji su straga, donji sprijeda
+    const T = CLV[pal].map(rgb), P = pikseli(w, h);
+    for (let y = 0; y <= base; y++) for (let x = 0; x < w; x++) {
+      let hit = -1; for (let k = C.length - 1; k >= 0; k--) { const [cx, cy, rr] = C[k]; if ((x - cx) ** 2 + (y - cy) ** 2 <= rr * rr + rr * .8) { hit = k; break; } }
+      if (hit < 0) continue; const [cx, cy, rr] = C[hit];
+      let t = 2 - tonK(x - cx, y - cy, rr); if (y >= base - 1) t = 3; else if (y >= base - 4 && t < 2) t = 2;
+      P.X(x, y, T[t]);
+    }
+    return { c: P.done(), w, h, ox: 0, oy: 0 };
+  });
 }
 let VIDH = [];
 let flakes = [];
@@ -2030,22 +2071,14 @@ function scene(now, dt) {
   if (P2.wm > .08) for (let i = 0; i < 9; i++) { const y = 64 + i * 6 + (i % 2) * 2, len = 30 + ((i * 37) % 60), x = ((i * 97 - cam * .04) % (Wi + 120) + Wi + 120) % (Wi + 120) - 60; R(Math.round(x), y, len, 1, i % 2 ? '#ffb48a' : '#f7d19a'); R(Math.round(x) + 6, y + 1, len - 12, 1, '#e88c78'); }
   // oblaci: daleki i bliži
   const pal = night ? 'night' : dusk ? 'dusk' : WINTER ? 'winter' : 'day';
-  // visoki cirusi: tanke pruge koje se sporo vuku
-  // visoko iznad oblaka, u pramenovima s prekidima
-  if (!night && TOPR > 40) for (let i = 0; i < 4; i++) {
-    const len = 40 + (i * 29) % 46, x0 = Math.round(mod(i * 241 - cam * .008 - now * .001, Wi + 200) - 100), y0 = -TOPR + 14 + Math.round(hsh(i, 81) * (TOPR * .5));
-    for (let row = 0; row < 3; row++) { const y = y0 + row * 2, sh = row * 5 - (row === 2 ? 9 : 0), L = len - row * 12; ctx.fillStyle = (dusk ? 'rgba(255,214,190,' : 'rgba(255,255,255,') + (row === 1 ? .34 : .2) + ')';
-      for (let k = 0; k < L; k += 9) { const seg = Math.min(L - k, 5 + Math.floor(hsh(i * 7 + row, k) * 6)); ctx.fillRect(x0 + sh + k, y, seg, 1); } } }
   // zvijezda padalica, noću svakih nekoliko sekundi
   if (P2.star > .5 && !reduce) { const T = 7000, ph = now % T, k = Math.floor(now / T); if (ph < 700) { const p = ph / 700, x0 = hsh(k, 1) * Wi * .8, y0 = -TOPR * .7 + hsh(k, 2) * (TOPR * .7 + 50), hx0 = x0 + p * 54, hy0 = y0 + p * 20;
     for (let j = 0; j < 16; j++) { ctx.fillStyle = `rgba(255,252,236,${((1 - j / 16) * (1 - p * .7)).toFixed(2)})`; ctx.fillRect(Math.round(hx0 - j * 2.7), Math.round(hy0 - j), 1, 1); } } }
   ctx.globalAlpha = .8; for (let i = 0; i < 5; i++) { const ob = oblacic(i, pal), x = mod(i * 211 + 40 - cam * .018 - now * .0012, Wi + 120) - 60; draw(ob, x, 64 + (i * 13) % 30); } ctx.globalAlpha = 1;
-  for (let i = 0; i < 9; i++) { const near = i >= 5, cl = cloud(i >= 7 ? i - 1 : i % 6, pal), sp = near ? .07 : .03, x = ((i * 131 + 30 - cam * sp - now * (near ? .004 : .002)) % (Wi + 200) + Wi + 200) % (Wi + 200) - 100; draw(cl, x, near ? 18 + (i * 17) % 34 : 6 + (i * 13) % 26); }
-  // visoki oblaci i jato ptica na nebu iznad trake
+  for (let v = 0; v < 3; v++) { const cl = oblakV(v, pal), span = Wi + cl.w + 120, x = mod(v * 397 + 60 - cam * .012 - now * .0016, span) - cl.w - 60, y = Math.round(-Math.max(40, TOPR) * [.55, .8, .38][v]); draw(cl, x, y); }
+  for (let v = 3; v < 6; v++) { const cl = oblakV(v, pal), span = Wi + cl.w + 80, x = mod(v * 233 - cam * .03 - now * .003, span) - cl.w - 40; draw(cl, x, 16 + ((v * 23) % 40)); }
+  // jato ptica na nebu iznad trake
   if (TOPR > 12) {
-    const n = Math.min(10, 2 + Math.ceil(TOPR / 24));
-    for (let i = 0; i < n; i++) { const cl = cloud((i + 3) % 6, pal), x = ((i * 157 + 70 - cam * .015 - now * .0012) % (Wi + 220) + Wi + 220) % (Wi + 220) - 110, y = -TOPR + 6 + Math.round(hsh(i, 33) * Math.max(10, TOPR - 26)); ctx.globalAlpha = .85; draw(cl, x, y); }
-    ctx.globalAlpha = 1;
     if (P2.star < .4) { const T = 23, t = ((now / 1000) % T) / T, bx = Wi + 40 - t * (Wi + 120), by = -Math.round(TOPR * .45) + Math.round(Math.sin(now / 1100) * 4);
       for (let b = 0; b < 5; b++) { const x = Math.round(bx + b * 8 + (b % 2) * 3), y = by + (Math.abs(b - 2) * 3 | 0), up = Math.floor(now / 180 + b) % 2, c = '#3a3a4a'; R(x, y, 1, 1, c); R(x - 1, y - up, 1, 1, c); R(x + 1, y - up, 1, 1, c); if (!up) { R(x - 2, y + 1, 1, 1, c); R(x + 2, y + 1, 1, 1, c); } } }
   }
@@ -2054,17 +2087,16 @@ function scene(now, dt) {
     for (let b = 0; b < 4; b++) { const x = Math.round(bx + b * 7 + (b % 2) * 2), y = by + (Math.abs(b - 1.5) * 3 | 0), up = Math.floor(now / 160 + b + i) % 2, c = '#3a3a4a'; R(x, y, 1, 1, c); R(x - 1, y - up, 1, 1, c); R(x + 1, y - up, 1, 1, c); if (!up) { R(x - 2, y + 1, 1, 1, c); R(x + 2, y + 1, 1, 1, c); } } }
   // daleki greben, planine i brežuljci (pločice), između njih izmaglica u boji neba
   ctx.globalAlpha = 1;
-  crtajSloj('d', D_FK, slojDal, HOR - D_TH);
-  mgla('d', HOR - 80, HOR, P2.bot, .5);
+  const tint = mix(P2.bot, P2.top, .2);
+  crtajSlojT('a', A_FK, slojA, HOR - A_TH, A_TH, tint, .55);
   // orao kruži nad planinama
   if (P2.star < .4 && zoneNum(km, 'jag', 10) > .45) { const t = now / 5200, ex = Math.round(Wi * .62 + Math.cos(t) * Math.min(90, Wi * .2)), ey = Math.round(HOR - 78 + Math.sin(t) * 9), up = Math.floor(now / 2600) % 5 === 0 && Math.floor(now / 200) % 2, c = '#3a3040';
     R(ex - 4, ey - 1 + (up ? -1 : 0), 1, 1, c); R(ex + 4, ey - 1 + (up ? -1 : 0), 1, 1, c); R(ex - 3, ey, 2, 1, c); R(ex + 2, ey, 2, 1, c); R(ex - 1, ey + 1, 3, 1, c); R(ex, ey + 2, 1, 1, c); }
-  crtajSloj('m', M_FK, slojPlan, HOR - M_TH);
-  mgla('m', HOR - 46, HOR, P2.bot, .3);
-  VIDH = crtajSloj('h', H_FK, slojBrijeg, HOR - H_TH);
+  crtajSlojT('b', B_FK, slojB, HOR - B_TH, B_TH, tint, .32);
+  VIDH = crtajSlojT('c', C_FK, slojC, HOR - C_TH, C_TH, tint, .14);
   // dim iz dimnjaka u selima na brežuljcima
   for (const [p, x0] of VIDH) for (const [lx, ly] of p.smokes) { const x = x0 + lx, gu = p.i * PT + lx; if (x < -6 || x > Wi + 6 || hsh(gu, 72) > .6) continue;
-    for (let k = 0; k < 3; k++) { const ph = ((now / 1000) * .3 + k / 3 + hsh(gu, k)) % 1; ctx.fillStyle = `rgba(232,232,238,${(.6 * (1 - ph)).toFixed(2)})`; ctx.fillRect(Math.round(x + ph * 4 + Math.sin(ph * 6 + k)), Math.round(HOR - H_TH + ly - ph * 9), 1, 1); } }
+    for (let k = 0; k < 3; k++) { const ph = ((now / 1000) * .3 + k / 3 + hsh(gu, k)) % 1; ctx.fillStyle = `rgba(232,232,238,${(.6 * (1 - ph)).toFixed(2)})`; ctx.fillRect(Math.round(x + ph * 4 + Math.sin(ph * 6 + k)), Math.round(HOR - C_TH + ly - ph * 9), 1, 1); } }
   // gradovi u daljini oko postaja
   for (const s of ST) { s._sk = null; const z = zoneAt(s.km); if (!z.city) continue; const x = Math.round(PX + (s.km * K - cam) * .45) - 75; if (x > Wi || x < -160) continue; const sk = skyline(z.city, 900 + s.km); ctx.globalAlpha = .9; drawZ(sk, x, HOR - 34 + 2, PZ); ctx.globalAlpha = 1; s._sk = [x, sk]; }
   // tlo do ceste: boja se stapa između zemalja, s mrljama i travkama
@@ -2080,7 +2112,7 @@ function scene(now, dt) {
   }
   for (const [a0, b0, lake] of COAST) { const a = sx(a0 * K), b = sx(b0 * K); if (b < 0 || a > Wi) continue; const wc = WINTER ? '#5f97bd' : lake ? '#5aa6c9' : '#4f9ccc'; R(a, CY, b - a, 6, wc); R(a, CY, b - a, 1, '#b9e0f2'); ctx.fillStyle = dith('#8cc8e6'); ctx.fillRect(a, CY + 2, b - a, 1); for (let wx = Math.ceil((a0 * K) / 9) * 9; wx < b0 * K; wx += 9) { const x = sx(wx) + Math.floor(now / 300 + wx) % 3; if (x > a && x < b - 3) R(x, CY + 3 + (wx % 2), 2, 1, '#d6f0fa'); } }
   // rekviziti i postaje
-  for (const it of items) { const x = sx(it.x); if (x > Wi + 4) break; const z = it.big ? PZ : 1; if (x + it.s.w * z < -4) continue; const sp = it.fr ? it.fr[Math.floor(now / 650 + it.x) % 2] : it.s; if (z === 1) draw(sp, x, GY - it.h + 1); else drawZ(sp, x, GY - it.h + 1, z); }
+  for (const it of items) { const x = sx(it.x); if (x > Wi + 4) break; const z = it.fine ? likP(KD) / KD : it.big ? PZ : 1; if (x + it.s.w * z < -4) continue; const sp = it.fr ? it.fr[Math.floor(now / 650 + it.x) % 2] : it.s; if (z === 1) draw(sp, x, GY - it.h + 1); else drawZ(sp, x, GY - it.h + 1, z); }
   // cesta s teksturom
   const r0 = sx(ROMAN[0] * K), r1 = sx(ROMAN[1] * K), road = WINTER ? '#b6aa98' : '#c2ab86';
   R(0, RT, Wi, RB - RT, road); R(0, RT, Wi, 1, '#8f7b5c'); R(0, RB - 1, Wi, 1, '#9a8566');
@@ -2090,8 +2122,8 @@ function scene(now, dt) {
     for (let row = 0; row < 3; row++) for (let wx = Math.floor(w0 / 7) * 7 - (row % 2) * 3; wx < w0 + Wi; wx += 7) { const x = sx(wx), y = RT + 1 + row * 4 + (row ? 1 : 0); if (x + 6 < a || x > b) continue; const v = hsh(wx, row); R(x, y, 6, 3, v < .33 ? '#b5ae9e' : v < .66 ? '#aaa393' : '#9e9787'); R(x, y, 6, 1, '#c6bfae'); R(x, y + 3, 6, 1, '#7f7868'); } }
   if (WINTER) { for (let wx = Math.floor(w0 / 2) * 2; wx < w0 + Wi; wx += 2) { const x = sx(wx); R(x, RT, 1, hsh(wx, 31) < .6 ? 2 : 1, '#f2f6fb'); R(x, RB - 1, 1, hsh(wx, 32) < .5 ? 2 : 1, '#e8eef6'); } }
   // prednji plan: travnato polje, a ispod zemlja sa slojevima, korijenjem i kamenčićima (pločice)
-  crtajSloj('z', 1, slojZemlja, Z_Y);
-  if (HB > Z_Y + Z_TH) { const g = zoneCol(km, 'gr', 4); R(0, Z_Y + Z_TH, Wi, HB - Z_Y - Z_TH, mix(shade(g, -.45), '#6b4a32', .45)); }
+  crtajSloj('z', 1, slojZ, Z_Y);
+  if (HB > Z_Y + Z_TH) { const D = tamno(rgb(zoneCol(km, 'gr', 4))); R(0, Z_Y + Z_TH, Wi, HB - Z_Y - Z_TH, `rgb(${D[0].map(Math.round)})`); }
   for (const pl of fgPlants) { const x = sx(pl.x); if (x > Wi + 2) break; if (x + pl.w < -2) continue; draw(fgSpr(pl.n, pl.n === 'grass' ? Math.floor(now / 700 + pl.x) % 2 : 0), x, pl.y - pl.h + 1); }
   // more s odrazima i mostom od svjetla
   for (const z of ZONES) {
@@ -2333,7 +2365,7 @@ function render(now, dt) {
     for (const it of items) { const x = it.x - w0; if (x > Wi + 4) break; const z = it.big ? PZ : 1; if (x + it.s.w * z < -4) continue; const y = GY + 1 - it.h * z; for (const [lx, ly, lw, lh] of it.s.lights) ctx.fillRect(Math.round(x) + lx * z, y + ly * z, lw * z, lh * z); }
     for (const s of ST) if (s._sk) { const [x, sk] = s._sk; if (x > Wi || x < -160) continue; for (const [lx, ly, lw, lh] of sk.lights) if (hsh(lx, ly) < .6) ctx.fillRect(x + lx * PZ, HOR - 34 + 2 + sk.h - (sk.h - ly) * PZ, lw * PZ, lh * PZ); }
     for (const it of seaItems) { const x = it.x - w0; if (x > Wi || x + it.s.w < 0) continue; for (const [lx, ly, lw, lh] of it.s.lights) ctx.fillRect(Math.round(x) + lx, it.y + ly, lw, lh); }
-    for (const [p, x0] of VIDH) for (const [lx, ly] of p.lights) if (hsh(p.i * PT + lx, ly) < .7) ctx.fillRect(x0 + lx, HOR - H_TH + ly, 1, 1);
+    for (const [p, x0] of VIDH) for (const [lx, ly] of p.lights) if (hsh(p.i * PT + lx, ly) < .7) ctx.fillRect(x0 + lx, HOR - C_TH + ly, 1, 1);
   }
   // krijesnice u travi, noću na kopnu
   if (P2.star > .15) for (let i = 0; i < 12; i++) {
@@ -2353,17 +2385,17 @@ function render(now, dt) {
 
 /* ===== NATPISI ISPOD GRAĐEVINA (pravi tekst, uvijek oštar) ===== */
 // [postaja, položaj u crtežu, natpis, red]
-const LABELS = [['Rim', 14, 'Koloseum', 1], ['Rim', 61, 'Bazilika sv. Petra', 0], ['Asiz', 45, 'Bazilika sv. Franje', 0], ['Loreto', 38, 'Bazilika Svete kuće', 0], ['Brezje', 47, 'Bazilika Marije Pomagaj', 0],
+const LABELS = [['Rim', 256, 'Koloseum', 1], ['Rim', 95, 'Bazilika sv. Petra', 0], ['Asiz', 45, 'Bazilika sv. Franje', 0], ['Loreto', 38, 'Bazilika Svete kuće', 0], ['Brezje', 47, 'Bazilika Marije Pomagaj', 0],
   ['Rijeka', 38, 'Gospa Trsatska', 0], ['Rijeka', 97, 'Gradski toranj', 1],
   ['Zadar', 19, 'Sv. Donat', 1], ['Zadar', 51, 'Katedrala sv. Stošije', 0], ['Split', 42, 'Peristil i katedrala sv. Duje', 0], ['Dubrovnik', 15, 'Zidine i Minčeta', 1], ['Dubrovnik', 66, 'Crkva sv. Vlaha', 0],
   ['Kotor', 74, 'Katedrala sv. Tripuna', 0], ['Drač', 37, 'Rimski amfiteatar', 0], ['Drač', 83, 'Via Egnatia', 1], ['Ohrid', 44, 'Sv. Ivan Kaneo', 0], ['Solun', 20, 'Bijeli toranj', 1], ['Solun', 73, 'Rotonda sv. Jurja', 0],
   ['Carigrad', 61, 'Aja Sofija', 0], ['Nikeja', 46, 'Vrata Nikeje', 0], ['Efez', 41, 'Celzijeva knjižnica', 1], ['Efez', 88, 'Kuća Majke Božje', 0], ['Mira', 34, 'Likijski grobovi', 1], ['Mira', 83, 'Crkva sv. Nikole', 0],
   ['Pafos', 38, 'Lučka utvrda', 0], ['Jafa', 44, 'Crkva sv. Petra', 0], ['Jeruzalem', 25, 'Bazilika Svetoga groba', 1], ['Jeruzalem', 80, 'Prazan grob', 0]];
 lblWrap = document.createElement('div'); lblWrap.className = 'labels'; stage.insertBefore(lblWrap, $('#zone'));
-const LBL = LABELS.map(([n, dx, t, row]) => { const s = ST.find(q => q.n === n), el = document.createElement('span'); el.className = 'lbl'; el.textContent = t; el.style.display = 'none'; lblWrap.append(el); return { x0: s.km * K + s.off, dx, el, row, on: false }; });
+const LBL = LABELS.map(([n, dx, t, row]) => { const s = ST.find(q => q.n === n), el = document.createElement('span'); el.className = 'lbl'; el.textContent = t; el.style.display = 'none'; lblWrap.append(el); return { x0: s.km * K + s.off, dx, el, row, on: false, fine: SCN[n][3] === 'fine' }; });
 function placeLabels() {
   const w0 = Math.round(S.cam) - PX, W = stage.clientWidth;
-  for (const L of LBL) { const x = (L.x0 + L.dx * PZ - w0) * SC, vis = x > -160 && x < W + 160; if (vis !== L.on) { L.el.style.display = vis ? 'block' : 'none'; L.on = vis; } if (vis) L.el.style.transform = `translate(${Math.round(x)}px,${Math.round(OY + (FG + 2) * SC + L.row * (SC < 2.5 ? 22 : 26))}px) translateX(-50%)`; }
+  for (const L of LBL) { const x = (L.x0 + L.dx * (L.fine ? likP(KD) / KD : PZ) - w0) * SC, vis = x > -160 && x < W + 160; if (vis !== L.on) { L.el.style.display = vis ? 'block' : 'none'; L.on = vis; } if (vis) L.el.style.transform = `translate(${Math.round(x)}px,${Math.round(OY + (FG + 2) * SC + L.row * (SC < 2.5 ? 22 : 26))}px) translateX(-50%)`; }
 }
 
 /* ===== JAVNO SUČELJE ZA IGRU ===== */
