@@ -1684,21 +1684,20 @@ let Wi = 360, SC = 3, KD = 3, PX = 108, JX = 124, lastLay = '';
    (OKV, javlja ga igra.js), a iznad nje se nastavlja nebo, ispod zemlja. OY: gdje počinje traka (CSS pikseli), OYd u pikselima
    uređaja. Hodočasnik s glavom (AKT0) i cesta s natpisima (AKT1) uvijek su u slobodnom prostoru, pa kad se na mobitelu
    otvori tipkovnica i ekran postane niži, scena se umanji (zoom out) i sve ostane vidljivo. */
-const AKT0 = 86, AKT1 = 158, OKV = { gore: 140, dolje: 140 };
+const AKT0 = 78, AKT1 = 160, OKV = { gore: 200, dolje: 100 };   // AKT0: vrh glave, oblačića i letjelica na mobitelu; AKT1: ispod prvog reda natpisa
 let OY = 0, OYd = 0, Hs = 360;
 function layout() {
   const W = stage.clientWidth, dpr = window.devicePixelRatio || 1; Hs = Math.max(160, stage.clientHeight || innerHeight);
   const gore = Math.min(OKV.gore, Hs * .45), dolje = Math.min(OKV.dolje, Hs * .35), slob = Math.max(60, Hs - gore - dolje);
   const stane = slob / (AKT1 - AKT0);   // najveće mjerilo uz koje hodočasnik i cesta stanu u slobodni prostor
   // uski ekran: 5/3, a visok mobitel ili tablet (uspravno, bez tipkovnice) korak veće, da hodočasnik nije sitan
-  let want = W >= 1700 ? 4 : W >= 1000 ? 3 : W >= 600 ? (Hs >= W * 1.2 ? 3 : 2) : Hs >= W * 1.6 ? 2 : 5 / 3; want = Math.min(want, Math.max(1, Hs * .62 / H), stane);
+  let want = W >= 1700 ? 4 : W >= 1000 ? 3 : W >= 600 ? (Hs >= W * 1.2 ? 3 : 2) : Hs >= W * 1.6 ? 2 : 5 / 3; want = Math.min(want, stane);
   KD = Math.max(2, Math.round(want * dpr)); if (KD / dpr > stane) KD = Math.max(2, Math.floor(stane * dpr));
   const SC0 = SC, OY0 = OY, PX0 = PX;
   SC = KD / dpr; likMjere(KD); Wi = Math.ceil(W / SC);
-  // sredina između glave i natpisa ide malo ispod sredine slobodnog prostora (cesta nisko, kao u igrici po uzoru, a nebo
-  // ostaje za pitanje); traka je poravnata na cijele piksele igre
-  const sl = Math.max(0, Hs - gore - dolje - (AKT1 - AKT0) * SC);
-  OY = Math.round((gore + sl * .62 - AKT0 * SC) / SC) * SC; OYd = Math.round(OY * dpr);
+  // cesta stoji odmah iznad polja za odgovor (malo zemlje ispod ceste, kao u igrici po uzoru), a sve nebo iznad ostaje za
+  // pitanje i ploče; traka je poravnata na cijele piksele igre
+  OY = Math.round((Hs - dolje - AKT1 * SC) / SC) * SC; OYd = Math.round(OY * dpr);
   const key = `${W}|${Hs}|${KD}|${dpr}|${OY}`; if (key === lastLay) return;
   const prvi = !lastLay; lastLay = key;
   lo.width = Wi * KD; lo.height = H * KD; ctx.setTransform(KD, 0, 0, KD, 0, 0); ctx.imageSmoothingEnabled = false;   // scena u pikselima ekrana, zbog sitnijih piksela lika

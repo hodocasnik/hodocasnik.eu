@@ -297,7 +297,7 @@ details p{font-size:15px;margin:6px 0}
 .vpot{display:flex;align-items:center;gap:8px;font-weight:800;color:#7a2a20;margin:12px 0 0}
 .modal .card.prof{max-width:700px}
 .modal .card.kcard{max-width:1120px;width:100%;box-sizing:border-box;max-height:94vh}
-.ktop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.ktop h2{margin:0}
+.ktop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.ktop h2{margin:0}.ktop .btn{white-space:nowrap}
 .kdno{margin-top:18px}
 .prof .omsg:empty{display:none}
 .prof .omsg{margin:0 0 10px;padding:6px 10px;background:#fbf1d6;border-left:4px solid var(--gold)}
@@ -362,150 +362,212 @@ details p{font-size:15px;margin:6px 0}
 .pav .ochibi{height:100%;width:auto}
 @media(max-width:600px){.ofig,.likf{height:212px;padding-bottom:10px}.ofig .ochibi,.likf .ochibi{width:128px;height:192px}.ochip{padding:0 10px}}
 /* ===== CIJELI EKRAN =====
-   Scena je preko cijelog ekrana, kao u igrici po uzoru: naslov i gumbi gore, pitanje na nebu, hodočasnik na cesti,
-   polje za odgovor dolje. Ploče (početak, rezultat, kraj) leže na nebu iznad hodočasnika (na širokom ekranu desno od njega).
-   Visina je vidljivi dio ekrana (--vh, --vt iz igra.js): kad se na mobitelu otvori tipkovnica, sve se smjesti iznad nje,
-   a scena se umanji (scena.js). --hud je visina gornje trake, --nebo vrh hodočasnikove glave, --tlo ispod ceste. */
+   Igra je preko cijelog ekrana, po uzoru na eraly.io: gore tri male pločice (izbornik i mjesto, točkice dana, kilometri),
+   pitanje visi na nebu, hodočasnik stoji na cesti, a odmah ispod ceste su sekunde, polje za odgovor i gumb.
+   Ploče (početak, rezultat pitanja) su tamne, na nebu iznad hodočasnika, s gumbom unutra. Na kraju dana ide karta,
+   a nakon nje stranica s rezultatom. Visina je vidljivi dio ekrana (--vh, --vt iz igra.js): kad se na mobitelu otvori
+   tipkovnica, pitanje se podigne pod gornju traku, a scena se umanji (scena.js) da sve ostane iznad tipkovnice.
+   --hud je visina gornje trake, --nebo vrh hodočasnika (i letjelica), --noge cesta, --tlo ispod ceste. */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-.igra{position:fixed;left:0;right:0;top:var(--vt,0px);height:100vh;height:100dvh;height:var(--vh,100dvh);overflow:hidden;z-index:0;background:#0f2830}
+.igra{position:fixed;left:0;right:0;top:var(--vt,0px);height:100vh;height:100dvh;height:var(--vh,100dvh);overflow:hidden;z-index:0;background:#0f2830;
+  --noc:#1f1a30;--rub:#0a0712;--krem:#fff8e6;--blijed:#bfd6e0;--tirk:#5fd6bb;--crta:#463c5e}
 .igra .stage{position:absolute;inset:0;height:auto!important;border:0}
 .foot{display:none}
+.igra .zone,.igra .final{display:none}
 /* gornja traka */
-.igra .top{position:absolute;left:0;right:0;top:0;z-index:3;max-width:none;margin:0;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:16px;gap:4px 14px;
-  background:linear-gradient(rgba(10,26,32,.9) 0,rgba(10,26,32,.72) 70%,rgba(10,26,32,0));pointer-events:none}
+.igra .top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;max-width:none;margin:0;
+  padding:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:none;pointer-events:none}
 .igra .top>*{pointer-events:auto}
-.igra h1{font-size:28px}
-.igra #sub{font-size:14px}
-.igra .km b{font-size:26px}
-.igra .km small{font-size:13px}
-.tocke{list-style:none;margin:0;padding:0;display:flex;gap:5px;align-items:center}
-.tocke li{width:12px;height:12px;border:2px solid #0a1a20;background:#21434f;box-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.hbox{box-sizing:border-box;height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 10px;background:var(--noc);color:var(--krem);border:2px solid var(--rub);
+  box-shadow:3px 3px 0 rgba(0,0,0,.35);font:800 15px/1 Nunito,system-ui,sans-serif;white-space:nowrap}
+.menub{position:relative;cursor:pointer;flex:none}
+.menub .burger{display:grid;gap:3px}
+.menub .burger i{display:block;width:16px;height:3px;background:var(--gold)}
+.menub[aria-expanded=true]{background:var(--gold);color:var(--ink)}
+.menub[aria-expanded=true] .burger i{background:var(--ink)}
+.menub:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top:has(.izbornik .new) .menub::after{content:"";position:absolute;top:-6px;right:-6px;width:10px;height:10px;background:var(--gold);border:2px solid var(--ink);animation:blink 1s steps(1) 4}
+.mjesto{display:block;line-height:30px;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.kmb{flex:none}
+.kmb b{font:800 16px/1 Nunito,system-ui,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.kmb b .od{color:var(--blijed);font-size:.82em}
+.tocke{list-style:none;margin:0;padding:0;display:flex;gap:4px;align-items:center;justify-content:center;flex:1 1 auto;min-width:0}
+.tocke li{width:11px;height:11px;flex:none;border:2px solid var(--rub);background:#3d3456;box-shadow:1px 1px 0 rgba(0,0,0,.35)}
 .tocke li.ok{background:var(--gold)}
 .tocke li.ne{background:var(--pom)}
-.tocke li.sad{background:#fff8e6;animation:blink 1s steps(1) infinite}
-.igra[data-faza=wait] .tocke{display:none}
+.tocke li.sad{background:var(--krem);animation:blink 1s steps(1) infinite}
+.igra[data-faza=wait] .tocke{visibility:hidden}
+/* izbornik: naslov, dan, sljedeća postaja i gumbi koji su prije bili u traci */
+.izbornik{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(100% - 2px);width:min(300px,calc(100vw - 20px));box-sizing:border-box;
+  background:var(--panel);color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.45);padding:12px;display:grid;gap:8px;animation:cin .25s steps(3) both}
+.izbornik[hidden]{display:none}
+.izbornik .brand{display:block}
+.izbornik h1{font-size:26px;color:var(--ink);text-shadow:none;white-space:normal}
+.izbornik #sub,.izbornik .kmnext{display:block!important;margin:2px 0 0;font-size:13px;color:var(--muted)}
+.izbornik .ghost{grid-area:auto!important;justify-self:stretch!important;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start!important;gap:10px;padding:0 12px!important;min-height:44px;margin:0!important;text-decoration:none}
+.izbornik .ghost .t{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important}
+.izbornik .howb .qm{display:block!important;width:20px;font-size:20px;text-align:center}
+.izbornik .vatrab .n{min-width:1.4ch}
 /* napredak Rim–Jeruzalem: tanka traka uz sam vrh */
 .igra .prog{position:absolute;left:0;right:0;top:0;z-index:4;padding:0;max-width:none;pointer-events:none}
-.igra .bar{height:5px;border:0;border-bottom:2px solid #0a1a20;background:rgba(33,67,79,.85)}
-.igra .bar u{top:0;height:5px}
+.igra .bar{height:4px;border:0;border-bottom:2px solid var(--rub);background:rgba(31,26,48,.8)}
+.igra .bar u{top:0;height:4px}
 .igra .ticks{display:none}
-/* oznake na sceni ispod gornje trake; postaja se javlja ispod ceste */
-.igra .zone{top:calc(var(--hud,90px) + 6px)}
-.igra .banner{left:50%;right:auto;top:calc(var(--tlo,70%) + 8px);transform:translateX(-50%);text-align:center;max-width:min(92%,420px)}
-.igra .toast{top:calc(var(--tlo,70%) + 8px);bottom:auto;z-index:4}
+/* na sceni: postaja kao natpis desno od hodočasnika, poruke ispod gornje trake */
+.igra .banner{left:auto;right:10px;top:calc(var(--nebo,50%) + 4px);transform:none;text-align:right;max-width:min(56%,360px);font-size:18px;padding:3px 10px 5px}
+.igra .banner small{font-size:12px}
+.igra .toast{top:calc(var(--hud,50px) + 6px);bottom:auto;z-index:4}
 .igra .stamp{top:var(--nebo,40%);z-index:4}
-.igra .final{display:none}
-/* sloj s pločama: ne hvata dodire osim na samim pločama */
+/* sloj s pločama: hvata dodire samo na pločama */
 .igra main{position:absolute;inset:0;z-index:2;display:block;padding:0;margin:0;max-width:none;pointer-events:none}
 .igra .side{display:none}
 .sloj{position:absolute;inset:0;pointer-events:none}
-.ploca{position:absolute;left:10px;right:10px;margin:0 auto;max-width:600px;top:calc(var(--hud,90px) + 8px);box-sizing:border-box;
-  max-height:max(140px,calc(var(--nebo,50%) - var(--hud,90px) - 14px));overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:14px 16px}
-.dno{position:absolute;left:10px;right:10px;margin:0 auto;max-width:640px;bottom:max(10px,env(safe-area-inset-bottom));box-sizing:border-box;pointer-events:auto}
-.dno .row{margin:0;justify-content:center}
-.dno .row .btn{flex:1 1 0;min-width:7em;padding:0 10px;font-size:16px}
-.ploca .row{margin-top:12px}
+.sloj .card{background:var(--noc);color:var(--krem);border:3px solid var(--rub);box-shadow:5px 5px 0 rgba(0,0,0,.4)}
+.ploca{position:absolute;left:10px;right:10px;margin:0 auto;max-width:640px;top:calc(var(--hud,50px) + 6px);box-sizing:border-box;
+  max-height:max(150px,calc(var(--nebo,50%) - var(--hud,50px) - 12px));overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:14px 16px 0}
+.ploca>:last-child{margin-bottom:14px}
+.ploca .gumbi{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;margin:8px -16px 0;padding:10px 16px 14px;background:linear-gradient(rgba(31,26,48,0),var(--noc) 10px)}
+.ploca .gumbi .btn{min-height:48px;padding:0 18px}
 .ploca .meta{margin-bottom:2px}
 .ploca .veh{margin:10px 0 2px}
-.malo{font-size:13px;color:var(--muted);margin:12px 0 0!important}
-.malo a{color:var(--ink)}
-/* pitanje na nebu, kao natpis u igrici po uzoru */
-.qban{background:var(--ink);color:#fff8e6;border-color:#0a0710;text-align:center;max-width:720px;padding:10px 16px 12px}
-.qban .meta{justify-content:center;color:#bfe0da}
-.qban .chip{background:var(--gold);color:var(--ink)}
-.qban .q{margin:6px 0 2px}
-.qban .joke{color:var(--ink);text-align:left}
+/* boje teksta na tamnim pločama i na stranici s rezultatom */
+.sloj .meta,.sloj .ref,.sloj .you,.sloj .gain small{color:var(--blijed)}
+.sloj h2,.sloj .res{color:var(--krem)}
+.sloj .res.miss{color:#ff9a8c}
+.sloj .chip{background:var(--gold);color:var(--ink)}
+.sloj .joke{background:rgba(255,248,230,.07);border-color:var(--crta);color:var(--krem)}
+.sloj .note{background:rgba(255,248,230,.07);border-left-color:var(--gold);color:var(--krem)}
+.sloj .arrive{background:rgba(242,177,52,.13);color:var(--krem)}
+.sloj .veh li{background:rgba(255,248,230,.06);border-color:var(--crta);color:var(--krem)}
+.sloj .vpot{color:#ffb4a8}
+.sloj a{color:var(--gold)}
+.sloj .vkraj,.sloj .owon{color:var(--ink)}
+.sloj .vkraj .skip{color:var(--muted)}
+.sloj details{border-top-color:var(--crta)}
+.malo{font-size:12px;color:var(--blijed);margin:12px 0 0!important}
+/* pitanje na nebu: veliko na sredini neba; dok se piše, podigne se pod gornju traku */
+.qban{text-align:center;max-width:720px;padding:12px 18px 14px;top:calc((var(--hud,50px) + var(--nebo,60%)) / 2);translate:0 -50%;
+  max-height:max(110px,calc(var(--nebo,60%) - var(--hud,50px) - 12px));transition:top .38s cubic-bezier(.2,.7,.2,1),translate .38s cubic-bezier(.2,.7,.2,1),padding .38s}
+.qban .meta{justify-content:center}
+.qban .q{font:800 clamp(22px,3.2vw,32px)/1.25 Nunito,system-ui,sans-serif;margin:6px 0 2px;color:var(--krem)}
+.qban .joke{text-align:left}
 .qban .tried{justify-content:center}
-.qban .cd{color:#fff8e6;margin:4px 0 6px}
-.qban .ref{color:#bfe0da;margin:0}
-/* polje za odgovor dolje: sekunde, polje, gumb; ispod preskakanje i bonus */
-.qdno .err{margin:0 0 6px;min-height:0;background:#fff8e6;border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.35);padding:4px 10px;font-size:15px;line-height:1.3}
-.qdno .err:empty{display:none}
-.qdno .tbar{margin:0 0 6px;height:10px;border-width:2px;background:rgba(229,217,189,.92)}
-.qdno form{flex-wrap:nowrap;gap:8px}
-.qdno input[type=text]{flex:1 1 auto;min-width:0;font-size:18px;box-shadow:3px 3px 0 #0a1a20}
-.qdno .btn{padding:0 16px;flex:none}
-.qdno .secs{flex:none;display:grid;place-items:center;min-width:52px;height:52px;box-sizing:border-box;border:3px solid var(--ink);background:var(--ink);color:var(--gold);font-size:24px;text-align:center;box-shadow:3px 3px 0 #0a1a20}
-.qdno .secs.low{color:#ff8a7a}
-.qhint{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
-.qhint .skip{margin:0;min-height:36px;color:#fff8e6;text-shadow:1px 1px 0 #0a1a20}
-.qhint .boost{box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.qban .cd{color:var(--krem);margin:4px 0 6px}
+.qban .ref{margin:0}
+/* polje za odgovor odmah ispod ceste: sekunde, polje, gumb; ispod preskakanje i bonus */
+.dno{position:absolute;left:10px;right:10px;margin:0 auto;max-width:560px;bottom:max(8px,env(safe-area-inset-bottom));box-sizing:border-box;pointer-events:auto}
+/* poruka nakon krivog odgovora je u natpisu s pitanjem, da ne prekrije hodočasnika ni polje za odgovor */
+.qban .err{margin:8px 0 0;min-height:0;color:#ff9a8c;font-size:15px;line-height:1.3}
+.qban .err:empty{display:none}
+.qdno form{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
+.qdno .secs{flex:none;display:grid;place-items:center;min-width:54px;height:54px;box-sizing:border-box;border:3px solid var(--tirk);background:var(--noc);color:var(--krem);
+  font:800 22px/1 Nunito,system-ui,sans-serif;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.qdno .secs.low{border-color:var(--pom);color:#ff9a8c}
+.qdno input[type=text]{flex:1 1 auto;min-width:0;height:54px;min-height:0;box-sizing:border-box;background:var(--noc);color:var(--krem);border:3px solid var(--crta);
+  font:800 21px Nunito,system-ui,sans-serif;text-align:center;padding:0 10px;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.qdno input[type=text]::placeholder{color:#7b7096}
+.qdno input[type=text]:focus{outline:none;border-color:var(--tirk)}
+.qdno .btn{flex:none;height:54px;min-height:0;padding:0 18px;background:var(--gold);color:var(--ink);border:3px solid var(--rub);font-size:18px}
+.qhint{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:4px}
+.qhint .skip{margin:0;min-height:30px;padding:0 4px;color:var(--krem);font-size:14px;text-shadow:1px 1px 0 #000}
+.qhint .boost{font-size:12px;padding:2px 6px;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
 /* rezultat pitanja */
-.fbploca .fbtop{margin:0 0 6px}
+.fbploca .fbtop{margin:4px 0 6px}
 .fbploca .hit{margin:0}
+.fbploca .gain{color:var(--gold)}
+.fbploca .others{font-size:14px;color:var(--blijed)}
+.fbploca .others b{color:var(--krem)}
+/* stranica s rezultatom dana (nakon karte), po uzoru na eraly.io */
+.rez{position:absolute;inset:0;padding:calc(var(--hud,50px) + 10px) 14px 28px;overflow:auto;overscroll-behavior:contain;pointer-events:auto;background:rgba(18,14,32,.86);animation:rezin .5s steps(5) both}
+@keyframes rezin{from{opacity:0}to{opacity:1}}
+.rezc{max-width:560px;margin:0 auto;color:var(--krem)}
+.rezt{margin:6px 0 0;font:800 13px/1.3 Nunito,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--blijed)}
+.rezkm{margin:2px 0 0;font:800 clamp(56px,16vw,84px)/1 var(--nas);color:var(--gold);font-variant-numeric:tabular-nums}
+.rezkm span{font-size:.36em;color:var(--blijed)}
+.rezgdje{margin:6px 0 14px;color:var(--blijed);font-weight:700}
+.rezh{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font:800 13px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--blijed)}
+.rezh::after{content:"";flex:1 1 auto;border-top:2px dashed var(--crta)}
+.rezh small{font-size:11px;letter-spacing:.08em;color:#8f86a8}
+.graf{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.graf li{display:grid;grid-template-columns:1.6em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font:800 14px Nunito,system-ui,sans-serif}
+.graf .n{color:var(--blijed);text-align:right}
+.graf .st{position:relative;height:16px;border-left:2px solid var(--crta)}
+.graf .st i{position:absolute;left:0;top:2px;bottom:2px;min-width:4px;background:var(--gold);box-shadow:inset -3px -3px 0 var(--gold2);animation:graf .9s steps(9) both}
+.graf .st i.ne{background:#3d3456;box-shadow:none;width:4px!important}
+.graf .km2{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+.graf li.ne .km2{color:#8f86a8}
+@keyframes graf{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.rezgumbi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:20px}
+.rezc .btn{min-height:52px;width:100%}
+.btn.tirk{background:var(--tirk);color:var(--ink);border-color:var(--rub);margin-top:10px}
+.rezc .btn.line.mal{margin-top:10px}
+.sutra{text-align:center;color:var(--blijed);font-weight:700;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.trenuci{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.trenuci details{border:2px solid var(--rub);background:rgba(10,7,18,.55);padding:0}
+.trenuci summary{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 12px;list-style:none;min-height:0}
+.trenuci summary::-webkit-details-marker{display:none}
+.trenuci .n{color:var(--blijed);font-weight:800}
+.trenuci .kat{font-weight:800;color:var(--krem);line-height:1.25}
+.trenuci .kat small{display:block;font-weight:700;color:var(--blijed);font-size:13px}
+.trenuci .kmc{font:800 14px Nunito,system-ui,sans-serif;background:var(--gold);color:var(--ink);padding:3px 7px;white-space:nowrap}
+.trenuci .ne .kmc{background:#3d3456;color:var(--blijed)}
+.trenuci details>p{margin:0;padding:4px 12px 8px 36px;font-size:14px;color:var(--blijed)}
+.trenuci details>p b{color:var(--krem)}
 @media(max-width:600px){
-  .igra .top{grid-template-columns:minmax(0,1fr) auto repeat(3,40px);grid-template-areas:"h v p o w" "k k k t t";gap:4px 6px;padding-bottom:12px}
-  .igra h1{font-size:clamp(20px,6.4vw,26px)}
-  .igra .ghost{min-height:40px}
-  .igra .vatrab{grid-area:v;margin-top:0;justify-self:stretch;padding:0 8px}
-  .igra .km{margin-top:0;flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .igra .km b{font-size:20px}
-  .igra .km small{font-size:12px}
-  .tocke{grid-area:t;justify-self:end;gap:4px}
-  .tocke li{width:10px;height:10px}
-  .igra #sub,.igra .km .sp{display:none}
-  .ploca{left:8px;right:8px;padding:12px 14px}
+  .menub .t{display:none}
+  .menub{padding:0 9px}
+  .hbox{font-size:13px;padding:0 8px;height:32px}
+  .mjesto{line-height:28px}
+  .kmb b{font-size:14px}
+  .tocke{gap:3px}
+  .tocke li{width:9px;height:9px}
+  .ploca{left:8px;right:8px;padding:12px 14px 0}
+  .ploca .gumbi{margin:8px -14px 0;padding:10px 14px 12px}
   .ploca h2.px{font-size:22px}
   .ploca .veh{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
   .ploca .veh li{flex:0 0 78px;font-size:12px}
   .ploca .veh b{font-size:14px}
-  .qban .q{font-size:20px}
   .dno{left:8px;right:8px}
-  .igra .zone{font-size:15px;max-width:60%}
+  .qdno .btn{padding:0 14px}
 }
-@media(min-width:900px){
-  /* na širokom ekranu ploče stoje desno od hodočasnika i mogu biti visoke */
-  .igra:is([data-faza=start],[data-faza=wait],[data-faza=fb],[data-faza=end]) .ploca{left:auto;right:24px;width:min(520px,44%);max-height:calc(100% - var(--hud,80px) - 104px)}
-  .igra:is([data-faza=start],[data-faza=wait],[data-faza=fb],[data-faza=end]) .dno{left:auto;right:24px;width:min(520px,44%);max-width:none;bottom:20px}
-  .igra .top{flex-wrap:nowrap}
-  .igra .brand{flex:1 1 auto;min-width:0}
-  /* postaja se javlja na sredini slobodnog dijela scene, lijevo od ploče */
-  .igra:is([data-faza=start],[data-faza=wait],[data-faza=fb],[data-faza=end]) .banner{left:calc((100% - min(520px,44%) - 24px) / 2)}
-}
-/* tipkovnica je otvorena ili je ekran nizak: sve se zbije da stane (scena se sama umanji) */
-.nisko .igra h1{font-size:19px}
-.nisko .igra #sub,.nisko .igra .km small{display:none}
-.nisko .igra .km b{font-size:17px}
-.nisko .igra .ghost{min-height:34px}
-.nisko .igra .top{padding-top:6px;padding-bottom:8px;row-gap:2px}
-.nisko .qban{padding:6px 12px 8px}
+@media(max-width:400px){.kmb b .od{display:none}}
+/* tipkovnica otvorena ili nizak ekran: pitanje gore u jednom-dva reda, sve zbijenije (scena se sama umanji) */
+.nisko .igra .top{padding-top:6px;padding-bottom:6px}
+.nisko .hbox{height:30px}
+.nisko .mjesto{line-height:26px}
+.nisko .qban{top:calc(var(--hud,44px) + 4px);translate:0 0;padding:6px 12px 8px}
 .nisko .qban .meta{font-size:12px}
 .nisko .qban .chip{font-size:12px}
-.nisko .qban .q{font-size:17px;margin:2px 0 0}
+.nisko .qban .q{font-size:18px;margin:2px 0 0}
 .nisko .qban .joke{font-size:13px;padding:4px 8px;margin-top:6px}
-.nisko .qdno .err{font-size:13px;padding:3px 8px}
-.nisko .qdno input[type=text],.nisko .qdno .btn{min-height:44px}
-.nisko .qdno .secs{height:44px;min-width:44px;font-size:20px}
-.nisko .qhint .skip{min-height:30px;font-size:14px}
-.nisko .igra .zone{display:none}
+.nisko .qban .err{font-size:13px;margin-top:4px}
+.nisko .qban .err .duze{display:none}
+.nisko .qban .joke{display:none}
+.nisko .qban .tried{margin-top:4px}
+.nisko .qban .tried li{font-size:12px;padding:0 6px}
+.nisko .qdno input[type=text],.nisko .qdno .btn,.nisko .qdno .secs{height:46px}
+.nisko .qdno .secs{min-width:46px;font-size:19px}
+.nisko .qhint .skip{min-height:26px;font-size:13px}
 .nisko .igra .banner{display:none}
-/* srednja širina (tablet, mobitel položeno): gornja traka u jednom redu, gumbi samo sa sličicom */
-@media(min-width:601px) and (max-width:899px){
-  .igra .top{flex-wrap:nowrap}
-  .igra .brand{flex:1 1 auto;min-width:0}
-  .igra #sub,.igra .km .sp{display:none}
-  .igra .km small{white-space:nowrap}
-  .igra :is(.putb,.ormb,.howb){padding:0 9px;min-width:44px;justify-content:center}
-  .igra :is(.putb,.ormb,.howb) .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .igra .howb .qm{display:block}
-}
-/* ime zemlje se ne vidi ispod natpisa s pitanjem, pa se za pitanja skriva gdje nema mjesta */
-@media(max-width:1199px){.igra:is([data-faza=q],[data-faza=cd]) .zone{display:none}}
-/* dok se piše, poruka (npr. Gospa) ide preko gornje trake, da ne prekrije polje za odgovor */
 .nisko .igra .toast{top:4px;font-size:13px;padding:4px 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stamp.on{opacity:1}}
 </style>
 </head>
 <body>
 <div class="igra" id="igra" data-faza="start">
-<header class="top band" id="hud">
-  <div class="brand"><h1>Hodočasnik</h1><p id="sub">Dnevni kviz o katoličkoj vjeri</p></div>
-  <div class="km"><b id="kmNow">0<span> / 1200 km</span></b><small id="kmNext">Sljedeća postaja: Asiz</small></div>
-  <button class="ghost vatrab" id="vatraBtn" type="button"><svg class="plamen" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="7" y="0" width="1" height="1" fill="#1f1724"/><rect x="6" y="1" width="1" height="1" fill="#1f1724"/><rect x="7" y="1" width="1" height="1" fill="#c0392f"/><rect x="8" y="1" width="1" height="1" fill="#1f1724"/><rect x="6" y="2" width="1" height="1" fill="#1f1724"/><rect x="7" y="2" width="2" height="1" fill="#c0392f"/><rect x="9" y="2" width="1" height="1" fill="#1f1724"/><rect x="5" y="3" width="1" height="1" fill="#1f1724"/><rect x="6" y="3" width="3" height="1" fill="#c0392f"/><rect x="9" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="4" width="1" height="1" fill="#1f1724"/><rect x="5" y="4" width="1" height="1" fill="#1f1724"/><rect x="6" y="4" width="1" height="1" fill="#c0392f"/><rect x="7" y="4" width="1" height="1" fill="#e8731f"/><rect x="8" y="4" width="2" height="1" fill="#c0392f"/><rect x="10" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="1" height="1" fill="#1f1724"/><rect x="2" y="5" width="1" height="1" fill="#c0392f"/><rect x="3" y="5" width="1" height="1" fill="#1f1724"/><rect x="5" y="5" width="1" height="1" fill="#1f1724"/><rect x="6" y="5" width="1" height="1" fill="#c0392f"/><rect x="7" y="5" width="2" height="1" fill="#e8731f"/><rect x="9" y="5" width="1" height="1" fill="#c0392f"/><rect x="10" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="1" height="1" fill="#1f1724"/><rect x="2" y="6" width="2" height="1" fill="#c0392f"/><rect x="4" y="6" width="2" height="1" fill="#1f1724"/><rect x="6" y="6" width="1" height="1" fill="#c0392f"/><rect x="7" y="6" width="3" height="1" fill="#e8731f"/><rect x="10" y="6" width="1" height="1" fill="#c0392f"/><rect x="11" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="1" height="1" fill="#1f1724"/><rect x="2" y="7" width="4" height="1" fill="#c0392f"/><rect x="6" y="7" width="2" height="1" fill="#e8731f"/><rect x="8" y="7" width="1" height="1" fill="#f2b134"/><rect x="9" y="7" width="1" height="1" fill="#e8731f"/><rect x="10" y="7" width="2" height="1" fill="#c0392f"/><rect x="12" y="7" width="1" height="1" fill="#1f1724"/><rect x="1" y="8" width="1" height="1" fill="#1f1724"/><rect x="2" y="8" width="2" height="1" fill="#c0392f"/><rect x="4" y="8" width="3" height="1" fill="#e8731f"/><rect x="7" y="8" width="2" height="1" fill="#f2b134"/><rect x="9" y="8" width="2" height="1" fill="#e8731f"/><rect x="11" y="8" width="1" height="1" fill="#c0392f"/><rect x="12" y="8" width="1" height="1" fill="#1f1724"/><rect x="1" y="9" width="1" height="1" fill="#1f1724"/><rect x="2" y="9" width="1" height="1" fill="#c0392f"/><rect x="3" y="9" width="2" height="1" fill="#e8731f"/><rect x="5" y="9" width="3" height="1" fill="#f2b134"/><rect x="8" y="9" width="1" height="1" fill="#fff1b8"/><rect x="9" y="9" width="1" height="1" fill="#f2b134"/><rect x="10" y="9" width="1" height="1" fill="#e8731f"/><rect x="11" y="9" width="1" height="1" fill="#c0392f"/><rect x="12" y="9" width="1" height="1" fill="#1f1724"/><rect x="1" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="10" width="1" height="1" fill="#c0392f"/><rect x="3" y="10" width="1" height="1" fill="#e8731f"/><rect x="4" y="10" width="2" height="1" fill="#f2b134"/><rect x="6" y="10" width="3" height="1" fill="#fff1b8"/><rect x="9" y="10" width="1" height="1" fill="#f2b134"/><rect x="10" y="10" width="2" height="1" fill="#e8731f"/><rect x="12" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#c0392f"/><rect x="4" y="11" width="1" height="1" fill="#e8731f"/><rect x="5" y="11" width="1" height="1" fill="#f2b134"/><rect x="6" y="11" width="3" height="1" fill="#fff1b8"/><rect x="9" y="11" width="1" height="1" fill="#f2b134"/><rect x="10" y="11" width="1" height="1" fill="#e8731f"/><rect x="11" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="12" width="1" height="1" fill="#e8731f"/><rect x="6" y="12" width="3" height="1" fill="#f2b134"/><rect x="9" y="12" width="1" height="1" fill="#e8731f"/><rect x="10" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="13" width="5" height="1" fill="#1f1724"/></svg><b class="n">0</b><span class="sr">Vatrice</span></button>
-  <a class="ghost putb" id="putBtn" href="put.html"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="1" width="9" height="1" fill="#1f1724"/><rect x="0" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="2" width="9" height="1" fill="#fff8e6"/><rect x="10" y="2" width="1" height="1" fill="#1f1724"/><rect x="0" y="3" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="10" height="1" fill="#fff8e6"/><rect x="11" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="2" height="1" fill="#fff8e6"/><rect x="3" y="4" width="6" height="1" fill="#c48618"/><rect x="9" y="4" width="3" height="1" fill="#fff8e6"/><rect x="12" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="10" height="1" fill="#fff8e6"/><rect x="11" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="9" height="1" fill="#fff8e6"/><rect x="10" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="3" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="7" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="7" width="4" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="8" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="9" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="10" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="11" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="11" width="1" height="1" fill="#1f1724"/><rect x="2" y="12" width="1" height="1" fill="#5aa564"/><rect x="3" y="12" width="1" height="1" fill="#1f1724"/><rect x="4" y="12" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="12" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="12" width="1" height="1" fill="#1f1724"/><rect x="7" y="12" width="1" height="1" fill="#5aa564"/><rect x="2" y="13" width="2" height="1" fill="#357a42"/><rect x="4" y="13" width="2" height="1" fill="#1f1724"/><rect x="6" y="13" width="3" height="1" fill="#357a42"/></svg><span class="t">Stanje na putu</span></a>
-  <button class="ghost ormb" id="ormBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="3" y="1" width="3" height="1" fill="#1f1724"/><rect x="8" y="1" width="3" height="1" fill="#1f1724"/><rect x="2" y="2" width="1" height="1" fill="#1f1724"/><rect x="3" y="2" width="3" height="1" fill="#24a0a0"/><rect x="6" y="2" width="2" height="1" fill="#1f1724"/><rect x="8" y="2" width="3" height="1" fill="#24a0a0"/><rect x="11" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="3" width="4" height="1" fill="#24a0a0"/><rect x="6" y="3" width="1" height="1" fill="#f2b134"/><rect x="7" y="3" width="5" height="1" fill="#24a0a0"/><rect x="12" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="5" height="1" fill="#24a0a0"/><rect x="6" y="4" width="1" height="1" fill="#f2b134"/><rect x="7" y="4" width="6" height="1" fill="#24a0a0"/><rect x="13" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="5" height="1" fill="#24a0a0"/><rect x="6" y="5" width="1" height="1" fill="#f2b134"/><rect x="7" y="5" width="6" height="1" fill="#24a0a0"/><rect x="13" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="4" height="1" fill="#1f1724"/><rect x="4" y="6" width="2" height="1" fill="#24a0a0"/><rect x="6" y="6" width="1" height="1" fill="#f2b134"/><rect x="7" y="6" width="3" height="1" fill="#24a0a0"/><rect x="10" y="6" width="4" height="1" fill="#1f1724"/><rect x="3" y="7" width="1" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#17706f"/><rect x="5" y="7" width="1" height="1" fill="#24a0a0"/><rect x="6" y="7" width="1" height="1" fill="#f2b134"/><rect x="7" y="7" width="3" height="1" fill="#24a0a0"/><rect x="10" y="7" width="1" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#17706f"/><rect x="5" y="8" width="5" height="1" fill="#24a0a0"/><rect x="10" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#17706f"/><rect x="5" y="9" width="5" height="1" fill="#24a0a0"/><rect x="10" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#17706f"/><rect x="5" y="10" width="5" height="1" fill="#24a0a0"/><rect x="10" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="6" height="1" fill="#17706f"/><rect x="10" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="8" height="1" fill="#1f1724"/></svg><span class="t">Ormar</span></button>
-  <button class="ghost howb" id="howBtn" type="button"><span class="qm" aria-hidden="true">?</span><span class="t">Kako se igra</span></button>
+<header class="top" id="hud">
+  <button class="hbox menub" id="menuBtn" type="button" aria-expanded="false" aria-controls="izbornik"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Izbornik</span></button>
+  <div class="hbox mjesto" id="mjesto" aria-live="off">Rim · Italija</div>
   <ol class="tocke" id="tocke" aria-label="Današnje kategorije"></ol>
+  <div class="hbox kmb"><b id="kmNow">0<span class="od"> / 1200</span> km</b></div>
+  <div class="izbornik" id="izbornik" hidden>
+    <div class="brand"><h1>Hodočasnik</h1><p id="sub">Dnevni kviz o katoličkoj vjeri</p><p class="kmnext" id="kmNext">Sljedeća postaja: Asiz</p></div>
+    <button class="ghost vatrab" id="vatraBtn" type="button"><svg class="plamen" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="7" y="0" width="1" height="1" fill="#1f1724"/><rect x="6" y="1" width="1" height="1" fill="#1f1724"/><rect x="7" y="1" width="1" height="1" fill="#c0392f"/><rect x="8" y="1" width="1" height="1" fill="#1f1724"/><rect x="6" y="2" width="1" height="1" fill="#1f1724"/><rect x="7" y="2" width="2" height="1" fill="#c0392f"/><rect x="9" y="2" width="1" height="1" fill="#1f1724"/><rect x="5" y="3" width="1" height="1" fill="#1f1724"/><rect x="6" y="3" width="3" height="1" fill="#c0392f"/><rect x="9" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="4" width="1" height="1" fill="#1f1724"/><rect x="5" y="4" width="1" height="1" fill="#1f1724"/><rect x="6" y="4" width="1" height="1" fill="#c0392f"/><rect x="7" y="4" width="1" height="1" fill="#e8731f"/><rect x="8" y="4" width="2" height="1" fill="#c0392f"/><rect x="10" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="1" height="1" fill="#1f1724"/><rect x="2" y="5" width="1" height="1" fill="#c0392f"/><rect x="3" y="5" width="1" height="1" fill="#1f1724"/><rect x="5" y="5" width="1" height="1" fill="#1f1724"/><rect x="6" y="5" width="1" height="1" fill="#c0392f"/><rect x="7" y="5" width="2" height="1" fill="#e8731f"/><rect x="9" y="5" width="1" height="1" fill="#c0392f"/><rect x="10" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="1" height="1" fill="#1f1724"/><rect x="2" y="6" width="2" height="1" fill="#c0392f"/><rect x="4" y="6" width="2" height="1" fill="#1f1724"/><rect x="6" y="6" width="1" height="1" fill="#c0392f"/><rect x="7" y="6" width="3" height="1" fill="#e8731f"/><rect x="10" y="6" width="1" height="1" fill="#c0392f"/><rect x="11" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="1" height="1" fill="#1f1724"/><rect x="2" y="7" width="4" height="1" fill="#c0392f"/><rect x="6" y="7" width="2" height="1" fill="#e8731f"/><rect x="8" y="7" width="1" height="1" fill="#f2b134"/><rect x="9" y="7" width="1" height="1" fill="#e8731f"/><rect x="10" y="7" width="2" height="1" fill="#c0392f"/><rect x="12" y="7" width="1" height="1" fill="#1f1724"/><rect x="1" y="8" width="1" height="1" fill="#1f1724"/><rect x="2" y="8" width="2" height="1" fill="#c0392f"/><rect x="4" y="8" width="3" height="1" fill="#e8731f"/><rect x="7" y="8" width="2" height="1" fill="#f2b134"/><rect x="9" y="8" width="2" height="1" fill="#e8731f"/><rect x="11" y="8" width="1" height="1" fill="#c0392f"/><rect x="12" y="8" width="1" height="1" fill="#1f1724"/><rect x="1" y="9" width="1" height="1" fill="#1f1724"/><rect x="2" y="9" width="1" height="1" fill="#c0392f"/><rect x="3" y="9" width="2" height="1" fill="#e8731f"/><rect x="5" y="9" width="3" height="1" fill="#f2b134"/><rect x="8" y="9" width="1" height="1" fill="#fff1b8"/><rect x="9" y="9" width="1" height="1" fill="#f2b134"/><rect x="10" y="9" width="1" height="1" fill="#e8731f"/><rect x="11" y="9" width="1" height="1" fill="#c0392f"/><rect x="12" y="9" width="1" height="1" fill="#1f1724"/><rect x="1" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="10" width="1" height="1" fill="#c0392f"/><rect x="3" y="10" width="1" height="1" fill="#e8731f"/><rect x="4" y="10" width="2" height="1" fill="#f2b134"/><rect x="6" y="10" width="3" height="1" fill="#fff1b8"/><rect x="9" y="10" width="1" height="1" fill="#f2b134"/><rect x="10" y="10" width="2" height="1" fill="#e8731f"/><rect x="12" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#c0392f"/><rect x="4" y="11" width="1" height="1" fill="#e8731f"/><rect x="5" y="11" width="1" height="1" fill="#f2b134"/><rect x="6" y="11" width="3" height="1" fill="#fff1b8"/><rect x="9" y="11" width="1" height="1" fill="#f2b134"/><rect x="10" y="11" width="1" height="1" fill="#e8731f"/><rect x="11" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="12" width="1" height="1" fill="#e8731f"/><rect x="6" y="12" width="3" height="1" fill="#f2b134"/><rect x="9" y="12" width="1" height="1" fill="#e8731f"/><rect x="10" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="13" width="5" height="1" fill="#1f1724"/></svg><b class="n">0</b><span class="t">Vatrice i profil</span></button>
+    <a class="ghost putb" id="putBtn" href="put.html"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="1" width="9" height="1" fill="#1f1724"/><rect x="0" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="2" width="9" height="1" fill="#fff8e6"/><rect x="10" y="2" width="1" height="1" fill="#1f1724"/><rect x="0" y="3" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="10" height="1" fill="#fff8e6"/><rect x="11" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="2" height="1" fill="#fff8e6"/><rect x="3" y="4" width="6" height="1" fill="#c48618"/><rect x="9" y="4" width="3" height="1" fill="#fff8e6"/><rect x="12" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="10" height="1" fill="#fff8e6"/><rect x="11" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="9" height="1" fill="#fff8e6"/><rect x="10" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="3" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="7" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="7" width="4" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="8" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="9" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="10" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="11" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="11" width="1" height="1" fill="#1f1724"/><rect x="2" y="12" width="1" height="1" fill="#5aa564"/><rect x="3" y="12" width="1" height="1" fill="#1f1724"/><rect x="4" y="12" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="12" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="12" width="1" height="1" fill="#1f1724"/><rect x="7" y="12" width="1" height="1" fill="#5aa564"/><rect x="2" y="13" width="2" height="1" fill="#357a42"/><rect x="4" y="13" width="2" height="1" fill="#1f1724"/><rect x="6" y="13" width="3" height="1" fill="#357a42"/></svg><span class="t">Stanje na putu</span></a>
+    <button class="ghost ormb" id="ormBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="3" y="1" width="3" height="1" fill="#1f1724"/><rect x="8" y="1" width="3" height="1" fill="#1f1724"/><rect x="2" y="2" width="1" height="1" fill="#1f1724"/><rect x="3" y="2" width="3" height="1" fill="#24a0a0"/><rect x="6" y="2" width="2" height="1" fill="#1f1724"/><rect x="8" y="2" width="3" height="1" fill="#24a0a0"/><rect x="11" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="3" width="4" height="1" fill="#24a0a0"/><rect x="6" y="3" width="1" height="1" fill="#f2b134"/><rect x="7" y="3" width="5" height="1" fill="#24a0a0"/><rect x="12" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="5" height="1" fill="#24a0a0"/><rect x="6" y="4" width="1" height="1" fill="#f2b134"/><rect x="7" y="4" width="6" height="1" fill="#24a0a0"/><rect x="13" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="5" height="1" fill="#24a0a0"/><rect x="6" y="5" width="1" height="1" fill="#f2b134"/><rect x="7" y="5" width="6" height="1" fill="#24a0a0"/><rect x="13" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="4" height="1" fill="#1f1724"/><rect x="4" y="6" width="2" height="1" fill="#24a0a0"/><rect x="6" y="6" width="1" height="1" fill="#f2b134"/><rect x="7" y="6" width="3" height="1" fill="#24a0a0"/><rect x="10" y="6" width="4" height="1" fill="#1f1724"/><rect x="3" y="7" width="1" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#17706f"/><rect x="5" y="7" width="1" height="1" fill="#24a0a0"/><rect x="6" y="7" width="1" height="1" fill="#f2b134"/><rect x="7" y="7" width="3" height="1" fill="#24a0a0"/><rect x="10" y="7" width="1" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#17706f"/><rect x="5" y="8" width="5" height="1" fill="#24a0a0"/><rect x="10" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#17706f"/><rect x="5" y="9" width="5" height="1" fill="#24a0a0"/><rect x="10" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#17706f"/><rect x="5" y="10" width="5" height="1" fill="#24a0a0"/><rect x="10" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="6" height="1" fill="#17706f"/><rect x="10" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="8" height="1" fill="#1f1724"/></svg><span class="t">Ormar</span></button>
+    <button class="ghost howb" id="howBtn" type="button"><span class="qm" aria-hidden="true">?</span><span class="t">Kako se igra</span></button>
+    <a class="ghost oigrib" href="o-igri.html"><span class="t">O igri</span></a>
+  </div>
 </header>
 <div class="stage" id="stage">
   <canvas id="cv" role="img" aria-label="Pikselna animacija: hodočasnik i Isus putuju od Rima do Jeruzalema"></canvas>
@@ -548,11 +610,11 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </div>
 <script src="motor.js?v=3"></script>
 <script src="likovi/slagac.js?v=3"></script>
-<script src="scena.js?v=16"></script>
+<script src="scena.js?v=17"></script>
 <script src="ormar.js?v=12"></script>
 <script src="profil.js?v=2"></script>
-<script src="karta.js?v=3"></script>
-<script src="igra.js?v=11"></script>
+<script src="karta.js?v=4"></script>
+<script src="igra.js?v=12"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

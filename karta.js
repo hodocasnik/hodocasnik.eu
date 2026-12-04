@@ -665,12 +665,13 @@ function mount(root, cfg) {
 }
 
 /* U igri: modal s kartom današnjeg puta i igračevim likom iz ormara */
-let PODACI = null, KTL = null;
+let PODACI = null, KTL = null, NAZ = null;   // NAZ: što igra radi kad se karta zatvori (na kraju dana: stranica s rezultatom)
 const podaci = () => PODACI || (PODACI = window.KARTA_PODACI ? Promise.resolve(window.KARTA_PODACI) : fetch('data/karta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { PODACI = null; throw e; }));
-function zatvori() { const M = document.getElementById('karta'); if (KTL) { KTL.destroy(); KTL = null; } if (M) { M.hidden = true; M.textContent = ''; } }
+function zatvori() { const M = document.getElementById('karta'); if (KTL) { KTL.destroy(); KTL = null; } if (M) { M.hidden = true; M.textContent = ''; } const f = NAZ; NAZ = null; if (f) f(); }
 async function otvori(o = {}) {
-  const M = document.getElementById('karta'); if (!M || !window.Scena) return;
-  M.innerHTML = `<div class="card kcard" role="dialog" aria-modal="true" aria-labelledby="kartaT"><div class="ktop"><h2 class="px" id="kartaT">Današnji put na karti</h2><button class="btn line mali" type="button" data-a="x">Zatvori</button></div>
+  const M = document.getElementById('karta'); if (!M || !window.Scena) { if (o.naZatvori) o.naZatvori(); return; }
+  NAZ = o.naZatvori || null;
+  M.innerHTML = `<div class="card kcard" role="dialog" aria-modal="true" aria-labelledby="kartaT"><div class="ktop"><h2 class="px" id="kartaT">Današnji put na karti</h2><button class="btn ${o.zatvori ? 'gold' : 'line'} mali" type="button" data-a="x">${o.zatvori || 'Zatvori'}</button></div>
     <div class="kmount"><p class="ref">Učitavam kartu…</p></div><div class="row kdno"><button class="btn gold mali" type="button" data-a="ponovi">Ponovi</button><button class="btn line mali" type="button" data-a="kraj">Preskoči na kraj</button></div></div>`;
   M.hidden = false;
   M.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target === M || (a && a.dataset.a === 'x')) zatvori(); else if (a && KTL) a.dataset.a === 'ponovi' ? KTL.play() : KTL.skip(); };

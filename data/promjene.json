@@ -4,7 +4,7 @@
     "d": "2026-12-04",
     "tip": "putokaz",
     "naslov": "Igra preko cijelog ekrana",
-    "opis": "Put se sada vidi preko cijelog ekrana. Pitanje visi na nebu iznad hodočasnika, a polje za odgovor je dolje na cesti, kao u pravoj igrici. Kad na mobitelu pišeš odgovor i otvori se tipkovnica, scena se umanji pa i dalje vidiš pitanje, hodočasnika i polje za odgovor. Osam točkica gore pokazuje kako ti ide današnji put."
+    "opis": "Put se sada vidi preko cijelog ekrana. Pitanje visi na nebu iznad hodočasnika, a polje za odgovor je odmah ispod ceste, kao u pravoj igrici. Kad na mobitelu pišeš odgovor i otvori se tipkovnica, pitanje se podigne, a scena se umanji, pa i dalje vidiš sve. Na kraju dana sama se otvori karta puta, a nakon nje stranica s rezultatom: kilometri, dnevnik puta po kategorijama, vatrica, svi odgovori i odbrojavanje do novog puta. Naslov, vatrice, ormar i upute su u izborniku gore lijevo."
   },
   {
     "id": "istrazivac",
