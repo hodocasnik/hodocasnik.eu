@@ -3,7 +3,8 @@
    igračev lik (onaj koji je složio u ormaru) hoda današnje kilometre, a uz postaju na kojoj je stao stoji njezina šala.
    Imena, padeži, kilometri i opisi postaja dolaze iz scena.js (Scena.ST). Koordinate, smjer natpisa, podnaslov
    i šala svake postaje su u data/karta.json, zajedno s obalama i granicama iz Natural Earth (javno dobro).
-   Karta se crta u maloj razlučivosti i povećava bez zaglađivanja; natpisi su pravi tekst, kao u sceni. */
+   Karta se crta u maloj razlučivosti i povećava bez zaglađivanja; natpisi su pravi tekst, kao u sceni.
+   Karta je živa: postaje su pikselne znamenitosti koje iskoče iz tla, more se valja, brodovi plove, oblaci plove i bacaju sjenu. */
 {
 const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], by = (x, y) => BY[(y & 3) * 4 + (x & 3)];
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -14,7 +15,7 @@ for (const [k, v] of Object.entries({
   sea0: '#a6d8f0', sea1: '#80c3e6', sea2: '#66b2dc', sea3: '#4f9ccc', sea4: '#4793c4', wave: '#b4e0f4',
   n0: '#a9b27a', n1: '#97a46a', n2: '#bcc48d', m0: '#cdbd86', m1: '#bcad78', m2: '#dccd98', s0: '#ddc692', s1: '#cfb682', s2: '#e8d6a6',
   tree: '#5f8452', tree2: '#46683c', treeL: '#7fa065', rock: '#9aa5b0', rock2: '#717d8a', rockL: '#c3ccd4', snow: '#f7f9fc', rockk: '#4a5560',
-  rz: '#f7efdc', rzk: '#1f1724', rzg: '#f2b134', rzr: '#c0392f'
+  rz: '#f7efdc', rzk: '#1f1724', rzg: '#f2b134', rzr: '#c0392f', foam: '#e8f6fc'
 })) RGB[k] = hx(v);
 /* sličice: crkvica (postaja), bazilika s kupolom (Rim, Jeruzalem), planine, stablo, val, ruža vjetrova i rezervni hodočasnik */
 const CRKVA = ['...k...', '..kxk..', '.kxxxk.', 'kxxxxxk', '.kwwwk.', '.kwkwk.', '.kkkkk.'];
@@ -22,11 +23,63 @@ const KUPOLA = ['....k....', '...kxk...', '..kxxxk..', '.kxxxxxk.', 'kkkkkkkkk',
 const PLAN = ['....k....', '...kwk...', '..kwwlk..', '.klwgldk.', 'klggggddk', 'kgggggddk'], PLANM = ['..k..', '.kwk.', 'klgdk', 'kggdk'];
 const PLANB = { k: RGB.rockk, w: RGB.snow, l: RGB.rockL, g: RGB.rock, d: RGB.rock2 };
 const DRVO = ['.l.', 'ltt', 'ttu', '.u.'], DRVOB = { t: RGB.tree, u: RGB.tree2, l: RGB.treeL };
-const VAL = ['.ww..', 'w..ww'], VALB = { w: RGB.wave };
+const BOR = ['.t.', '.tu', 'ltu', 'ttu', '.u.'], MASB = { t: hx('#8f9c62'), u: hx('#717e4c'), l: hx('#aab67e') };   // bor; maslina je drvo u sivozelenom
+const KUCA = ['.rq.', 'rrqq', 'wwbv'], KUCA2 = ['.r.', 'rrq', 'wbv'], KUCAB = { r: hx('#c0392f'), q: hx('#962c24'), w: hx('#f7efdc'), v: hx('#d9c9a6'), b: hx('#5a4636') };
+const POLJA = [['#e2c25e', '#cfa94a'], ['#9db363', '#86a052'], ['#b9935e', '#a27f4f'], ['#d6c278', '#bda862'], ['#a796cf', '#8c7bb8']].map(p => p.map(hx));   // žito, zeleno, oranica, strnište, lavanda
+const VALB = { w: RGB.wave };
+const NV = 4, VALK = [['.ww...', 'w..ww.'], ['..ww..', '.w..ww'], ['...w..', '..w...']];   // val u tri kadra (četvrti: nema ga)
 const RUZA = ['......k......', '.....kgk.....', '.....kgk.....', '....kgwgk....', '.k..kgwgk..k.', 'kwkkkgwgkkkwk', '.kwwwwrwwwwk.', 'kwkkkrwrkkkwk', '.k..krwrk..k.', '....krwrk....', '.....krk.....', '.....krk.....', '......k......'];
 const RUZAB = { k: RGB.rzk, w: RGB.rz, g: RGB.rzg, r: RGB.rzr };
 const LIKR = ['...kkk...', '..khhhk..', '..khssk.k', '..khssk.w', '.kkrrrkkw', 'krrrgrrkw', 'krrrrrdkw', 'krrrrrdkw', '.krrrrdkw', '.kr..rk.w', '.kk..kk.w'];
 const LIKRB = { k: K.ink, h: '#8a5a32', s: '#f1c9a0', r: '#a8702e', d: '#8a5a26', w: '#6b4a2a', g: K.gold };
+/* živa karta: znamenitost svake postaje (pikselna sličica, dno je tlo, točka postaje je na dnu) i sličice koje se miču.
+   ZALT: drugi kadar znamenitosti (zastave se vijore, svjetionik trepće): redak -> zamjenski redak */
+const ZPAL = {k: '#1f1724', w: '#fff8e6', v: '#e6d5b0', a: '#f4efe4', A: '#d8cdb8', s: '#d9c49a', t: '#b59a6e', x: '#8a7656', r: '#c0392f', q: '#8e2a22', o: '#e07a4a', d: '#a9bccb', e: '#7d93a6', f: '#d3e0ea', g: '#f2b134', h: '#d99520', b: '#3a2f45', n: '#5f8452', m: '#46683c', y: '#ecd27a', z: '#cfb05c', u: '#6fa08a', U: '#4f7a68', p: '#ecc3b0', P: '#c98f7c', i: '#ffffff', j: '#d1343a', J: '#2f6fb2', l: '#8fcbea', B: '#8a5a32', C: '#b07a40', D: '#5b7a96', E: '#9fb7c9', W: '#e8f6fc', G: '#7a8a96', H: '#4a5a68'};
+const ZNAM = {
+  'Rim': ['......kgk......', '.....kgggk.....', '......kgk......', '......kwk......', '.....kkkkk.....', '....kffddek....', '...kfddddeek...', '..kfdddddeeek..', '..kfdddddeeek..', '.kkkkkkkkkkkkk.', '.kwbwbwbwbwbvk.', 'kkkkkkkkkkkkkkk', 'kwvwvwvwvwvwvvk', 'kwvwvwkbkwvwvvk', 'kkkkkkkkkkkkkkk'],
+  'Asiz': ['.kk..........', 'kqqk.........', 'kaAk....k....', 'kbAk...kak...', 'kbAk..kaaak..', 'kaAk.kaabaAk.', 'kaAkkaabgbaAk', 'kaAkaaaabaaAk', 'kaAkaaaabaaAk', 'kkkkkkkkkkkkk', 'kpbpbpbpbpbPk', 'kkkkkkkkkkkkk'],
+  'Loreto': ['...g.......k.', '..kwk.....kuk', '..kkk....kuUk', '.kfdek...kkkk', 'kfddeek..kwvk', 'kfddeek..kbvk', 'kkkkkkk..kwvk', 'kwbwbvk..kbvk', 'kkkkkkkkkkkkk', 'kwvwkbbkwvwvk', 'kwvwkbbkwvwvk', 'kkkkkkkkkkkkk'],
+  'Brezje': ['..k.........', '.kuk........', 'kuuUk.......', '.kUk........', 'kyyzk.......', 'kyizk...k...', 'kyyzk..kyk..', 'kybzk.kyyzk.', 'kyyzkkyyiyzk', 'kyyzkyyyyyzk', 'kkkkkkkkkkkk', 'kyyzkzkbbkzk', 'kyyzkykbbkyk', 'kkkkkkkkkkkk'],
+  'Rijeka': ['........k....', '.......kqk...', '.......kak...', 'k.k.k..kbk...', 'kkkkk..kak...', 'kssstkkkkkkk.', 'ksbstkrrrrrrk', 'kssstkawbwaAk', 'kkkkkkkkkkkkk', '.nnmnnnmnnmn.', '..mnnmnnnmm..'],
+  'Zadar': ['.........k.', '........krk', '........kak', '........kbk', '...kk...kak', '..kqqk..kbk', '.kqrrqk.kak', 'kkkkkkkkkak', 'ksbssbsktak', 'ksbssbsktbk', 'kssssssktak', 'kkkkkkkkkkk'],
+  'Split': ['......k......', '.....kak.....', '.....kAk.....', '....kaaAk....', '....kbbbk....', '....kaaAk....', '....kbbbk....', '....kaaAk....', '....kbkbk....', '....kaaAk....', 'kkkkkbkbkkkkk', 'kaAaAaaaAaAak', 'kbabababababk', 'kaaaaabaaaaAk', 'kkkkkkkkkkkkk'],
+  'Dubrovnik': ['..kik........', '..kiik.......', '..k..........', '.kkkk........', 'ksstsk.......', 'ksstsk.k.k.k.', 'ksbtsk.kkkkkk', 'ksstskksssstk', 'ksstsksbssstk', 'ksstskssssstk', 'kkkkkkkkkkkkk'],
+  'Kotor': ['.....kjk...', '.....k.....', '....kkkk...', '....kwwk...', '...kmwnmk..', '..kmnwmntk.', '..knwnmmtk.', '.kmnnwnnmtk', 'kmnnnnwnmtk', 'krrkrrkrrrk', 'kwbkwbkwbwk', 'kkkkkkkkkkk'],
+  'Drač': ['..kjjk...', '..kjk....', '..k......', 'kkkkkkk..', 'ksksksk..', 'kssstxk..', 'ksbstxk..', 'kssstxk..', 'ksssbtk..', 'kkkkkkk..'],
+  'Ohrid': ['......k......', '.....kqk.....', '.....kok.....', '...kkqrqkk...', '..kqrrrrrqk..', '.kqrrrrrrrqk.', '.kwobwwwbowk.', '.kwowwbwwowk.', '.kkkkkkkkkkk.', '..ksstttsxk..', 'lllksttsxk...', 'llllkttxk....'],
+  'Solun': ['..k.....', '..kJiJk.', '..kiJik.', '..k.....', '.kkkk...', '.kaAk...', 'kkkkkk..', 'kaaaAk..', 'kabaAk..', 'kaaaAk..', 'kaabAk..', 'kaaaAk..', 'kabaAk..', 'kkkkkk..'],
+  'Carigrad': ['.k......g......k.', '.k.....kgk.....k.', 'kak...kffdk...kak', 'kak..kfddddk..kak', 'kkk.kfdddddek.kkk', 'kak.kkkkkkkkk.kak', 'kakkfdkpbpkfdkkak', 'kakfddkpbpkddekak', 'kakkkkkkkkkkkkkak', 'kakpbppbppbppPkak', 'kakppppbbbpppPkak', 'kkkkkkkkkkkkkkkkk'],
+  'Nikeja': ['k.k.k...k.k.k', 'kkkkk...kkkkk', 'ksstk...ksstk', 'ksstkk.kksstk', 'kootkkkkkootk', 'ksstksssksstk', 'kbstksbskbstk', 'ksstkbbbksstk', 'kkkkkkkkkkkkk'],
+  'Efez': ['....kkkkk....', '...kaaaaAk...', '..kkkkkkkkk..', 'kkkkkkkkkkkkk', 'kaAbaAbaAbaAk', 'kaAbaAbaAbaAk', 'kkkkkkkkkkkkk', 'kaAaAbbbaAaAk', 'kaAaAbbbaAaAk', 'kAAAAAAAAAAAk', 'kkkkkkkkkkkkk'],
+  'Mira': ['.k..........', 'kqk.........', 'kwk....k....', 'kbk...kek...', 'kwk..kfdek..', 'kwkkkkkkkkk.', 'kwkswswswsk.', 'kwksbsbsbsk.', 'kwkssssbssk.', 'kkkkkkkkkkk.'],
+  'Pafos': ['.....kik.', '.....kk..', '.....k...', 'k.k.kkk.k', 'kkkkkkkkk', 'ksssssstk', 'ksbsssbtk', 'ksssbsstk', 'kkkkkkkkk'],
+  'Jafa': ['..kgk......', '.kkkkk.....', '..kak......', '..ksk......', '..ktk......', '..ksk......', '..ksk......', '..ktk.kkkkk', '..kskkwwwvk', '..kskkwbwvk', '.kkkkkkkkkk'],
+  'Jeruzalem': ['.....kgk.........', '....kgggk........', '.....kgk.........', '.....kwk......k..', '....kkkkk....kqk.', '...kfdddek...kwk.', '..kfddddeek..kbk.', '..kfddddeek.kkkk.', '.kkkkkkkkkkkfdek.', '.kswswswswkkkkkk.', 'kkkkkkkkkkkkkkkkk', 'kssksssksssksssk.', 'ksssssssbssssstk.', 'kssssssbbbsssstk.', 'kkkkkkkkkkkkkkkk.'],
+};
+const ZIV = {
+  brod: [['....k....', '...kjk...', '...k.....', '..kiik...', '.kiiiik..', '.kiiiiik.', '....k....', 'kkkkkkkkk', '.kBBCBBk.', '..kkkkk..'], ['....k....', '....kjk..', '...k.....', '..kiik...', '.kiiiik..', '.kiiiiik.', '....k....', 'kkkkkkkkk', '.kBBCBBk.', '..kkkkk..']],
+  barka: [['...k..', '..kik.', '.kiiik', '...k..', 'kkkkkk', '.kBBk.', '..kk..'], ['...k..', '..kik.', '.kiiik', '...k..', 'kkkkkk', '.kBBk.', '..kk..']],
+  dupin: [['.....', '.....', '.....', 'W...W', '.WWW.'], ['.....', '...kk', '..kDk', '.kDk.', 'W.W..'], ['.....', '.kkk.', 'kDDDk', 'k...k', '.....'], ['.....', 'kk...', 'kDk..', '.kDk.', '..W.W'], ['.....', '.....', '.....', 'W...W', '.WWW.']],
+  kit: [['.........', '.........', '.........', '...kkkk..', '..kDDDDk.', '.kDEDDDDk'], ['....W....', '....W....', '...W.W...', '...kkkk..', '..kDDDDk.', '.kDEDDDDk'], ['...W.W...', '..W...W..', '....W....', '...kWkk..', '..kDDDDk.', '.kDEDDDDk'], ['..W...W..', '.........', '.........', '...kkkk..', '..kDDDDk.', '.kDEDDDDk']],
+  galeb: [['k.k', '.k.'], ['.k.', 'k.k']],
+  mlin: [['....k....', '....k....', '....k....', 'kkkkqkkkk', '...kqk...', '..kBBBk..', '..kwwvk..', '..kwbvk..', '..kwwvk..', '..kkkkk..'], ['.k.....k.', '..k...k..', '...k.k...', '....q....', '...kqk...', '..kBBBk..', '.kkwwvkk.', 'k.kwbvk.k', '..kwwvk..', '..kkkkk..']],
+  zastavica: [['kkk.', 'kggk', 'kgk.', 'k...', 'k...', 'k...'], ['kk..', 'kgkk', 'kggk', 'k...', 'k...', 'k...']],
+};
+const ZALT = {
+  Dubrovnik: { 0: '..kiik.......', 1: '..kik........' }, Kotor: { 0: '.....kjjk..' }, 'Drač': { 0: '..kjk....', 1: '..kjjk...' },
+  Solun: { 1: '..kiJik.', 2: '..kJiJk.' }, Pafos: { 0: '.....kiik' }, Jafa: { 0: '..kik......' }
+};
+const ZRGB = {}; for (const [k, v] of Object.entries(ZPAL)) ZRGB[k] = hx(v);
+/* sličica u malo platno (jednom), da se crta jednim drawImage */
+const SPR = new Map();
+function spr(rows, flip) {
+  const key = rows.join('|') + (flip ? '<' : ''); let c = SPR.get(key); if (c) return c;
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length; c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), d = g.createImageData(w, h);
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const ch = r[x]; if (ch === '.') continue; const v = ZRGB[ch], o = (y * w + (flip ? w - 1 - x : x)) * 4; d.data[o] = v[0]; d.data[o + 1] = v[1]; d.data[o + 2] = v[2]; d.data[o + 3] = 255; } });
+  g.putImageData(d, 0, 0); SPR.set(key, c); return c;
+}
+const zKadar = (n, f) => { const s = ZNAM[n], a = ZALT[n]; return f && a ? s.map((r, i) => a[i] || r) : s; };
 const rad = d => d * Math.PI / 180, merc = p => Math.log(Math.tan(Math.PI / 4 + rad(p) / 2));
 const hav = (a, b) => { const dA = rad(b.lat - a.lat), dO = rad(b.lon - a.lon), h = Math.sin(dA / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dO / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
 const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, io = x => x < .5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
@@ -101,6 +154,7 @@ function css() { if (document.getElementById('karta-css')) return; const s = el(
    da se vidi preko čega leti, a na kraju pokaže današnji put. Poslije se karta može sama zumirati i povlačiti. */
 function mount(root, cfg) {
   css();
+  const T0 = performance.now();
   const D = cfg.podaci, GOAL = cfg.cilj || 1200, zona = cfg.zona || (() => null), likIzvor = cfg.lik || (() => null);
   const G = cfg.postaje.map(s => Object.assign({}, s, D.postaje[s.n] || {})).filter(s => s.lat != null);
   root.classList.add('kar'); root.textContent = '';
@@ -199,16 +253,17 @@ function mount(root, cfg) {
      ZF je zum (CSS piksela po pikselu karte) kojim kamera prati hodočasnika */
   function layout() {
     const W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
-    const PX = W > 1300 ? 3 : 2, w = Math.ceil(W / PX), h = Math.ceil(H / PX), narrow = W < 640, dpr = window.devicePixelRatio || 1;
+    // na mobitelu je piksel karte jedan CSS piksel (zaslon ima 2-3 prava piksela po CSS pikselu), da znamenitosti stanu jedna uz drugu
+    const narrow = W < 640, PX = W > 1300 ? 3 : narrow ? 1 : 2, w = Math.ceil(W / PX), h = Math.ceil(H / PX), dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     wc.width = w; wc.height = h;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p.b[0]); x1 = Math.max(x1, p.b[0]); y0 = Math.min(y0, p.b[1]); y1 = Math.max(y1, p.b[1]); }
-    const pl = narrow ? 14 : 34, pr = narrow ? 16 : 40, pt = narrow ? Math.ceil(hud.offsetHeight / PX) + 22 : 22, pb = narrow ? 12 : 16;
+    const q = narrow ? 2 / PX : 1, pl = narrow ? 14 * q : 34, pr = narrow ? 16 * q : 40, pt = narrow ? Math.ceil(hud.offsetHeight / PX) + 22 * q : 22, pb = narrow ? 12 * q : 16;
     const k = Math.min((w - pl - pr) / (x1 - x0), (h - pt - pb) / (y1 - y0));
     const ox = pl + ((w - pl - pr) - (x1 - x0) * k) / 2 - x0 * k, oy = pt + ((h - pt - pb) - (y1 - y0) * k) / 2 - y0 * k;
     const sx0 = 12, sx1 = w - 13, sy = Math.round(narrow ? pt + (h - pt) * .45 : h * .56);
     for (const p of pts) { p.m = [ox + p.b[0] * k, oy + p.b[1] * k]; p.s = [sx0 + p.km / GOAL * (sx1 - sx0), sy]; }
-    L = { W, H, PX, w, h, k, ox, oy, narrow, dpr, ZF: narrow ? PX * 2 : PX * 3, ZMAX: PX * 5, cs: W > 1300 ? 2 : narrow ? .67 : 1 };
+    L = { W, H, PX, w, h, k, ox, oy, narrow, dpr, ZF: narrow ? 4 : PX * 3, ZMAX: narrow ? 10 : PX * 5, cs: W > 1300 ? 2 : narrow ? .67 : 1 };
     RUCNO = null; buildMap(); mjeri();
   }
 
@@ -222,7 +277,7 @@ function mount(root, cfg) {
     if (BORDP) { mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(0, 0, w, h); mg.setTransform(k, 0, 0, k, ox, oy); mg.lineWidth = .9 / k; mg.stroke(BORDP); const b = mg.getImageData(0, 0, w, h).data; bord = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) bord[i] = b[i * 4 + 3] > 90 ? 1 : 0; }
     const dS = udaljenost(land, 1, w, h, 30), dL = udaljenost(land, 0, w, h, 30);
     const isL = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? land[y * w + x] : 0;
-    const out = new Uint8ClampedArray(w * h * 4), bg = new Uint8ClampedArray(w * h * 4), shum = [];
+    const out = new Uint8ClampedArray(w * h * 4), bg = new Uint8ClampedArray(w * h * 4), shum = [], sjena = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) {
       const lat = Math.atan(Math.sinh((D.TY - (y + .5 - oy) / k) / D.S)) * 180 / Math.PI, t1 = cl((44 - lat) / 6) * 16, t2 = cl((38 - lat) / 5) * 16;
       for (let x = 0; x < w; x++) {
@@ -232,10 +287,10 @@ function mount(root, cfg) {
           if (dl <= 1) c = RGB.coast;
           else if (dl === 2) c = RGB[z + '2'];
           else if (bord && bord[i] && (x + y) % 2 === 0) c = RGB.border;
-          else { const nz = noise(x, y, 16), v = nz > .64 ? 1 : nz < .3 ? 2 : 0; c = RGB[z + v]; if (lat > 38.5 && dl > 4 && noise(x + 400, y + 400, 24) > .6 && (x % 5 === 2) && (y % 4 === (x / 5 | 0) % 2 * 2) && hash(x, y) < .72) shum.push([x - 1 + (hash(y, x) < .5 ? 0 : 1), y - 2]); }
+          else { const nz = noise(x, y, 16), v = nz > .64 ? 1 : nz < .3 ? 2 : 0; c = RGB[z + v]; }
         } else {
           const ds = dS[i];
-          if (isL(x - 1, y - 1) || (PX < 3 && isL(x - 2, y - 2))) c = RGB.shadow;
+          if (isL(x - 1, y - 1) || (PX < 3 && isL(x - 2, y - 2))) { c = RGB.shadow; sjena[i] = 1; }
           else if (ds <= 1) c = RGB.sea0;
           else if (ds <= 3) c = RGB.sea1;
           else if (ds <= 7) c = (ds - 3) * 4 > b ? RGB.sea3 : RGB.sea2;
@@ -246,14 +301,40 @@ function mount(root, cfg) {
         bg[o] = RGB.deep[0]; bg[o + 1] = RGB.deep[1]; bg[o + 2] = RGB.deep[2]; bg[o + 3] = 255;
       }
     }
-    for (const [x, y] of shum) put(out, w, h, DRVO, x, y, DRVOB);
-    for (let y = 6; y < h - 4; y += 13) for (let x = 4 + (y * 7) % 11; x < w - 6; x += 23) { const jx = x + Math.floor(hash(x, y) * 8), jy = y + Math.floor(hash(y, x) * 5), i = jy * w + jx; if (i >= 0 && i < w * h && !land[i] && dS[i] > 6 && hash(jx, jy) < .55) put(out, w, h, VAL, jx, jy, VALB); }
+    /* šume u skupinama (stabla se preklapaju, crtaju se odozada prema naprijed; na sjeveru i uz planine borovi), na jugu rijetke
+       masline; sela s crvenim krovovima i prugasta polja oko njih, dalje od obale i izvan šume */
+    const latY = y => Math.atan(Math.sinh((D.TY - (y + .5 - oy) / k) / D.S)) * 180 / Math.PI, gor = (D.planine || []).map(([la, lo]) => { const p = proj(la, lo); return [ox + p[0] * k, oy + p[1] * k]; });
+    const uzPlaninu = (x, y) => gor.some(([X, Y]) => Math.abs(X - x) < 16 && Math.abs(Y - y) < 10), suma = (x, y) => noise(x + 400, y + 400, 24);
+    for (let y = 3; y < h - 1; y += 3) for (let x = 1 + (y / 3 % 2) * 2; x < w - 2; x += 4) {
+      const jx = x + Math.floor(hash(x, y * 3) * 3) - 1, jy = y + Math.floor(hash(y, x * 3) * 2), i = jy * w + jx;
+      if (jx < 1 || jx >= w - 2 || jy >= h || !land[i] || dL[i] < 4) continue;
+      const lat = latY(jy), nz = suma(jx, jy), r = hash(jx * 7, jy * 3);
+      if (lat > 38.5 ? nz > .6 && r < .85 : nz > .68 && r < .3) shum.push([jx, jy, lat > 38.5 ? (lat > 44 || uzPlaninu(jx, jy)) && r < .6 ? 'b' : 'd' : 'm']);
+    }
+    shum.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, t] of shum) put(out, w, h, t === 'b' ? BOR : DRVO, x - 1, y - (t === 'b' ? 4 : 3), t === 'm' ? MASB : DRVOB);
+    L.dim = [];
+    for (let y = 10; y < h - 6; y += 19) for (let x = 8 + (y * 5) % 17; x < w - 10; x += 27) {
+      const jx = x + Math.floor(hash(x * 5, y) * 10) - 5, jy = y + Math.floor(hash(y * 5, x) * 8) - 4, i = jy * w + jx;
+      if (jx < 6 || jy < 6 || jx > w - 10 || jy > h - 6 || !land[i] || dL[i] < 6 || suma(jx, jy) > .5 || uzPlaninu(jx, jy) || hash(jx, jy * 9) > .42) continue;
+      const lat = latY(jy), lon = ((jx - ox) / k - D.TX) / D.S * 180 / Math.PI, r = hash(jx + 11, jy + 5);
+      // polja: dva ili tri, lijevo i desno od sela (žito, zeleno, oranica, strnište, a u Dalmaciji i lavanda)
+      const lav = lat > 42.9 && lat < 44.6 && lon > 15 && lon < 17.6 && r < .6;
+      for (const [fx, fy, n] of [[-9, -1, 0], [5, 1, 1], [-3, 4, 2]]) {
+        if (n === 2 && r < .4) continue;
+        const X = jx + fx, Y = jy + fy, tip = lav && n === 0 ? 4 : Math.floor(hash(X, Y * 7) * 4), [c1, c2] = POLJA[tip], fw = 5 + (n === 2 ? 1 : 0), fh = 3 + (r > .7 ? 1 : 0);
+        for (let q = 0; q < fh; q++) for (let p = 0; p < fw; p++) { const xx = X + p + (q >> 1) * (n === 1 ? 1 : 0), yy = Y + q, ii = yy * w + xx; if (xx < 0 || yy < 0 || xx >= w || yy >= h || !land[ii] || dL[ii] < 3) continue; const cc = q % 2 ? c2 : c1, o = ii * 4; out[o] = cc[0]; out[o + 1] = cc[1]; out[o + 2] = cc[2]; }
+      }
+      // kućice (dvije do četiri), jedna ponekad s dimnjakom
+      const nk = 2 + Math.floor(r * 3);
+      for (let q = 0; q < nk; q++) { const hx2 = jx - 3 + q * 3 + (q % 2), hy2 = jy - 2 + (q % 2) * 2 - (q === 3 ? 4 : 0); put(out, w, h, q % 2 ? KUCA2 : KUCA, hx2, hy2, KUCAB); if (q === 0 && hash(jx, jy) < .5) L.dim.push([hx2 + 2, hy2 - 1, hash(jy, jx)]); }
+    }
     for (const [lat, lon] of D.planine || []) {
       const p = proj(lat, lon), x = Math.round(ox + p[0] * k), y = Math.round(oy + p[1] * k), ok = (X, Y) => isL(X, Y) && dL[Y * w + X] > 2;
       if (ok(x - 8, y + 4) && ok(x + 8, y + 3)) { put(out, w, h, PLANM, x - 9, y - 1, PLANB); put(out, w, h, PLANM, x + 5, y, PLANB); }
       if (ok(x, y) && ok(x - 4, y + 3) && ok(x + 4, y + 3)) put(out, w, h, PLAN, x - 4, y - 3, PLANB);
     }
-    L.map = out; L.bg = bg; L.fb = new ImageData(w, h); L.dS = dS; L.land = land; L.ruza = null;
+    L.map = out; L.bg = bg; L.fb = new ImageData(w, h); L.dS = dS; L.dL = dL; L.land = land; L.ruza = null;
     // ruža vjetrova: prvo slobodno mjesto na otvorenom moru, izvan okvira s brojem, gumba za zum i kartice kraja dana
     const zab = [rel(hud.getBoundingClientRect()), rel(zum.getBoundingClientRect())]; if (!L.narrow) { const r = fin.getBoundingClientRect(); if (r.width) zab.push(rel(r)); }
     for (const [lat, lon] of D.ruza || []) {
@@ -262,6 +343,156 @@ function mount(root, cfg) {
       let sea = true; for (let j = -2; j < 15 && sea; j++) for (let q = -2; q < 15; q++) if (isL(x + q, y + j)) { sea = false; break; }
       const r = [x * PX - 6, y * PX - 6, (x + 13) * PX + 6, (y + 13) * PX + 6];
       if (sea && !zab.some(o => hit(o, r, 0))) { put(out, w, h, RUZA, x, y, RUZAB); L.ruza = [x - 3, y - 3, x + 16, y + 16]; break; }
+    }
+    /* more u NV kadrova: valovi se kotrljaju i nestaju (svaki u svojoj fazi), a svijetli pojas uz obalu diše i ponegdje zapjeni */
+    const ruz = L.ruza, uRuzi = (x, y) => ruz && x > ruz[0] - 7 && x < ruz[2] + 1 && y > ruz[1] - 3 && y < ruz[3] + 1, sites = [], obala = [];
+    for (let y = 6; y < h - 4; y += 13) for (let x = 4 + (y * 7) % 11; x < w - 6; x += 23) { const jx = x + Math.floor(hash(x, y) * 8), jy = y + Math.floor(hash(y, x) * 5), i = jy * w + jx; if (i >= 0 && i < w * h && !land[i] && dS[i] > 6 && hash(jx, jy) < .55 && !uRuzi(jx, jy)) sites.push([jx, jy, Math.floor(hash(jx + 7, jy + 3) * NV)]); }
+    for (let i = 0; i < w * h; i++) if (!land[i] && dS[i] === 2 && !sjena[i]) obala.push(i);
+    L.maps = [];
+    for (let f = 0; f < NV; f++) {
+      const fr = out.slice();
+      for (const i of obala) {
+        const x = i % w, y = (i - x) / w, r = hash(x * 3 + 1, y * 5 + 2), o = i * 4;
+        const c = f === 2 && r < .14 ? RGB.foam : (f === 1 && r < .45) || (f === 2 && r < .8) || (f === 3 && r < .3) ? RGB.sea0 : null;
+        if (c) { fr[o] = c[0]; fr[o + 1] = c[1]; fr[o + 2] = c[2]; }
+      }
+      for (const [x, y, ph] of sites) { const s = (f + ph) % NV; if (s < 3) put(fr, w, h, VALK[s], x, y, VALB); }
+      L.maps.push(fr);
+    }
+    L.map = L.maps[0];
+    postavi(); zivotPostavi(isL, dL);
+  }
+
+  /* znamenitosti: svaka postaja dobije svoju sličicu ako stane. Točka postaje je na dnu sličice (može i malo lijevo ili desno
+     od sredine); sličica ne smije prekriti drugu znamenitost ni točku druge postaje. Kad nema mjesta (mali zaslon, gusto
+     postaje), ostaje crkvica. Redom važnosti: Jeruzalem, Rim, stalne postaje, pa ostale. Desno od sličice je mjesto za zastavicu. */
+  function postavi() {
+    const { w, h } = L, n = G.length, pri = i => i === n - 1 ? 5 : i === 0 ? 4 : G[i].stalno ? 3 : 1;
+    const red = G.map((c, i) => i).sort((a, b) => pri(b) - pri(a) || a - b), tocke = G.map(c => pts[c.idx].m.map(Math.round)), zauz = [];
+    const sudar = (b, i) => zauz.some(q => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]) || tocke.some(([x, y], j) => j !== i && x >= b[0] - 1 && x <= b[2] && y >= b[1] - 1 && y <= b[3]);
+    L.zn = new Array(n);
+    for (const i of red) {
+      const [px, py] = tocke[i], s = ZNAM[G[i].n], izbor = [];
+      if (s) izbor.push({ s, big: true });
+      izbor.push({ s: i === 0 || i === n - 1 ? KUPOLA : CRKVA, big: false });
+      // od mjesta koja ništa ne prekrivaju bira se ono koje najmanje zaklanja mjesto još nepostavljenim susjedima (npr. Jeruzalem
+      // ode malo udesno da Jafa stane uz more)
+      let naj = null;
+      for (const o of izbor) {
+        const W = o.s[0].length, H = o.s.length, zW = o.big ? 4 : 0;
+        const dxs = o.big ? [0, -1, 1, -2, 2, -3, 3, -4, 4].map(f => Math.round(f * W / 8)) : [0], dys = o.big ? [0, 1, 2, 3] : [0];
+        let ns = 1e9;
+        for (const dy of dys) for (const dx of dxs) {
+          const x0 = o.big ? px - (W >> 1) + dx : px - (W >> 1), y0 = o.big ? py - H + 1 + dy : py - (H >> 1) - (W > 7 ? 1 : 0), bb = [x0, y0, x0 + W + zW, y0 + H];
+          if (bb[0] < 0 || bb[1] < 0 || bb[2] > w || bb[3] > h || sudar(bb, i)) continue;
+          let sc = Math.abs(dx) * .01 + dy * .02;
+          for (const j of red) { if (L.zn[j] || j === i || !ZNAM[G[j].n]) continue; const s2 = ZNAM[G[j].n], [qx, qy] = tocke[j], f = [qx - (s2[0].length >> 1), qy - s2.length + 1, qx + (s2[0].length >> 1) + 5, qy + 1]; sc += Math.max(0, Math.min(bb[2], f[2]) - Math.max(bb[0], f[0])) * Math.max(0, Math.min(bb[3], f[3]) - Math.max(bb[1], f[1])); }
+          if (sc < ns) { ns = sc; naj = { ...o, W, H, x0, y0, bb }; }
+        }
+        if (naj) break;
+      }
+      if (!naj) { const o = izbor[izbor.length - 1], W = o.s[0].length, H = o.s.length, x0 = px - (W >> 1), y0 = py - (H >> 1) - (W > 7 ? 1 : 0); naj = { ...o, W, H, x0, y0, bb: [x0, y0, x0 + W, y0 + H] }; }
+      zauz.push(naj.bb); L.zn[i] = naj;
+    }
+  }
+
+  /* živa karta: brodovi, dupini, kit, galebovi, vjetrenjače i oblaci. Mjesta su u data/karta.json (zemljopisne koordinate),
+     a ovdje se pretvore u piksele karte i provjere (brod i dupin samo na otvorenom moru, vjetrenjača samo na kopnu). */
+  function zivotPostavi(isL, dL) {
+    const { w, h, k, ox, oy } = L, land = L.land, dS = L.dS, sv = (lat, lon) => { const p = proj(lat, lon); return [Math.round(ox + p[0] * k), Math.round(oy + p[1] * k)]; };
+    const un = (x, y) => x >= 0 && y >= 0 && x < w && y < h, more = (x, y, d) => un(x, y) && !land[y * w + x] && dS[y * w + x] >= d;
+    L.sc = k * D.S * Math.PI / 180 / 16;   // brzine su zadane za 16 piksela po stupnju (karta na računalu)
+    L.brodovi = (D.brodovi || []).map((b, n) => {
+      const P2 = b.put.map(([lat, lon]) => sv(lat, lon)), s = [];
+      for (let j = 1; j < P2.length; j++) { const [x0, y0] = P2[j - 1], [x1, y1] = P2[j], m = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0))); for (let q = 0; q < m; q++) { const x = Math.round(x0 + (x1 - x0) * q / m), y = Math.round(y0 + (y1 - y0) * q / m); s.push([x, y, more(x, y, 3)]); } }
+      return { s, v: ZIV[b.v] ? b.v : 'brod', br: b.br || 3, f: hash(n + 3, 17) };
+    }).filter(b => b.s.length > 6);
+    L.dupini = (D.dupini || []).map(([lat, lon], n) => { const [x, y] = sv(lat, lon); return more(x, y, 4) ? { x, y, T: 5200 + hash(n, 5) * 4200, f: hash(n, 9) } : null; }).filter(Boolean);
+    L.kit = D.kit && (([x, y]) => more(x, y, 4) ? { x, y } : null)(sv(D.kit[0], D.kit[1]));
+    L.galebovi = (D.galebovi || []).map(([lat, lon, n], j) => { const [x, y] = sv(lat, lon); return un(x, y) ? { x, y, n: n || 2, f: hash(j, 23) * 6.28, sm: j % 2 ? 1 : -1 } : null; }).filter(Boolean);
+    L.mlinovi = (D.mlinovi || []).map(([lat, lon], n) => { const [x, y] = sv(lat, lon); return un(x, y) && isL(x, y) && dL[y * w + x] > 2 ? { x, y, f: n } : null; }).filter(Boolean);
+    // oblaci: nekoliko jastučića od krugova, svijetao vrh i plavkast donji rub, sjena koso ispod
+    const no = Math.max(2, Math.min(5, Math.round(w * h / 60000)));
+    L.oblaci = [];
+    for (let n = 0; n < no; n++) {
+      // jastučići jedan do drugoga, srednji su najveći; dno oblaka je ravno
+      const np = 3 + Math.floor(hash(n, 3) * 3), kr = []; let px = 0;
+      for (let j = 0; j < np; j++) { const r = (2.4 + hash(n, j * 5 + 1) * 2.4) * (j === 0 || j === np - 1 ? .75 : 1); kr.push([px + r, -r * .55, r]); px += r * 1.3; }
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9; for (const [x, y, r] of kr) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); }
+      const dno = 2, W = Math.ceil(x1 - x0) + 1, H = Math.ceil(dno - y0), mask = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + x0 + .5, Y = y + y0 + .5; if (Y <= dno && kr.some(([cx, cy, r]) => (X - cx) ** 2 + (Y - cy) ** 2 <= r * r)) mask.push([x, y]); }
+      const ima = new Set(mask.map(([x, y]) => x + ',' + y)), c = document.createElement('canvas'); c.width = W; c.height = H; const cg = c.getContext('2d');
+      for (const [x, y] of mask) { const dno = !ima.has(x + ',' + (y + 1)), vrh = !ima.has(x + ',' + (y - 1)); cg.fillStyle = dno ? '#b9cfe0' : y > H * .55 ? '#dde9f2' : vrh && hash(x, y + n) < .5 ? '#f4f8fb' : '#ffffff'; cg.fillRect(x, y, 1, 1); }
+      const rub = mask.map(([x, y]) => [x, y, !(ima.has((x - 1) + ',' + y) && ima.has((x + 1) + ',' + y) && ima.has(x + ',' + (y - 1)) && ima.has(x + ',' + (y + 1)))]);
+      L.oblaci.push({ c, W, H, m: rub, x0: hash(n, 31) * (w + 80), y: 8 + Math.floor(hash(n, 37) * Math.max(1, h - 40)), br: 1.1 + hash(n, 41) * 1.1 });
+    }
+  }
+  const oblakX = (o, at) => Math.round(((o.x0 + at / 1000 * o.br * L.sc) % (L.w + 80)) - 40);
+  /* sjene oblaka: potamne kartu ispod (rub sjene je točkast) */
+  function sjeneOblaka(fb, at) {
+    const { w, h } = L;
+    for (const o of L.oblaci) {
+      const ox2 = oblakX(o, at) + 4, oy2 = o.y + 8;
+      for (const [x, y, rub] of o.m) { const X = ox2 + x, Y = oy2 + y; if (X < 0 || Y < 0 || X >= w || Y >= h || (rub && by(X, Y) >= 8)) continue; const q = (Y * w + X) * 4; fb[q] = fb[q] * .8; fb[q + 1] = fb[q + 1] * .82; fb[q + 2] = fb[q + 2] * .86; }
+    }
+  }
+  /* sve što živi ispod puta: vjetrenjače, brodovi s brazdom, dupini, kit i oblaci */
+  function zivot(at) {
+    for (const o of L.mlinovi) wg.drawImage(spr(ZIV.mlin[Math.floor(at / 240 + o.f) % 2]), o.x - 4, o.y - 9);
+    // dim iz dimnjaka: tri dimića se dižu i vjetar ih nosi udesno
+    for (const [x, y, f] of L.dim) for (let j = 0; j < 3; j++) { const s = (at / 230 + f * 9 + j * 3) % 9, yy = y - Math.floor(s), xx = x + Math.floor(s / 3); if (s < 7) { wg.fillStyle = s < 3 ? '#f3f1ec' : s < 5 ? '#e2ded5' : '#cfcac0'; wg.fillRect(xx, yy, 1, 1); } }
+    for (const b of L.brodovi) {
+      const n = b.s.length, d = (at / 1000 * b.br * L.sc + b.f * 2 * n) % (2 * n), nap = d < n, j = Math.min(n - 1, Math.floor(nap ? d : 2 * n - d)), [x, y, ok] = b.s[j];
+      if (!ok) continue;
+      const j2 = Math.max(0, Math.min(n - 1, j + (nap ? 3 : -3))), lijevo = b.s[j2][0] < x, sl = ZIV[b.v], c = spr(sl[Math.floor(at / 330 + b.f * 5) % 2], lijevo), lj = Math.floor(at / 520 + b.f * 7) % 2;
+      wg.drawImage(c, x - (c.width >> 1), y - c.height + 1 + lj);
+      // brazda iza krme
+      const st = lijevo ? x + (c.width >> 1) + 1 : x - (c.width >> 1) - 2, tk = Math.floor(at / 260) % 2;
+      wg.fillStyle = '#e8f6fc'; wg.fillRect(st, y + lj - 1, 1, 1); wg.fillRect(st + (lijevo ? 2 : -2), y + lj - tk, 1, 1);
+    }
+    for (const o of mirno() ? [] : L.dupini) {
+      const c = (at + o.f * o.T) % o.T, cik = Math.floor((at + o.f * o.T) / o.T);
+      if (c >= 1000) continue;
+      const kd = Math.floor(c / 200), lijevo = cik % 2 === 1, sl = spr(ZIV.dupin[kd], lijevo);
+      wg.drawImage(sl, o.x - 2 + (kd - 2) * (lijevo ? -1 : 1), o.y - 4);
+    }
+    if (L.kit) { const SEQ = [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 0, 0], kd = SEQ[Math.floor(at / 300) % SEQ.length]; wg.drawImage(spr(ZIV.kit[kd]), L.kit.x - 4, L.kit.y - 5); }
+    for (const o of L.oblaci) wg.drawImage(o.c, oblakX(o, at), o.y);
+  }
+  /* galebovi kruže iznad luka (iznad puta i znamenitosti, ispod natpisa) */
+  function galebovi(at) {
+    for (const g0 of L.galebovi) for (let j = 0; j < g0.n; j++) {
+      const a = g0.sm * at / 1000 * .9 + g0.f + j * 6.28 / g0.n, rx = 7 * Math.max(.7, L.sc), ry = 3 * Math.max(.7, L.sc);
+      wg.drawImage(spr(ZIV.galeb[Math.floor(at / 170 + j * 1.7 + g0.f) % 2]), Math.round(g0.x + Math.cos(a) * rx) - 1, Math.round(g0.y - 7 + Math.sin(a) * ry));
+    }
+  }
+  /* postaja: znamenitost iskoči iz tla kad se karta složi (prvo oko mjesta polaska), kod dolaska poskoči i zabije zlatnu zastavicu */
+  const dosao = [];
+  function postaja(i, P, m, t, cur, at, iskra) {
+    const c = G[i], z = L.zn && L.zn[i], prosao = c.km <= cur + 1e-6;
+    if (!z || m < 1) { marker(P[c.idx], prosao, i, iskra); return; }
+    const big = i === 0 || i === G.length - 1;
+    if (!z.big) sprite(wg, z.s, z.x0, z.y0, { k: K.ink, x: prosao ? K.gold : big ? K.dome : K.roof, w: K.cream });
+    else {
+      const pop = T.hold + T.morph + Math.abs(i - stationAt(A.prije)) * 45, u = cl((t - pop) / 240);
+      if (u <= 0) { const [x, y] = pts[c.idx].m.map(Math.round); sprite(wg, big ? KUPOLA : CRKVA, x - (big ? 4 : 3), y - (big ? 5 : 4), { k: K.ink, x: big ? K.dome : K.roof, w: K.cream }); return; }
+      const e = u >= 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2, ds = dosao[i];
+      let yo = Math.round((1 - e) * z.H);
+      if (ds != null && t - ds < 360) yo -= Math.round(Math.sin(Math.PI * (t - ds) / 360) * 2);
+      const src = spr(zKadar(c.n, Math.floor(at / (c.n === 'Jafa' ? 640 : 340)) % 2)), vis = z.H - Math.max(0, yo);
+      if (vis > 0) wg.drawImage(src, 0, 0, z.W, vis, z.x0, z.y0 + yo, z.W, vis);
+      if (u < 1) { wg.fillStyle = K.cream; const yb = z.y0 + z.H - 1 - (u > .5 ? 1 : 0); wg.fillRect(z.x0 - 1 - (u > .5 ? 1 : 0), yb, 1, 1); wg.fillRect(z.x0 + z.W + (u > .5 ? 1 : 0), yb, 1, 1); }
+      if (prosao && u >= 1) {
+        const vz = ds != null ? Math.round(cl((t - ds) / 300) * 6) : 6;
+        if (vz > 0) wg.drawImage(spr(ZIV.zastavica[Math.floor(at / 260) % 2]), 0, 0, 4, vz, z.x0 + z.W, z.y0 + z.H - vz, 4, vz);
+      }
+    }
+    // cilj postignut: oko Jeruzalema stalno svjetlucaju zlatne iskre
+    if (iskra == null && i === G.length - 1 && prosao && cur >= GOAL - 1e-6 && z.big) iskra = Math.floor(at / 300);
+    if (iskra != null) {
+      const f = iskra % 2, [x0, y0, x1, y1] = z.bb, xm = (x0 + x1) >> 1, ym = (y0 + y1) >> 1;
+      wg.fillStyle = f ? K.cream : K.gold;
+      for (const [x, y] of f ? [[x0 - 2, y0], [x1 + 1, y0], [x0 - 3, y1 - 2], [x1 + 2, y1 - 2]] : [[xm, y0 - 3], [x0 - 3, ym], [x1 + 2, ym], [xm - 4, y0 - 1]]) wg.fillRect(x, y, 1, 1);
     }
   }
 
@@ -272,9 +503,12 @@ function mount(root, cfg) {
   function kutija(a, b) {
     const P = M(), q = [upTo(P, a).pop(), upTo(P, b).pop()];
     pts.forEach((p, i) => { if (p.km > a && p.km < b) q.push(P[i]); });
+    q.push(...uglovi(a, b));
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
     return [x0, y0, x1, y1];
   }
+  /* uglovi znamenitosti postaja od a do b km (da kadar na kraju ne odreže građevinu) */
+  const uglovi = (a, b) => { const o = []; G.forEach((c, i) => { const z = L.zn && L.zn[i]; if (z && c.km >= a - 1e-6 && c.km <= b + 1e-6) o.push([z.bb[0], z.bb[1]], [z.bb[2], z.bb[3]]); }); return o; };
   /* kraj: današnji put i sljedeća postaja, što bliže može */
   function cilj() {
     const i = stationAt(A.sada), nx = G[i + 1], a = Math.min(A.prije, G[i].km), b = nx ? Math.max(A.sada, nx.km) : GOAL, [x0, y0, x1, y1] = kutija(a, b);
@@ -289,7 +523,7 @@ function mount(root, cfg) {
     const { W, H } = L, fw = fin.offsetWidth, fh = fin.offsetHeight, ok = e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight];
     const fl = fin.offsetLeft - st.offsetLeft - st.clientLeft, ft = fin.offsetTop - st.offsetTop - st.clientTop;
     const zab = [ok(hud), ok(zum), [fl, ft, fl + fw, ft + fh]], hit0 = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
-    const P = M(), put = [upTo(P, a).pop(), upTo(P, b).pop()], ep = upTo(P, A.sada).pop(), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const P = M(), put = [upTo(P, a).pop(), upTo(P, b).pop(), ...uglovi(a, b)], ep = upTo(P, A.sada).pop(), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     pts.forEach((p, j) => { if (p.km > a && p.km < b) put.push(P[j]); });
     const podr = [[0, 0, W, H - fh - 20], [fw + 28, 0, W, H]];
     let naj = null;
@@ -342,11 +576,19 @@ function mount(root, cfg) {
   /* natpisi: svaki okvir, redom važnosti, svaki na prvo slobodno mjesto oko svoje točke na zaslonu (ako je smjer slobodan, ostaje isti) */
   const rel = r => { const s = st.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; };
   const hit = (a, b, m) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
-  function rectFor(d, x, y, w, h, gp) {
-    let l, t;
-    if (d === 'n') { l = x - w / 2; t = y - gp - h; } else if (d === 's') { l = x - w / 2; t = y + gp; } else if (d === 'e') { l = x + gp; t = y - h / 2; } else if (d === 'w') { l = x - gp - w; t = y - h / 2; }
-    else { const e = d[1] === 'e', n = d[0] === 'n'; l = e ? x + gp * .7 : x - gp * .7 - w; t = n ? y - gp * .7 - h : y + gp * .7; }
+  /* natpis uz znamenitost: q je njezin pravokutnik na zaslonu; gore i dolje natpis ima strelicu pa je malo dalje */
+  function rectFor(d, q, w, h) {
+    const cx = (q[0] + q[2]) / 2, cy = (q[1] + q[3]) / 2, g = d === 'n' || d === 's' ? 7 : 4; let l, t;
+    if (d === 'n') { l = cx - w / 2; t = q[1] - g - h; } else if (d === 's') { l = cx - w / 2; t = q[3] + g; } else if (d === 'e') { l = q[2] + g; t = cy - h / 2; } else if (d === 'w') { l = q[0] - g - w; t = cy - h / 2; }
+    else { const e = d[1] === 'e', n = d[0] === 'n'; l = e ? q[2] + 1 : q[0] - 1 - w; t = n ? q[1] + 2 - h : q[3] - 2; }
     return [Math.round(l), Math.round(t), Math.round(l + w), Math.round(t + h)];
+  }
+  /* pravokutnik znamenitosti na zaslonu (sa zastavicom ili bez nje); prije nego se karta složi: krug oko točke */
+  function zRect(V, i, sve) {
+    const z = L.zn && L.zn[i];
+    if (!z) { const [x, y] = sredina(V, pts[G[i].idx].m), r = 4.5 * V.z; return [x - r, y - r, x + r, y + r]; }
+    const [a, b] = naZaslon(V, z.x0, z.y0), [c, d] = naZaslon(V, sve ? z.bb[2] : z.x0 + z.W, z.y0 + z.H);
+    return [a, b, c, d];
   }
   const VEL = [];
   /* puni natpis: Rim, Jeruzalem, stalne postaje, kraj dana i sljedeća, postaja do koje hodočasnik upravo stiže,
@@ -368,8 +610,8 @@ function mount(root, cfg) {
     if (finOn && !L.narrow) hard.push(rel(fin.getBoundingClientRect()));
     if (vozRect) hard.push(vozRect);   // natpis nikad ne prekriva hodočasnika ni vozilo
     if (L.ruza) { const [a, b] = naZaslon(V, L.ruza[0], L.ruza[1]), [c, d] = naZaslon(V, L.ruza[2], L.ruza[3]); obst.push([a, b, c, d]); }
-    const pos = G.map(c => sredina(V, pts[c.idx].m)), rad1 = i => (i === 0 || i === G.length - 1 ? 5.5 : 4.5) * V.z;
-    pos.forEach(([x, y], i) => { const r = rad1(i); obst.push([x - r, y - r - (i === G.length - 1 ? 4 * V.z : 0), x + r, y + r]); });
+    const pos = G.map(c => sredina(V, pts[c.idx].m)), zr = G.map((c, i) => zRect(V, i, false));
+    zr.forEach((r, i) => obst.push(zRect(V, i, true)));
     const road = []; for (let i = 0; i < pts.length; i++) { const [x, y] = sredina(V, pts[i].m); if (x > -30 && y > -30 && x < W + 30 && y < H + 30) road.push([x - V.z, y - V.z, x + V.z, y + V.z]); }
     const inb = r => r[0] >= 4 && r[1] >= 4 && r[2] <= W - 4 && r[3] <= H - 4;
     // skriveni natpis pojavi se tek kad je točka 20 px unutar kadra (osim uz rub same karte), da ne trepće dok kamera klizi uz njega
@@ -380,18 +622,18 @@ function mount(root, cfg) {
     // redom važnosti; unutar iste važnosti prvo postaje s podnaslovom (Split, Rijeka): najveći su i uvijek moraju stati
     const VZ = G.map((c, i) => vaz(i)), rang = i => VZ[i] * 2 + (G[i].pod ? 1 : 0), order = G.map((c, i) => i).sort((a, b) => (rang(b) - rang(a)) || a - b);
     for (const i of order) {
-      const b = labs[i], [lw, lh] = VEL[i] || [b.offsetWidth, b.offsetHeight], [x, y] = pos[i], gp = rad1(i) + 4, mi = VZ[i] > 0, pref = G[i].o || 'e';
+      const b = labs[i], [lw, lh] = VEL[i] || [b.offsetWidth, b.offsetHeight], [x, y] = pos[i], q = zr[i], gp = 10, mi = VZ[i] > 0, pref = G[i].o || 'e';
       let best = null;
       if (vidljivo && x > 0 && y > 0 && x < W && y < H && (b.classList.contains('on') || (x > uL && y > uT && x < W - uR && y < H - uB && ostaje(pts[G[i].idx].m, G[i])))) {
         const dirs = [b.dataset.d, pref, 'e', 'w', 'n', 's', 'ne', 'nw', 'se', 'sw'];
         // 1. ne prekriva ništa, 2. smije preko puta, 3. važni smiju preko točaka, ali nikad preko drugog natpisa; 4. važni se uguraju u okvir
         for (const lvl of [0, 1, 2]) {
           if (lvl === 2 && !mi) break;
-          for (const d of dirs) { if (!d) continue; const r = rectFor(d, x, y, lw, lh, gp); if (inb(r) && !hard.some(o => hit(o, r, 1)) && (lvl === 2 || !obst.some(o => hit(o, r, 1))) && !(lvl === 0 && road.some(o => hit(o, r, 0)))) { best = [d, r]; break; } }
+          for (const d of dirs) { if (!d) continue; const r = rectFor(d, q, lw, lh); if (inb(r) && !hard.some(o => hit(o, r, 1)) && (lvl === 2 || !obst.some(o => hit(o, r, 1))) && !(lvl === 0 && road.some(o => hit(o, r, 0)))) { best = [d, r]; break; } }
           if (best) break;
         }
         // ugurani natpis smije se samo malo odmaknuti, inače bi izgledao kao natpis susjedne postaje
-        if (!best && mi) { const r = rectFor(pref, x, y, lw, lh, gp), dx = Math.max(4 - r[0], 0) - Math.max(r[2] - (W - 4), 0), dy = Math.max(4 - r[1], 0) - Math.max(r[3] - (H - 4), 0), r2 = [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]; if (Math.abs(dx) <= gp + 10 && Math.abs(dy) <= 18 && !hard.some(o => hit(o, r2, 1))) best = ['', r2]; }
+        if (!best && mi) { const r = rectFor(pref, q, lw, lh), dx = Math.max(4 - r[0], 0) - Math.max(r[2] - (W - 4), 0), dy = Math.max(4 - r[1], 0) - Math.max(r[3] - (H - 4), 0), r2 = [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]; if (Math.abs(dx) <= gp + 10 && Math.abs(dy) <= 18 && !hard.some(o => hit(o, r2, 1))) best = ['', r2]; }
       }
       // histereza: vidljiv natpis bez mjesta ostaje još 300 ms u zadnjem smjeru (prati kameru), pa tek onda nestane;
       // stalna postaja ostaje dok joj je točka u kadru
@@ -401,7 +643,7 @@ function mount(root, cfg) {
         if (b._bez == null) b._bez = tn;
         if (tn - b._bez < 300 || G[i].stalno) {
           const d = b.dataset.d, o = b._off;
-          best = [d, d ? rectFor(d, x, y, lw, lh, gp) : o ? [x + o[0], y + o[1], x + o[0] + lw, y + o[1] + lh] : rectFor(pref, x, y, lw, lh, gp)]; drzi = true;
+          best = [d, d ? rectFor(d, q, lw, lh) : o ? [x + o[0], y + o[1], x + o[0] + lw, y + o[1] + lh] : rectFor(pref, q, lw, lh)]; drzi = true;
         } else b._bez = null;
       } else b._bez = null;
       b.dataset.ok = best ? '1' : '';
@@ -513,15 +755,19 @@ function mount(root, cfg) {
     const { w, h } = L, m = io(cl((t - T.hold) / T.morph)), rv = cl((t - T.hold - 150) / (T.morph - 150)), fb = L.fb.data;
     const V = pogled(kamera(t)); L.V = V;
     cv.classList.toggle('blizu', V.z > L.PX + .01);
-    if (rv <= 0) fb.set(L.bg); else if (rv >= 1) fb.set(L.map);
-    else { const th = rv * 16; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, s = by(x, y) < th ? L.map : L.bg; fb[o] = s[o]; fb[o + 1] = s[o + 1]; fb[o + 2] = s[o + 2]; fb[o + 3] = 255; } }
+    // at: pravo vrijeme za život karte (valovi, brodovi, oblaci), neovisno o ubrzanju vožnje; uz smanjeno kretanje sve miruje
+    const at = mirno() ? 0 : performance.now() - T0, MP = L.maps[Math.floor(at / 420) % L.maps.length];
+    if (rv <= 0) fb.set(L.bg); else if (rv >= 1) { fb.set(MP); sjeneOblaka(fb, at); }
+    else { const th = rv * 16; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, s = by(x, y) < th ? MP : L.bg; fb[o] = s[o]; fb[o + 1] = s[o + 1]; fb[o + 2] = s[o + 2]; fb[o + 3] = 255; } }
     wg.putImageData(L.fb, 0, 0);
+    if (rv >= 1) zivot(at);
     const P = pts.map(p => [p.s[0] + (p.m[0] - p.s[0]) * m, p.s[1] + (p.m[1] - p.s[1]) * m]);
     const TD = travelDur(), tau = t - trStart(), ST = stanje(tau), cur = ST.km, kraj = tau >= TD;
     const letovi = (TEMPO ? TEMPO.legs : []).filter(L1 => leti(L1.v) && L1.a <= cur).map(L1 => [L1.a, L1.b]);
     drawRoute(P, cur, m, V.z >= L.PX * 2, letovi);
     const tik = Math.floor(t / 140);
-    G.forEach((c, i) => marker(P[c.idx], c.km <= cur + 1e-6, i, !kraj && tau > 0 && c.km > A.prije + 1e-6 && cur >= c.km && cur - c.km < 12 ? tik : null));
+    G.forEach((c, i) => { if (!kraj && tau > 0 && c.km > A.prije + 1e-6 && cur >= c.km && dosao[i] == null) dosao[i] = t; });
+    G.forEach((c, i) => postaja(i, P, m, t, cur, at, !kraj && tau > 0 && c.km > A.prije + 1e-6 && cur >= c.km && cur - c.km < 12 ? tik : null));
     // letovi: tanki svijetli isprekidani luk preko karte, s malom sjenom (završeni ostaju, prigušeni)
     for (const L1 of TEMPO ? TEMPO.legs : []) {
       if (!leti(L1.v) || L1.t0 > tau) continue;
@@ -532,6 +778,7 @@ function mount(root, cfg) {
       wg.fillStyle = K.cream; for (const [X, Y] of tc) wg.fillRect(X, Y, 1, 1);
       wg.globalAlpha = 1;
     }
+    if (rv >= 1) galebovi(at);
     // tko putuje i kamo gleda
     let e, alt = 0, v = 'walk', lijevo = false, hodano = 0;
     const vozi = !!(ST.leg && !ST.stoji && !kraj && tau > 0);
@@ -622,7 +869,7 @@ function mount(root, cfg) {
     if (pomak < 5 && e.type === 'pointerup' && !prsti.size && tece) dodir();   // dok animacija traje: ubrzaj ili skoči na kraj
     else if (pomak < 5 && e.type === 'pointerup' && !prsti.size) {   // dodir bez povlačenja: postaja ispod prsta
       const r = st.getBoundingClientRect(), V = L.V || pogled(kamera(last)), x = e.clientX - r.left, y = e.clientY - r.top;
-      let best = -1, bd = 16; G.forEach((c, i) => { const [sx, sy] = sredina(V, pts[c.idx].m), d = Math.hypot(sx - x, sy - y); if (d < bd) { bd = d; best = i; } });
+      let best = -1, bd = 16; G.forEach((c, i) => { const [sx, sy] = sredina(V, pts[c.idx].m), q = zRect(V, i, false), d = x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3] ? 0 : Math.hypot(sx - x, sy - y); if (d < bd) { bd = d; best = i; } });
       if (best >= 0) pokazi(best, true); else bub.hidden = true;
     } else if (!prsti.size && RUCNO && Math.abs(RUCNO.z - Math.round(RUCNO.z)) > .01) idi({ x: RUCNO.x, y: RUCNO.y, z: zCijeli(RUCNO.z) }, 160);
     pocetak = prsti.size ? { c: norm(RUCNO || kamera(last)), p: new Map(prsti) } : null;
@@ -639,7 +886,11 @@ function mount(root, cfg) {
     const j = fin.querySelector('.kjoke'); j.textContent = c.sala || ''; j.hidden = !c.sala;
     fin.querySelector('.knx').textContent = nx ? `Sljedeća postaja: ${nx.n}, još ${fmt(nx.km - A.sada)} km` : 'Krist je uskrsnuo!';
   }
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), mirno = () => !!(reduce && reduce.matches);
+  /* karta živi i kad vožnja stane: pikselni koraci, oko 11 sličica u sekundi (dok vožnja traje, crta je glavna petlja) */
+  let zraf = 0, zprev = 0;
+  const zivi = now => { zraf = requestAnimationFrame(zivi); if (tece || !L || now - zprev < 88) return; zprev = now; frame(last); };
+  if (!mirno()) zraf = requestAnimationFrame(zivi);
   let mahT = 0;
   const mahanje = on => { clearInterval(mahT); if (on && !(reduce && reduce.matches)) mahT = setInterval(() => { mah = 1 - mah; frame(last); }, 260); };
   function play(o) {
@@ -648,7 +899,7 @@ function mount(root, cfg) {
     if (A.sada < A.prije) A.prije = A.sada;
     cancelAnimationFrame(raf); cancelAnimationFrame(anim); mahanje(false); mah = 0; bub.hidden = true;
     labs.forEach(b => { b.dataset.d = ''; b._bez = null; b._skriven = undefined; b._off = null; b.classList.remove('on', 'stig', 'kl-danas', 'bezpop'); });
-    curSt = -1; KRAJ = false; brzina = 1; brz.hidden = true;
+    curSt = -1; KRAJ = false; brzina = 1; brz.hidden = true; dosao.length = 0;
     tempo(); setFin(); layout(); RUCNO = null;
     if (reduce && reduce.matches) { skip(); return; }
     // vrijeme se zbraja, da dodir može ubrzati animaciju
@@ -661,7 +912,7 @@ function mount(root, cfg) {
   function skip() { cancelAnimationFrame(raf); cancelAnimationFrame(anim); gotovo(); RUCNO = null; last = endT(); frame(last); mahanje(true); }
   const ro = new ResizeObserver(() => { layout(); frame(last); }); ro.observe(st);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (L) { mjeri(); frame(last); } });
-  return { play, skip, osvjezi() { frame(last); }, destroy() { cancelAnimationFrame(raf); cancelAnimationFrame(anim); mahanje(false); ro.disconnect(); root.textContent = ''; } };
+  return { play, skip, osvjezi() { frame(last); }, destroy() { cancelAnimationFrame(raf); cancelAnimationFrame(anim); cancelAnimationFrame(zraf); mahanje(false); ro.disconnect(); root.textContent = ''; } };
 }
 
 /* U igri: modal s kartom današnjeg puta i igračevim likom iz ormara */

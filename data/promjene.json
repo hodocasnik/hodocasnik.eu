@@ -1,5 +1,12 @@
 [
   {
+    "id": "ziva-karta",
+    "d": "2026-12-05",
+    "tip": "dionica",
+    "naslov": "Karta je oživjela",
+    "opis": "Karta puta sada je prava pikselna slikovnica. Kad se traka savije u kartu, postaje iskoče iz tla kao svoje građevine: Bazilika sv. Petra, sv. Franjo u Asizu, Trsat, sv. Donat, zvonik katedrale sv. Duje, Minčeta, Bijeli toranj, Aja Sofija, Celzijeva knjižnica, svjetionik u Jafi, bazilika Svetoga groba i ostale. Kad stigneš do postaje, građevina poskoči i uz nju se digne zlatna zastavica. Po moru plove jedrenjaci i ribarski brodići, dupini skaču, Jonin kit kod Jafe pušta mlaz, galebovi kruže iznad luka, a oblaci plove kartom i bacaju sjenu. Na kopnu su šume, sela s dimnjacima, polja (u Dalmaciji i lavanda) i vjetrenjače koje se okreću. Karta živi i kad hodočasnik stane, pa je možeš mirno razgledati."
+  },
+  {
     "id": "cijeli-ekran",
     "d": "2026-12-04",
     "tip": "putokaz",
