@@ -487,10 +487,10 @@ function mount(root, cfg) {
 
   /* vozilo iz igre (Scena.thumb, s hodočasnikom i Isusom za volanom), okrenuto prema smjeru vožnje */
   const VCACHE = {};
-  const vozilo = v => { if (!(v in VCACHE)) { try { VCACHE[v] = cfg.vozilo ? cfg.vozilo(v) : null; } catch (e) { VCACHE[v] = null; } } const c = VCACHE[v]; return c && c.width ? c : null; };
+  const vozilo = v => { if (!(v in VCACHE)) { try { VCACHE[v] = cfg.vozilo ? cfg.vozilo(v, L.cs) : null; } catch (e) { VCACHE[v] = null; } } const c = VCACHE[v]; return c && c.width ? c : null; };
   const crtajLk = (W, H, s, x, y) => { const dpr = L.dpr; if (lk.width !== W * s || lk.height !== H * s) { lk.width = W * s; lk.height = H * s; lk.style.width = W * s / dpr + 'px'; lk.style.height = H * s / dpr + 'px'; } lk.style.visibility = 'visible'; lk.style.transform = `translate(${x}px,${y}px)`; return [x, y, x + W * s / dpr, y + H * s / dpr]; };
   function crtajVozilo(c, sx, sy, lijevo, poskok) {
-    const dpr = L.dpr, s = Math.max(1, Math.round(dpr * L.cs)), W = c.width, H = c.height;
+    const dpr = L.dpr, s = c.__predZ ? 1 : Math.max(1, Math.round(dpr * L.cs)), W = c.width, H = c.height;
     const r = crtajLk(W, H, s, Math.round(sx - W * s / dpr / 2), Math.round(sy - H * s / dpr - (poskok || 0)));
     gl.imageSmoothingEnabled = false; gl.clearRect(0, 0, lk.width, lk.height); gl.save();
     if (lijevo) { gl.translate(lk.width, 0); gl.scale(-1, 1); }
@@ -499,11 +499,11 @@ function mount(root, cfg) {
   }
   /* igračev lik: hoda udesno ili ulijevo, a na kraju maše sprijeda (isto mjerilo kao vozila) */
   function crtajLik(Lk, sx, sy, kadar, lijevo) {
-    const dpr = L.dpr, s = Math.max(1, Math.round(dpr * L.cs)), W = Lk.W, H = Lk.H;
+    const dpr = L.dpr, s = Lk.k ? dpr * L.cs * Lk.k : Math.max(1, Math.round(dpr * L.cs)), W = Lk.W, H = Lk.H;
     const [col, row, sid] = kadar === 'mah' ? [4 + mah, 0, Lk.sid.fu] : [kadar, lijevo ? 2 : 1, Lk.sid.hod];
     const ax = kadar !== 'mah' && lijevo ? W - 1 - sid[0] : sid[0];
     const r = crtajLk(W, H, s, Math.round(sx - (ax + .5) * s / dpr), Math.round(sy - (sid[1] + 1) * s / dpr));
-    gl.imageSmoothingEnabled = false; gl.clearRect(0, 0, lk.width, lk.height);
+    gl.imageSmoothingEnabled = !!Lk.k; gl.imageSmoothingQuality = 'high'; gl.clearRect(0, 0, lk.width, lk.height);
     gl.drawImage(Lk.sh, col * W, row * H, W, H, 0, 0, W * s, H * s);
     return r;
   }
@@ -677,7 +677,7 @@ async function otvori(o = {}) {
   M.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target === M || (a && a.dataset.a === 'x')) zatvori(); else if (a && KTL) a.dataset.a === 'ponovi' ? KTL.play() : KTL.skip(); };
   try {
     const D = await podaci(); if (M.hidden) return;
-    KTL = mount(M.querySelector('.kmount'), { podaci: D, postaje: Scena.ST, cilj: Scena.GOAL, zona: km => Scena.zoneAt(km), lik: () => Scena.likKarta ? Scena.likKarta() : null, vozilo: v => Scena.thumb(v, true, 1) });
+    KTL = mount(M.querySelector('.kmount'), { podaci: D, postaje: Scena.ST, cilj: Scena.GOAL, zona: km => Scena.zoneAt(km), lik: () => Scena.likKarta ? Scena.likKarta() : null, vozilo: (v, z) => { const c = Scena.thumb(v, true, z || 1); if (z) c.__predZ = true; return c; } });
     KTL.play({ prije: o.prije || 0, sada: o.sada || 0, dionice: o.dionice || [] });
   } catch (e) { const k = M.querySelector('.kmount'); if (k) k.innerHTML = '<p class="ref">Karta se nije učitala. Pokušaj ponovno malo kasnije.</p>'; }
 }

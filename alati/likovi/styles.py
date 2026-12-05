@@ -108,4 +108,4 @@ STYLES['S'] = Style(
 )
 
 # stilovi koji se izvoze (odabrani)
-EXPORT = ['A', 'S']   # A: veliki chibi (hodanje, ormar), S: mali chibi za vozila
+EXPORT = ['A']   # A: chibi za hodanje, vozila i ormar (mali stil S više se ne izvozi)
