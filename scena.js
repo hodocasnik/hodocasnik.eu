@@ -95,7 +95,8 @@ const KOSA = ['#8a4526', '#5e2c17', '#b0633a'];
    pa mu se vide lice i odjeća. Zato platno scene radi u pikselima ekrana (KD piksela po pikselu scene).
    Dok se likovi ne slože, ili ako se ne učitaju, crtaju se stari mali likovi (pilgrim, jesus, gospa ispod). */
 const LIK_R = .84;   // piksel lika u pikselima scene: hodočasnik i Isus su oko 1,5 puta veći nego prije
-const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, HS: 36, sidra: null, sidraS: null, ceka: null, bez: false, mini: false, r: .5, up: 0, dx: 0, k: 1 };
+// WS: širina staroga malog lika (24 px); veličine likova u vozilima (rs) zadane su u odnosu na nju
+const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, sidra: null, ceka: null, bez: false, r: .5, up: 0, dx: 0, k: 1 };
 const likP = Z => Math.max(1, Math.round(Z * LIK_R));
 /* pomaci zbog većeg lika kad hoda: oblačići (up), razmak do Isusa (dx), sjene i svjetlo (k) */
 function likMjere(Z) {
@@ -104,21 +105,19 @@ function likMjere(Z) {
   LIK.k = Math.max(1, 2 * r);
 }
 const likOn = () => !!(LIK.list.p && LIK.list.p.c);
-/* Na vozilima (magarac, bicikl, auto, motor, helikopter, avion) vozilo ostaje u svojoj izvornoj veličini, a hodočasnik
-   i Isus su mali chibi (stil S, 24×36) u istoj odjeći, u istim pikselima kao vozilo. Pri ukrcaju se veliki lik smanji
-   u malog, a pri iskrcaju naraste natrag (skok ispod). naVozilu(fn) crta fn s malim likovima. */
-const naVozilu = fn => { const b = LIK.mini; LIK.mini = true; try { return fn(); } finally { LIK.mini = b; } };
+/* Na vozilima (magarac, bicikl, auto, motor, helikopter, avion) su isti veliki likovi kao na putu, glatko smanjeni
+   na veličinu koju vozilo zadaje (rs, vidi HIB). Pri ukrcaju se lik smanji, a pri iskrcaju naraste natrag (skok ispod). */
 const mahanje = () => Math.floor(performance.now() / 220) % 2;   // dvije sličice mahanja
 // red 0: sprijeda (mahanje u stupcima 4 i 5); red 3: bočne poze iz slagača
 const LIK_OKV = { s: [0, 3], su: [1, 3], sd: [2, 3], sf: [3, 3], sup: [4, 3], sfh: [5, 3], su2: [6, 3], sup2: [7, 3], fu: [4, 0], fu2: [5, 0] };
 const LIK_SID = { p: [7, 26, 7, 21], j: [8, 28, 8, 21], g: [8, 28, 8, 21] };                 // stari likovi: noge x, y i kuk x, y
 function likOkvir(who, k, col = 0) {
-  const L = LIK.list[who], mini = LIK.mini, sh = L && (mini ? L.cs : L.c), sid = mini ? LIK.sidraS : LIK.sidra;
+  const L = LIK.list[who], sh = L && L.c, sid = LIK.sidra;
   if (LIK.bez || !sh || !sid) return null;
-  const W = mini ? LIK.WS : LIK.W, H = mini ? LIK.HS : LIK.H;
+  const W = LIK.W, H = LIK.H;
   const [cx, row] = k === 'hod' ? [col, 1] : LIK_OKV[k], sd = sid[L.spol][k === 'sfh' ? 'sf' : k];
   const kuk = sd[2] === 'kuk', o = LIK_SID[who];
-  return { hi: true, mini, sh, sx: cx * W, sy: row * H, W, H, ax: sd[0], ay: sd[1], mx: kuk ? o[2] : o[0], my: kuk ? o[3] : o[1], w: 16 };
+  return { hi: true, sh, sx: cx * W, sy: row * H, W, H, ax: sd[0], ay: sd[1], mx: kuk ? o[2] : o[0], my: kuk ? o[3] : o[1], w: 16 };
 }
 const hodOkvir = (pomak = 0) => (Math.floor((S ? S.ph : 0) * 2) + pomak) % 8;   // 8 sličica hoda prate fazu koraka
 /* lik u pikselima ekrana: P piksela ekrana po pikselu lika; sidro (noge ili kuk starog lika) prolazi kroz trenutnu
@@ -126,7 +125,7 @@ const hodOkvir = (pomak = 0) => (Math.floor((S ? S.ph : 0) * 2) + pomak) % 8;   
 function drawHi(g, s, x, y, P, flip) {
   const m = g.getTransform(), lx = Math.round(x) + s.mx + .5, ly = Math.round(y) + s.my + 1;
   const ax = m.a * lx + m.c * ly + m.e, ay = m.b * lx + m.d * ly + m.f, dy = Math.round(ay - (s.ay + 1) * P);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = P < 1 || (P < 2 && P % 1 !== 0); if (g.imageSmoothingEnabled) g.imageSmoothingQuality = 'high';
   if (flip) { g.translate(Math.round(ax + (s.ax + .5) * P), 0); g.scale(-1, 1); g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, 0, dy, s.W * P, s.H * P); }
   else g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, Math.round(ax - (s.ax + .5) * P), dy, s.W * P, s.H * P);
   g.restore();
@@ -151,16 +150,16 @@ function likSlozi(who, lik) {
   if (!lik || !lik.odabir) return;
   if (!LIK.sl) { if (who === 'p') LIK.ceka = lik; return; }
   const L = LIK.list[who] = LIK.list[who] || {}, t = L.t = (L.t || 0) + 1;
-  Promise.all([LIK.sl.slozi('A', lik), LIK.sl.slozi('S', lik)]).then(([c, cs]) => {
+  LIK.sl.slozi('A', lik).then(c => {
     if (L.t !== t) return;
-    L.c = c; L.cs = cs; L.spol = lik.spol === 'f' ? 'f' : 'm';
+    L.c = c; L.spol = lik.spol === 'f' ? 'f' : 'm';
     THUMBS = THUMBS.filter(x => x.c.isConnected || Date.now() - x.born < 4000); THUMBS.forEach(plocica);
   }).catch(() => {});
 }
 const LIKOVI = window.Slagac ? window.Slagac.ucitaj('likovi/', '5') : Promise.reject(new Error('nema slagac.js'));
 LIKOVI.then(sl => {
-  const st = sl.m.stilovi.A, sm = sl.m.stilovi.S;
-  LIK.sl = sl; LIK.W = st.W; LIK.H = st.H; LIK.sidra = st.sidra; LIK.WS = sm.W; LIK.HS = sm.H; LIK.sidraS = sm.sidra;
+  const st = sl.m.stilovi.A;
+  LIK.sl = sl; LIK.W = st.W; LIK.H = st.H; LIK.sidra = st.sidra;
   likSlozi('j', sl.komplet('isus')); likSlozi('g', sl.komplet('gospa'));
   likSlozi('p', LIK.ceka || sl.komplet('m01_mladi_hodocasnik')); LIK.ceka = null;
 }).catch(() => {});
@@ -395,7 +394,7 @@ const polGlass = () => mk(93, 32, P => {
 const AUTI_KOD = {
   policija: () => ({ ax: 46, G: 31, hipP: [32, 23], hipJ: [50, 23], ride: 'between', arm: 'fwd', span: [0, 93], glassA: .5, tile: [101, 42],
     clip: () => spr('poli', polInside),
-    build: f => ({ back: spr('poli', polInside), front: spr('pol' + (f % 4), () => polSprite(f % 4)), glass: spr('polg', polGlass) }) })
+    build: f => ({ back: spr('poliH' + KD, () => HIB.kaoHibrid(polInside)), front: spr('polH' + (f % 4) + 'h' + KD, () => HIB.kaoHibrid(() => polSprite(f % 4))), glass: spr('polgH' + KD, () => HIB.kaoHibrid(polGlass)) }) })
 };
 /* Auti iz ormara, prema autoričinim crtežima. Svaki je pikselna karta: malo slovo je boja tijela (pal), veliko slovo staklo (gl), točka prazno.
    Sivi auto ima vlastiti dugi poklopac motora s rešetkom, da ne nosi oblik ijedne marke. Bijeli kupe ostaje zadani auto. */
@@ -600,11 +599,11 @@ const autoGlass = id => mk(AUTI[id].w, AUTI[id].h, P => {
 // opis vozila za odabrani auto; nepoznat ili prazan izbor daje bijeli kupe
 function autoVeh(id) {
   if (AUTI_KOD[id]) return spr('av' + id, AUTI_KOD[id]);
-  if (!AUTI[id]) return VEH.kupe;
+  if (!AUTI[id]) return HIB.auto();
   return spr('av' + id, () => {
     const A = AUTI[id], X = AUTI_X[id];
     return { ax: Math.round(A.w / 2), G: A.h - 1, hipP: X.hipP, hipJ: X.hipJ, ride: 'between', arm: 'fwd', span: [0, A.w], glassA: X.glassA || .45, clip: () => spr('ai' + id, () => autoInside(id)), tile: [A.w + 8, Math.max(40, A.h + 6)],
-      build: f => ({ back: spr('ai' + id, () => autoInside(id)), front: spr('af' + id + (f % 4), () => autoSprite(id, f % 4)), glass: spr('ag' + id, () => autoGlass(id)) }) };
+      build: f => ({ back: spr('aiH' + id + KD, () => HIB.izPiksela(autoInside(id), true)), front: spr('afH' + id + (f % 4) + 'h' + KD, () => HIB.izPiksela(HIB.bezObrisa(() => autoSprite(id, f % 4)))), glass: spr('agH' + id + KD, () => HIB.izPiksela(autoGlass(id), true)) }) };
   });
 }
 // vlastiti sportski motor
@@ -821,11 +820,11 @@ const MOTORI = {
 const motoSprite2 = (id, f) => { const M = MOTORI[id]; return cutBlack(mk(M.w, M.h, P => M.draw(P, f), { pad: M.pad, shade: false, sel: true })); };
 // opis vozila za odabrani motor; nepoznat ili prazan izbor daje plavi sportski motor
 function motoVeh(id) {
-  if (!MOTORI[id]) return VEH.motoSp;
+  if (!MOTORI[id]) return HIB.moto();
   return spr('mv' + id, () => {
     const M = MOTORI[id], pad = M.pad || [0, 0, 0, 0], s0 = -pad[0], s1 = M.w + pad[2], top = Math.min(M.hipP[1], M.hipJ[1]) - 19;
     return { ax: Math.round(M.w / 2), G: M.G, hipP: M.hipP, hipJ: M.hipJ, ride: 'after', helmet: true, span: [s0, s1], tile: [s1 - s0 + 6, M.G + 3 - Math.min(top, -pad[1])],
-      build: f => ({ back: spr('mb' + id + (f % 4), () => motoSprite2(id, f % 4)), front: null }) };
+      build: f => ({ back: spr('mbH' + id + (f % 4) + 'h' + KD, () => HIB.kaoHibrid(() => motoSprite2(id, f % 4))), front: null }) };
   });
 }
 // civilni helikopter: stražnji sloj (rep, staklo iznutra), prednji sloj (trup, okviri, elisa)
@@ -1103,12 +1102,12 @@ function heliGlass(id) {
 const heliSprite = (id, f) => cutBlack(mk(HELI[id].w, HELI[id].h, P => HELI[id].draw(P, f), { pad: HELI[id].pad, shade: false, sel: true }));
 // opis vozila za odabrani helikopter; nepoznat ili prazan izbor daje crveni civilni
 function heliVeh(id) {
-  if (!HELI[id]) return VEH.heliCiv;
+  if (!HELI[id]) return HIB.heli();
   return spr('hv' + id, () => {
     const H = HELI[id], s0 = -H.pad[0], s1 = H.w + H.pad[2];
     return { ax: H.ax, mid: H.mid, G: H.G, hipP: H.hipP, hipJ: H.hipJ, ride: 'between', fly: true, span: [s0, s1], glassA: H.glassA, tile: [s1 - s0 + 6, H.G + H.pad[1] + 5],
       clip: () => spr('hi' + id, () => heliInside(id)),
-      build: f => ({ back: spr('hi' + id, () => heliInside(id)), front: spr('hf' + id + (f % 4), () => heliSprite(id, f % 4)), glass: spr('hg' + id, () => heliGlass(id)) }) };
+      build: f => ({ back: spr('hiH' + id + KD, () => HIB.kaoHibrid(() => heliInside(id))), front: spr('hfH' + id + (f % 4) + 'h' + KD, () => HIB.kaoHibrid(() => heliSprite(id, f % 4))), glass: spr('hgH' + id + KD, () => HIB.kaoHibrid(() => heliGlass(id))) }) };
   });
 }
 // mlažnjak za dvoje: stražnji sloj (daleko krilo, plamen, kotači, staklo), prednji sloj (trup, krila, okvir kabine)
@@ -1137,6 +1136,649 @@ function jetFront(f) {
   }, { pad: [30, 8, 8, 0], shade: false, sel: true });
 }
 // span: dio sprajta koji treba stati u sličicu; sh: širina sjene
+/* ===== HIBRIDNA VOZILA (prosinac 2026.) =====
+   Početna vozila točno kakva su odobrena (glatki vektori u gustoći ekrana, tanki obris, cel-odsjaji). Vozila se ne mijenjaju:
+   za svako se mijenja samo veličina likova (rs). U autu su stakla svijetla, u helikopteru i mlažnjaku plava kao na crtežu,
+   ali prozirna, da se likovi vide. Na biciklu likovi imaju vlastite noge koje okreću pedale. */
+const HIB = (() => {
+const INK = '#231a26';
+const blk = c => c === '#000' || c === '#000000';
+function mkHi(w, h, fn, o = {}) {
+  const D = o.D || 4, [pl, pt, pr, pb] = o.pad || [0, 0, 0, 0], M = 2;
+  const W = Math.ceil((w + pl + pr + M * 2) * D), Hh = Math.ceil((h + pt + pb + M * 2) * D);
+  const A = document.createElement('canvas'); A.width = W; A.height = Hh; const g = A.getContext('2d');
+  g.setTransform(D, 0, 0, D, (M + pl) * D, (M + pt) * D); g.lineJoin = 'round'; g.lineCap = 'round';
+  const cut = f => { g.save(); g.globalCompositeOperation = 'destination-out'; f(); g.restore(); };
+  const boja = (col, f) => blk(col) ? cut(() => { g.fillStyle = g.strokeStyle = '#000'; f('#000'); }) : f(col);
+  const xs = o.xFull ? 0 : .1, xw = o.xFull ? 1 : .8;
+  const P = {
+    R(x, y, w, h, col) { if (w <= 0 || h <= 0) return; boja(col, c => { g.fillStyle = c; g.fillRect(x, y, w, h); }); },
+    X(x, y, col) { boja(col, c => { g.fillStyle = c; g.fillRect(x + xs, y + xs, xw, xw); }); },
+    E(cx, cy, rx, ry, col, top) { boja(col, c => { g.save(); if (top) { g.beginPath(); g.rect(cx - rx - 2, cy - ry - 2, rx * 2 + 4, ry + 3); g.clip(); }
+      g.beginPath(); g.ellipse(cx + .5, cy + .5, rx + .5, ry + .5, 0, 0, Math.PI * 2); g.fillStyle = c; g.fill(); g.restore(); }); },
+    O(cx, cy, rx, ry, col, top) { ry = ry ?? rx; boja(col, c => { g.save(); if (top) { g.beginPath(); g.rect(cx - rx - 3, cy - ry - 3, rx * 2 + 6, ry + 4); g.clip(); }
+      g.beginPath(); g.ellipse(cx + .5, cy + .5, rx, ry, 0, 0, Math.PI * 2); g.strokeStyle = c; g.lineWidth = 1; g.stroke(); g.restore(); }); },
+    Oarc(cx, cy, rx, ry, col, a0, a1) { boja(col, c => { g.beginPath(); g.ellipse(cx + .5, cy + .5, rx, ry, 0, a0, a1); g.strokeStyle = c; g.lineWidth = 1; g.stroke(); }); },
+    L(x0, y0, x1, y1, col, t = 1) { boja(col, c => { g.beginPath(); g.moveTo(x0 + .5, y0 + .5); g.lineTo(x1 + .5, y1 + .5); g.strokeStyle = c; g.lineWidth = t * (t === 1 ? .9 : .95); g.stroke(); }); },
+    T(pts, col) { if (!pts.length) return; boja(col, c => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = c; g.fill(); }); },
+    cutT(pts) { cut(() => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }); },
+    cutE(cx, cy, rx, ry) { cut(() => { g.beginPath(); g.ellipse(cx + .5, cy + .5, rx + .5, ry + .5, 0, 0, Math.PI * 2); g.fill(); }); },
+    lit(x, y, w, h, col = '#3a2c24') { P.R(x, y, w, h, col); }, smoke() {},
+    txt(x, y, s, col) { for (const ch of s) { const base = ch.normalize('NFD')[0], gl = (GL[base] || GL[' ']).split('|'), w = gl[0].length; gl.forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && P.X(x + xx, y + yy, col))); if (ch === 'Č' || ch === 'Š' || ch === 'Ž') { P.X(x, y - 2, col); P.X(x + 2, y - 2, col); P.X(x + 1, y - 1, col); } if (ch === 'Ć') P.X(x + 2, y - 2, col); x += w + 1; } }
+  };
+  fn(P);
+  return o.plain ? A : dorada(A, D);
+}
+// tanak gladak obris oko oblika i cel-odsjaj gore desno, blaga sjena dolje lijevo
+function dorada(A, D) {
+  const W = A.width, Hh = A.height, g = A.getContext('2d');
+  const mkc = () => { const c = document.createElement('canvas'); c.width = W; c.height = Hh; return c; };
+  const d = .7 * D, rim = mkc(), rg = rim.getContext('2d');
+  rg.drawImage(A, 0, 0); rg.globalCompositeOperation = 'source-in'; rg.fillStyle = '#ffffff'; rg.fillRect(0, 0, W, Hh);
+  rg.globalCompositeOperation = 'destination-out'; rg.drawImage(A, -d, d);
+  const sh = mkc(), sg = sh.getContext('2d');
+  sg.drawImage(A, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#1a1030'; sg.fillRect(0, 0, W, Hh);
+  sg.globalCompositeOperation = 'destination-out'; sg.drawImage(A, d * 1.4, -d * 1.4);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .38; g.drawImage(rim, 0, 0); g.globalAlpha = .16; g.drawImage(sh, 0, 0); g.restore();
+  const out = mkc(), og = out.getContext('2d'), t = .6 * D;
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; og.drawImage(A, Math.cos(a) * t, Math.sin(a) * t); }
+  og.globalCompositeOperation = 'source-in'; og.fillStyle = '#2a2032'; og.fillRect(0, 0, W, Hh);
+  og.globalCompositeOperation = 'source-over'; og.drawImage(A, 0, 0);
+  return out;
+}
+const hi = (w, h, fn, o = {}) => { const [pl, pt] = o.pad || [0, 0]; return { c: mkHi(w, h, fn, Object.assign({}, o, { D: KD })), ox: 2 + pl, oy: 2 + pt, w, h, z: KD }; };
+const maska = (w, h, fn) => mk(w, h, fn, { ol: false, shade: false });
+const id = c => c;
+/* ---------- MAGARAC ---------- */
+function magarac(P, C, f = 0) {
+  const G = C('#9d968f'), Gl = C('#bdb6ae'), Gd = C('#7d766f'), Gdd = C('#5e5853'), BEL = C('#cdc6bc'), MUZ = C('#ece6dd'), MUZd = C('#cfc7bb');
+  const MANE = C('#4a423e'), HOOF = C('#3b312b'), PINK = C('#e9b3a8');
+  const RED = C('#c8402e'), REDl = C('#e4643f'), REDd = C('#952b21'), YEL = C('#f3b93c'), YELd = C('#c98a1c');
+  const LEA = C('#7c4a25'), LEAl = C('#a9693a'), LEAd = C('#54311a'), MET = C('#d9dde3');
+  const off = [0, -2, 0, 2][f % 4];
+  const leg = (x, o, c, cd) => {
+    P.T([[x - 3, 30], [x + 3, 30], [x + 2, 41], [x - 1, 41]], c);
+    P.E(x + o * .3, 41, 2, 1, c);
+    P.L(x + o * .5, 42, x + o, 49, c, 2); P.X(x + o + 1, 45, cd);
+    P.R(x + o - 1, 48, 3, 1, BEL); P.R(x + o - 1, 49, 4, 2, HOOF); P.X(x + o + 2, 49, C('#5a4c42'));
+  };
+  // daleke noge
+  leg(17, off, Gd, Gdd); leg(43, -off, Gd, Gdd);
+  // rep
+  P.L(7, 21, 4, 28, Gd, 2); P.L(4, 28, 4, 35, Gd, 2); P.E(4, 38, 2, 3, MANE); P.X(3, 41, MANE); P.X(5, 41, MANE);
+  // tijelo
+  P.E(26, 27, 17, 9, G); P.E(11, 25, 7, 8, G); P.E(40, 27, 7, 8, G);
+  P.E(26, 21, 14, 3, Gl, true); P.E(11, 20, 5, 3, Gl, true);
+  P.E(27, 33, 12, 3, BEL); P.L(16, 35, 38, 35, Gd);
+  for (const [x, y] of [[7, 28], [10, 31], [43, 31], [33, 34], [21, 34]]) P.X(x, y, Gd);
+  // vrat
+  P.T([[36, 22], [43, 10], [49, 5], [55, 9], [51, 21], [46, 32], [38, 31]], G);
+  P.L(44, 10, 49, 6, Gl); P.L(53, 12, 47, 29, Gd);
+  // glava: čelo, duga njuška prema dolje i naprijed
+  P.T([[47, 6], [52, 1], [57, 2], [62, 8], [65, 13], [64, 17], [59, 18], [54, 14], [49, 10]], G);
+  P.E(53, 9, 4, 4, G); P.L(50, 12, 55, 15, Gd); P.L(56, 3, 62, 9, Gl);
+  P.E(61, 15, 3, 3, MUZ); P.L(58, 17, 63, 17, MUZd); P.X(63, 13, Gdd); P.X(64, 14, Gdd); P.L(59, 18, 62, 18, Gdd);
+  P.R(55, 6, 2, 2, INK); P.X(56, 6, '#ffffff'); P.L(54, 5, 57, 5, Gdd);
+  // uši, malo unatrag
+  P.T([[50, 3], [44, -6], [47, -7], [53, 2]], Gd); P.R(44, -7, 3, 2, Gdd);
+  P.T([[53, 2], [55, -8], [58, -7], [57, 3]], G); P.L(55, -5, 56, 1, PINK); P.R(55, -8, 3, 2, Gdd);
+  // griva: kratke tvrde čuperke
+  P.L(41, 20, 49, 4, MANE, 2); for (const [x, y] of [[40, 17], [41, 14], [43, 11], [45, 8], [47, 5]]) P.X(x, y, MANE); P.R(48, 1, 3, 2, MANE);
+  // bliže noge
+  leg(12, -off, G, Gd); leg(38, off, G, Gd);
+  // pokrivač: crven, žuti rub, rombovi
+  P.T([[17, 18], [35, 18], [36, 28], [34, 30], [19, 30], [17, 28]], RED);
+  P.R(18, 18, 17, 2, REDl); P.R(17, 27, 19, 3, REDd);
+  P.R(18, 29, 17, 1, YEL); P.L(17, 19, 17, 28, YEL); P.L(36, 19, 36, 28, YEL);
+  for (const x of [21, 26, 31]) { P.X(x, 23, YEL); P.X(x - 1, 24, YEL); P.X(x + 1, 24, YEL); P.X(x, 25, YEL); }
+  for (const x of [19, 23, 27, 31, 35]) P.X(x, 30, YELd);
+  // sedlo: jastuk s prednjim i stražnjim lukom, kolan i stremen
+  P.T([[19, 15], [22, 17], [31, 17], [33, 13], [35, 13], [35, 18], [20, 19], [18, 16]], LEA);
+  P.L(22, 16, 31, 16, LEAl); P.R(33, 12, 2, 2, LEAl); P.R(18, 14, 2, 2, LEAl); P.L(20, 19, 35, 18, LEAd);
+  P.R(27, 19, 2, 15, LEAd); P.X(27, 19, LEA);
+  P.L(24, 19, 24, 31, LEAd); P.R(22, 31, 5, 1, MET); P.R(22, 32, 1, 2, MET); P.R(26, 32, 1, 2, MET); P.R(22, 34, 5, 1, MET);
+  // oglavina i uzde do sedla
+  P.L(57, 5, 59, 16, LEA); P.L(57, 12, 64, 12, LEA); P.X(58, 12, MET); P.L(52, 3, 57, 5, LEA);
+  P.L(59, 16, 52, 22, LEAd); P.L(52, 22, 44, 21, LEAd); P.L(44, 21, 35, 14, LEAd);
+}
+
+/* ---------- BICIKL ZA DVOJE ---------- */
+function biciklWheel(P, C, cx, cy, f) {
+  const r = 13;
+  P.O(cx, cy, r, r, C('#232328')); P.O(cx, cy, r - 1, r - 1, C('#34343b'));
+  P.O(cx, cy, r - 2, r - 2, C('#c9a26a'));
+  P.O(cx, cy, r - 3, r - 3, C('#c3c9d2')); P.O(cx, cy, r - 4, r - 4, C('#8e959f'));
+  for (let k = 0; k < 12; k++) { const a = f * Math.PI / 24 + k * Math.PI / 6; P.L(cx + Math.round(Math.cos(a) * 2), cy + Math.round(Math.sin(a) * 2), cx + Math.round(Math.cos(a) * (r - 4)), cy + Math.round(Math.sin(a) * (r - 4)), C('#b4bac3')); }
+  P.E(cx, cy, 2, 2, C('#6c727c')); P.X(cx, cy, C('#d9dde3'));
+  P.X(cx - 6, cy - 11, '#ffffff'); P.X(cx - 7, cy - 10, '#ffffff');
+}
+function bicikl(P, C, f = 0) {
+  const B = C('#2f6fd0'), Bl = C('#6ea4f2'), Bd = C('#1f4f9a'), K = C('#2a2a30'), Kl = C('#4a4a54'), SAD = C('#8a5530'), SADl = C('#b47a46'), MET = C('#c8ced6');
+  const R = [14, 32], F = [72, 32], B1 = [30, 34], B2 = [52, 34], S1 = [27, 13], S2 = [49, 13], H = [65, 13], HB = [67, 20];
+  biciklWheel(P, C, R[0], R[1], f); biciklWheel(P, C, F[0], F[1], f);
+  // lanci (iza okvira)
+  for (let x = 16; x < 52; x += 2) { P.X(x, 29 + Math.round((x - 16) / 36 * 1), C('#5c6068')); P.X(x, 36, C('#5c6068')); }
+  // okvir: stražnje vilice, dvije sjedeće cijevi, gornja cijev, kosa cijev, donja cijev i cijev među pedalama
+  const tube = (a, b, t = 2) => { P.L(a[0], a[1], b[0], b[1], B, t); };
+  tube(R, [S1[0] + 1, S1[1] + 3]); tube(R, B1);
+  tube(B1, S1); tube(B2, S2); tube(B1, B2);
+  tube([S1[0] + 1, S1[1] + 2], [H[0], H[1] + 2]);
+  tube(B1, [S2[0] - 1, S2[1] + 3]);
+  tube(B2, HB);
+  P.L(S1[0] + 2, S1[1] + 2, H[0] - 1, H[1] + 2, Bl); P.L(B1[0] + 1, B1[1] - 2, S2[0] - 1, S2[1] + 2, Bl);
+  P.L(B1[0], B1[1] + 1, B2[0], B2[1] + 1, Bd); P.L(B2[0] + 1, B2[1] + 1, HB[0] + 1, HB[1] + 1, Bd);
+  // upravljačka cijev i vilica
+  P.L(H[0], H[1], HB[0], HB[1] + 1, Bd, 3); P.L(H[0] + 1, H[1], HB[0] + 1, HB[1], Bl);
+  P.L(HB[0], HB[1], F[0] - 1, F[1] - 6, B, 2); P.L(F[0] - 1, F[1] - 6, F[0], F[1], B, 2);
+  // pogon: prednji lančanik, stražnji, kurble i pedale
+  P.O(B2[0], B2[1], 4, 4, MET); P.O(B2[0], B2[1], 3, 3, C('#7b828c')); P.E(B2[0], B2[1], 1, 1, MET);
+  P.O(B1[0], B1[1], 3, 3, MET); P.E(B1[0], B1[1], 1, 1, C('#7b828c'));
+  P.O(R[0], R[1], 3, 3, C('#7b828c'));
+  const crank = (c, ang) => { const x = c[0] + Math.round(Math.cos(ang) * 5), y = c[1] + Math.round(Math.sin(ang) * 5); P.L(c[0], c[1], x, y, C('#9aa1ab'), 2); P.R(x - 2, y, 5, 2, K); P.R(x - 2, y, 5, 1, Kl); };
+  const a = f * Math.PI / 2;
+  crank(B1, a + 2); crank(B2, a + 2);
+  // stražnji mjenjač
+  P.R(R[0] - 1, R[1] + 3, 2, 3, C('#5c6068'));
+  // sjedala i sjedeće šipke
+  P.L(S1[0], S1[1], S1[0] - 1, S1[1] - 3, MET); P.L(S2[0], S2[1], S2[0] - 1, S2[1] - 3, MET);
+  for (const s of [S1, S2]) { const x = s[0] - 5, y = s[1] - 5; P.T([[x, y], [x + 4, y - 1], [x + 9, y], [x + 11, y + 1], [x + 9, y + 2], [x + 1, y + 2]], SAD); P.L(x + 1, y, x + 8, y, SADl); }
+  // stražnji upravljač na prednjoj sjedećoj šipki
+  P.L(S2[0] - 1, S2[1] - 2, S2[0] - 5, S2[1] - 4, C('#6c727c')); P.L(S2[0] - 5, S2[1] - 4, S2[0] - 9, S2[1] - 4, C('#6c727c')); P.R(S2[0] - 11, S2[1] - 5, 3, 2, K);
+  // prednji upravljač: lula naprijed i zakrivljeni volan s trakom
+  P.L(H[0], H[1], H[0] + 1, H[1] - 3, C('#6c727c'), 2); P.L(H[0] + 1, H[1] - 3, H[0] + 5, H[1] - 3, C('#6c727c'));
+  P.R(H[0] + 5, H[1] - 4, 2, 2, K); P.L(H[0] + 7, H[1] - 3, H[0] + 8, H[1], K); P.L(H[0] + 8, H[1], H[0] + 6, H[1] + 2, K); P.X(H[0] + 5, H[1] + 2, Kl);
+  // kočnica i odbljesak na cijevi
+  P.R(F[0] - 3, F[1] - 14, 3, 2, C('#7b828c')); P.X(40, 13, '#ffffff'); P.X(41, 13, '#ffffff');
+}
+
+/* ---------- AUTO: bijeli kupe ---------- */
+function autoWheel(P, C, cx, cy, f) {
+  P.E(cx, cy, 10, 10, C('#1b1d22')); P.O(cx, cy, 9, 9, C('#2c2e35')); P.R(cx - 4, cy - 10, 5, 1, C('#4a4c55'));
+  P.E(cx, cy, 7, 7, C('#2a2d34'));
+  P.R(cx + 2, cy - 6, 3, 4, C('#c8302a'));
+  for (let k = 0; k < 5; k++) { const a = f * Math.PI / 10 + k * 2 * Math.PI / 5;
+    for (const d of [-.16, .16]) { const c = Math.cos(a + d), s = Math.sin(a + d); P.L(cx + Math.round(c * 2), cy + Math.round(s * 2), cx + Math.round(c * 6.6), cy + Math.round(s * 6.6), C('#e4e8ed')); } }
+  P.O(cx, cy, 7, 7, C('#cfd5dc')); P.X(cx - 3, cy - 7, '#ffffff'); P.X(cx - 4, cy - 6, '#ffffff'); P.X(cx + 4, cy + 6, C('#7d8692'));
+  P.E(cx, cy, 2, 2, C('#c9ced6')); P.X(cx, cy, C('#6f7884'));
+}
+const A_P1 = [[22, 14], [33, 9], [41, 8], [41, 14]], A_P2 = [[44, 7], [60, 7], [69, 10], [82, 15], [44, 15]];
+function auto(P, C, f = 0, dio = 'sve') {   // dio: 'sve', 'karoserija' (bez kotača, lukovi izrezani) ili 'kotaci'
+  const W0 = '#ffffff', W1 = C('#f3f6f9'), W2 = C('#e4e9ef'), W3 = C('#cdd5de'), W4 = C('#b2bdc8'), W5 = C('#94a0ad'), LN = C('#b9c3ce'), K = C('#1c1f25'), K2 = C('#2e323a');
+  const GL1 = C('#2e3846'), GL2 = C('#46546a'), GL3 = C('#8ea4bc');
+  if (dio !== 'kotaci') {
+  const OB = [[2, 33], [1, 29], [1, 21], [3, 17], [9, 15], [15, 14], [31, 7], [46, 4], [60, 4], [72, 7], [89, 15], [111, 17], [122, 19], [128, 22], [130, 26], [130, 31], [126, 34], [4, 35]];
+  P.T(OB, W1);
+  P.T([[1, 24], [130, 24], [130, 31], [126, 34], [4, 35], [2, 33], [1, 29]], W2);
+  P.R(1, 28, 130, 3, W3); P.R(2, 31, 128, 2, W4); P.R(3, 33, 124, 1, W5);
+  // rame i odsjaji odozgo
+  P.L(9, 16, 16, 15, W0); P.L(88, 16, 111, 18, W0); P.L(111, 18, 122, 20, W0);
+  P.R(3, 19, 125, 1, W0); P.L(3, 17, 9, 15, W0); P.R(4, 16, 6, 1, C('#e8edf2')); P.R(3, 20, 126, 1, C('#d9e0e8')); P.L(2, 24, 128, 24, LN);
+  P.L(46, 5, 60, 5, W0); P.L(32, 8, 45, 5, W0);
+  // stakla: malo stražnje i veliko bočno, koso vjetrobransko
+  P.T([[18, 15], [32, 9], [46, 6], [60, 6], [70, 9], [85, 16]], K);
+  if (dio === 'van') { P.cutT(A_P1); P.cutT(A_P2); } else {
+  P.T(A_P1, GL1); P.T(A_P2, GL1);
+  P.R(34, 9, 7, 1, GL2); P.R(45, 8, 15, 1, GL2); P.L(52, 14, 57, 8, GL3); P.L(54, 14, 59, 8, C('#6b819a')); P.L(66, 14, 68, 11, GL3); P.L(28, 13, 31, 11, C('#6b819a')); }
+  P.L(42, 8, 43, 15, K2, 2); P.R(18, 15, 68, 1, K);
+  // retrovizor
+  P.T([[84, 13], [89, 12], [90, 15], [85, 16]], W2); P.L(84, 13, 89, 12, W0); P.X(85, 16, K2);
+  // oblikovani bok: udubljenje koje se diže prema straga
+  P.L(94, 28, 40, 25, W3); P.L(94, 27, 40, 24, W0); P.L(40, 25, 20, 23, LN);
+  // vrata, kvaka, prag
+  P.L(44, 16, 46, 31, LN); P.L(84, 17, 85, 31, LN); P.R(54, 19, 5, 1, C('#8b95a1')); P.R(54, 18, 5, 1, W0);
+  P.R(36, 31, 58, 2, K2); P.R(36, 33, 58, 1, K);
+  // naprijed: tanko svjetlo, otvor za zrak, usna
+  P.T([[112, 20], [124, 21], [128, 23], [119, 24]], C('#d6e4ef')); P.L(113, 20, 124, 21, '#ffffff'); P.L(117, 23, 127, 23, C('#8fa1b3')); P.R(122, 22, 4, 1, '#ffffff'); P.R(113, 21, 2, 1, C('#f2a33a'));
+  P.T([[115, 28], [129, 27], [129, 31], [118, 31]], K); P.L(117, 29, 128, 28, K2); P.L(118, 30, 128, 30, K2);
+  P.R(112, 33, 16, 1, K2); P.L(110, 26, 129, 25, LN);
+  // straga: tanko svjetlo, difuzor, ispuh
+  P.R(1, 20, 9, 2, C('#c8302a')); P.R(1, 20, 4, 1, C('#ff6a52')); P.R(10, 21, 4, 1, C('#a4231f'));
+  P.R(2, 30, 14, 3, K2); P.R(3, 33, 12, 1, K); P.R(6, 31, 4, 2, C('#9aa2ad')); P.X(6, 31, '#ffffff');
+  }
+  // lukovi i kotači
+  for (const cx of [26, 106]) {
+    if (dio === 'sve' || dio === 'van') { P.E(cx, 31, 11, 11, C('#0e0f12'), true); P.R(cx - 11, 31, 23, 4, C('#0e0f12')); }
+    if (dio === 'kotaci') { P.E(cx, 30, 12, 12, C('#0e0f12'), true); P.R(cx - 12, 30, 25, 4, C('#0e0f12')); }
+    if (dio === 'karoserija' && P.cut) { P.cut(cx, 31, 11, 11, true); P.cutR(cx - 11, 31, 23, 6); }
+    if (dio !== 'kotaci') { P.Oarc(cx, 31, 12, 12, W0, Math.PI * 1.06, Math.PI * 1.5); P.Oarc(cx, 31, 12, 12, C('#d0d8e1'), Math.PI * 1.5, Math.PI * 1.94); }
+    if (dio !== 'karoserija') autoWheel(P, C, cx, 31, f);
+  }
+}
+
+/* ---------- MOTOR: plavi sportski ---------- */
+function motorWheel(P, C, cx, cy, f, front) {
+  P.E(cx, cy, 12, 12, C('#1b1b21')); P.O(cx, cy, 11, 11, C('#2c2c34')); P.R(cx - 5, cy - 12, 6, 1, C('#4a4a54'));
+  P.E(cx, cy, 9, 9, C('#18181e')); P.O(cx, cy, 9, 9, C('#2f62d6')); P.O(cx, cy, 8, 8, C('#22242c'));
+  for (let k = 0; k < 5; k++) { const a = f * Math.PI / 10 + k * 2 * Math.PI / 5; P.L(cx + Math.round(Math.cos(a) * 2), cy + Math.round(Math.sin(a) * 2), cx + Math.round(Math.cos(a) * 8), cy + Math.round(Math.sin(a) * 8), C('#3c3e48'), 2); }
+  P.O(cx, cy, 5, 5, C('#c8cdd5')); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; P.X(cx + Math.round(Math.cos(a) * 5), cy + Math.round(Math.sin(a) * 5), C('#8a909a')); }
+  P.E(cx, cy, 2, 2, C('#9aa0aa')); P.X(cx, cy, C('#5a5f6a'));
+  if (front) { P.R(cx + 3, cy - 7, 3, 4, C('#d4a432')); P.X(cx + 3, cy - 7, C('#f6d06a')); }
+  P.X(cx - 5, cy - 10, '#ffffff');
+}
+function motor(P, C, f = 0) {
+  const B = C('#2f62d6'), Bl = C('#5c8cf0'), Bll = C('#a4c2ff'), Bd = C('#1e3f9c'), Bdd = C('#15296a'), K = C('#1e1f26'), Kl = C('#3a3b45'), MET = C('#c3c9d1'), METd = C('#7f8690'), GOLD = C('#d4a432'), GOLDl = C('#f6d06a');
+  const RW = [16, 40], FW = [76, 40];
+  // stražnji kotač, blatobran iznad njega i viljuška
+  motorWheel(P, C, RW[0], RW[1], f, false);
+  P.Oarc(RW[0], RW[1], 13, 13, K, -2.6, -1.2);
+  P.T([[16, 38], [40, 34], [41, 38], [17, 42]], C('#5d636d')); P.L(17, 39, 39, 35, C('#9aa0aa'));
+  // motor
+  P.T([[36, 30], [56, 28], [59, 41], [53, 46], [39, 46], [35, 39]], K);
+  for (const y of [32, 35, 38]) P.R(40, y, 13, 1, Kl);
+  P.E(46, 42, 3, 3, C('#9aa0aa')); P.E(46, 42, 1, 1, C('#5a5f6a')); P.L(53, 45, 59, 42, METd, 2);
+  // kratki ispuh koso prema straga
+  P.L(44, 45, 34, 41, METd, 2); P.T([[34, 38], [22, 33], [20, 36], [32, 42]], MET); P.L(23, 33, 33, 38, '#ffffff'); P.T([[22, 33], [19, 32], [18, 35], [20, 36]], C('#3c4048'));
+  // rep koji se diže, stražnje svjetlo
+  P.T([[6, 18], [11, 16], [24, 20], [36, 23], [37, 27], [24, 26], [11, 22]], B);
+  P.L(7, 18, 11, 17, Bll); P.L(12, 17, 24, 20, Bl); P.L(11, 22, 24, 26, Bd); P.L(24, 26, 36, 27, Bd);
+  P.R(4, 18, 3, 3, C('#c8302a')); P.X(4, 18, C('#ff6a52')); P.L(12, 23, 18, 30, K); P.R(16, 29, 4, 2, C('#4a4f58'));
+  // sjedala: povišeno stražnje i niže vozačevo
+  P.T([[13, 16], [24, 18], [27, 20], [15, 18]], K); P.L(14, 16, 23, 18, Kl);
+  P.T([[30, 22], [44, 24], [46, 27], [34, 26]], K); P.L(31, 22, 43, 24, Kl);
+  // spremnik
+  P.T([[44, 22], [51, 16], [60, 16], [64, 21], [61, 27], [47, 27]], B); P.L(46, 21, 51, 17, Bll); P.L(52, 16, 59, 16, Bll); P.L(52, 17, 60, 17, Bl); P.L(48, 26, 60, 26, Bd);
+  // oplata: gornji dio svjetliji, oštar nos, crni otvori
+  P.T([[60, 18], [68, 12], [76, 12], [84, 18], [85, 24], [80, 29], [73, 36], [62, 41], [52, 42], [50, 36], [57, 29], [62, 24]], B);
+  P.T([[68, 12], [76, 12], [84, 18], [85, 21], [74, 19], [64, 21]], Bl); P.L(69, 12, 76, 12, Bll); P.L(76, 13, 83, 18, Bll);
+  P.T([[57, 29], [80, 29], [73, 36], [62, 41], [52, 42], [50, 36]], Bd); P.L(52, 41, 62, 40, Bdd); P.L(62, 40, 73, 35, Bdd);
+  P.T([[62, 25], [74, 22], [72, 25], [61, 28]], K); P.T([[64, 31], [76, 29], [73, 32], [62, 34]], K); P.L(66, 26, 78, 24, Bll); P.L(54, 37, 72, 33, '#ffffff'); P.L(55, 38, 71, 34, C('#d6e2ff'));
+  // vjetrobran, svjetlo, retrovizor, upravljač
+  P.T([[66, 13], [68, 4], [73, 3], [77, 12]], C('#8fb1d6')); P.L(70, 5, 72, 11, C('#d6e6f8')); P.L(68, 4, 73, 3, C('#5e7fa6'));
+  P.T([[78, 18], [84, 20], [85, 22], [79, 21]], C('#eaf3ff')); P.X(84, 21, '#ffffff');
+  P.R(66, 9, 3, 2, K); P.L(67, 11, 68, 13, K); P.L(61, 16, 66, 17, K, 2);
+  // zlatna viljuška, prednji kotač i blatobran
+  P.L(73, 16, 76, 40, GOLD, 3); P.L(74, 16, 77, 40, GOLDl); P.R(72, 15, 4, 3, METd);
+  motorWheel(P, C, FW[0], FW[1], f, true);
+  P.T([[67, 30], [76, 26], [85, 30], [83, 31], [76, 28], [69, 31]], B); P.L(70, 29, 76, 27, Bl);
+  // papučice
+  P.R(38, 40, 4, 2, K); P.R(22, 30, 3, 2, K);
+}
+
+/* ---------- HELIKOPTER: crveni civilni ---------- */
+const H_B = [[110, 19], [121, 17], [133, 24], [134, 33], [127, 39], [112, 39]], H_S = [[93, 22], [105, 21], [105, 29], [94, 29]];
+function helikopter(P, C, f = 0, dio = 'sve') {
+  const R = C('#d8342c'), Rl = C('#f05a48'), Rll = C('#ff8a70'), Rd = C('#a52520'), Rdd = C('#7a1a17'), W = '#ffffff', Wd = C('#e2e6ec');
+  const GL1 = C('#5f90bb'), GL2 = C('#9fd0ee'), GL3 = C('#d6eefb'), FR = C('#3c4654'), K = C('#24262e'), Kl = C('#454852'), MET = C('#cfd4db'), METd = C('#8d949e');
+  // dalja skija
+  P.L(80, 50, 126, 50, METd, 2); P.L(94, 44, 92, 50, METd, 2); P.L(114, 44, 116, 50, METd, 2);
+  // repna greda
+  P.T([[82, 21], [16, 25], [16, 30], [82, 37]], R); P.L(82, 22, 16, 25, Rl); P.L(16, 29, 82, 36, Rd);
+  P.L(80, 30, 18, 28, W, 2);
+  // repni stabilizator i peraja
+  P.T([[24, 29], [36, 29], [34, 31], [22, 31]], Rd); P.L(23, 29, 35, 29, Rl);
+  P.T([[11, 31], [6, 9], [13, 8], [20, 27]], R); P.L(7, 9, 12, 8, Rll); P.L(6, 10, 11, 30, Rl); P.T([[6, 9], [13, 8], [14, 12], [7, 13]], W);
+  // repni rotor
+  const tr = f * Math.PI / 3;
+  for (const d of [0, Math.PI / 2]) { const c = Math.cos(tr + d), s = Math.sin(tr + d); P.L(12 - Math.round(c * 7), 20 - Math.round(s * 7), 12 + Math.round(c * 7), 20 + Math.round(s * 7), C('#5a5f6a'), 2);
+    P.X(12 + Math.round(c * 7), 20 + Math.round(s * 7), W); P.X(12 - Math.round(c * 7), 20 - Math.round(s * 7), W); }
+  P.E(12, 20, 2, 2, Kl); P.X(12, 20, MET);
+  // kabina
+  P.E(104, 31, 28, 14, R); P.T([[82, 21], [100, 17], [100, 44], [84, 40]], R);
+  P.E(106, 22, 22, 4, Rl, true); P.L(90, 18, 116, 18, Rll);
+  P.E(104, 41, 24, 4, Rd); P.R(84, 40, 40, 2, Rdd);
+  // bijela traka
+  P.T([[82, 32], [104, 34], [124, 37], [128, 40], [104, 38], [82, 35]], W); P.L(84, 35, 124, 39, Wd);
+  // poklopac motora, ispuh, usis
+  P.T([[86, 18], [92, 12], [112, 12], [116, 18]], R); P.L(92, 12, 112, 12, Rll); P.L(93, 13, 112, 13, Rl);
+  P.R(96, 14, 8, 3, K); for (let x = 97; x < 104; x += 2) P.X(x, 15, Kl);
+  P.T([[84, 15], [88, 14], [89, 18], [84, 18]], METd); P.R(82, 15, 2, 3, K);
+  // nosni balon
+  P.E(122, 29, 14, 13, FR); P.T([[108, 18], [122, 16], [135, 24], [136, 34], [128, 41], [110, 41]], FR);
+  if (dio === 'van') { P.cutE(123, 29, 12, 11); P.cutT(H_B); } else {
+  P.E(123, 29, 12, 11, GL1); P.T(H_B, GL1);
+  P.T([[113, 20], [121, 18], [131, 24], [132, 28], [114, 28]], GL2); P.L(118, 19, 126, 21, GL3); P.L(124, 22, 129, 26, GL3); P.X(117, 20, W); P.X(118, 20, W); }
+  P.L(111, 18, 112, 40, FR, 2); P.L(122, 17, 122, 40, FR);
+  // bočni prozor i vrata
+  P.T([[92, 21], [106, 20], [106, 30], [93, 30]], FR); if (dio === 'van') P.cutT(H_S); else { P.T(H_S, GL1); P.T([[94, 22], [104, 22], [104, 25], [95, 25]], GL2); P.L(96, 28, 100, 23, GL3); }
+  P.L(90, 20, 91, 39, Rdd); P.L(108, 19, 108, 39, Rdd); P.R(102, 32, 3, 1, Rdd);
+  // svjetla
+  P.R(100, 9, 2, 1, C('#ff3a2a')); P.X(130, 41, C('#7affa0'));
+  // osovina i glavni rotor
+  P.R(100, 7, 3, 5, METd); P.R(97, 6, 9, 2, K); P.R(98, 5, 7, 1, Kl);
+  const bl = f % 2 ? 4 : 0;
+  P.L(100, 6, 24 + bl, 7, K, 2); P.L(102, 6, 162 - bl, 5, K, 2); P.L(30 + bl, 6, 98, 5, Kl); P.L(104, 5, 156 - bl, 4, Kl);
+  P.R(24 + bl, 6, 5, 2, C('#e04a3a')); P.R(157 - bl, 4, 5, 2, C('#e04a3a'));
+  // bliža skija
+  P.L(96, 42, 93, 53, MET, 2); P.L(116, 42, 119, 53, MET, 2);
+  P.L(78, 53, 128, 53, MET, 2); P.L(128, 53, 132, 51, MET, 2); P.L(78, 54, 128, 54, METd); P.X(133, 50, MET);
+}
+
+/* ---------- MLAŽNJAK ZA DVOJE ---------- */
+const J_C = [[102, 18], [109, 12], [118, 9], [131, 10], [139, 15], [141, 18]];
+function mlaznjak(P, C, f = 0, gear = true, dio = 'sve') {
+  const W0 = '#ffffff', W1 = C('#f4f6fa'), W2 = C('#dfe4eb'), W3 = C('#c3cbd6'), W4 = C('#a4aebc'), B = C('#2f62c8'), Bl = C('#5a8ae8'), Bd = C('#1f468f'), GD = C('#e3b341'), K = C('#22232c'), Kl = C('#3c3e48');
+  const GL1 = C('#5f8fb8'), GL2 = C('#9fd0ee'), GL3 = C('#dff3fb'), FR = C('#5f7f9a');
+  // dalje krilo i stajni trap
+  P.T([[64, 28], [80, 28], [64, 21], [56, 21]], W3);
+  if (gear) { P.L(70, 32, 70, 43, C('#7a7f89'), 2); P.E(70, 46, 4, 4, K); P.E(70, 46, 2, 2, C('#6c717b')); }
+  // vodoravni stabilizator (daleki), peraja
+  P.T([[8, 24], [18, 24], [10, 19], [5, 19]], W3);
+  P.T([[12, 21], [5, 1], [15, 1], [34, 19]], B); P.L(6, 1, 14, 1, Bl); P.L(6, 2, 13, 19, Bl);
+  P.L(9, 8, 21, 8, GD); P.L(10, 11, 24, 11, GD); P.L(14, 1, 33, 19, Bd);
+  // trup: dublji ispod kabine, dugi šiljasti nos
+  P.T([[8, 21], [22, 19], [60, 18], [92, 16], [142, 16], [152, 20], [162, 24], [169, 27], [162, 29], [150, 32], [130, 35], [100, 36], [70, 34], [40, 32], [22, 31], [8, 30]], W1);
+  P.T([[8, 27], [169, 27], [162, 29], [150, 32], [130, 35], [100, 36], [70, 34], [40, 32], [22, 31], [8, 30]], W2);
+  P.L(22, 19, 60, 18, W0); P.L(60, 18, 98, 16, W0); P.L(143, 17, 152, 20, W0); P.L(152, 20, 162, 24, W0);
+  P.L(22, 31, 70, 34, W3); P.L(70, 34, 100, 36, W3); P.L(100, 36, 130, 35, W4); P.L(130, 35, 150, 32, W4);
+  // traka plava i zlatna
+  P.L(10, 25, 162, 27, B, 2); P.L(12, 27, 158, 28, GD);
+  // nos
+  P.T([[160, 25], [170, 27], [161, 29]], K); P.L(161, 26, 168, 27, Kl); P.L(170, 27, 174, 27, K);
+  // usis zraka ispod kabine
+  P.T([[92, 21], [104, 20], [107, 26], [105, 32], [94, 32]], W3); P.T([[94, 22], [103, 22], [105, 26], [103, 30], [95, 30]], K); P.L(95, 23, 102, 23, C('#55585f')); P.L(91, 21, 92, 32, W4);
+  // ispuh
+  P.R(2, 21, 7, 10, C('#5a5f6a')); P.R(2, 23, 3, 6, K); P.R(5, 21, 4, 1, C('#8a8f99'));
+  // linije ploča
+  for (const x of [36, 58, 84, 146]) P.L(x, 19, x, x < 90 ? 32 : 31, W3);
+  // krilo (bliže)
+  P.T([[62, 29], [88, 29], [56, 42], [44, 42]], W1); P.L(62, 29, 44, 42, W0); P.L(88, 29, 56, 42, W3); P.R(44, 42, 13, 1, W4);
+  P.T([[46, 40], [58, 40], [56, 42], [44, 42]], W2); P.X(45, 41, f % 2 ? C('#ff3a2a') : C('#7a1a14'));
+  // stabilizator (bliži)
+  P.T([[10, 28], [2, 35], [13, 35], [26, 29]], W1); P.L(2, 35, 13, 35, W4); P.L(10, 28, 2, 35, W0);
+  // kabina: dva sjedala u nizu
+  P.T([[100, 18], [108, 11], [118, 8], [132, 9], [140, 14], [143, 19]], FR);
+  if (dio === 'van') P.cutT(J_C); else {
+  P.T(J_C, GL1);
+  P.T([[106, 16], [111, 12], [118, 10], [130, 11], [136, 14], [124, 15]], GL2); P.L(112, 12, 124, 10, GL3); P.X(132, 12, W0); P.X(133, 13, W0); }
+  P.L(118, 9, 117, 18, FR, 2); P.L(132, 9, 134, 18, FR); P.R(100, 18, 44, 1, K);
+  // stajni trap (bliži)
+  if (gear) {
+    P.L(146, 31, 146, 43, C('#8a8f99'), 2); P.E(146, 46, 3, 3, K); P.E(146, 46, 1, 1, C('#8a8f99'));
+    P.L(74, 33, 74, 43, C('#8a8f99'), 2); P.L(75, 33, 75, 43, C('#6a6f79')); P.E(74, 46, 4, 4, K); P.E(74, 46, 2, 2, C('#8a8f99')); P.R(76, 33, 5, 6, W3);
+  }
+}
+
+
+/* unutrašnjost iza likova i staklo preko njih */
+const IN1 = '#e3edf4', IN2 = '#cddbe6', SEAT = '#a9b9c6';
+function autoUnutra(P) { P.T(A_P1, IN1); P.T(A_P2, IN1); P.R(22, 12, 61, 3, IN2); P.R(30, 9, 2, 6, SEAT); P.R(50, 8, 2, 7, SEAT); P.T([[70, 12], [78, 12], [81, 15], [70, 15]], '#8fa0ad'); }
+function autoStaklo(P) { P.T(A_P1, '#f6fcff'); P.T(A_P2, '#f6fcff'); P.L(26, 13, 30, 10, '#ffffff'); P.L(64, 14, 68, 9, '#ffffff'); P.L(66, 14, 70, 9, '#ffffff'); }
+const PLAVO = '#6f9cc4', PLAVOs = '#bfe2f6';
+function heliUnutra(P) { P.E(123, 29, 12, 11, PLAVO); P.T(H_B, PLAVO); P.T(H_S, PLAVO); P.R(94, 23, 2, 7, '#4f7aa3'); P.R(113, 22, 2, 16, '#4f7aa3'); P.T([[126, 34], [133, 31], [132, 37], [126, 38]], '#45627e'); }
+function heliStaklo(P) { P.E(123, 29, 12, 11, PLAVOs); P.T(H_B, PLAVOs); P.T(H_S, PLAVOs); P.L(118, 19, 126, 21, '#ffffff'); P.L(124, 22, 129, 26, '#ffffff'); P.L(96, 28, 100, 23, '#ffffff'); }
+function jetUnutra(P) { P.T(J_C, PLAVO); P.R(105, 12, 2, 6, '#4f7aa3'); P.R(120, 11, 2, 7, '#4f7aa3'); P.T([[134, 13], [139, 16], [140, 18], [134, 18]], '#45627e'); }
+function jetStaklo(P) { P.T(J_C, PLAVOs); P.L(112, 12, 124, 10, '#ffffff'); P.X(132, 12, '#ffffff'); P.X(133, 13, '#ffffff'); }
+
+/* ---------- vozila za scenu: oblik i mjere kao na crtežu, rs = veličina likova u tom vozilu ---------- */
+const kl = () => 'h' + KD;
+/* vozilo u mjerilu sc (crta se manje, sve mjere ostaju u njegovim pikselima), a likovi ostaju iste veličine: rs se dijeli s sc.
+   Sličica dobije mjeru po smanjenom vozilu i likovima iznad njega. */
+function skalaV(V, sc, rsAbs) {
+  const vis = h => (V.G - h[1]) * sc + 24.5 * rsAbs, hs = [V.hipP, V.hipJ].filter(Boolean);
+  return Object.assign(V, { sc, rs: rsAbs / sc, tile: [Math.ceil((V.span[1] - V.span[0]) * sc + 16), Math.ceil(Math.max(V.G * sc, ...hs.map(vis)) + 6)] });
+}
+const auto_ = () => spr('hibA' + kl(), () => ({ ax: 66, G: 41, hipP: [37, 16], hipJ: [56, 16], rs: .4, ride: 'between', arm: 'fwd', span: [0, 132], glassA: .34, tile: [140, 46],
+  clip: () => spr('hibAc', () => maska(132, 42, P => { P.T([[21, 15], [33, 8], [42, 7], [42, 15]], '#fff'); P.T([[43, 6], [60, 6], [70, 10], [83, 16], [43, 16]], '#fff'); })),
+  build: f => ({ back: spr('hibAi' + kl(), () => hi(132, 42, autoUnutra, { plain: true })), front: spr('hibAf' + kl() + (f % 4), () => hi(132, 42, P => auto(P, id, f % 4, 'van'))), glass: spr('hibAg' + kl(), () => hi(132, 42, autoStaklo, { plain: true })) }) }));
+const heli_ = () => spr('hibH' + kl(), () => ({ ax: 104, mid: 104, G: 55, hipP: [98, 32], hipJ: [127, 33], rs: .45, ride: 'between', fly: true, span: [0, 164], glassA: .45, tile: [172, 62],
+  clip: () => spr('hibHc', () => maska(164, 56, P => { P.E(123, 29, 13, 12, '#fff'); P.T([[109, 18], [121, 16], [134, 23], [135, 34], [128, 40], [111, 40]], '#fff'); P.T([[92, 21], [106, 20], [106, 30], [93, 30]], '#fff'); })),
+  build: f => ({ back: spr('hibHi' + kl(), () => hi(164, 56, heliUnutra, { plain: true })), front: spr('hibHf' + kl() + (f % 4), () => hi(164, 56, P => helikopter(P, id, f % 4, 'van'))), glass: spr('hibHg' + kl(), () => hi(164, 56, heliStaklo, { plain: true })) }) }));
+const jet_ = () => spr('hibJ' + kl(), () => ({ ax: 90, G: 50, hipP: [111, 20], hipJ: [126, 20], rs: .42, ride: 'between', fly: true, helmet: true, span: [0, 176], glassA: .45, tile: [184, 58],
+  clip: () => spr('hibJc', () => maska(176, 51, P => P.T([[101, 19], [109, 11], [118, 8], [131, 9], [140, 15], [142, 19]], '#fff'))),
+  build: (f, gear) => ({ back: spr('hibJi' + kl(), () => hi(176, 51, jetUnutra, { plain: true })), front: spr(`hibJf${kl()}${f % 2}${gear ? 1 : 0}`, () => hi(176, 51, P => mlaznjak(P, id, f % 2, gear, 'van'))), glass: spr('hibJg' + kl(), () => hi(176, 51, jetStaklo, { plain: true })) }) }));
+const moto_ = () => spr('hibM' + kl(), () => skalaV({ ax: 45, G: 52, hipP: [17, 17], hipJ: [45, 23], lean: { p: 0, j: .3 }, grip: { j: [61, 16] }, noge: 1.4, pIznad: true, ride: 'after', helmet: true, span: [0, 90],
+  build: f => ({ back: spr('hibMf' + kl() + (f % 4), () => hi(90, 53, P => motor(P, id, f % 4))), front: null }) }, .72, 1.85));
+const bike_ = () => spr('hibB' + kl(), () => skalaV({ ax: 43, G: 45, hipP: [23, 8], hipJ: [54, 8], pedal: [[30, 34], [52, 34]], lean: { p: .1, j: .3 }, grip: { p: [39, 8], j: [70, 9] }, ride: 'after', span: [0, 86],
+  build: f => ({ back: spr('hibBf' + kl() + (f % 4), () => hi(86, 46, P => bicikl(P, id, f % 4))), front: null }) }, .62, 1.5));
+const donkey_ = () => spr('hibD' + kl(), () => ({ ax: 30, G: 51, hipP: [27, 16], rs: 1.7, jx: 82, rope: [62, 13], span: [0, 66], tile: [80, 80],
+  build: f => ({ back: spr('hibDf' + kl() + (f % 4), () => hi(64, 52, P => magarac(P, id, f % 4), { pad: [0, 9, 0, 0] })), front: null }) }));
+
+/* lik nagnut naprijed (ang u radijanima, oko kuka); isto kao drawHi kad je ang 0 */
+function drawHiNagib(g, s, x, y, P, ang, clipFn, noge, who) {
+  if (!ang && !clipFn && !noge) return drawHi(g, s, x, y, P);
+  const m = g.getTransform(), lx = Math.round(x) + s.mx + .5, ly = Math.round(y) + s.my + 1;
+  const ax = m.a * lx + m.c * ly + m.e, ay = m.b * lx + m.d * ly + m.f;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(ax, ay); g.rotate(ang || 0);
+  if (clipFn) { g.beginPath(); clipFn(g, P); g.clip(); }   // oblik u pikselima velikog lika puta P, ishodište u kuku
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (!noge) g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, -(s.ax + .5) * P, -(s.ay + 1) * P, s.W * P, s.H * P);
+  else {
+    // tri trake: sve do koljena kako jest, potkoljenica izdužena 'noge' puta, cipela ispod nje u pravoj veličini
+    const y0 = 3, y1 = who === 'j' ? 11 : 9, r0 = s.ay + 1 + y0, r1 = s.ay + 1 + y1, X = -(s.ax + .5) * P, dl = (y1 - y0) * (noge - 1);
+    g.drawImage(s.sh, s.sx, s.sy, s.W, r0, X, -(s.ay + 1) * P, s.W * P, r0 * P);
+    g.drawImage(s.sh, s.sx, s.sy + r0, s.W, r1 - r0, X, y0 * P - .3, s.W * P, (r1 - r0) * noge * P + .6);
+    g.drawImage(s.sh, s.sx, s.sy + r1, s.W, s.H - r1, X, (y1 + dl) * P, s.W * P, (s.H - r1) * P);
+  }
+  g.restore();
+}
+/* boje i dijelovi lika uzeti sa same sličice (veliki lik, sjedeći): hlače/halja, svjetlija i tamnija nijansa, koža, obris i cipela */
+const DIO = new Map();
+function dijeloviLika(s, who) {
+  const k = (s.sh.__nb || (s.sh.__nb = Math.random().toString(36).slice(2))) + s.sx + ',' + s.sy;
+  if (DIO.has(k)) return DIO.get(k);
+  const c = document.createElement('canvas'); c.width = s.W; c.height = s.H; const g = c.getContext('2d');
+  g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, 0, 0, s.W, s.H);
+  const d = g.getImageData(0, 0, s.W, s.H).data, hex = (x, y) => { const i = ((s.ay + y) * s.W + s.ax + x) * 4; return d[i + 3] > 128 ? '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('') : null; };
+  // najčešća boja u bedru (ispred kuka) je boja hlača ili halje
+  const cnt = {}; for (let y = -3; y <= 3; y++) for (let x = 5; x <= 13; x++) { const h = hex(x, y); if (h) cnt[h] = (cnt[h] || 0) + 1; }
+  const base = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || (who === 'j' ? '#efe9de' : '#3b5b8c');
+  const lum = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11; };
+  const dist = (a, b) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return Math.abs((A >> 16) - (B >> 16)) + Math.abs(((A >> 8) & 255) - ((B >> 8) & 255)) + Math.abs((A & 255) - (B & 255)); };
+  const sl = Object.keys(cnt).filter(h => h !== base && dist(h, base) < 120);
+  const hi = sl.filter(h => lum(h) > lum(base)).sort((a, b) => cnt[b] - cnt[a])[0] || shade(base, .25);
+  const lo = sl.filter(h => lum(h) < lum(base)).sort((a, b) => cnt[b] - cnt[a])[0] || shade(base, -.25);
+  // koža: šaka ispred prsa
+  let koza = null; for (let y = -15; y <= -9 && !koza; y++) for (let x = 20; x >= 13 && !koza; x--) { const h = hex(x, y); if (h && lum(h) > 120 && parseInt(h.slice(1, 3), 16) > parseInt(h.slice(5, 7), 16) + 25) koza = h; }
+  // rukav: boja podlaktice malo iza šake
+  let rukav = null; for (let x = 12; x >= 8 && !rukav; x--) { const h = hex(x, -12); if (h && dist(h, '#231a26') > 80) rukav = h; }
+  // cipela: izrezak dna sličice ispred kuka (od gležnja do potplata)
+  const y0 = who === 'j' ? 11 : 9, sx0 = 4, sw = 18, sh0 = 18 - y0;
+  const cip = document.createElement('canvas'); cip.width = sw; cip.height = sh0; cip.getContext('2d').drawImage(c, s.ax + sx0, s.ay + y0, sw, sh0, 0, 0, sw, sh0);
+  const r = { base, hi, lo, koza: koza || '#f2c6a0', rukav: rukav || koza || '#f2c6a0', obris: '#231a26', cip, cipO: [sx0, y0], gleznja: [11, 10], tlo: [13, 16.5] };
+  DIO.set(k, r); return r;
+}
+/* šaka sa sličice (sjedeći, ruke naprijed), u pikselima velikog lika od kuka */
+const SAKA = { p: [18.5, -11.5], j: [17, -13] };
+/* oba lika na vozilu; na motoru se suvozač (hodočasnik) crta preko vozača da mu se vidi lice */
+function oba(g, pS, jS, V, Z, f, faza) {
+  const d = (s, w) => { if (!s) return; const h = w === 'p' ? V.hipP : V.hipJ, o = w === 'p' ? HIP_P : HIP_J; jahac(g, s, h[0] - o[0], h[1] - o[1], riderP(Z, V.rs, s), V, w, f, faza); };
+  if (V.pIznad) { d(jS, 'j'); d(pS, 'p'); } else { d(pS, 'p'); d(jS, 'j'); }
+}
+/* produžena podlaktica od šake na sličici do ručke upravljača (k = piksela vozila po pikselu velikog lika) */
+function rukaDo(g, D, od, ruc, k) {
+  const L = Math.hypot(ruc[0] - od[0], ruc[1] - od[1]); if (L < .6) return;
+  const w = 4.2 * k, o = 1 * k;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = D.obris; g.lineWidth = w + 2 * o; g.beginPath(); g.moveTo(od[0], od[1]); g.lineTo(ruc[0], ruc[1]); g.stroke();
+  g.strokeStyle = D.rukav; g.lineWidth = w; g.beginPath(); g.moveTo(od[0], od[1]); g.lineTo(ruc[0], ruc[1]); g.stroke();
+  g.fillStyle = D.obris; g.beginPath(); g.arc(ruc[0], ruc[1], 2.6 * k + o, 0, Math.PI * 2); g.fill();
+  g.fillStyle = D.koza; g.beginPath(); g.arc(ruc[0], ruc[1], 2.6 * k, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+/* noga na biciklu: bedro i potkoljenica s obrisom, svjetlijim rubom i sjenom, a stopalo je prava cipela s lika */
+function nogaCrtaj(g, D, H, K, A, ped, k, far) {
+  const wT = 9.6 * k, wS = 7.6 * k, o = 1 * k;
+  g.save();
+  if (far) g.filter = 'brightness(0.72)';
+  // cipela: točka potplata pod prednjim dijelom stopala ide na pedalu
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(D.cip, ped[0] - (D.tlo[0] - D.cipO[0]) * k, ped[1] - (D.tlo[1] - D.cipO[1]) * k, D.cip.width * k, D.cip.height * k);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const seg = (a, b, w) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineWidth = w; g.stroke(); };
+  g.strokeStyle = D.obris; seg(K, A, wS + 2 * o); seg(H, K, wT + 2 * o);
+  g.strokeStyle = D.base; seg(K, A, wS); seg(H, K, wT);
+  // svjetliji rub s gornje i prednje strane, sjena sa stražnje i donje
+  const pom = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / L, ny = -(b[0] - a[0]) / L; return [[a[0] + nx * d, a[1] + ny * d], [b[0] + nx * d, b[1] + ny * d]]; };
+  g.strokeStyle = D.hi; { const [a, b] = pom(H, K, wT * .28); seg(a, b, wT * .26); } { const [a, b] = pom(K, A, -wS * .26); seg(a, b, wS * .24); }
+  g.strokeStyle = D.lo; { const [a, b] = pom(H, K, -wT * .3); seg(a, b, wT * .22); } { const [a, b] = pom(K, A, wS * .3); seg(a, b, wS * .2); }
+  g.restore();
+}
+function jahac(g, s, x, y, P, V, who, f, faza) {
+  if (!s) return;
+  if (!s.hi) { if (faza !== 'iza') g.drawImage(s.c, x - s.ox, y - s.oy); return; }
+  const ang = (V.lean && V.lean[who]) || 0, ruc = V.grip && V.grip[who], hip = who === 'p' ? V.hipP : V.hipJ;
+  const H = [hip[0] + .5, hip[1] + 1], k = (V.rs || 1) * LIK.WS / LIK.W, D = (V.pedal || ruc || V.peg) && dijeloviLika(s, who);
+  const rot = ([a, b]) => [H[0] + (a * Math.cos(ang) - b * Math.sin(ang)) * k, H[1] + (a * Math.sin(ang) + b * Math.cos(ang)) * k];
+  let noga = null;
+  const peg = V.peg && V.peg[who];
+  if (V.pedal || peg) {
+    // dvozglobna noga do pedale (ili papučice motora); bedro i potkoljenica u omjeru lika, dovoljno duge da dohvate najdalji položaj
+    const bb = V.pedal ? V.pedal[who === 'p' ? 0 : 1] : peg, off = [(D.gleznja[0] - D.tlo[0]) * k, (D.gleznja[1] - D.tlo[1]) * k];
+    const a0 = f * Math.PI / 2 + 2, pedala = V.pedal ? (a => [bb[0] + .5 + Math.cos(a) * 5, bb[1] + 1 + Math.sin(a) * 5 - 1.2 * k]) : (() => [bb[0] + 1, bb[1] + .4]);
+    const dMax = V.pedal ? Math.hypot(bb[0] + .5 + off[0] - H[0], bb[1] + 1 + off[1] - H[1]) + 5 : Math.hypot(bb[0] + 1 + off[0] - H[0], bb[1] + .4 + off[1] - H[1]) / .88;
+    const L = V.pedal ? dMax / .97 : dMax, L1 = L * .52, L2 = L * .48;
+    noga = a => { const p = pedala(a), A = [p[0] + off[0], p[1] + off[1]], dx = A[0] - H[0], dy = A[1] - H[1], d = Math.min(Math.hypot(dx, dy), L1 + L2 - .01);
+      const b0 = Math.atan2(dy, dx), al = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+      const K1 = [H[0] + Math.cos(b0 - al) * L1, H[1] + Math.sin(b0 - al) * L1], K2 = [H[0] + Math.cos(b0 + al) * L1, H[1] + Math.sin(b0 + al) * L1];
+      return { A, p, K: K1[0] > K2[0] ? K1 : K2 }; };
+    if (faza === 'iza') { const n = noga(a0 + Math.PI); nogaCrtaj(g, D, H, n.K, n.A, n.p, k, true); return; }
+    // tijelo bez nogu sa sličice: ostaje sve iznad kuka i stražnjica, bedro naprijed se reže
+    drawHiNagib(g, s, x, y, P, ang, (c, Q) => { c.moveTo(-40 * Q, -90 * Q); c.lineTo(40 * Q, -90 * Q); c.lineTo(40 * Q, -5 * Q); c.lineTo(7 * Q, -5 * Q); c.lineTo(7 * Q, 3 * Q); c.lineTo(-40 * Q, 3 * Q); c.closePath(); });
+    const n = noga(a0); nogaCrtaj(g, D, H, n.K, n.A, n.p, k, false);
+  } else {
+    if (faza === 'iza') return;
+    drawHiNagib(g, s, x, y, P, ang, null, V.noge, who);
+  }
+  if (ruc) rukaDo(g, D, rot(SAKA[who]), [ruc[0] + .5, ruc[1] + .5], k);
+}
+/* ---------- sva ostala vozila iz igre (ormar) kao hibrid ----------
+   Crteži motora, helikoptera, aviona i policijskog auta su naredbe P.*: dok se crtaju, mk se zamijeni hibridnim crtačem.
+   Auti iz ormara su pikselne karte: crtaju se pikselno bez obrisa, dvaput povećaju algoritmom Scale2x (zaglađeni rubovi)
+   i dobiju isti tanki obris i odsjaje. Maske za rezanje likova po prozorima ostaju pikselne. */
+const mkV = (w, h, fn, o = {}) => { const pad = o.pad || [0, 0, 0, 0]; return { c: mkHi(w, h, fn, { D: KD, pad, plain: o.ol === false, xFull: true }), ox: 2 + pad[0], oy: 2 + pad[1], w, h, z: KD, lights: [], smokes: [] }; };
+const kaoHibrid = fn => { const m0 = mk; mk = mkV; try { return fn(); } finally { mk = m0; } };
+const bezObrisa = fn => { const m0 = mk; mk = (w, h, f, o = {}) => m0(w, h, f, Object.assign({}, o, { ol: false })); try { return fn(); } finally { mk = m0; } };
+function scale2x(src) {
+  const w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data, c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
+  const g = c.getContext('2d'), out = g.createImageData(w * 2, h * 2), o = out.data, px = (x, y) => { x = Math.max(0, Math.min(w - 1, x)); y = Math.max(0, Math.min(h - 1, y)); return (y * w + x) * 4; };
+  const eq = (i, j) => d[i] === d[j] && d[i + 1] === d[j + 1] && d[i + 2] === d[j + 2] && d[i + 3] === d[j + 3];
+  const put = (x, y, i) => { const k = (y * w * 2 + x) * 4; o[k] = d[i]; o[k + 1] = d[i + 1]; o[k + 2] = d[i + 2]; o[k + 3] = d[i + 3]; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const E = px(x, y), B = px(x, y - 1), Dd = px(x - 1, y), F = px(x + 1, y), H = px(x, y + 1);
+    const ok = !eq(B, H) && !eq(Dd, F);
+    put(x * 2, y * 2, ok && eq(Dd, B) ? Dd : E); put(x * 2 + 1, y * 2, ok && eq(B, F) ? F : E);
+    put(x * 2, y * 2 + 1, ok && eq(Dd, H) ? Dd : E); put(x * 2 + 1, y * 2 + 1, ok && eq(H, F) ? F : E);
+  }
+  g.putImageData(out, 0, 0); return c;
+}
+function izPiksela(s, plain) {
+  const D = KD, up = scale2x(scale2x(s.c)), A = document.createElement('canvas'); A.width = Math.round(s.c.width * D); A.height = Math.round(s.c.height * D);
+  const g = A.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(up, 0, 0, A.width, A.height);
+  return { c: plain ? A : dorada(A, D), ox: s.ox, oy: s.oy, w: s.w, h: s.h, z: D, lights: [], smokes: [] };
+}
+
+
+/* glave u zatvorenim vozilima iz ormara: izmjeri se prozor iznad svakog sjedala (maska za rezanje ili staklo)
+   i lik se smanji i podigne tako da cijela glava stane u prozor (glava ~16 px malog lika, od tjemena do vrata) */
+const UKL = new WeakMap();
+function uklopiV(V) {
+  if (!V || V.rs || V.ride !== 'between' || !V.hipP) return V;
+  if (UKL.has(V)) return UKL.get(V);
+  let r = V;
+  try {
+    let s = V.clip ? V.clip() : null;
+    if (!s) { const L = V.build(0, true, false); s = L && L.glass; }
+    if (s && s.c) {
+      const z = s.z || 1, c = s.c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const on = (x, y) => { const px = Math.round((x + s.ox) * z + z / 2), py = Math.round((y + s.oy) * z + z / 2); if (px < 0 || py < 0 || px >= c.width || py >= c.height) return false; return d[(py * c.width + px) * 4 + 3] > 20; };
+      const okno = hip => { if (!hip) return null; const x = hip[0] + 1; let y = hip[1] - 10;
+        if (!on(x, y)) { let k = 0; while (k < 8 && !on(x, y - k)) k++; if (k === 8) return null; y -= k; }
+        let top = y, bot = y; while (on(x, top - 1)) top--; while (on(x, bot + 1) && bot < hip[1] + 2) bot++; return [top, bot]; };
+      const wp = okno(V.hipP), wj = okno(V.hipJ);
+      const vis = [wp, wj].filter(Boolean).map(([t, b]) => b - t + 1);
+      if (vis.length) {
+        const rs = Math.max(.35, Math.min(1, (Math.min(...vis) - 1) / 16));
+        const nov = (hip, w) => hip && w ? [hip[0], Math.round(w[0] + 1 + 23 * rs)] : hip;
+        r = Object.assign({}, V, { rs, hipP: nov(V.hipP, wp), hipJ: nov(V.hipJ, wj) });
+      }
+    }
+  } catch (e) {}
+  UKL.set(V, r); return r;
+}
+
+/* ---------- likovi u zatvorenoj kabini: glava ispuni prozor ----------
+   Mjere glave lika preračunate u piksele staroga malog lika (24 px širine), od kuka prema gore: hodočasnik tjeme 21 (kaciga 21,4),
+   brada 9,75; Isus tjeme 20,6, brada 7,9; oči oboma 13–15. Širina glave: hodočasnik −6..+6,5, Isus −5,3..+6,4.
+   Za svako sjedalo izmjeri se prozor (maska) iznad kuka. Veličina likova (ista za oba) bira se tako da glava ispuni
+   manji prozor; 'crop' piksela tjemena smije otići pod krov. Ako glava stane, tjeme je piksel ispod vrha prozora;
+   ako ne stane, brada je na donjem rubu prozora, pa se lice uvijek vidi. Glava se pomakne vodoravno da ne ide u stup. */
+const GLAVA = { p: { t: 21, th: 21.4, b: 9.75, l: -6, r: 6.5 }, j: { t: 20.6, th: 20.6, b: 7.9, l: -5.3, r: 6.4 } };
+const UK2 = new WeakMap();
+function citacMaske(s) {
+  const z = s.z || 1, c = s.c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  return (x, y) => { const px = Math.floor((x + .5 + s.ox) * z), py = Math.floor((y + .5 + s.oy) * z); if (px < 0 || py < 0 || px >= c.width || py >= c.height) return false; return d[(py * c.width + px) * 4 + 3] > 60; };
+}
+function uKabinu(V, o = {}) {
+  if (!V || !V.hipP) return V;
+  if (UK2.has(V)) return UK2.get(V);
+  let r = V;
+  try {
+    const m = o.maska ? o.maska() : V.clip ? V.clip() : null;
+    if (m && m.c) {
+      const on = citacMaske(m);
+      const okno = hip => { const x = Math.round(hip[0]); let y = null; for (let k = 3; k < 26 && y === null; k++) if (on(x, hip[1] - k)) y = hip[1] - k;
+        if (y === null) return null; let t = y, b = y; while (on(x, t - 1) && t > y - 40) t--; while (on(x, b + 1) && b < hip[1] + 8) b++; return { t, b, h: b - t + 1 }; };
+      const sj = [['p', V.hipP], ['j', V.hipJ]].filter(([, h]) => h).map(([w, h]) => ({ w, hip: h, ok: okno(h) })).filter(s => s.ok);
+      if (sj.length) {
+        const crop = o.crop ?? 1, vis = w => (w === 'p' && V.helmet ? GLAVA.p.th : GLAVA[w].t) - GLAVA.p.b;
+        const rs = Math.max(o.min ?? .35, Math.min(o.max ?? 1, ...sj.map(s => (s.ok.h + crop) / vis('p'))));
+        const nov = {}, LICE = { p: [0, 6.5], j: [.5, 6.4] };
+        for (const s of sj) {
+          const G = GLAVA[s.w], tOff = (s.w === 'p' && V.helmet ? G.th : G.t) * rs, Hh = tOff - G.b * rs, w = s.ok;
+          const top = w.h >= Hh + 1 ? w.t + 1 : w.b + .6 - Hh;
+          nov[s.w] = [s.hip[0], Math.round(top + tOff)];
+        }
+        // dvije glave u istom prozoru: hodočasnik se odmakne unatrag da mu lice ne bude iza Isusove kose
+        if (nov.p && nov.j) { const pre = nov.p[0] + GLAVA.p.r * rs + .5 - (nov.j[0] + GLAVA.j.l * rs); if (pre > 0) nov.p[0] = Math.round(nov.p[0] - Math.min(4, pre)); }
+        // lice mora biti u prozoru (u visini očiju); zatiljak smije otići iza stupa
+        for (const w of Object.keys(nov)) {
+          let [hx, hy] = nov[w]; const ey = Math.round(hy - 14 * rs);
+          if (on(Math.round(hx), ey) || on(Math.round(hx + 3 * rs), ey)) {
+            let l = on(Math.round(hx), ey) ? Math.round(hx) : Math.round(hx + 3 * rs), rr = l;
+            while (on(l - 1, ey) && l > hx - 60) l--; while (on(rr + 1, ey) && rr < hx + 60) rr++;
+            const a = hx + LICE[w][0] * rs, b = hx + LICE[w][1] * rs; let dx = 0;
+            if (b - a > rr - l + 1) dx = (l + rr + 1) / 2 - (a + b) / 2; else if (b > rr + .5) dx = rr + .5 - b; else if (a < l) dx = l - a;
+            const lim = o.pomak ?? 7; nov[w][0] = Math.round(hx + Math.max(-lim, Math.min(lim, dx)));
+          }
+        }
+        // svaki lik samo u svom prozoru (Isusova aureola ne ulazi u hodočasnikov prozor i obratno)
+        const raspon = w => { const s = sj.find(q => q.w === w); if (!s || !nov[w]) return null; const x = Math.round(nov[w][0]), y = Math.round((s.ok.t + s.ok.b) / 2);
+          if (!on(x, y)) return null; let l = x, rr = x; while (on(l - 1, y) && l > x - 80) l--; while (on(rr + 1, y) && rr < x + 80) rr++; return [l, rr]; };
+        const kp = raspon('p'), kj = raspon('j'), kx = kp && kj && (kp[1] < kj[0] || kj[1] < kp[0]) ? { p: kp, j: kj } : null;
+        r = Object.assign({}, V, { rs, hipP: nov.p || V.hipP, hipJ: nov.j || V.hipJ, clip: o.maska || V.clip, kx, fit: true, glassA: Math.min(V.glassA || .28, o.staklo ?? .24) });
+      }
+    }
+  } catch (e) { console.warn('uKabinu', e); }
+  UK2.set(V, r); return r;
+}
+/* maske prozora za vozila koja ih nemaju: kupola aviona (unutar okvira) i prozori putničkog i hidroaviona */
+const AV_PAD = [30, 22, 8, 2];
+const maskaAv = (k, fn) => spr('mAv' + k, () => mk(124, 34, fn, { pad: AV_PAD, ol: false, shade: false }));
+const KUPOLA = ['akrobat', 'mlazni', 'stealth', 'krilo', 'retro'];
+function avionFit(id, V) {
+  if (!V || V.fit) return V;
+  if (KUPOLA.includes(id)) return uKabinu(V, { maska: () => maskaAv('kup', P => P.E(82, 9, 20, 10, '#fff', true)), crop: 1 });
+  if (id === 'putnicki') return uKabinu(V, { maska: () => maskaAv('put', P => P.T(PUT_PROZOR, '#fff')), crop: 1 });
+  if (id === 'hidroavion') return uKabinu(V, { maska: () => maskaAv('hid', P => P.T(HID_PROZOR, '#fff')), crop: 1 });
+  return V;   // dvokrilac: otvoreni kokpit, glave su već između upornica i ispod gornjeg krila
+}
+/* motori iz ormara: likovi 30 % veći, vozač (Isus) sjedi bliže spremniku, nagnut prema upravljaču i drži ručku */
+const MOTO_X = { cruiser: { j: .08, grip: [41, 2], peg: { p: [20, 18], j: [36, 19] } }, klasik: { j: .12, grip: [41, 2], peg: { p: [21, 18], j: [35, 19] } },
+  kros: { j: .22, grip: [40, 0], peg: { p: [21, 14], j: [33, 17] } }, enduro: { j: .2, grip: [41, 0], peg: { p: [20, 14], j: [34, 18] } },
+  trkaci: { j: .3, grip: [38, 5], peg: { p: [21, 13], j: [31, 15] } }, elektro: { j: .24, grip: [40, 0], peg: { p: [22, 13], j: [34, 15] } } };
+function motoFit(id, V) {
+  if (!V || V.fit || !MOTO_X[id]) return V;
+  const X = MOTO_X[id], hipJ = [V.hipJ[0] + 2, V.hipJ[1]];
+  return spr('mFit' + id, () => skalaV(Object.assign({}, V, { hipJ, lean: { p: 0, j: X.j }, grip: { j: X.grip }, noge: 1.7, pIznad: true, fit: true }), .85, 1.5));
+}
+/* visina leta helikoptera i aviona: puno više nego prije, ali letjelica ne ide pod pitanje na vrhu ekrana */
+function visina(v, k = 1) {
+  const V = VEH[v], want = (v === 'jet' ? (Wi < 300 ? 130 : 180) : (Wi < 300 ? 112 : 150)) * k;
+  const gore = Math.min(OKV.gore || 0, Hs * .45) / SC, vrh = (V ? V.G * (V.sc || 1) : 56) + 10;
+  return Math.max((v === 'jet' ? 72 : 58) * k, Math.min(want, VG + TOPR - gore - vrh));
+}
+const HELI_POPRAVI = ['dvorotorni', 'pjescani', 'sivi'];
+const heliProzori = id => spr('mHp' + id, () => { const H = HELI[id]; return mk(H.w, H.h, P => H.win.forEach(w => P.T(w, '#fff')), { pad: H.pad, ol: false, shade: false }); });
+const heliFit = (id, V) => !V || V.fit ? V : HELI_POPRAVI.includes(id) ? uKabinu(V, { crop: 1, maska: () => heliProzori(id) }) : uklopiV(V);
+const autoFit = V => !V || V.fit ? V : uKabinu(V, { crop: 2 });
+
+/* u vozilima su isti veliki likovi kao na putu (64×96), glatko smanjeni; rs je veličina u odnosu na stari mali lik (24 px) */
+const riderP = (Z, rs = 1) => Z * (rs || 1) * LIK.WS / LIK.W;
+return { auto: () => uKabinu(auto_(), { crop: 2 }), heli: () => uKabinu(heli_(), { crop: 1 }), jet: () => uKabinu(jet_(), { crop: 1 }), moto: moto_, bike: bike_, donkey: donkey_,
+  jahac, oba, riderP, kaoHibrid, bezObrisa, izPiksela, uklopiV, uKabinu, avionFit, heliFit, autoFit, motoFit, visina };
+})();
+
+{ const a0 = autoVeh, h0 = heliVeh, v0 = avionVeh, m0 = motoVeh; autoVeh = id => HIB.autoFit(a0(id)); heliVeh = id => HIB.heliFit(id, h0(id)); avionVeh = (id, b) => HIB.avionFit(id, v0(id, b)); motoVeh = id => HIB.motoFit(id, m0(id)); }
 const VEH = {
   donkey: { ax: 20, G: 27, hipP: [15, 4], jx: 46, span: [0, 52],
     build: f => ({ back: spr('dk' + f, () => mk(42, 28, P => {
@@ -1168,9 +1810,11 @@ const VEH = {
     build: (f, gear, moving) => ({ back: spr(`jb${f % 3}${gear}${moving}`, () => jetBack(f, gear, moving)), front: spr('jf' + (f % 2), () => jetFront(f)) }) }
 };
 // auto, motor i helikopter su oni koje je igrač odabrao u ormaru (ODJ.auto, ODJ.moto, ODJ.heli)
-Object.defineProperty(VEH, 'car', { get: () => autoVeh(ODJ.auto), enumerable: true });
+Object.defineProperty(VEH, 'car', { get: () => HIB.uklopiV(autoVeh(ODJ.auto)), enumerable: true });
 Object.defineProperty(VEH, 'moto', { get: () => motoVeh(ODJ.moto), enumerable: true });
-Object.defineProperty(VEH, 'heli', { get: () => heliVeh(ODJ.heli), enumerable: true });
+Object.defineProperty(VEH, 'heli', { get: () => HIB.uklopiV(heliVeh(ODJ.heli)), enumerable: true });
+Object.defineProperty(VEH, 'donkey', { get: () => HIB.donkey(), enumerable: true, configurable: true });
+Object.defineProperty(VEH, 'bike', { get: () => HIB.bike(), enumerable: true, configurable: true });
 
 /* ===== AVIONI IZ ORMARA =====
    Mjesto 'avion' u ormaru (ormar.js) mijenja izgled mlažnjaka: osam vlastitih modela u šest boja, bez oznaka ijedne vojske ili marke.
@@ -1326,20 +1970,20 @@ const AVM = {
 };
 // opis vozila za odabrani avion i boju; nepoznat ili prazan izbor daje izvorni mlažnjak za dvoje
 function avionVeh(id, boja) {
-  if (!AVM[id]) return VEH.jetMl;
+  if (!AVM[id]) return HIB.jet();
   const k = AV_BOJE[boja] ? boja : 'crvena';
   return spr('pv' + id + k, () => {
     const M = AVM[id], c = avPal(k), sid = 'pl' + id + k, pad = [30, 22, 8, 2];
     return { ax: 82, G: 33, hipP: [74, 16], hipJ: [88, 16], ride: 'between', fly: true, helmet: M.helmet !== false, span: M.span, glassA: M.glassA,
       build: (f, gear, moving) => ({
-        back: spr(`${sid}b${moving ? f % 3 : 0}${gear}${moving}`, () => mk(124, 34, P => M.back(P, c, f % 3, gear, moving), { pad, shade: false, sel: true })),
-        front: spr(`${sid}f${f % 4}${gear}`, () => { const s = mk(124, 34, P => M.front(P, c, f % 4, gear), { pad, shade: false, sel: true }); return M.glass ? cutBlack(s) : s; }),
-        glass: M.glass ? spr(sid + 'g', () => mk(124, 34, P => M.glass(P, c), { pad, ol: false, shade: false })) : null
+        back: spr(`${sid}bH${KD}${moving ? f % 3 : 0}${gear}${moving}`, () => HIB.kaoHibrid(() => mk(124, 34, P => M.back(P, c, f % 3, gear, moving), { pad, shade: false, sel: true }))),
+        front: spr(`${sid}fH${KD}${f % 4}${gear}`, () => HIB.kaoHibrid(() => mk(124, 34, P => M.front(P, c, f % 4, gear), { pad, shade: false, sel: true }))),
+        glass: M.glass ? spr(sid + 'gH' + KD, () => HIB.kaoHibrid(() => mk(124, 34, P => M.glass(P, c), { pad, ol: false, shade: false }))) : null
       }) };
   });
 }
 // mlažnjak je avion koji je igrač odabrao u ormaru (ODJ.avion, ODJ.avionBoja)
-Object.defineProperty(VEH, 'jet', { get: () => avionVeh(ODJ.avion, ODJ.avionBoja), enumerable: true });
+Object.defineProperty(VEH, 'jet', { get: () => HIB.uklopiV(avionVeh(ODJ.avion, ODJ.avionBoja)), enumerable: true });
 
 /* ===== REKVIZITI I POSTAJE ===== */
 const C2 = { s: '#e9dcc0', terra: '#c8643c', roof: '#c4513a', dome: '#93a7b8', door: '#5a4630', win: '#3a2c24', blue: '#2f6fb3', brick: '#c98e5f', brick2: '#e8d2b0', tile: '#a8502e', grey: '#8f9aa6' };
@@ -3355,8 +3999,8 @@ new ResizeObserver(() => layout()).observe(stage); addEventListener('resize', ()
 const pat = {};
 function dith(c) { if (pat[c]) return pat[c]; const p = document.createElement('canvas'); p.width = p.height = 2; const g = p.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 1, 1); g.fillRect(1, 1, 1, 1); return (pat[c] = ctx.createPattern(p, 'repeat')); }
 const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-const draw = (s, x, y) => s.hi ? drawHi(ctx, s, x, y, s.mini ? ctx.getTransform().a : likP(KD)) : s.z ? ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy, s.c.width / s.z, s.c.height / s.z) : ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy);
-const drawFlip = (s, x, y) => { if (s.hi) { drawHi(ctx, s, x, y, s.mini ? ctx.getTransform().a : likP(KD), true); return; } ctx.save(); ctx.translate(Math.round(x) + s.w, 0); ctx.scale(-1, 1); ctx.drawImage(s.c, -s.ox, Math.round(y) - s.oy); ctx.restore(); };
+const draw = (s, x, y) => s.hi ? drawHi(ctx, s, x, y, likP(KD)) : s.z ? ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy, s.c.width / s.z, s.c.height / s.z) : ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy);
+const drawFlip = (s, x, y) => { if (s.hi) { drawHi(ctx, s, x, y, likP(KD), true); return; } ctx.save(); ctx.translate(Math.round(x) + s.w, 0); ctx.scale(-1, 1); ctx.drawImage(s.c, -s.ox, Math.round(y) - s.oy); ctx.restore(); };
 // sprajt uvećan z puta, a donji rub sadržaja ostaje gdje bi bio i bez uvećanja: (x, y) je gornji lijevi kut sadržaja pri z = 1
 function drawZ(s, x, y, z) { const yb = Math.round(y) + s.h; ctx.drawImage(s.c, Math.round(x) - s.ox * z, yb - (s.h + s.oy) * z, s.c.width * z, s.c.height * z); }
 const disc = (r, c) => spr(`d${r}${c}`, () => mk(r * 2 + 1, r * 2 + 1, P => P.E(r, r, r, r, c), { ol: false, shade: false }));
@@ -3734,12 +4378,12 @@ function tick(now) {
     const p = Math.min(1, (now - S.t0) / 1000 / s.d);
     if (s.k === 'jin') { S.jxs = -20 + (JX + 20) * eout(p); S.walking = true; S.ph += .12; S.jIn = true; }
     if (s.k === 'jout') { S.jxs = JX - (JX + 40) * p * p; S.walking = true; S.ph += .12; S.jFlip = true; }
-    if (s.k === 'varr') { S.vx = S.v0 + (S.stop - S.v0) * eout(p); S.jFlip = false; S.ph += S.veh === 'donkey' ? .1 : .3; if (S.veh === 'heli') S.alt = (Wi < 300 ? 52 : 76) * (1 - eout(p)); }
+    if (s.k === 'varr') { S.vx = S.v0 + (S.stop - S.v0) * eout(p); S.jFlip = false; S.ph += S.veh === 'donkey' ? .1 : .3; if (S.veh === 'heli') S.alt = HIB.visina('heli', .9) * (1 - eout(p)); }
     if (s.k === 'board') S.hop = p;
     if (s.k === 'ride' || s.k === 'walk') {
       const e = ease(p); S.cam = s.c0 + s.dkm * K * e; S.km = s.km0 + s.dkm * e; S.ph += s.k === 'walk' ? .12 : S.veh === 'donkey' ? .1 : .4;
-      if (S.veh === 'heli' && s.k === 'ride') S.alt = (Wi < 300 ? 58 : 84) * Math.min(1, p / .18, (1 - p) / .18) ** .7;
-      if (S.veh === 'jet' && s.k === 'ride') S.alt = (Wi < 300 ? 72 : 104) * Math.max(0, Math.min(1, (p - .06) / .3, (1 - p) / .26)) ** .9;
+      if (S.veh === 'heli' && s.k === 'ride') S.alt = HIB.visina('heli') * Math.min(1, p / .18, (1 - p) / .18) ** .7;
+      if (S.veh === 'jet' && s.k === 'ride') S.alt = HIB.visina('jet') * Math.max(0, Math.min(1, (p - .06) / .3, (1 - p) / .26)) ** .9;
       S.walking = s.k === 'walk'; if (s.k === 'ride') S.rid = true;
     }
     if (s.k === 'unboard') { S.hop = 1 - p; S.alt = 0; }
@@ -3759,7 +4403,7 @@ function tick(now) {
 }
 /* putnici odrezani po obrisu (mask): crtaju se na zajedničko platno, a ostaje samo ono što pada na masku */
 const CLIP = document.createElement('canvas');
-function clipRiders(mask, list, Z = KD) {
+function clipRiders(mask, list, Z = KD, rs = 1) {
   const c = CLIP, g = c.getContext('2d');
   if (!list.some(([s]) => s && s.hi)) {
     c.width = mask.c.width; c.height = mask.c.height;
@@ -3769,28 +4413,28 @@ function clipRiders(mask, list, Z = KD) {
   }
   // chibi u kabini: isto rezanje po unutrašnjosti vozila, u pikselima ekrana (Z po pikselu vozila)
   c.width = mask.c.width * Z; c.height = mask.c.height * Z; g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0);
-  for (const [s, x, y] of list) if (s) { if (s.hi) drawHi(g, s, mask.ox + x, mask.oy + y, s.mini ? Z : Math.max(1, Math.round(Z / 3))); else g.drawImage(s.c, mask.ox + x - s.ox, mask.oy + y - s.oy); }
+  for (const [s, x, y, kx] of list) if (s) { g.save(); if (kx) { g.beginPath(); g.rect(mask.ox + kx[0], 0, kx[1] - kx[0] + 1, mask.c.height); g.clip(); } if (s.hi) drawHi(g, s, mask.ox + x, mask.oy + y, HIB.riderP(Z, rs, s)); else g.drawImage(s.c, mask.ox + x - s.ox, mask.oy + y - s.oy); g.restore(); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask.c, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over';
   return { c, ox: mask.ox, oy: mask.oy, z: Z };   // ox, oy u pikselima scene; platno je z puta veće
 }
 /* Položaj vozila: piksel vozila je piksel scene (pv = KD piksela ekrana), sidro (ax, G) stoji na x i na tlu (VG) iznad
    visine alt. sx, sy pretvaraju piksel vozila u koordinate scene (za skok na sjedalo, oblačiće i Isusa uz magarca). */
 function vozT(V, x, alt = 0) {
-  const pv = KD, ex = Math.round((x + .5) * KD - (V.ax + .5) * pv), ey = Math.round((VG + 1 - alt) * KD - (V.G + 1) * pv);
+  const pv = KD * (V.sc || 1), ex = Math.round((x + .5) * KD - (V.ax + .5) * pv), ey = Math.round((VG + 1 - alt) * KD - (V.G + 1) * pv);
   return { pv, ex, ey: ey + TOPR * KD, sx: lx => (ex + lx * pv) / KD, sy: ly => (ey + ly * pv) / KD };   // ey za platno uključuje pomak trake
 }
 function drawVehicle(v, x, f, o) {
   const V = VEH[v], moving = o.moving, gear = (o.alt || 0) < 6, L = V.build(f, gear, moving), T = vozT(V, x, o.alt || 0);
   const hp = V.hipP && [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj = V.hipJ && [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])];
-  const riders = () => naVozilu(() => {
+  const riders = faza => {
     const pS = o.p && hp && pilgrim(0, true, V.arm || (o.wave && !['bike', 'moto'].includes(v) ? 'up' : 'fwd'), !!V.helmet), jS = o.j && hj && jesus(0, true, 'fwd');
-    if (V.clip) { draw(clipRiders(V.clip(), [[pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1]], [jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1]]], T.pv), 0, 0); return; }
-    if (pS) draw(pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1]);
-    if (jS) draw(jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1]);
-  });
+    if (V.clip) { draw(clipRiders(V.clip(), [[pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1], V.kx && V.kx.p], [jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1], V.kx && V.kx.j]], T.pv, V.rs), 0, 0); return; }
+    HIB.oba(ctx, pS, jS, V, T.pv, f, faza);
+  };
   ctx.save(); ctx.setTransform(T.pv, 0, 0, T.pv, T.ex, T.ey); ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = o.alpha ?? 1;
   if (V.ride === 'before') riders();
+  if (V.pedal || V.peg) riders('iza');
   if (L.back) draw(L.back, 0, 0);
   if (V.ride === 'after' || V.ride === 'between' || v === 'donkey') riders();
   if (L.front) draw(L.front, 0, 0);
@@ -3799,20 +4443,21 @@ function drawVehicle(v, x, f, o) {
   ctx.globalAlpha = o.alpha ?? 1;
   if (v === 'donkey' && o.j) {
     // Isus vodi magarca: uže od magarčeve glave do Isusove ruke
-    const jx = Math.round(T.sx(V.jx)), hand = likOn() ? [jx - 2, FEET - 10] : [jx - 8 + 1, FEET - 28 + 20];
-    ctx.fillStyle = '#7a4a22'; line(Math.round(T.sx(39)), Math.round(T.sy(7)), hand[0], hand[1]); draw(naVozilu(() => jesus(o.walkF, false, 'back')), jx - 8, FEET - 28);
+    const jx = Math.round(T.sx(V.jx)), velik = likOn() && V.rope, hand = velik ? [jx - 7, FEET - 27] : likOn() ? [jx - 2, FEET - 10] : [jx - 8 + 1, FEET - 28 + 20];
+    ctx.fillStyle = '#7a4a22'; line(Math.round(T.sx(V.rope ? V.rope[0] : 39)), Math.round(T.sy(V.rope ? V.rope[1] : 7)), hand[0], hand[1]);
+    draw(jesus(o.walkF, false, 'back'), jx - 8, FEET - 28);
   }
   ctx.globalAlpha = 1;
   return { hp, hj, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null };
 }
 function line(x0, y0, x1, y1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n + Math.sin(i / n * Math.PI) * 2), 1, 1); }
-/* Skok u vozilo i iz njega: (x, y) su noge, h = 0 veliki lik na putu, h = 1 mali lik na vozilu. Veliki lik se
-   usput smanjuje, a pred kraj se zamijeni malim u pikselima scene. */
+/* Skok u vozilo i iz njega: (x, y) su noge, h = 0 lik na putu, h = 1 lik na vozilu; lik se usput smanji do veličine
+   koju vozilo zadaje (rs i mjerilo vozila sc). */
 function skok(who, x, y, h) {
-  const big = likOkvir(who, 's'), mini = naVozilu(() => likOkvir(who, 's')), o = LIK_SID[who];
+  const big = likOkvir(who, 's'), o = LIK_SID[who];
   if (!big) { draw(who === 'p' ? pilgrim(1) : jesus(0), x - o[0], y - o[1]); return; }
-  if (mini && h > .8) { drawHi(ctx, mini, x - o[0], y - o[1], KD); return; }
-  const Pb = likP(KD), Pk = KD * LIK.HS / LIK.H;
+  const rs = ((S.veh && VEH[S.veh] && VEH[S.veh].rs) || 1) * ((S.veh && VEH[S.veh] && VEH[S.veh].sc) || 1);
+  const Pb = likP(KD), Pk = KD * rs * LIK.WS / LIK.W;
   drawHi(ctx, big, x - o[0], y - o[1], Pb + (Pk - Pb) * Math.min(1, h / .8));
 }
 function drawPos(v) { const V = VEH[v], T = vozT(V, S.vx, 0); return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: V.hipJ ? [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])] : null, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null }; }
@@ -3840,7 +4485,7 @@ function render(now, dt) {
     const v = S.veh, inside = st === 'ride' || (S.rid && st !== 'unboard' && st !== 'vfade'), jOn = !(st === 'unboard' || st === 'vfade');
     const moving = st === 'ride' || (st === 'varr' && (v === 'donkey' || v === 'heli'));
     const fr = v === 'donkey' ? (moving ? Math.floor(S.ph * 1.6) % 4 : 0) : (moving || st === 'varr' ? Math.floor(S.ph) % 4 : 0);
-    { const V = VEH[v], c = S.vx - V.ax + (V.span[0] + V.span[1]) / 2; shadowAt(v === 'heli' ? S.vx - V.ax + (V.mid ?? V.ax) : c, (V.span[1] - V.span[0]) * (v === 'heli' ? .45 : .7), S.alt); }
+    { const V = VEH[v], q = V.sc || 1, c = S.vx + ((V.span[0] + V.span[1]) / 2 - V.ax) * q; shadowAt(v === 'heli' ? S.vx + ((V.mid ?? V.ax) - V.ax) * q : c, (V.span[1] - V.span[0]) * q * (v === 'heli' ? .45 : .7), S.alt); }
     const seat = drawVehicle(v, S.vx, fr, { alt: S.alt, alpha: S.alpha, moving, j: jOn, p: inside, wave: st === 'ride', walkF: moving ? Math.floor(S.ph * 1.6) % 4 : 0 });
     const hp0 = drawPos(v);
     if (st === 'varr') draw(pilgrim(0), PX - 7, FEET - 26);
@@ -3945,23 +4590,25 @@ function placeLabels() {
 /* ===== JAVNO SUČELJE ZA IGRU ===== */
 let CONF = [];
 function tileCanvas(w, h, z = 3) { const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(z * dpr)), c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; c.style.width = (w * Z / dpr) + 'px'; const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false; return [c, g]; }
-function paintVehicle(...a) { return naVozilu(() => paintVehicle0(...a)); }   // sličice vozila uvijek s malim likovima
-function paintVehicle0(g, v, f, w, h, riders, V = VEH[v]) {
+function paintVehicle(g, v, f, w, h, riders, V = VEH[v]) {
   g.clearRect(0, 0, w, h);
-  const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, s.mini ? Z : Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
+  if (V && V.sc && V.sc !== 1) { g.translate(w / 2, h - 2); g.scale(V.sc, V.sc); g.translate(-w / 2, -(h - 2)); }
+  const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
   if (v === 'walk') { put(pilgrim(riders ? f : 0), 4, h - 28); put(jesus(riders ? (f + 2) % 4 : 0, false, riders ? 'you' : 'down'), 20, h - 30); return; }
   const L = V.build(f, true, riders && v === 'jet'), ox = Math.round(w / 2 - (V.span[0] + V.span[1]) / 2), oy = h - V.G - 2;
-  const rid = () => {
+  const rid = faza => {
     if (!riders) return;
     const pS = V.hipP && pilgrim(0, true, V.arm || (['bike', 'moto'].includes(v) ? 'fwd' : 'up'), !!V.helmet), jS = V.hipJ && jesus(0, true, 'fwd');
-    if (V.clip) { put(clipRiders(V.clip(), [[pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1]], [jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1]]], Z), ox, oy); return; }
-    if (pS) put(pS, ox + V.hipP[0] - HIP_P[0], oy + V.hipP[1] - HIP_P[1]); if (jS) put(jS, ox + V.hipJ[0] - HIP_J[0], oy + V.hipJ[1] - HIP_J[1]);
+    if (V.clip) { put(clipRiders(V.clip(), [[pS, V.hipP[0] - HIP_P[0], V.hipP[1] - HIP_P[1], V.kx && V.kx.p], [jS, V.hipJ[0] - HIP_J[0], V.hipJ[1] - HIP_J[1], V.kx && V.kx.j]], Z, V.rs), ox, oy); return; }
+    g.save(); g.translate(ox, oy);
+    HIB.oba(g, pS, jS, V, Z, f, faza);
+    g.restore();
   };
-  if (V.ride === 'before') rid(); if (L.back) put(L.back, ox, oy); if (V.ride !== 'before') rid(); if (L.front) put(L.front, ox, oy);
+  if (V.ride === 'before') rid(); if (V.pedal || V.peg) rid('iza'); if (L.back) put(L.back, ox, oy); if (V.ride !== 'before') rid(); if (L.front) put(L.front, ox, oy);
   if (L.glass) { g.globalAlpha = V.glassA || .28; put(L.glass, ox, oy); g.globalAlpha = 1; }
   if (v === 'donkey' && riders) put(jesus(f, false, 'back'), ox + V.jx - 8, h - 2 - 28 - 2);
 }
-const TILE = { walk: [44, 36], donkey: [60, 46], bike: [54, 44], car: [99, 40], moto: [62, 44], heli: [116, 56], jet: [150, 56] };
+const TILE = { walk: [44, 36], donkey: [80, 80], bike: [96, 80], car: [140, 46], moto: [100, 84], heli: [172, 62], jet: [184, 58] };
 const overlay = (id, html, ms, cls) => { const el = $(id); if (!el) return; el.innerHTML = html; el.className = cls; void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t); if (ms) el._t = setTimeout(() => el.classList.remove('on'), ms); };
 const API = {
   ST, TIERS, GOAL, ZONES, onFrame: null,
@@ -3986,8 +4633,8 @@ const API = {
   likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
   crtez(k, a, b) { const f = { jesus: () => jesus(a || 0, false, b || 'down'), gospa: () => typeof gospa === 'function' ? gospa(a || 'mir') : null }[k]; LIK.bez = true; const r = f && f(); LIK.bez = false; return r ? r.c : null; },
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
-  // karta puta: igračev složeni lik (mali chibi, stil S) i sidra stopala; null dok se lik ne složi
-  likKarta() { const L = LIK.list.p; return L && L.cs && LIK.sidraS ? { sh: L.cs, W: LIK.WS, H: LIK.HS, sid: LIK.sidraS[L.spol] || LIK.sidraS.m } : null; },
+  // karta puta: igračev složeni lik i sidra stopala (k: mjerilo prema starom malom liku); null dok se lik ne složi
+  likKarta() { const L = LIK.list.p; return L && L.c && LIK.sidra ? { sh: L.c, W: LIK.W, H: LIK.H, sid: LIK.sidra[L.spol] || LIK.sidra.m, k: LIK.WS / LIK.W } : null; },
   thumb(v, riders = false, z = 1) { const [w, h] = ((v === 'car' || v === 'moto' || v === 'heli') && VEH[v].tile) || TILE[v]; return plocicaNova(w, h, z, riders, g => paintVehicle(g, v, 0, w, h, riders), !!(VEH[v] && VEH[v].clip)); },
   // sličica auta iz ormara (id iz AUTI ili 'kupe'), f = sličica vrtnje kotača
   auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V), !!V.clip); },
