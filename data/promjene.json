@@ -1,5 +1,12 @@
 [
   {
+    "id": "karta-dan-noc",
+    "d": "2026-12-06",
+    "tip": "dionica",
+    "naslov": "Nova karta puta: dan i noć",
+    "opis": "Karta puta je nova: pikselna i puna detalja. Na postajama stoje iste građevine kao u igri, od Bazilike sv. Petra do Svetoga groba, a tvoj lik i vozila iz ormara putuju u istoj veličini kao u igri. Vide se planine sa snijegom, šume, polja, rijeke i jezera, gradići, svjetionici i vjetrenjače, a more ima plićake i dubine. Karta živi: brodovi plove, oblaci prolaze, galebovi lete, dupini skaču, a kod Jafe izroni kit. Danju je dan, a navečer noć: upale se prozori, svjetionici i vatre pastira, a nad Betlehemom zasja zvijezda. Gumbom sa suncem i mjesecem sam biraš dan ili noć."
+  },
+  {
     "id": "cijeli-ekran",
     "d": "2026-12-04",
     "tip": "putokaz",
