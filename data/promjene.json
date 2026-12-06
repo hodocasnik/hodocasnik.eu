@@ -1,5 +1,19 @@
 [
   {
+    "id": "nova-tema",
+    "d": "2026-12-06",
+    "tip": "dionica",
+    "naslov": "Novi izgled igre",
+    "opis": "Igra je dobila novo ruho. Početni zaslon je sada sama scena: tvoj lik stoji na putu pod plavim nebom, a gore piše koji je dan u liturgijskoj godini. Pitanja, rezultati, kraj dana, ormar, profil i ova stranica imaju nove boje: krem kartice, tamnoplava slova i boju plamena za naglaske."
+  },
+  {
+    "id": "uvod-pravila",
+    "d": "2026-12-06",
+    "tip": "putokaz",
+    "naslov": "Uvod za nove hodočasnike i nova pravila",
+    "opis": "Tko prvi put dođe, dobije kratki uvod u sedam koraka: odabir lika, kako se upisuje odgovor, zašto rjeđi odgovor znači brže vozilo, što se dogodi kad pogriješiš, ormar, vatrice i profil. Uvod se može preskočiti, a pogledati ponovno u pravilima. Pravila su sada podijeljena u devet kratkih kartica."
+  },
+  {
     "id": "karta-dan-noc",
     "d": "2026-12-06",
     "tip": "dionica",

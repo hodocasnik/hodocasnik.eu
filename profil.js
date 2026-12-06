@@ -590,5 +590,5 @@ function pokreni(o) {
 
 osvjeziGumb();
 poveznice();
-window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, get prijavljen() { return !!P; } };
+window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, get prijavljen() { return !!P; }, get nadimak() { return P ? P.nadimak : null; } };
 }

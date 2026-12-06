@@ -243,7 +243,8 @@ function popisOdgovora(d) {
   box.querySelectorAll('.och').forEach(b => b.onclick = () => { v0 = b.dataset.v; box.querySelectorAll('.och').forEach(x => x.classList.toggle('on', x === b)); filtriraj(); });
   box.querySelector('.otrazi').oninput = e => { q = M.norm(e.target.value.trim()); filtriraj(); };
 }
-/* Uvodna scena (kao u Dokle?): pravila, ormar, vatrice i gumb KRENI. Odavde počinje igra. */
+/* Uvodna scena: scena Rima je naslovnica, bez tamnog sloja. Gore dan i liturgijski dan (liturgija.js) sa stihom,
+   na nebu naslov, dolje osam postaja dana, jedno pravilo, gumb za polazak, profil i "Kako se igra?". */
 function likSlika() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 96; c.className = 'olik ochibi'; c.setAttribute('aria-hidden', 'true');
   try {
@@ -252,32 +253,29 @@ function likSlika() {
   } catch (e) { }
   return c;
 }
+const IK_PROFIL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
 function renderUvod(C) {
-  const ceka = S.phase === 'wait', dnevni = S.mode === 'daily', plamen = ($('#vatraBtn .plamen') || {}).outerHTML || '';
-  C.innerHTML = `<div class="rez uvod" id="uvod"><div class="rezc">
-    <div class="logo"><span>Hodočasnik</span></div>
-    <p class="rezgdje">${ceka ? 'Prvi dnevni put kreće u nedjelju, 29. studenoga. Do tada možeš vježbati.' : dnevni ? `Dnevni kviz o katoličkoj vjeri · dan #${dayNo} · ${dLabel}` : 'Vježba · nasumične kategorije'}</p>
-    ${S.i ? `<p class="arrive"><b>Nastavi put iz ${esc(stationAt(S.km).g)}.</b> Prijeđeno ${S.i} od ${N} kategorija, ${S.km} km.</p>` : ''}
-    <h3 class="rezh">Pravila</h3>
-    <ol class="pravila">
-      <li><b>1</b><span><strong>Osam kategorija dnevno</strong> iz katoličke vjere, iste za sve igrače. Novi put počinje u ponoć.</span></li>
-      <li><b>2</b><span><strong>${SECS} sekunde po kategoriji.</strong> Upiši jedan točan odgovor. Ako pogriješiš, pokušaj ponovno dok vrijeme ne istekne. Male tipfelere i padeže opraštamo.</span></li>
-      <li><b>3</b><span><strong>Rjeđi odgovor, brže vozilo.</strong> Za čest odgovor ideš pješice, a za najrjeđi po tebe dolazi mlažnjak. Za upravljačem je uvijek Isus.</span></li>
-      <li><b>4</b><span><strong>Brzina se isplati.</strong> Točan odgovor do 7 sekundi vrijedi ×1,3, a do 16 sekundi ×1,15.</span></li>
-      <li><b>5</b><span><strong>Cilj je Jeruzalem,</strong> ${GOAL} km od Rima. Na kraju dana vidiš put na karti i sve točne odgovore.</span></li>
-    </ol>
-    <h3 class="rezh">Ormar</h3>
-    <div class="tut"><span class="tutl" id="uLik"></span><div><b>Tvoj hodočasnik</b><span>Igrom otključavaš likove, odjeću i vozila: aute, motore, helikoptere i avione. Lik i vozila mijenjaš u Ormaru, a izbornik ☰ gore lijevo uvijek ga otvara.</span><button class="btn line mali" id="uOrm" type="button">Otvori ormar</button></div></div>
-    <h3 class="rezh">Vatrice i prijatelji</h3>
-    <div class="tut"><span class="tutl tutv">${plamen}</span><div><b>Svaki završeni dan pali vatricu</b><span>Dani zaredom čine niz. S profilom hodočasnika (samo nadimak, bez e-pošte) niz ostaje spremljen, igraš na više uređaja i pratiš prijatelje.</span><button class="btn line mali" id="uProf" type="button">Profil hodočasnika</button></div></div>
-    ${dnevni && !preview && window.Profil ? Profil.poticaj() : ''}
-    ${S.i || ceka ? '' : jokeHTML(HUM && HUM.usput && HUM.usput.rim)}
-    ${FOOT}
-    <div class="kreni">${ceka ? '' : `<button class="btn gold" id="go" type="button">${S.i ? 'NASTAVI' : 'KRENI'} ▶</button>`}${dnevni ? `<button class="btn line" id="prac" type="button">Vježbaj</button>` : ''}</div>
-  </div></div>`;
-  $('#uLik').append(likSlika());
-  $('#uOrm').onclick = () => { const b = $('#ormBtn'); if (b) b.click(); };
+  const ceka = S.phase === 'wait', dnevni = S.mode === 'daily';
+  const lit = dnevni && window.Liturgija ? Liturgija.dan(today) : '';
+  const nad = window.Profil && Profil.nadimak;
+  const kamen = Array.from({ length: N }, (_, k) => `<i class="${k < S.i ? 'ok' : ''}"></i>`).join('');
+  C.innerHTML = `<div class="uvod2" id="uvod">
+    <div class="u2vrh">
+      <p class="u2kick">${ceka ? 'Uskoro prvi dnevni put' : dnevni ? `Dan ${dayNo}${lit ? ` · ${esc(lit)}` : ''}` : 'Vježba · nasumične kategorije'}</p>
+      <p class="u2stih">„Dođite i vidjet ćete.” <small>Iv 1,39</small></p>
+    </div>
+    <div class="u2nas"><h2>Hodočasnik</h2><p>Dnevni kviz o katoličkoj vjeri</p></div>
+    <div class="u2dno">
+      ${S.i ? `<p class="u2nast"><b>Nastavi put iz ${esc(stationAt(S.km).g)}.</b> ${S.i} od ${N} kategorija, ${S.km} km.</p>` : ''}
+      ${ceka ? '<p class="u2pr">Prvi dnevni put kreće u nedjelju, 29. studenoga. Do tada možeš vježbati.</p>'
+        : `<div class="u2red"><span>${dnevni ? `Danas ${N} postaja` : `${N} postaja`}</span><span class="u2kam" aria-hidden="true">${kamen}</span></div>
+      <p class="u2pr">Upiši odgovor. Rjeđi odgovor, brže vozilo.</p>`}
+      ${dnevni && !preview && window.Profil ? Profil.poticaj() : ''}
+      ${ceka ? '<button class="btn u2go" id="prac" type="button">Vježbaj</button>' : `<button class="btn u2go" id="go" type="button">${S.i ? 'Nastavi put' : 'Kreni na put'}</button>`}
+      <div class="u2veze"><button class="u2link" id="uProf" type="button">${IK_PROFIL}<span>${nad ? esc(nad) : 'Napravi profil'}</span></button><button class="u2link" id="uHow" type="button">Kako se igra?</button></div>
+    </div></div>`;
   $('#uProf').onclick = () => { if (window.Profil) Profil.otvori(); };
+  $('#uHow').onclick = () => { const b = $('#howBtn'); if (b) b.click(); };
   const g = $('#go'); if (g) g.onclick = begin;
   const p = $('#prac'); if (p) p.onclick = startPractice;
 }
@@ -527,6 +525,8 @@ async function copyShare() {
 const how = $('#how');
 $('#howBtn').onclick = () => { vehList($('#howVeh')); $('#howNote').textContent = USED.size < 7 ? 'Vozila označena s "uskoro" pojavit će se kad pitanja razvrstamo u sedam razina rijetkosti.' : ''; how.hidden = false; $('#howClose').focus(); };
 $('#howClose').onclick = () => { how.hidden = true; };
+$('#howOk').onclick = () => { how.hidden = true; };
+$('#howUvod').onclick = () => { how.hidden = true; if (window.Prvi) Prvi.pokreni(); };
 how.onclick = e => { if (e.target === how) how.hidden = true; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') how.hidden = true; });
 window.addEventListener('hashchange', () => location.reload());

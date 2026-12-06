@@ -87,20 +87,71 @@ h1{font:800 42px/1.05 var(--nas);color:#fff4d8;margin:0 0 10px;text-shadow:3px 3
   .f{flex:none;padding:0 10px;font-size:14px}
   .msg{margin-left:70px}
 }
+
+/* NOVA TEMA: plavo nebo u zaglavlju, tamno tlo, krem kartice s tamnoplavim obrubom, Cinzel za naslove i brojke */
+:root{--deep:#2c272e;--deeper:#221e25;--panel:#fff4dc;--ink:#1f2740;--gold:#ffb453;--pom:#a1461a;--muted:#4a5170;--mist:#f3ecdc;--soft:#c9cde0;--asph:#cbb38c;--nas:Cinzel,Georgia,serif;--rub:#161a2b}
+body{background:var(--deep)}
+.nebo{background:linear-gradient(#546484 calc(100% - 14px),#6883a7 calc(100% - 14px));border-bottom:4px solid var(--ink)}
+.top{border-bottom:0}
+.logo{font:700 26px/1 var(--nas);color:#fff4dc;text-shadow:0 2px 0 rgba(20,24,40,.6)}
+.ghost{border:2px solid var(--rub);border-radius:10px;background:#fff4dc;box-shadow:0 3px 0 var(--rub);color:var(--ink)}
+.ghost:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rub)}
+.uvod{max-width:980px;margin:0 auto;padding-top:14px;padding-bottom:26px}
+.kick{color:#fff4dc;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font:700 40px/1.05 var(--nas);color:#fff4dc;text-shadow:0 2px 0 rgba(20,24,40,.6)}
+.lead{color:#e3e8f4;margin-bottom:0}
+.brojke{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.brojke li{padding:6px 12px;border-radius:10px;background:rgba(20,24,40,.45);color:#fff4dc;font:800 14px Nunito,system-ui,sans-serif}
+.brojke b{font:700 17px var(--nas);margin-right:4px}
+.wrap{padding-top:22px}
+.f{border:2px solid var(--rub);border-radius:10px;background:#fff4dc;box-shadow:0 3px 0 var(--rub)}
+.f[aria-pressed=true]{background:var(--ink);color:#fff4dc;box-shadow:0 3px 0 var(--rub)}
+.f[aria-pressed=true] small{color:#c9cde0}
+.f:active{transform:translateY(2px)}
+.why{background:#fff4dc;color:var(--ink);border:2px solid var(--rub);border-radius:12px;box-shadow:0 3px 0 var(--rub);padding:4px 14px 10px;max-width:none}
+.why summary{color:var(--ink);font-family:var(--nas);font-weight:700}
+.why p{color:#2e3650}
+.road::before{background:var(--asph);border-left:3px solid var(--rub);border-right:3px solid var(--rub)}
+.road::after{background:repeating-linear-gradient(180deg,#fff4dc 0 12px,transparent 12px 24px)}
+.ms{background:#fff4dc;border:2px solid var(--rub);border-radius:10px 10px 4px 4px;box-shadow:0 3px 0 var(--rub);overflow:hidden}
+.ms::before{background:var(--pom);border-bottom:2px solid var(--rub)}
+.ms b{font:700 22px/1.1 var(--nas)}
+.ms.prep b{font:700 13px/1.2 var(--nas)}
+.dlbl{color:#e9e2d2}
+.it{border:2px solid var(--rub);border-left-width:8px;border-radius:12px;box-shadow:0 4px 0 var(--rub)}
+.it .ic{border:2px solid #c9cde0;border-radius:10px;background:#fff}
+.tag span{border:0;border-radius:6px}
+.tag .new{background:var(--pom);color:#fff4dc}
+.it h2{font:700 19px/1.25 var(--nas)}
+.it p{color:#2e3650}
+.t-dionica{border-left-color:#24508a}.t-dionica .tag span:first-child{background:#dfe4f2;color:#24508a}
+.t-kamen{border-left-color:var(--pom)}.t-kamen .tag span:first-child{background:#f6ddcc;color:var(--pom)}
+.t-staza{border-left-color:#2f6b45}.t-staza .tag span:first-child{background:#dcebdf;color:#2f6b45}
+.t-putokaz{border-left-color:#8a6420}.t-putokaz .tag span:first-child{background:#f1e3c4;color:#6e4f17}
+.t-kruh{border-left-color:#c27a2a}.t-kruh .tag span:first-child{background:#f8e2b8;color:#7a4a12}
+.msg{border:2px solid var(--rub);border-radius:12px;box-shadow:0 4px 0 var(--rub)}
+.foot{color:#c9cde0}.foot a{color:#fff4dc}
+.f:focus-visible,.ghost:focus-visible,summary:focus-visible{outline-color:var(--gold)}
+@media(max-width:600px){h1{font-size:31px}.logo{font-size:22px}.it h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="nebo">
 <header class="top band">
   <a class="logo" href="./">Hodočasnik</a>
   <a class="ghost" href="./">← Natrag na put</a>
 </header>
-<main class="wrap band">
+<div class="uvod band">
   <p class="kick"><span data-ik="svitak" data-s="18"></span>Vijesti s puta</p>
   <h1>Stanje na putu</h1>
   <p class="lead">Ovdje bilježimo kako se put od Rima do Jeruzalema gradi i popravlja: nove dionice, uklonjeno kamenje, poravnane staze, novi putokazi i kruh za put. Najnovije je na vrhu.</p>
+  <ul class="brojke" id="brojke" aria-live="polite"></ul>
+</div>
+</div>
+<main class="wrap band">
   <div class="filters" id="filters" role="group" aria-label="Prikaži samo jednu vrstu promjene"></div>
-  <details class="why">
+  <details class="why" open>
     <summary>Zašto kamenje i kruh?</summary>
     <p>Prorok Izaija poziva da se put pripravi: doline se podižu, neravno se poravnava, a s ceste se uklanja kamenje (usp. Iz 40,3-4 i Iz 62,10). Kad je Ilija klonuo, anđeo mu je donio kruh jer mu je put bio još dalek (usp. 1 Kr 19,7-8). Popravke zato zovemo uklonjenim kamenjem, a nova pitanja kruhom za put.</p>
   </details>
@@ -179,6 +230,13 @@ function render() {
   }).join('');
 }
 
+function brojke() {
+  if (!ALL.length) return;
+  const dani = new Set(ALL.map(e => e.d)).size, zadnje = ALL[0].d;
+  const n = NEW.size;
+  $('#brojke').innerHTML = `<li><b>${ALL.length}</b>promjena</li><li><b>${dani}</b>${dani % 10 === 1 && dani % 100 !== 11 ? 'dan' : 'dana'} s promjenama</li><li>Zadnja: ${zadnje === danas ? 'danas' : kratko(zadnje)}</li>${n ? `<li><b>${n}</b>novo za tebe</li>` : ''}`;
+}
+
 $('#filters').addEventListener('click', ev => {
   const b = ev.target.closest('[data-f]'); if (!b) return;
   filt = b.dataset.f; filters(); render();
@@ -195,7 +253,7 @@ fetch('data/promjene.json', { cache: 'no-cache' })
     store.set(SEEN, ALL.map(e => e.id));
     const h = location.hash.slice(1);
     if (TIP[h]) filt = h;
-    filters(); render();
+    filters(); render(); brojke();
     const el = h && !TIP[h] && document.getElementById(h);
     if (el && el.classList.contains('it')) el.scrollIntoView({ block: 'center' });
   })
