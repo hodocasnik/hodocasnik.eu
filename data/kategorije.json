@@ -995,9 +995,12 @@
 "Omri – Samarija|5|1 Kr 16,24|omri*;samarij*",
 "Jeroboam – zlatna telad u Betelu i Danu|6|1 Kr 12,28|jeroboam*",
 "Ezekija – vodovod|6|2 Kr 20,20|ezekij*;tunel*;vodovod*",
-"Hiel – obnovio Jerihon|7|1 Kr 16,34|hiel*;jerihon*"
+"Hiel – obnovio Jerihon|7|1 Kr 16,34|hiel*;jerihon*",
+"Isus – Crkva na stijeni|4|Mt 16,18|crkv*;isus*||i"
 ],
-"w": [],
+"w": [
+"petar;petr*;simun*;simon*|Petar je stijena na kojoj Isus gradi Crkvu (Mt 16,18), ali graditelj je Krist. Na Taboru je Petar sjenice samo predložio."
+],
 "razine": 7,
 "skupina": "Krist i Biblija"
 },
@@ -2644,7 +2647,7 @@
 "tema": "Biblija",
 "q": "Navedi dar ili darivanje iz Biblije.",
 "a": [
-"Zlato, tamjan i smirna mudraca|1|Mt 2,11|zlat* tamjan*;tamjan*;smirn*;mudrac*",
+"Zlato, tamjan i smirna mudraca|1|Mt 2,11|zlat* tamjan*;tamjan*;smirn*;mudrac*;zlato",
 "Dva novčića siromašne udovice|1|Mk 12,42|novcic*;udovic*",
 "Pomast od narda|1|Marija iz Betanije, Iv 12,3|nard*;pomast*",
 "Josipova haljina od Jakova|1|Post 37,3|haljin*;josip*",
@@ -3202,7 +3205,7 @@
 "a": [
 "Zlato|1|Mt 2,11|zlat*",
 "Srebro|1|Mt 26,15|srebr*",
-"Bakar (mjed)|2|Izl 27,2|bakar*;bakr*;mjed*",
+"Bakar (mjed)|2|Izl 27,2|bakar*;bakr*;mjed*;mijed*",
 "Željezo|2|Pnz 8,9|zeljez*",
 "Biser|2|Mt 13,46|biser*",
 "Jaspis|3|Otk 21,11|jaspis*",
@@ -3222,7 +3225,9 @@
 "Krizopras|6|Otk 21,20|krizopras*",
 "Koralj|6|Job 28,18|koralj*",
 "Bdelij|7|Post 2,12|bdelij*",
-"Alabaster|7|Mk 14,3|alabastr*;alabaster*"
+"Alabaster|7|Mk 14,3|alabastr*;alabaster*",
+"Ahat|6|Izl 28,19|ahat*;agat*||i",
+"Dijamant|5|Jr 17,1|dijamant*||i"
 ],
 "w": [
 "platin*|Platina se ne spominje u Bibliji."
@@ -3317,14 +3322,14 @@
 "q": "Navedi jedan naziv za sakrament Euharistije.",
 "a": [
 "Sveta misa|1|KKC 1332|misa;mise;misu;misi",
-"Euharistija|1|KKC 1328|euharist*;eukarist*",
+"Euharistija|1|KKC 1328|euharist*;eukarist*;zahval*",
 "Sveta pričest|1|KKC 1331|pričest*;zajedništv*",
 "Tijelo Kristovo|1|KKC 1374|tijelo;tijela;tijel* krist*",
 "Gospodnja večera|2|KKC 1329|večer*",
 "Lomljenje kruha|2|KKC 1329; Dj 2,42|lomljenj*;lomi*",
 "Presveti oltarski sakrament|2|KKC 1330|presvet*;oltarsk*;sakrament*",
 "Sveta žrtva|2|KKC 1330|žrtv*",
-"Kruh s neba (kruh života)|2|KKC 1331; Iv 6,32-35|kruh* neb*;nebesk* kruh*;kruh* život*",
+"Kruh s neba (kruh života)|2|KKC 1331; Iv 6,32-35|kruh* neb*;nebesk* kruh*;kruh* život*;kruh",
 "Spomen-čin Kristove muke i uskrsnuća|3|KKC 1330|spomen*;memorij*",
 "Sveta i božanska liturgija|3|KKC 1330|liturgij*",
 "Euharistijski sabor (sinaksa)|3|KKC 1329|euharist* sabor*;sabor*;sinaks*;zbor*",
@@ -4359,7 +4364,13 @@
 "Sv. Grgur (otok Sveti Grgur)|5|Kvarner, kraj Raba|grgur*",
 "Sv. Andrija (otok Sveti Andrija)|5|Jadranski otok|andrij*",
 "Sv. Klement (otok Sveti Klement)|6|Pakleni otoci|klement*",
-"Sv. Nikola (otočić Sveti Nikola kraj Poreča)|7|Poreč|nikol*"
+"Sv. Nikola (otočić Sveti Nikola kraj Poreča)|7|Poreč|nikol*",
+"Sv. Marko (otočić Sveti Marko pod Krčkim mostom)|6|otočić Sveti Marko|mark*||i",
+"Sv. Lucija (Sveta Lucija kraj Oprtlja, Kostrena Sveta Lucija)|6|Sveta Lucija, Oprtalj; Kostrena|lucij*||i",
+"Sv. Vid (Sveti Vid Dobrinjski, Sveti Vid-Miholjice)|5|Sveti Vid Dobrinjski, otok Krk|vid;vida;vidu||i",
+"Sv. Barbara (Kostrena Sveta Barbara)|6|Kostrena Sveta Barbara|barbar*||i",
+"Sv. Vincent (Svetvinčenat)|4|Istra|svetvincenat*;svetvincent*;vincent*;vincenc*;vinko;vinka;vinku||i",
+"Sv. Ana (Sveta Ana kraj Đurđevca)|6|Koprivničko-križevačka županija|ana;ane;anu;anom||i"
 ],
 "w": [
 "nedelj*;nedjelj*|Sveta Nedelja nosi ime po nedjelji, a ne po svecu.",
@@ -5328,7 +5339,8 @@
 "Ne znaju što čine|5|Lk 23,34|znaju*;oprosti*",
 "Obijeljeni grobovi|7|Mt 23,27|obijeljen*;okrečen*;grob*",
 "Krvav znoj|6|Lk 22,44|krvav* znoj*;krvav*",
-"Radnik jedanaestoga sata|6|Mt 20,1-16|jedanaest*;11"
+"Radnik jedanaestoga sata|6|Mt 20,1-16|jedanaest*;11",
+"Vjera te tvoja spasila|6|Mk 5,34; Lk 7,50|vjer* spasil*;spasil*||i"
 ],
 "w": [
 "jabuk* razdor*;razdor*|Jabuka razdora potječe iz grčke mitologije.",
@@ -5763,7 +5775,7 @@
 "Zadar|1|Katedrala sv. Stošije|zadar*;zadr*;zadarsk*",
 "Đakovo|1|Katedrala sv. Petra i Pavla|đakov*",
 "Dubrovnik|1|Katedrala Uznesenja BDM|dubrovnik*;dubrovač*",
-"Rijeka|2|Katedrala sv. Vida|rijek*;riječk*",
+"Rijeka|2|Katedrala sv. Vida|rijek*;riječk*;vid",
 "Osijek|2|Konkatedrala sv. Petra i Pavla|osijek*;osječk*",
 "Poreč|2|Eufrazijeva bazilika (UNESCO)|poreč*;eufrazij*",
 "Varaždin|2|Katedrala Uznesenja BDM|varaždin*",
@@ -5861,7 +5873,9 @@
 "Knjige o Makabejcima (1. i 2.)|6|1 Mak, 2 Mak|makabej*",
 "Ezra i Nehemija|7|u Vulgati 1. i 2. Ezrina knjiga; po odluci autora|ezr*;nehemij*"
 ],
-"w": [],
+"w": [
+"brojev*|Knjiga Brojeva nema prve i druge knjige. Ime je dobila po brojanju (popisu) naroda (Br 1,2)."
+],
 "razine": 7,
 "skupina": "Krist i Biblija"
 },
@@ -7795,7 +7809,8 @@
 "Sv. Mavro|7|Poreč|mavr*|Prvi porečki biskup i mučenik.",
 "Sv. Vid|5|Oko 303.|vid;vida",
 "Sv. Florijan|6|Lauriacum, 304.|florijan*",
-"Sv. Kuzma i Damjan|7|Oko 287.|kuzm*;damjan*"
+"Sv. Kuzma i Damjan|7|Oko 287.|kuzm*;damjan*",
+"Sv. Kornelije, papa|6|† 253.; spomendan 16. 9.|kornelij*||i"
 ],
 "w": [
 "franj*|Sveti Franjo Asiški živio je u 13. stoljeću i nije bio mučenik.",
@@ -7866,7 +7881,8 @@
 ],
 "w": [
 "tuzaljk*|Tužaljke se ubrajaju među proročke knjige.",
-"jon*|Knjiga o Joni pripada proročkim knjigama."
+"jon*|Knjiga o Joni pripada proročkim knjigama.",
+"judit*|Knjiga o Juditi ubraja se među povijesne knjige Staroga zavjeta, a ne među mudrosne."
 ],
 "razine": 7,
 "skupina": "Krist i Biblija"
@@ -7968,7 +7984,9 @@
 "Galaćani|6|Gal 1,2|galac*;galat*",
 "Kušiti (Etiopljani)|7|Br 12,1|kusit*;etiop*",
 "Kretani|7|Tit 1,12|kret*",
-"Parti i Elamljani|7|Dj 2,9|part*;elam*"
+"Parti i Elamljani|7|Dj 2,9|part*;elam*",
+"Amorejci|5|Post 15,21; Jš 10,5|amorej*;amorit*",
+"Jišmaelci|6|Post 37,25-28|jismael*;ismael*"
 ],
 "w": [],
 "razine": 7,
@@ -8066,7 +8084,8 @@
 "franj* asiš*|Sveti Franjo Asiški veliki je svetac, ali nije proglašen crkvenim naučiteljem.",
 "ivan pavao*|Sveti Ivan Pavao II. nije proglašen crkvenim naučiteljem.",
 "stepinac*;stepinc*|Bl. Alojzije Stepinac nije proglašen crkvenim naučiteljem.",
-"vink* paul*;paulsk*|Sv. Vinko Paulski veliki je svetac ljubavi prema siromasima, ali nije proglašen crkvenim naučiteljem."
+"vink* paul*;paulsk*|Sv. Vinko Paulski veliki je svetac ljubavi prema siromasima, ali nije proglašen crkvenim naučiteljem.",
+"franjo;franju;franje|Kojega Franju? Crkveni naučitelj je sv. Franjo Saleški, a sv. Franjo Asiški nije."
 ],
 "razine": 7,
 "skupina": "Crkva i sveci"
@@ -8338,7 +8357,9 @@
 ],
 "w": [
 "bonifacij*|Sv. Bonifacije je apostol Nijemaca, ali je rođen u Engleskoj.",
-"benedikt xvi*;ratzinger*|Papa Benedikt XVI. nije proglašen svetim ni blaženim."
+"benedikt xvi*;ratzinger*|Papa Benedikt XVI. nije proglašen svetim ni blaženim.",
+"kolbe*|Sv. Maksimilijan Kolbe bio je Poljak, mučenik iz logora Auschwitz.",
+"kolbe*;maksimilijan*;maximilian*|Sv. Maksimilijan Kolbe bio je Poljak. Ubijen je u njemačkom logoru Auschwitz, ali nije bio Nijemac."
 ],
 "razine": 7,
 "skupina": "Crkva i sveci"
@@ -8608,7 +8629,8 @@
 "Prirodno planiranje obitelji|5|Humanae vitae|prirodn* planiranj*;planiranj*",
 "Škola bogatije čovječnosti|6|Gaudium et spes 52|skol*;covjecnost*",
 "Obitelj Ulma|6|blaženi 2023., cijela obitelj mučenika|ulm*",
-"Ecclesiola (mala Crkva)|7|sv. Ivan Zlatousti|ecclesiol*;zlatoust*"
+"Ecclesiola (mala Crkva)|7|sv. Ivan Zlatousti|ecclesiol*;zlatoust*",
+"Poslušnost djece roditeljima|7|KKC 2216-2217|poslusn*"
 ],
 "w": [],
 "razine": 7,
@@ -8970,7 +8992,7 @@
 "Armagedon|3|Otk 16,16|armagedon*;harmagedon*",
 "Sedam anđela|3|Otk 8,2|anđe*",
 "Tisućljetno kraljevstvo|4|Otk 20,1-6|tisuć*;milenij*;1000",
-"Četiri bića|4|Otk 4,6-8|bić*",
+"Četiri bića|4|Otk 4,6-8|bić*;kerub*",
 "Dvadeset i četiri starješine|4|Otk 4,4.10|starješin*;24",
 "Rijeka vode života i stablo života|4|Otk 22,1-2|rijek*;stabl*;drv*;vod* život*",
 "Efez, Smirna, Pergam, Tijatira, Sard, Filadelfija ili Laodiceja|5|Otk 2–3|efez*;smirn*;pergam*;tijatir*;sard*;filadelf*;laodicej*;laodikej*",
@@ -10508,7 +10530,8 @@
 "Sefanija|6|Sef 3,14|sefanij*",
 "Hagaj|7|Hag 1|hagaj*",
 "Baruh|7|Bar 1|baruh*",
-"Debora, proročica|7|Suci 4,4|debor*"
+"Debora, proročica|7|Suci 4,4|debor*",
+"Bileam|7|Br 22–24; 2 Pt 2,16|bileam*;balaam*||i"
 ],
 "w": [],
 "razine": 7,
@@ -14294,7 +14317,7 @@
 "q": "Navedi biblijsku osobu koja je bila kraljica.",
 "a": [
 "Estera|1|Est 2,17|ester*",
-"Kraljica od Sabe|1|1 Kr 10|saba*;sabe*;sabsk*",
+"Kraljica od Sabe|1|1 Kr 10|saba*;sabe*;sabsk*;kraljic* jug*",
 "Jezabela|2|1 Kr 16,31|jezabel*",
 "Vaštija|2|Est 1|vastij*",
 "Atalija|3|2 Kr 11|atalij*",
@@ -14306,12 +14329,13 @@
 "Ahinoam|5|Davidova žena, 1 Sam 25,43|ahinoam*",
 "Hamutala, kraljica majka|6|2 Kr 23,31|hamutal*",
 "Nehušta, kraljica majka|6|2 Kr 24,8; Jer 13,18|nehust*",
-"Faraonova kći, Salomonova žena|7|1 Kr 3,1|faraonov* kc*;faraonov*",
+"Faraonova kći, Salomonova žena|7|1 Kr 3,1|faraonov* kc*;faraonov*;salomonov* zen*",
 "Kraljica majka u Baltazarovoj gozbi|7|Dn 5,10|baltazar*;belsasar*",
 "Tahpenesa, egipatska kraljica|7|1 Kr 11,19|tahpen*"
 ],
 "w": [
-"marij*|Naslov Kraljica za Mariju dolazi iz predaje i liturgije, a ne iz biblijskoga izvještaja."
+"marij*|Naslov Kraljica za Mariju dolazi iz predaje i liturgije, a ne iz biblijskoga izvještaja.",
+"judit*|Judita je bila udovica iz Betulije, a ne kraljica (Jdt 8,4)."
 ],
 "razine": 7,
 "skupina": "Krist i Biblija"
@@ -14352,7 +14376,7 @@
 "tema": "Biblija",
 "q": "Navedi biblijsko mjesto (grad, kraj, goru ili vodu) koje počinje slovom K.",
 "a": [
-"Kafarnaum|1|Mk 1,21|kafarnaum*;kapernaum*",
+"Kafarnaum|1|Mk 1,21|kafarnaum*;kapernaum*;kafar*",
 "Kana Galilejska|1|Iv 2,1|kana*;kani",
 "Karmel|2|1 Kr 18|karmel*",
 "Kanaan|2|Post 12,5|kanaan*",
@@ -14731,7 +14755,7 @@
 "tema": "Crkva",
 "q": "Navedi raskol u povijesti Crkve, ali NE protestantsku reformaciju.",
 "a": [
-"Veliki raskol|1|1054.|velik* raskol*;istocn*;1054",
+"Veliki raskol|1|1054.|velik* raskol*;istocn*;1054;velik* crkv*",
 "Zapadni raskol|1|1378.–1417.|zapadn* raskol*;zapadn*;avinjon*",
 "Anglikanski raskol|2|1534.|anglikan*;henrik*",
 "Novacijanov raskol|2|251.|novacij*",
@@ -14739,16 +14763,19 @@
 "Akacijev raskol|3|484.–519.|akacij*",
 "Focijev raskol|3|863.–867.|focij*",
 "Raskol nakon Kalcedona (orijentalne Crkve)|4|451.|kalcedon*;orijentaln*;monofizit*",
-"Starokatolici|4|nakon 1870.|starokatol*",
-"Lefebvreova ređenja|5|1988. (po odluci autora)|lefebvre*;lefebr*;bratovstin*",
+"Starokatolici|4|nakon 1870.|starokatol*;star* katol*",
+"Lefebvreova ređenja|5|1988. (po odluci autora)|lefebvre*;lefebr*;bratovstin*;sspx;fsspx",
 "Nestorijanski raskol (Crkva Istoka)|5|nakon 431.|nestorij*",
 "Hipolitov raskol|6|3. st.|hipolit*",
 "Melecijanski raskol|6|4. st., Egipat|melecij*",
 "Laurencijev raskol|7|498.–506.|laurencij*",
-"Raskol oko Tri poglavlja (Akvileja)|7|553.–698.|tri* poglavlj*;akvilej*"
+"Raskol oko Tri poglavlja (Akvileja)|7|553.–698.|tri* poglavlj*;akvilej*;poglavlj*"
 ],
 "w": [
-"reformac*;luther*;protestant*|Reformacija je isključena u pitanju."
+"reformac*;luther*;protestant*|Reformacija je isključena u pitanju.",
+"nikejsk*;nicejsk*;tridentsk*|Nicejski i Tridentski su opći sabori, a ne raskoli. Sabori su osuđivali zablude, ali nisu podijelili Crkvu.",
+"tez*|Lutherove teze pokrenule su protestantsku reformaciju, a ona je isključena u pitanju.",
+"nikej*;nicej*|U Niceji su održani opći sabori, a ne raskol. Sabori su osuđivali zablude, ali nisu podijelili Crkvu."
 ],
 "razine": 7,
 "skupina": "Crkva i sveci"
@@ -16492,7 +16519,9 @@
 "junipero*;serra*|Sv. Junípero Serra rođen je na Majorci.",
 "cabrini*|Sv. Franciska Cabrini rođena je u Italiji.",
 "neumann*|Sv. Ivan Neumann rođen je u Češkoj.",
-"betancur*|Sv. Petar od Betancura rođen je na Tenerifima."
+"betancur*|Sv. Petar od Betancura rođen je na Tenerifima.",
+"sarbel*;charbel*|Sv. Šarbel Makhlouf rođen je u Libanonu, u Aziji, a ne u Americi.",
+"bakhit*;bakit*;bahkit*|Sv. Jozefina Bakhita rođena je u Sudanu, u Africi, a ne u Americi."
 ],
 "razine": 7,
 "skupina": "Crkva i sveci"
@@ -21124,7 +21153,13 @@
 "Uzvišenje|5|Uzvišenje sv. Križa|uzvisen*",
 "Pohođenje|6|Pohođenje Blažene Djevice Marije|pohoden*",
 "Opravdanje|6|Rim 5,1|opravdan*",
-"Iskupljenje|7|Kol 1,14|iskuplj*"
+"Iskupljenje|7|Kol 1,14|iskuplj*",
+"Klečanje|5|liturgijski stav|klecanj*||i",
+"Slavljenje|5|slavljenje euharistije|slavljen*||i",
+"Krizmanje|4|sakrament potvrde|krizman*||i",
+"Pričešćivanje|5|sveta pričest|pricesciv*||i",
+"Moljenje|5|molitva (moljenje krunice)|moljenj*||i",
+"Blagoslivljanje|5|blagoslov (blagoslivljanje obitelji)|blagoslivlj*;blagosivlj*||i"
 ],
 "w": [],
 "razine": 7,
@@ -21697,7 +21732,8 @@
 ],
 "w": [
 "adam*;noa;noe|Taj je predak u Lukinu rodoslovlju (Lk 3,23-38), a ne u Matejevu.",
-"jeroboam*;jereboam*|Jeroboam je bio kralj sjevernoga Izraela (1 Kr 12,20) i nije u Matejevu rodoslovlju. Ondje je Roboam, Salomonov sin (Mt 1,7)."
+"jeroboam*;jereboam*|Jeroboam je bio kralj sjevernoga Izraela (1 Kr 12,20) i nije u Matejevu rodoslovlju. Ondje je Roboam, Salomonov sin (Mt 1,7).",
+"set;seta;sem;enos*;henok*;metuzal*;kenan*|Taj je predak u Lukinu rodoslovlju (Lk 3,23-38), a ne u Matejevu, koje počinje Abrahamom."
 ],
 "razine": 7,
 "skupina": "Krist i Biblija"
@@ -21904,7 +21940,10 @@
 "Zlatni pir|5|50 godina braka|zlatn*;pir*;50",
 "Jedinstvo braka|6|jedan muž i jedna žena|jedinstv*;monogam*",
 "Tobija i Sara|6|molitva supružnika, Tob 8|tobij*",
-"Konvalidacija braka|7|ZKP kan. 1156|konvalid*"
+"Konvalidacija braka|7|ZKP kan. 1156|konvalid*",
+"Ženidbeni savez|4|KKC 1601|savez*;zenidben* savez*||i",
+"Hvalospjev ljubavi (čitanje)|5|1 Kor 13|hvalospjev* ljubav*;1 kor 13;korin* 13||i",
+"Bračna čednost|6|KKC 2349|cednost*;bracn* cistoc*||i"
 ],
 "w": [],
 "razine": 7,
@@ -22285,7 +22324,9 @@
 "Ruka (polaganje ruku)|5|KKC 699|ruk*",
 "Božji prst|7|KKC 700|prst*"
 ],
-"w": [],
+"w": [
+"maslin*|Maslinova grančica znak je mira. Simbol Duha Svetoga je golubica koja ju je donijela Nou (KKC 701)."
+],
 "razine": 7,
 "skupina": "Liturgija i molitva"
 },
@@ -22685,7 +22726,8 @@
 "Vrsna žena smije se budućem danu|5|Izr 31,25|hrabr*;vrsn*",
 "„Slatkoga su se vina napili” – podsmijeh na Duhove|6|Dj 2,13|duhov*;slatk*;vin*",
 "Sanbalat se ruga graditeljima zidina|6|Neh 2,19|sanbalat*;nehemij*",
-"Smijeh bezumnika kao pucketanje trnja|7|Prop 7,6|trnj*;bezumn*;pucket*"
+"Smijeh bezumnika kao pucketanje trnja|7|Prop 7,6|trnj*;bezumn*;pucket*",
+"Farizeji se rugaju Isusu|7|Lk 16,14|farizej*"
 ],
 "w": [],
 "razine": 7,
@@ -22831,7 +22873,7 @@
 "tema": "Biblija",
 "q": "Navedi tko je u Bibliji spavao ili zaspao.",
 "a": [
-"Isus spava u lađi za oluje|1|Mk 4,38|lad*;oluj*",
+"Isus spava u lađi za oluje|1|Mk 4,38|lad*;oluj*;isus*",
 "Apostoli zaspali u Getsemaniju|1|Mt 26,40|getsemani*;apostol*",
 "Jona spava u brodu|1|Jon 1,5|jon*",
 "Adamov dubok san|1|stvaranje Eve, Post 2,21|adam*;rebr*;eva",
@@ -23458,7 +23500,7 @@
 "tema": "Sveci",
 "q": "Navedi sveca, sveticu ili blaženika čije ime počinje slovom G.",
 "a": [
-"sv. Grgur Veliki|1|papa, naučitelj|grgur*",
+"sv. Grgur Veliki|1|papa, naučitelj|grgur*;gregor*",
 "sv. Gabrijel arkanđeo|1|Lk 1,26|gabrijel*;gabriel*",
 "sv. Genoveva|1|zaštitnica Pariza|genovev*",
 "sv. Gertruda|1|Helfta|gertrud*",
@@ -23475,7 +23517,8 @@
 "bl. Gizela|5|ugarska kraljica, žena sv. Stjepana|gizel*",
 "sv. Gvido iz Anderlechta|5|zaštitnik seljaka|gvid*;guid*",
 "sv. Gildas|6|britanski redovnik|gildas*",
-"sv. Galgano|7|Toskana, mač u kamenu|galgan*"
+"sv. Galgano|7|Toskana, mač u kamenu|galgan*",
+"bl. Gracija iz Mula|6|augustinac, †1508.; blaženik od 1889.|gracij*||i"
 ],
 "w": [],
 "razine": 7,
@@ -25175,7 +25218,8 @@
 "Sv. Karlo de Foucauld, 1. 12.|5|Proglašen svetim 2022.|foucauld*;fuko*",
 "Sv. Anastazija (Stošija), 25. 12.|6|Rimski martirologij|anastazij*;stošij*|Martirologij je spominje na sam Božić.",
 "Adam i Eva, 24. 12.|5|Pučki kalendar|adam*;eva;evu|Pučki kalendari 24. prosinca bilježe imendan Adama i Eve.",
-"Kralj David, 29. 12.|7|Rimski martirologij|david*"
+"Kralj David, 29. 12.|7|Rimski martirologij|david*",
+"Sv. Edmund Campion, 1. 12.|7|mučenik 1581.; Martirologij 1. 12.|campion*;kampion*||i"
 ],
 "w": [
 "nikol* taveli*;taveli*|Sv. Nikola Tavelić slavi se 14. studenoga.",
@@ -26096,7 +26140,7 @@
 "Uskrsnuće tijela|2|KKC 988-1019|uskrsnuć* tijel*;tijel*;uskrsnuć*",
 "Život vječni|2|KKC 1020-1050|život*;vječn*",
 "Doći će suditi žive i mrtve|4|KKC 668-682|sud*;živ* mrtv*;doći*;dolaz*",
-"Općinstvo svetih|5|KKC 946-962|općinstv*;zajedništv*",
+"Općinstvo svetih|5|KKC 946-962|općinstv*;zajedništv*;svec*",
 "Sašao nad pakao|7|KKC 631-637|sašao*;sišao*;pakao*;pakl*;podzem*",
 "Gospodin naš|6|KKC 446-451|gospod*"
 ],
@@ -26332,7 +26376,9 @@
 "Uskrsna (vazmena) osmina|6|Opće norme o liturgijskoj godini 24|uskrsn* osmin*;vazmen* osmin*;osmin* uskrs*;osmin* vazm*",
 "Božićna osmina|7|Opće norme o liturgijskoj godini 35|bozicn* osmin*;osmin* bozic*"
 ],
-"w": [],
+"w": [
+"duhov*|Duhovi su svetkovina kojom završava vazmeno vrijeme, a ne zasebno razdoblje liturgijske godine."
+],
 "razine": 7,
 "skupina": "Liturgija i molitva"
 },
@@ -27140,6 +27186,41 @@
 "Mlinski kamen (sv. Florijan)|6|Ikonografija|mlinsk* kamen*;mlinsk*",
 "Zvonce (sv. Antun opat)|6|Ikonografija|zvon*",
 "Ljestve (sv. Ivan Klimak)|7|Ikonografija|ljestv*"
+],
+"w": [],
+"razine": 7,
+"skupina": "Crkva i sveci"
+},
+{
+"id": "svjuraj",
+"k": "Sveti Juraj",
+"tema": "Sveci",
+"q": "Navedi pojedinost o svetom Jurju.",
+"a": [
+"Ubio zmaja|1|ikonografija|zmaj*;ubij*",
+"Spomendan 23. travnja (Jurjevo)|1|Jurjevo|travnj*;jurjev*",
+"Rimski vojnik|1|vojska|vojnik*;vojsk*",
+"Na konju s kopljem|1|ikonografija|konj*;koplj*",
+"Mučenik|2|Dioklecijanov progon|mucenik*;dioklecijan*",
+"Zaštitnik Engleske|2|zastava sv. Jurja|englesk*",
+"Jurjevski krijesovi i Zeleni Juraj|2|pučki običaj|jurjevs* krijeso* zele* jura*;krijes*;zelen*",
+"Spasio kraljevnu|2|legenda|princez*;kraljevn*",
+"Podrijetlom iz Kapadocije|2|predaja|kapadocij*",
+"Zaštitnik izviđača|3|skauti|izvidac*;skaut*",
+"Crveni križ na bijeloj zastavi|3|Engleska|crven* kriz*;zastav*",
+"Grob u Lidi|3|Izrael|lid*;lod",
+"Jedan od četrnaest svetih pomoćnika|3|zaštitnici u nevolji|pomocnik*",
+"Zaštitnik Gruzije|3|Georgia|gruzij*",
+"Zlatna legenda|4|Jakov iz Voragine|zlatn* legend*;voragine*",
+"Legendarni grad Silena|4|Libija|silen*;libij*",
+"Zaštitnik vojnika i konjanika|4|pučka pobožnost|zastitn* vojni* konjani*;konjanik*;zastitnik* vojnik*",
+"Đurđevac i druga mjesta nazvana po njemu|5|Đurađ|durdevac*;durad*",
+"Đurđevdan|5|pravoslavni naziv, 6. svibnja|durdevdan*",
+"Sant Jordi – ruže i knjige|5|Katalonija, 23. travnja|sant jordi;jordi*;katalonij*;barcelon*",
+"Donatellov kip|6|Firenca|donatell*",
+"Carpacciove slike|6|Scuola di San Giorgio, Venecija|carpaccio*",
+"Đuro, Jure i George|7|inačice imena|duro;jure;george*;jurica*",
+"Mač kojim je dokrajčio zmaja|5|Zlatna legenda; ikonografija|mac;maca;macem;macu||i"
 ],
 "w": [],
 "razine": 7,
