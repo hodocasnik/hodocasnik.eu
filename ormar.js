@@ -515,7 +515,7 @@ function izborLika() {
 const spreman = LIKOVI_P.then(sl => {
   SL = sl;
   primijeni();
-  if (!O.lik) izborLika();
+  if (!O.lik) { if (window.Prvi) Prvi.pokreni({ prvi: true }); else izborLika(); }
   return sl;
 });
 spreman.catch(() => {});
@@ -528,6 +528,8 @@ function vrati(o) {
   store.set(KEY, o); osvjezi();
   const lb = document.getElementById('likBox'); if (lb && O.lik) { if (lb._stop) lb._stop(); lb.remove(); }
 }
-window.Ormar = { otvori, kraj, rod, lik: () => likOd(O), brojac: () => brojac(), PREDMETI, PUTOVI, TEST,
+/* uvod pri prvom dolasku (prvi.js) sprema izabrani lik ovdje, kao i izbor lika */
+function odaberi(k) { if (!LIKOVI[k]) return; O.lik = k; spremi(); primijeni(); }
+window.Ormar = { otvori, kraj, rod, odaberi, lik: () => likOd(O), brojac: () => brojac(), PREDMETI, PUTOVI, TEST,
   izgled: () => obuceno(ST, O), stanje: () => JSON.parse(JSON.stringify(O)), vrati, osvjezi };
 }
