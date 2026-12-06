@@ -992,11 +992,13 @@ function mount(root, cfg) {
     return best;
   }
   // prije prve vožnje: znamenitosti za cijelu kartu (dok traka napretka još stoji), da kasnije iskaču bez zastoja
-  function zPripremi() { G.forEach((c, i) => { const Z = ZN[i]; if (!Z) return; const D0 = zRazina((L.narrow ? .27 : .4) * Z.s * L.dpr); if (Z.lv[D0] == null) zIscrtaj(i, D0); }); }
+  // veličina: na cijeloj karti male (CSS piksela po pikselu scene), a s kamerom rastu kao i karta, do gornje granice
+  const zVel = z => Math.min(L.narrow ? .9 : 1.15, (L.narrow ? .17 : .26) * z / L.PX);
+  function zPripremi() { G.forEach((c, i) => { const Z = ZN[i]; if (!Z) return; const D0 = zRazina(zVel(L.PX) * Z.s * L.dpr); if (Z.lv[D0] == null) zIscrtaj(i, D0); }); }
   const odskok = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
   /* sve znamenitosti u kadru, odozgo prema dolje (južnije ispred); vraća okvire u CSS pikselima za natpise i dodir */
   function zgrade(V, P, t, now, n, cur, kraj, tau) {
-    const dpr = L.dpr, zf = (V.z / L.PX) ** .7, kc = (L.narrow ? .27 : .4) * zf, red = [], ZB2 = [];
+    const dpr = L.dpr, kc = zVel(V.z), red = [], ZB2 = [];
     G.forEach((c, i) => {
       const Z = ZN[i]; if (!Z) return;
       const p = P[c.idx], X = (p[0] - V.sx) * V.z, Y = (p[1] - V.sy) * V.z, q = kc * Z.s * dpr;
