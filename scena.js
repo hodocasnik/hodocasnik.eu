@@ -23,9 +23,9 @@ const textW = s => [...s].reduce((w, ch) => w + (GL[ch.normalize('NFD')[0]] || G
 /* Graditelj sprajtova.
    Nakon crtanja: sjenčanje (svjetlo odozgo i zdesna), tekstura (cigla ili lišće), snijeg na gornjim plohama, obrub u tamnijoj boji onoga što obrubljuje. */
 function mk(w, h, fn, o = {}) {
-  const [pl, pt, pr, pb] = o.pad || [0, 0, 0, 0];
-  const c = document.createElement('canvas'); c.width = w + 4 + pl + pr; c.height = h + 4 + pt + pb;
-  const g = c.getContext('2d'), X0 = 2 + pl, Y0 = 2 + pt, lights = [], smokes = [];
+  const [pl, pt, pr, pb] = o.pad || [0, 0, 0, 0], cr = o.crop;   // crop: samo dio crteža (x, y, w, h), npr. znamenitost za kartu
+  const c = document.createElement('canvas'); c.width = cr ? cr[2] + 4 : w + 4 + pl + pr; c.height = cr ? cr[3] + 4 : h + 4 + pt + pb;
+  const g = c.getContext('2d'), X0 = cr ? 2 - cr[0] : 2 + pl, Y0 = cr ? 2 - cr[1] : 2 + pt, lights = [], smokes = [];
   const P = {
     R(x, y, w, h, col) { if (w <= 0 || h <= 0) return; g.fillStyle = col; g.fillRect(Math.round(x) + X0, Math.round(y) + Y0, Math.round(w), Math.round(h)); },
     X(x, y, col) { P.R(x, y, 1, 1, col); },
@@ -1774,8 +1774,10 @@ const autoFit = V => !V || V.fit ? V : uKabinu(V, { crop: 2 });
 
 /* u vozilima su isti veliki likovi kao na putu (64×96), glatko smanjeni; rs je veličina u odnosu na stari mali lik (24 px) */
 const riderP = (Z, rs = 1) => Z * (rs || 1) * LIK.WS / LIK.W;
+/* gotova pikselna slika bez obrisa u hibridni stil (kao auti iz ormara): Scale2x dvaput, glatko na D piksela zaslona po pikselu, tanki obris i odsjaji */
+const uHibrid = (c, D) => { const up = scale2x(scale2x(c)), A = document.createElement('canvas'); A.width = Math.round(c.width * D); A.height = Math.round(c.height * D); const g = A.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(up, 0, 0, A.width, A.height); return dorada(A, D); };
 return { auto: () => uKabinu(auto_(), { crop: 2 }), heli: () => uKabinu(heli_(), { crop: 1 }), jet: () => uKabinu(jet_(), { crop: 1 }), moto: moto_, bike: bike_, donkey: donkey_,
-  jahac, oba, riderP, kaoHibrid, bezObrisa, izPiksela, uklopiV, uKabinu, avionFit, heliFit, autoFit, motoFit, visina };
+  jahac, oba, riderP, kaoHibrid, bezObrisa, izPiksela, uHibrid, uklopiV, uKabinu, avionFit, heliFit, autoFit, motoFit, visina };
 })();
 
 { const a0 = autoVeh, h0 = heliVeh, v0 = avionVeh, m0 = motoVeh; autoVeh = id => HIB.autoFit(a0(id)); heliVeh = id => HIB.heliFit(id, h0(id)); avionVeh = (id, b) => HIB.avionFit(id, v0(id, b)); motoVeh = id => HIB.motoFit(id, m0(id)); }
@@ -4634,8 +4636,20 @@ const API = {
   crtez(k, a, b) { const f = { jesus: () => jesus(a || 0, false, b || 'down'), gospa: () => typeof gospa === 'function' ? gospa(a || 'mir') : null }[k]; LIK.bez = true; const r = f && f(); LIK.bez = false; return r ? r.c : null; },
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
   // karta puta: igračev složeni lik i sidra stopala (k: mjerilo prema starom malom liku); null dok se lik ne složi
-  likKarta() { const L = LIK.list.p; return L && L.c && LIK.sidra ? { sh: L.c, W: LIK.W, H: LIK.H, sid: LIK.sidra[L.spol] || LIK.sidra.m, k: LIK.WS / LIK.W } : null; },
-  thumb(v, riders = false, z = 1) { const [w, h] = ((v === 'car' || v === 'moto' || v === 'heli') && VEH[v].tile) || TILE[v]; return plocicaNova(w, h, z, riders, g => paintVehicle(g, v, 0, w, h, riders), !!(VEH[v] && VEH[v].clip)); },
+  // r: piksel lika u pikselima scene (isti omjer lika i vozila kao u igri)
+  likKarta() { const L = LIK.list.p; return L && L.c && LIK.sidra ? { sh: L.c, W: LIK.W, H: LIK.H, sid: LIK.sidra[L.spol] || LIK.sidra.m, k: LIK.WS / LIK.W, r: LIK_R } : null; },
+  // f: sličica (kotači, pedale, rotor, elisa, noge magarca)
+  thumb(v, riders = false, z = 1, f = 0) { const [w, h] = ((v === 'car' || v === 'moto' || v === 'heli') && VEH[v].tile) || TILE[v]; return plocicaNova(w, h, z, riders, g => paintVehicle(g, v, f, w, h, riders), !!(VEH[v] && VEH[v].clip)); },
+  // karta puta: znamenitost postaje iz njezine scene (isti crtež kao u igri), izrezana (r: x, y, w, h u pikselima scene,
+  // 0 je lijevi rub grada, a dno r je tlo) i hibridno zaglađena na D piksela po pikselu; svjetla: prozori (x, y, w, h) u pikselima izreza
+  znamenitost(n, r, D = 3) {
+    const t = SCN[n]; if (!t) return null;
+    const s = spr('znp' + n + r.join() + WINTER, () => mk(t[0], t[1], t[2], { crop: r, ol: false, snow: WINTER })), M = 2, c = s.c;
+    const svjetla = s.lights.filter(([x, y, w, h]) => x + w > r[0] && x < r[0] + r[2] && y + h > r[1] && y < r[1] + r[3]).map(([x, y, w, h]) => [x - r[0] + M, y - r[1] + M, w, h]);
+    return { c: HIB.uHibrid(c, D), D, M, w: r[2], h: r[3], svjetla };
+  },
+  // cijeli grad iz igre u pikselima (za odabir izreza znamenitosti)
+  gradPiksel(n) { const t = SCN[n]; if (!t) return null; const s = mk(t[0], t[1], t[2], { pad: [2, 12, 2, 0], ol: false }); return { c: s.c, ox: s.ox, oy: s.oy, w: t[0], h: t[1] }; },
   // sličica auta iz ormara (id iz AUTI ili 'kupe'), f = sličica vrtnje kotača
   auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V), !!V.clip); },
   // sličica motora iz ormara (id iz MOTORI ili 'sportski'), f = sličica vrtnje kotača
