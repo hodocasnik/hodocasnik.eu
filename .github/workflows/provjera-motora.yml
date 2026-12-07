@@ -1,0 +1,26 @@
+name: Provjera motora
+
+on:
+  pull_request:
+    paths:
+      - 'motor.js'
+      - 'alati/provjera-motora.js'
+      - '.github/workflows/provjera-motora.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  provjera:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Motor iz glavne grane za usporedbu judgea
+        run: git show origin/main:motor.js > /tmp/stari-motor.js
+      - name: Testovi na cijeloj banci
+        run: node alati/provjera-motora.js --stari /tmp/stari-motor.js

@@ -3,7 +3,7 @@
    Mjeri dvije stvari:
    - judge: stara presuda (ono što igra boduje bez pitanja igrača);
    - pregled: pomoćni sudac (Šalje se / Misliš na X? / Ima više odgovora), ako ga motor ima.
-   Upotreba: node alati/provjera-motora.js [--motor put/do/motor.js] [--stari stari/motor.js] [--json izlaz.json] [--prag 5] [--uzorak 0.25]
+   Upotreba: node alati/provjera-motora.js [--motor put/do/motor.js] [--stari stari/motor.js [--strogo]] [--json izlaz.json] [--prag 5] [--uzorak 0.25]
    Izlazni kod je 1 ako točnih imena promaši više od praga ili ako padne neki prirodni unos. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -245,7 +245,7 @@ if (arg('--stari')) {
   const d = ['2026-12-07', '2027-01-01', '2026-06-30'].every(k => JSON.stringify(M.dayCats(k, K, {}, 8)) === JSON.stringify(S.dayCats(k, KS, {}, 8)));
   console.log(`\nParitet sa starim motorom: judge ${n - raz}/${n} isto · dayCats ${d ? 'isto' : 'RAZLIKA'}`);
   R.paritet = { n, raz, dayCats: d };
-  if (raz || !d) process.exitCode = 1;
+  if ((raz || !d) && process.argv.includes('--strogo')) process.exitCode = 1;   // za promjene koje ne smiju dirati judge
 }
 const pad = T.promasaji.length > PRAG || P.some(x => !x.pOk && !x.preskoceno);
 if (pad) process.exitCode = 1;
