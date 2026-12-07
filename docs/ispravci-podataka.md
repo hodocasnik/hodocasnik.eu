@@ -1,21 +1,30 @@
 # Ispravci podataka (prijedlog)
 
-Popis je izradio `node alati/priprema-kategorije.js` s motorom v2 iz `data/kategorije.json` od 7. prosinca 2026. **Baza nije dirana**, a `data/kategorije.json` se ne uređuje ručno: ispravci idu u `igra.odgovori.uzorci` i `igra.krivi_odgovori` tek uz odobrenje.
+Popis je izradio `node alati/priprema-kategorije.js` s motorom v2 iz `data/kategorije.json` od 7. prosinca 2026. **Baza nije dirana, osim 14 ispravaka iz 4. dijela**, a `data/kategorije.json` se ne uređuje ručno: ispravci idu u `igra.odgovori.uzorci` i `igra.krivi_odgovori` tek uz odobrenje.
 
 Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis ima pet dijelova, po važnosti:
 
 1. **Krivi odgovor koji igra prima kao točan** (vrsta „krivi odgovor”): uzorak krivog odgovora pokriva i točan odgovor iste kategorije, pa krivi nikad ne dođe na red. Treba ukloniti jedan od njih.
 2. **Glavni dio imena koji motor prima, a uzorci ne** (tablica pri kraju), npr. „Bl. Alojzije Stepinac” uz „– 10. veljače”. To su puna imena i vrijede odmah. Za sam početak molitve, pjesme ili rečenice („Bože” iz „Bože, čuvaj Hrvatsku”, „Zdravo” iz „Zdravo, Kraljice”) igra pita „Misliš na X?”, po odluci autora od 7. prosinca 2026. Ako koji od ovih ne treba vrijediti, dodaj ga kao krivi odgovor te kategorije.
 3. **Uzorci bez imena**: kad igrač uz ime doda riječ viška, pravilo o imenu ne pomaže i presuđuju uzorci, a oni daju drugi odgovor. Prijedlog „dodati uzorak” je provjeren: popravlja to ime, a ostale presude u kategoriji ostaju iste. „Ručno” znači da takav uzorak ne pomaže ili mijenja drugo ime (npr. Kleofa: `kleof*` stoji i uz Učenike na putu u Emaus).
-4. **Prave riječi koje prolaze kao tipfeler** (stvarni unosi igrača, a agent ih je ocijenio krivima). Motor oprašta jedno slovo i za uzorke koji su i sami tipfeleri, npr. `tola` uz Štolu. Svaku popravlja jedan krivi odgovor; provjereno je da pritom nijedno ime u kategoriji ne promijeni presudu:
+4. **Krivo priznati i neprepoznati odgovori iz stvarnih igara: upisano u bazu 7. prosinca 2026.** Uz svaki krivi odgovor igrač sada dobije objašnjenje. Provjereno je da nijedno ime u tim kategorijama ne mijenja presudu.
 
-   | Kategorija | Igrač upiše | Sada se prizna | Dodati krivi odgovor |
+   | Kategorija | Igrač upiše | Dosad priznato | Upisano |
    |---|---|---|---|
-   | `ruho` | toga | Štola | `toga` |
-   | `ruho` | kutu | Roketa (cota) | `kut*` |
-   | `ruho` | dovratnik | Amikt (naramenik) | `dovratnik*` |
-   | `david` | geba | Bat-Šeba | `geba` |
-   | `q335-sz-likovi-na-a` | amor | Amon, judejski kralj | `amor` |
+   | `biblijskeudovice` | marija magdalena | Marija, Isusova majka | krivi `marij* magdalen*` |
+   | `biblijskeudovice` | marija terezija | Marija, Isusova majka | krivi `marij* terezij*` |
+   | `q056-naucitelji-iz-spanjolske-i-francusk` | sv franjo ksaverski | Sv. Franjo Saleški | krivi `franj* ksaver*;ksaver*` |
+   | `svecinag` | Grgur Ninski | sv. Grgur Veliki | krivi `grgur* ninsk*` |
+   | `samoluka` | Dobri pastir | Pastiri i jasle u Betlehemu | krivi `dobr* pastir*` |
+   | `q260-mise-bdjenja` | veliki petak | Sv. Petar i Pavao | krivi `velik* petak*;petak*` |
+   | `q253-izopcenje-samim-cinom` | ženidbena privola | Pokušaj ređenja žene | krivi `zenidb* privol*;zenidben* privol*` |
+   | `ruho` | toga | Štola | krivi `toga` |
+   | `ruho` | kutu | Roketa (cota) | krivi `kut*` |
+   | `ruho` | dovratnik | Amikt (naramenik) | krivi `dovratnik*` |
+   | `david` | geba | Bat-Šeba | krivi `geba` |
+   | `q335-sz-likovi-na-a` | amor | Amon, judejski kralj | krivi `amor` |
+   | `kamenitavrata` | zaštitnica grada | Ograda od kovanoga željeza | Zaštitnica grada Zagreba: `zastitnic*` |
+   | `zagrebackatedrala` | toranj, zvonik | ništa | Dva neogotička tornja: `toranj*;zvonik*` |
 
 5. **Najširi uzorci** (tablica na kraju): odgovori koji primaju puno imena iz drugih kategorija.
 

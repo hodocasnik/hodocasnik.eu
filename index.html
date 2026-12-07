@@ -567,8 +567,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .sloj details{border-top-color:var(--crta)}
 .malo{font-size:12px;color:var(--blijed);margin:12px 0 0!important}
 /* pitanje na nebu: veliko na sredini neba; dok se piše, podigne se pod gornju traku */
-.qban{text-align:center;max-width:720px;padding:12px 18px 14px;top:calc((var(--hud,50px) + var(--nebo,60%)) / 2);translate:0 -50%;
+.qban{overflow-x:hidden;text-align:center;max-width:720px;padding:12px 18px 14px;top:calc((var(--hud,50px) + var(--nebo,60%)) / 2);translate:0 -50%;
   max-height:max(110px,calc(var(--nebo,60%) - var(--hud,50px) - 12px));transition:top .38s cubic-bezier(.2,.7,.2,1),translate .38s cubic-bezier(.2,.7,.2,1),padding .38s}
+.qban:has(.cd){overflow:hidden}
 .qban .meta{justify-content:center}
 .qban .q{font:800 clamp(22px,3.2vw,32px)/1.25 Nunito,system-ui,sans-serif;margin:6px 0 2px;color:var(--krem)}
 .qban .joke{text-align:left}
