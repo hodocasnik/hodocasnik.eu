@@ -70,6 +70,7 @@
   var ISUS = /^isus(a|u|om|e|ov|ova|ovo|ove|ovu|ovih|ovim|ovoj|ovog|ovoga|ovom)?$/;
   var KRAJ = ['a', 'e', 'i', 'u', 'o', 'om', 'em', 'ju', 'ja', 'je', 'ji', 'ima', 'ama', 'ovi', 'ove', 'ova', 'evi', 'eve', 'eva'];
   function jaka(t) { return !STOP.has(t) && !ISUS.test(t); }
+  function slovima(t) { return jaka(t) && !/^\d+$/.test(t); }
   function rijeci(raw) { return norm(String(raw).replace(/\*/g, ' ')).split(' ').filter(Boolean); }
   /* Brojevi u tekstu: arapski (6, 14., 1854) i rimski iza neke riječi (Ivan Pavao I, Siksto IV., siksto i). Jedno slovo je broj
      samo na kraju ili s točkom, a malo „i” usred unosa ostaje veznik. Vraća riječi s vrijednošću broja (n) ili bez nje. */
@@ -203,7 +204,12 @@
      svi = svi koji tako počinju. */
   function imena(c) {
     var x = IMENA && IMENA.get(c); if (x) return x;
-    x = c.A.map(function (e) { return { e: e, w: kanon(e.n), o: [] }; });
+    var pitanje = kanon((c.q || '') + ' ' + (c.k || '')).filter(slovima);
+    x = c.A.map(function (e) {
+      var t = kanon(e.n.replace(/\([^)]*\)/g, ' '));   // za nepotpun odgovor: riječi imena bez zagrade i prva prava riječ koje nema u pitanju
+      return { e: e, w: kanon(e.n), o: [], t: t, prva: t.filter(slovima).filter(function (y) { return !pitanje.some(function (q) { return srodno(y, q); }); })[0] };
+    });
+    x.pitanje = pitanje;
     x.forEach(function (y) {
       var g = glavni(y.e.n), m = kanon(g);
       function dodaj(w, n, cijelo, bn) {
@@ -264,6 +270,39 @@
     var dalj = function (o) { return lev((o.bn ? wb : w).join(''), o.f); }, d = dalj(F), x = N.filter(function (y) { return y.e === e; })[0];
     return d <= prag(F.f.length) && x.o.every(function (o) { return d < dalj(o); });
   }
+  /* „barok” i „Barokni oltari”, „Abraham” i „Abrahamova žrtva”: pridjev od iste riječi. */
+  function pridjev(a, b) {
+    var o = /[aeiou]$/.test(a) ? a.slice(0, -1) : a;
+    return o.length >= 4 && b.startsWith(o) && /^(n|sk|ov|ev|in)([aeiou]|i[hm]|og|oga|om|oj)?$/.test(b.slice(o.length));
+  }
+  /* Srodnost riječi unosa i imena: 2 = ista riječ, drugi padež ili pridjev od nje, 1 = isti početak od bar 5 slova (barok, barokni) ili
+     jedna greška u duljoj riječi (Benedkit), 0 = druga riječ. Brojevi moraju biti isti. */
+  function srodno(a, b) {
+    if (a === b) return 2;
+    if (/\d/.test(a + b)) return 0;
+    if (padez(a, b) || padez(b, a) || pridjev(a, b)) return 2;
+    var i = 0, m = Math.min(a.length, b.length);
+    while (i < m && a[i] === b[i]) i++;
+    if (i >= 5 && a.length - i <= 5 && b.length - i <= 5) return 1;
+    return m >= 7 && a[0] === b[0] && osa(a, b, 1) <= 1 ? 1 : 0;
+  }
+  /* Nepotpun odgovor: igrač je upisao samo dio imena (Bože, aleksandar, barok). Sve prave riječi unosa moraju biti u imenu. Jedna
+     riječ vrijedi samo ako njome ime počinje (inače bi „staro” otkrilo „Staro ime Efrata” svakome tko nabraja pridjeve), a dvije
+     mogu biti bilo gdje. Riječi iz samog pitanja ne otkrivaju ništa. Ako odgovara više odgovora, ne bira se nijedan.
+     prag 2 traži iste riječi, a 1 dopušta i srodne. */
+  function nepotpun(p, prag) {
+    var w = p.kan.filter(jaka); if (!w.length || w.length > 6) return null;
+    var nove = w.filter(slovima).filter(function (t) { return !p.N.pitanje.some(function (q) { return srodno(t, q); }); }), E = [], pocinje = false;
+    if (!nove.length) return null;
+    p.N.forEach(function (x) {
+      var ok = w.every(function (t) { return x.t.some(function (y) { return srodno(t, y) >= prag; }); });
+      if (!ok || !p.moze({ kind: 'a', e: x.e })) return;
+      E.push(x.e);
+      if (nove.length > 1 || x.prva && srodno(nove[0], x.prva) >= prag) pocinje = true;
+    });
+    if (prag === 2) p.uImenu = E;
+    return !pocinje ? null : E.length > 1 ? { stanje: 'dvosmisleno', n: E.length } : { stanje: 'pitaj', e: E[0], kako: 'ime' };
+  }
   function prvih(n) { var s = new Set(); for (var i = 0; i < n; i++) s.add(i); return s; }
   /* Zajednička presuda za judge i pregled. Uz presudu vraća i ono što pregledu treba za prijedlog. */
   function presudi(c, raw) {
@@ -291,7 +330,7 @@
       if (jake.size) H = pogoci(c, rim.length ? sve.concat(rim) : sve, tmT, jake).filter(function (h) { return moze(h) && Array.from(jake).every(function (i) { return h.used.has(i); }); });
       kako = 'stop';
     }
-    var top = H[0], o = { H: H, N: N, cu: cu, rim: rim, sve: sve, moze: moze, ime: isto.length + glavno.length > 0 };
+    var top = H[0], o = { H: H, N: N, cu: cu, kan: kan, rim: rim, sve: sve, moze: moze, ime: isto.length + glavno.length > 0 };
     /* 3. Glavni dio imena („Bl. Alojzije Stepinac” uz „– 10. veljače”) i ime bez naslova vrijede samo ako cijeli unos ne odbija
        krivi odgovor (Rim, Mihej) i ako ga uzorci nekog drugog odgovora ne opisuju točno (Ana je proročica, a ne „Ana (Hanan),
        veliki svećenik”). Krivi odgovor koji pokriva samo dio unosa („ivan” uz Ivan Pavao I.) ne odbija ime.
@@ -331,7 +370,7 @@
     return r;
   }
   /* ===== pregled(c, unos, imenik) =====
-     Isti sudac kao judge, a uz to pita za ono što je pogađanje: premetnuta slova, padež i ime bez razmaka.
+     Isti sudac kao judge, a uz to pita za ono što je pogađanje: premetnuta slova, padež, ime bez razmaka i nepotpun odgovor.
      Vraća jedno od stanja, a za prazan unos null:
      tocno       {e, kako, multi?, nesigurno?}  isto što bi dao judge; šalje se odmah
      pitaj       {e, kako}                      „Misliš na X?”: odgovor koji judge sam ne bi dao, treba potvrdu igrača
@@ -355,21 +394,31 @@
       if (p.jedan && !tudje && w.sum < 2 * w.n && p.B.d <= 1) return { stanje: 'pitaj', e: p.jedan, kako: 'ime' };
       return { stanje: 'krivo', m: p.m };
     }
-    if (p.pocetak) return { stanje: 'pitaj', e: p.pocetak, kako: 'ime' };
-    if (p.cu.length < 3 || tudje) return { stanje: 'nema' };
-    /* Judge ne zna: prvo ime (blizu), pa uzorci s premetanjem i padežima, sa svim riječima unosa. */
-    if (p.B) return p.jedan ? { stanje: 'pitaj', e: p.jedan, kako: 'ime' } : { stanje: 'dvosmisleno', n: p.B.E.length };
+    /* Judge ne zna. Prvo točno napisan dio imena; ime nečeg drugog iz banke smije biti samo jedna riječ (aleksandar je i Aleksandar VI.,
+       a „Sv. Josip” nije Josip Moscati). Zatim ime uz grešku (blizu), pa uzorci s premetanjem i padežima, sa svim riječima unosa,
+       i na kraju dio imena sa srodnim riječima. */
+    if (p.cu.length < 3) return { stanje: 'nema' };
+    var dio = (!tudje || p.sve.length === 1) && !(p.B && p.B.d === 0) ? nepotpun(p, 2) : null;
+    if (dio) return dio;
+    var izPitanja = p.kan.filter(jaka).every(function (t) { return p.N.pitanje.some(function (q) { return srodno(t, q) === 2; }); });
+    /* Riječ je točno u imenu jednog odgovora, a tipfeler vodi na drugi (maria: Santa Maria Maggiore ili Sv. Marko): ne bira se nijedan. */
+    var predlozi = function (e, kako) {
+      var I = p.sve.length === 1 && p.uImenu || [];
+      return I.length > 1 || I.length && I[0] !== e ? { stanje: 'dvosmisleno', n: I.length + (I.indexOf(e) < 0 ? 1 : 0) } : { stanje: 'pitaj', e: e, kako: kako };
+    };
+    if (tudje || p.pocetak || izPitanja && !(p.B && p.B.d === 0)) return { stanje: 'nema' };
+    if (p.B) return p.jedan ? predlozi(p.jedan, 'ime') : { stanje: 'dvosmisleno', n: p.B.E.length };
     var jake = new Set();
     p.sve.forEach(function (t, i) { if (jaka(t)) jake.add(i); });
-    if (!jake.size || jake.size > p.N.maxN + 1) return { stanje: 'nema' };
-    var H = pogoci(c, p.rim.length ? p.sve.concat(p.rim) : p.sve, tmX, jake).filter(p.moze);
-    if (!H.length || H[0].kind !== 'a') return { stanje: 'nema' };
+    var H = !jake.size || jake.size > p.N.maxN + 1 ? [] : pogoci(c, p.rim.length ? p.sve.concat(p.rim) : p.sve, tmX, jake).filter(p.moze);
+    if (!H.length) return nepotpun(p, 1) || { stanje: 'nema' };
+    if (H[0].kind !== 'a') return { stanje: 'nema' };
     var t0 = H[0], drugi = new Set(), visak = 0;
     /* Prijedlog mora objasniti sve prave riječi unosa (jednu smije preskočiti tek uzorak od dvije riječi ili više). */
     jake.forEach(function (i) { if (!t0.used.has(i)) visak++; });
-    if (visak > (t0.n >= 2 ? 1 : 0)) return { stanje: 'nema' };
+    if (visak > (t0.n >= 2 ? 1 : 0)) return nepotpun(p, 1) || { stanje: 'nema' };
     H.forEach(function (h) { if (h.kind === 'a' && h.e !== t0.e && h.n === t0.n && h.sum === t0.sum) drugi.add(h.e); });
-    return drugi.size ? { stanje: 'dvosmisleno', n: drugi.size + 1 } : { stanje: 'pitaj', e: t0.e, kako: 'uzorak' };
+    return drugi.size ? { stanje: 'dvosmisleno', n: drugi.size + 1 } : predlozi(t0.e, 'uzorak');
   }
   function rng(a) {
     return function () {

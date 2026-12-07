@@ -63,10 +63,12 @@ const t = (ime, uvjet, sto) => { if (uvjet) { ok++; console.log('  DA ', ime); }
       await mir(); await p.press('#ans', 'Enter'); await cekaj('#tried li'); t('drugi Enter šalje unos', (await pokusaji()).join() === 'oce' && (await pre()).trim() === '');
       await upisi('<img src=x onerror=alert(1)>'); await p.waitForFunction(() => document.querySelectorAll('#tried li').length === 2); t('HTML u unosu je samo tekst', await p.locator('#tried img').count() === 0);
       await upisi('Bože moj'); await cekaj('#pda'); t('početak rečenice: pita za cijelu', /zašto si me ostavio/.test(await pre()) && (await pokusaji()).length === 2, await pre());
+      await upisi('Bože'); await cekaj('#pda'); t('jedna riječ kojom odgovor počinje: pita za cijeli, s jednim upitnikom', /zašto si me ostavio\? /.test(await pre()) && (await pokusaji()).length === 2, await pre());
       await upisi('žedan sam'); await kutija(); await dalje();
 
       // 7. broj uz ime, spor poslužitelj i prekid veze
       await upisi('Ivan Pavao III'); await cekaj('#tried li'); t('papa s krivim brojem ne prolazi i ne nudi se', (await pokusaji()).length === 1 && await p.locator('#pda').count() === 0);
+      await upisi('Pavao'); await tekst('#pre', /više odgovora/); t('početak koji imaju tri pape: traži još koju riječ, ne otkriva imena', !/VI|II/.test(await pre()) && (await pokusaji()).length === 1, await pre());
       const SUD = /\/functions\/v1\/sudac/, RPC = /\/rpc\/potvrdi_prijedlog/;
       await p.route(SUD, async r => { if (r.request().method() === 'POST') await new Promise(x => setTimeout(x, 1200)); await r.continue(); });
       await upisi('Grugr'); await tekst('#pre', /Provjeravam/); await p.keyboard.type('xyz'); await p.keyboard.press('Enter');

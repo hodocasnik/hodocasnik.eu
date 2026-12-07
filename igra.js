@@ -465,7 +465,7 @@ const PROCITAJ = 350;
 let pitanoU = 0;
 function pitaj(u, d) {
   pit = { u, oznaka: d.oznaka }; pitanoU = performance.now(); $('#err').textContent = '';
-  pre(`Misliš na <b>${esc(d.prijedlog)}</b>? <button class="skip" type="button" id="pda">Da</button><button class="skip" type="button" id="pne">Ne, pošalji kako piše</button>`);
+  pre(`Misliš na <b>${esc(d.prijedlog)}</b>${/\?$/.test(d.prijedlog) ? '' : '?'} <button class="skip" type="button" id="pda">Da</button><button class="skip" type="button" id="pne">Ne, pošalji kako piše</button>`);
   $('#pda').onclick = () => submit(u);
   $('#pne').onclick = posaljiOvako;
   // dodir gumba ne smije oduzeti polju fokus: na mobitelu bi se zatvorila tipkovnica i gumbi bi se pomaknuli ispod prsta
