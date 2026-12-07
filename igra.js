@@ -187,8 +187,11 @@ function renderCard() {
     C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
     + `<div class="dno qdno">
     <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
+    <p class="qpre" id="pre" role="status" aria-live="assertive"></p>
     <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span></div></div>`;
     $('#f').onsubmit = e => { e.preventDefault(); submit($('#ans').value); };
+    $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } };
+    $('#ans').onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
     $('#skip').onclick = () => submit('', true);
     $('#ans').focus({ preventScroll: true }); return;
   }
@@ -387,7 +390,7 @@ async function begin() {
   }
   ask();
 }
-function ask() { S.phase = 'q'; tries = []; tryS = []; render(); SCN.mood('think'); startTimer(); }
+function ask() { S.phase = 'q'; tries = []; tryS = []; pit = null; dvo = ''; render(); SCN.mood('think'); startTimer(); }
 function startTimer() {
   stopTimer(); tStart = performance.now(); hurried = false;
   const tick = () => {
@@ -416,16 +419,40 @@ function wrongTry(text, msg) {
   // Gospa pomaže nakon svakog krivog odgovora: ruka na rame, pa pokaže prema Isusu (usp. Iv 2,5)
   if (SCN.gospa && SCN.gospa(450)) { setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 6000), 500); }
 }
+/* ===== MISLIŠ NA X? =====
+   Kao u Dokle?: kad se pošalje unos s tipfelerom ili u padežu (Tmoa, u Bariju), motor (Motor.pregled) predloži odgovor
+   i pita „Misliš na X?”. Enter ili Da prihvaća prijedlog, Esc ili Ne šalje unos kako je napisan (stari judge).
+   Pitanje nije krivi pokušaj, a vrijeme teče. Dok igrač piše nema pregleda: ovdje bi otkrivao je li odgovor točan
+   prije slanja (Iz prve, broj pokušaja). Imenik su imena iz kategorija koje igra ima, da se tuđe ime ne „ispravi”. */
+let pit = null, dvo = '', IMK = null;
+const imenik = () => !M.imenik ? null : IMK && IMK.n === CATS.length ? IMK.s : (IMK = { n: CATS.length, s: M.imenik(CATS) }).s;
+function pre(html) { const el = $('#pre'); if (el) el.innerHTML = html; }
+function pitaj(u, e) {
+  pit = { u, e };
+  pre(`Misliš na <b>${esc(e.n)}</b>? <button class="skip" type="button" id="pda">Da</button><button class="skip" type="button" id="pne">Ne, pošalji kako piše</button>`);
+  $('#pda').onclick = () => submit(u);
+  $('#pne').onclick = posaljiOvako;
+  const inp = $('#ans'); if (inp) inp.focus({ preventScroll: true });
+}
+function posaljiOvako() { const inp = $('#ans'); if (inp) submit(inp.value, false, false, true); }
 /* Scena je uvijek preko cijelog ekrana, pa se Gospa vidi i dok igrač piše odgovor (tipkovnica samo umanji scenu). */
-function submit(text, skip, timeout) {
+function submit(text, skip, timeout, ovako) {
   if (S.phase !== 'q') return;
   const c = byId[S.cats[S.i]]; let r;
   if (skip) r = { v: null, km: 0, inp: '', why: timeout ? 'Vrijeme je isteklo.' : 'Preskočeno.' };
   else {
     const clean = text.trim();
     if (!clean) return;
-    if (tries.some(t => M.norm(t) === M.norm(clean))) { wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); tryS.pop(); return; }
-    const m = M.judge(c, clean);
+    if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); tryS.pop(); return; }
+    let m;
+    if (pit && pit.u === clean && !ovako) m = { kind: 'a', e: pit.e };   // „Misliš na X?” → da
+    else {
+      const p = ovako || !M.pregled ? null : M.pregled(c, clean, imenik());
+      if (p && p.stanje === 'pitaj') { pitaj(clean, p.e); return; }
+      if (p && p.stanje === 'dvosmisleno' && dvo !== clean) { dvo = clean; pre('Tome odgovara više odgovora s popisa. Dopiši još koju riječ ili pošalji ponovno.'); return; }
+      m = p && p.stanje === 'tocno' ? { kind: 'a', e: p.e, multi: p.multi } : M.judge(c, clean);
+    }
+    pit = null; dvo = ''; pre('');
     if (!m || m.kind === 'none') { wrongTry(clean, 'Toga nema na našem popisu. Pokušaj ponovno![[ Ako je ipak točno, priznat ćemo naknadno.]]'); return; }
     if (m.kind === 'w') { wrongTry(clean, m.m + ' Pokušaj ponovno!'); return; }
     const sec = Math.round((performance.now() - tStart) / 100) / 10, x = BONUS(sec), v = vOf(c, m.e.t);
