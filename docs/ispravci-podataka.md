@@ -7,7 +7,16 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 1. **Krivi odgovor koji igra prima kao točan** (vrsta „krivi odgovor”): uzorak krivog odgovora pokriva i točan odgovor iste kategorije, pa krivi nikad ne dođe na red. Treba ukloniti jedan od njih.
 2. **Glavni dio imena koji motor prima, a uzorci ne** (tablica pri kraju). Većina je u redu: „Bl. Alojzije Stepinac” uz „– 10. veljače”. Neki su samo početak molitve ili izreke: „Bože” iz „Bože, čuvaj Hrvatsku”, „Zdravo” iz „Zdravo, Kraljice”. Ako takav početak ne treba vrijediti, dodaj ga kao krivi odgovor te kategorije i motor ga više neće primiti.
 3. **Uzorci bez imena**: kad igrač uz ime doda riječ viška, pravilo o imenu ne pomaže i presuđuju uzorci, a oni daju drugi odgovor. Prijedlog „dodati uzorak” je provjeren: popravlja to ime, a ostale presude u kategoriji ostaju iste. „Ručno” znači da takav uzorak ne pomaže ili mijenja drugo ime (npr. Kleofa: `kleof*` stoji i uz Učenike na putu u Emaus).
-4. **Tipfeleri upisani kao uzorci.** Agent je prije motora v2 dodavao i tipfelere (`tola` uz Štolu, `kotu` uz Roketu, `seba` uz Bat-Šebu). Motor oprašta još jednu grešku, pa takav uzorak prima i pravu drugu riječ: „toga” je Štola, „kutu” je Roketa, a „geba” je Bat-Šeba. S motorom v2 ti uzorci više ne trebaju i bolje ih je ukloniti.
+4. **Prave riječi koje prolaze kao tipfeler** (stvarni unosi igrača, a agent ih je ocijenio krivima). Motor oprašta jedno slovo i za uzorke koji su i sami tipfeleri, npr. `tola` uz Štolu. Svaku popravlja jedan krivi odgovor; provjereno je da pritom nijedno ime u kategoriji ne promijeni presudu:
+
+   | Kategorija | Igrač upiše | Sada se prizna | Dodati krivi odgovor |
+   |---|---|---|---|
+   | `ruho` | toga | Štola | `toga` |
+   | `ruho` | kutu | Roketa (cota) | `kut*` |
+   | `ruho` | dovratnik | Amikt (naramenik) | `dovratnik*` |
+   | `david` | geba | Bat-Šeba | `geba` |
+   | `q335-sz-likovi-na-a` | amor | Amon, judejski kralj | `amor` |
+
 5. **Najširi uzorci** (tablica na kraju): odgovori koji primaju puno imena iz drugih kategorija.
 
 - Imena koja judge ne čita kao vlastiti odgovor: 0
