@@ -1,5 +1,12 @@
 [
   {
+    "id": "mislis-na",
+    "d": "2026-12-07",
+    "tip": "dionica",
+    "naslov": "Misliš na…?",
+    "opis": "Kad se zatipkaš ili napišeš ime u padežu (Tmoa, Krmapus, u Bariju), igra više ne javlja da toga nema, nego pita: Misliš na Tomu? Enter ili Da prihvaća odgovor, a Esc ili Ne šalje ga kako je napisan. Pitanje se ne broji kao krivi pokušaj, ali vrijeme teče. Točno napisano ime sada se uvijek prepoznaje, i kad ima više riječi (Marija Magdalena, Joakim i Ana), a papu možeš napisati i rimskim brojem (Ivan Pavao I)."
+  },
+  {
     "id": "nova-adresa",
     "d": "2026-12-07",
     "tip": "putokaz",

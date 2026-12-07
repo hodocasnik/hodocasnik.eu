@@ -24,6 +24,13 @@ Igra je na [hodocasnik.eu](https://hodocasnik.eu).
 
 Pitanja priprema umjetna inteligencija (Claude) i dodaje ih u igru odmah, a katolički svećenik i vjeroučitelj ih naknadno pregledava.
 
+## Prepoznavanje odgovora
+
+- `Motor.judge(c, unos)` presuđuje po uzorcima iz banke (riječi, `*` za osnovu, mali tipfeleri po duljini riječi).
+- `Motor.pregled(c, unos, imenik)` je pomoćni sudac uz njega, po uzoru na Dokle?: točno napisano ime uvijek je taj odgovor, rimski broj na kraju imena broji se i kao arapski, a za tipfeler, premetnuta slova ili padež (Tmoa, u Bariju) igra pita „Misliš na X?”. Enter ili Da prihvaća, Esc ili Ne šalje unos kako je napisan. Unos koji je točno ime nečeg drugog iz banke (`Motor.imenik`) ne dobiva prijedlog.
+- `node alati/provjera-motora.js [--stari stari/motor.js]` mjeri oba suca na cijeloj banci (točna imena, prirodni unosi, tipfeleri, lažni pogoci, brzina) i uspoređuje judge sa starim motorom.
+- `node alati/priprema-kategorije.js [--id kategorija | --datoteka nova.json]` provjerava uzorke prije objave kategorije; popis ispravaka za cijelu banku je u `docs/ispravci-podataka.md`, a prijedlog novih agenata u `docs/agenti.md`.
+
 ## Agent za provjeru odgovora
 
 Zakazani zadatak (Claude) tri puta dnevno, u 6, 14 i 22 sata, uzima neprepoznate odgovore iz pogleda `igra.za_provjeru` i svaki zapisuje u `igra.provjere`:
