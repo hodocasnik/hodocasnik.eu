@@ -429,7 +429,8 @@ function wrongTry(text, msg) {
 let pit = null, dvo = '', IMK = null, odbijen = null, kraj = null;
 const imenik = () => !M.imenik ? null : IMK && IMK.n === CATS.length ? IMK.s : (IMK = { n: CATS.length, s: M.imenik(CATS) }).s;
 function pre(html) { const el = $('#pre'); if (el) el.innerHTML = html; }
-/* Držanje tipke Enter šalje više puta zaredom: prijedlog i ponovno slanje vrijede tek kad je igrač stigao pročitati pitanje. */
+/* Držana tipka Enter vrijedi kao jedan pritisak, a prijedlog i ponovno slanje tek kad je igrač stigao pročitati pitanje (dvostruki pritisak). */
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); }, true);
 const PROCITAJ = 350;
 let pitanoU = 0;
 function pitaj(u, e) {
@@ -477,7 +478,11 @@ function submit(text, skip, timeout, ovako) {
   S.phase = 'fb'; kutija = !r.v; save();
   const a = document.activeElement; if (a && a.blur) a.blur();
   render();
-  if (!r.v) { SCN.mood(timeout ? 'sleep' : null); if (!timeout) SCN.mood('no', 700); rideP = null; $('#nx').focus({ preventScroll: true }); return; }
+  if (!r.v) { SCN.mood(timeout ? 'sleep' : null); if (!timeout) SCN.mood('no', 700); rideP = null;
+    // kad vrijeme istekne usred pisanja, Enter koji je igrač već pritiskao ne smije preskočiti odgovor
+    const b = $('#nx'); if (timeout) setTimeout(() => { if (b.isConnected && document.activeElement === document.body) b.focus({ preventScroll: true }); }, 800); else b.focus({ preventScroll: true });
+    return;
+  }
   rideP = celebrate(r, old);
 }
 async function celebrate(r, old) {
