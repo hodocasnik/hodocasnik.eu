@@ -1,5 +1,5 @@
 -- Poslužitelj presuđuje, klijent ne zna odgovore.
--- NIJE PRIMIJENJENO na produkciju dok vlasnik ne odobri.
+-- Primijenjeno na produkciju 7. prosinca 2026. po odobrenju vlasnika.
 --
 -- Sve je dodano: stare javne funkcije i stara inačica igre rade dalje. Stari se tijek zaključava zasebno
 -- (supabase/kasnije/zakljucaj_stari_tijek.sql), nakon prijelaznog razdoblja.

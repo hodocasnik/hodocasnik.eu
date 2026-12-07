@@ -51,10 +51,10 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
 ## Uvođenje (svaki korak traži odobrenje)
 
 1. Supabase, Authentication → Providers: uključi **anonimne prijave**. Ograničenje je 30 novih prijava na sat po IP-adresi; za škole i župe ga povećaj u Rate Limits.
-2. Migracija `20261207160000_posluzitelj_sudi.sql`. Samo dodaje; stara igra radi dalje.
-3. Edge funkcija: `supabase functions deploy sudac --no-verify-jwt`. Uvozi `motor.js` iz korijena repozitorija, pa se **nakon svake promjene motora mora ponovno objaviti**.
+2. Migracija `20261207210131_posluzitelj_sudi.sql`. Samo dodaje; stara igra radi dalje. **Primijenjeno 7. prosinca 2026.**, otisak svih funkcija i tablica isti je kao u testovima.
+3. Edge funkcija: `supabase functions deploy sudac --no-verify-jwt`. **Inačica 1 objavljena 7. prosinca 2026.** preko Supabaseova MCP-a, s motorom uvezenim s točno određenog commita (`raw.githubusercontent.com/hodocasnik/hodocasnik.eu/7ee5b05…/motor.js`). Uvozi `motor.js` iz korijena repozitorija, pa se **nakon svake promjene motora mora ponovno objaviti**.
 4. Provjera s jednim identitetom i `supabase/testovi/mjeri.js` na pravoj adresi; zatim Supabase advisors.
-5. Merge PR-a: Cloudflare (Workers Builds) objavi novu igru na hodocasnik.eu za minutu do dvije. Najbolje malo iza ponoći.
+5. **Na dan objave postavi `posluzitelj_od` na taj dan** (`update igra.postavke set vrijednost = '"GGGG-MM-DD"' where kljuc = 'posluzitelj_od'`). Migracija ga je postavila na dan primjene, a dani od njega nadalje koje poslužitelj ne zna brišu se iz preglednika. Zatim merge PR-a: Cloudflare (Workers Builds) objavi novu igru na hodocasnik.eu za minutu do dvije. Najbolje malo iza ponoći.
 6. Tri dana poslije: `supabase/kasnije/zakljucaj_stari_tijek.sql`. **Dok se to ne napravi, stare funkcije i dalje daju odgovore i primaju lažne kilometre.**
 
 Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno

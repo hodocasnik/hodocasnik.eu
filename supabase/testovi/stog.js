@@ -30,7 +30,7 @@ async function baza(ime, { migracije = () => true, kategorija = 849 } = {}) {
   const M = path.join(KORIJEN, 'supabase/migrations');
   const L = fs.readdirSync(M).filter(f => f.endsWith('.sql')).sort();
   const primijeni = async f => { try { await db.query(fs.readFileSync(path.join(M, f), 'utf8')); } catch (e) { e.message = f + ': ' + e.message; throw e; } };
-  for (const f of L.filter(f => f < '20261207160000')) await primijeni(f);
+  for (const f of L.filter(f => f < '20261207210131')) await primijeni(f);
   const K = banka().slice(0, kategorija), R = raspored();
   await db.query(`insert into igra.kategorije (id, naziv, pitanje, skupina, tema, status, razine, serija)
     select x->>'id', x->>'k', x->>'q', x->>'skupina', x->>'tema', 'u_banci', coalesce((x->>'razine')::int, 4), x->>'serija' from jsonb_array_elements($1::jsonb) x`, [JSON.stringify(K)]);
@@ -44,7 +44,7 @@ async function baza(ime, { migracije = () => true, kategorija = 849 } = {}) {
     where exists (select 1 from igra.kategorije k where k.id = c.id)`, [JSON.stringify(R)]);
   await db.query(`insert into igra.sale (vrsta, tekst) values ('krivo', 'Probna šala za krivi odgovor.'), ('isteklo', 'Probna šala za isteklo.'), ('kraj', 'Probna šala za kraj.')`);
   await db.query(`update igra.postavke set vrijednost = to_jsonb((igra.danas() - 7)::text) where kljuc = 'pocetak'`);
-  for (const f of L.filter(f => f >= '20261207160000' && migracije(f))) await primijeni(f);
+  for (const f of L.filter(f => f >= '20261207210131' && migracije(f))) await primijeni(f);
   return db;
 }
 const zakljucaj = db => db.query(fs.readFileSync(path.join(KORIJEN, 'supabase/kasnije/zakljucaj_stari_tijek.sql'), 'utf8'));

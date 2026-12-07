@@ -1,7 +1,7 @@
 # Agenti za točne odgovore
 
 Prijedlog uz suca `Motor.pregled` („Misliš na X?”). Agenti 2 i 4 još ne rade: trebaju migraciju
-`supabase/migrations/20261207160000_posluzitelj_sudi.sql` i nove zakazane zadatke, a to se primjenjuje tek uz odobrenje.
+`supabase/migrations/20261207210131_posluzitelj_sudi.sql` i nove zakazane zadatke, a to se primjenjuje tek uz odobrenje.
 
 Podjela posla:
 
