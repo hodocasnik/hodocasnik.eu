@@ -54,7 +54,7 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
 2. Migracija `20261207160000_posluzitelj_sudi.sql`. Samo dodaje; stara igra radi dalje.
 3. Edge funkcija: `supabase functions deploy sudac --no-verify-jwt`. Uvozi `motor.js` iz korijena repozitorija, pa se **nakon svake promjene motora mora ponovno objaviti**.
 4. Provjera s jednim identitetom i `supabase/testovi/mjeri.js` na pravoj adresi; zatim Supabase advisors.
-5. Merge PR-a: GitHub Pages objavi novu igru. Najbolje malo iza ponoći.
+5. Merge PR-a: Cloudflare (Workers Builds) objavi novu igru na hodocasnik.eu za minutu do dvije. Najbolje malo iza ponoći.
 6. Tri dana poslije: `supabase/kasnije/zakljucaj_stari_tijek.sql`. **Dok se to ne napravi, stare funkcije i dalje daju odgovore i primaju lažne kilometre.**
 
 Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno
