@@ -1,6 +1,6 @@
 # Ispravci podataka (prijedlog)
 
-Popis je izradio `node alati/priprema-kategorije.js` s motorom v2 iz `data/kategorije.json` od 7. prosinca 2026. **Baza nije dirana**, a `data/kategorije.json` se ne uređuje ručno: ispravci idu u `igra.odgovori.uzorci` i `igra.krivi_odgovori` tek uz odobrenje.
+Popis je izradio `node alati/priprema-kategorije.js` s motorom v2 iz `data/kategorije.json` od 7. prosinca 2026. **Baza nije dirana, osim 14 ispravaka iz 4. dijela**, a `data/kategorije.json` se ne uređuje ručno: ispravci idu u `igra.odgovori.uzorci` i `igra.krivi_odgovori` tek uz odobrenje.
 
 Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis ima pet dijelova, po važnosti:
 
