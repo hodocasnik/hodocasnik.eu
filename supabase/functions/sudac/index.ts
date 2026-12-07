@@ -46,13 +46,16 @@ async function kategorija(id: string, verzija: string): Promise<Zapis> {
   KAT.set(id, { verzija: d.verzija, c });
   return c;
 }
-let IMENIK: { verzija: string; s: Promise<Set<string>> } | null = null;
-function imenik(verzija: string): Promise<Set<string>> {
-  if (IMENIK && IMENIK.verzija === verzija) return IMENIK.s;
-  const s = rpc('sudac_imenik', {}).then(d => M.imenik(d.imena.map((L: string[]) => ({ A: L.map(n => ({ n, P: [] })) }))) as Set<string>);
-  s.catch(() => { IMENIK = null; });
-  IMENIK = { verzija, s };
-  return s;
+let IMENIK: Promise<{ verzija: string; s: Set<string> }> | null = null;
+function ucitajImenik(): Promise<{ verzija: string; s: Set<string> }> {
+  const x = rpc('sudac_imenik', {}).then(d => ({ verzija: d.verzija as string, s: M.imenik(d.imena.map((L: string[]) => ({ A: L.map(n => ({ n, P: [] })) }))) as Set<string> }));
+  x.catch(() => { if (IMENIK === x) IMENIK = null; });
+  return IMENIK = x;
+}
+async function imenik(verzija: string): Promise<Set<string>> {
+  const moj = IMENIK, x = moj ? await moj.catch(() => null) : null;
+  if (x && x.verzija === verzija) return x.s;
+  return (await (IMENIK && IMENIK !== moj ? IMENIK : ucitajImenik())).s;   // ako ga je drugi zahtjev u međuvremenu osvježio, čeka se taj
 }
 
 async function presudi(c: Zapis, unos: string, ne: boolean, verzija: string): Promise<Zapis> {
@@ -94,7 +97,10 @@ const json = (d: Zapis, status = 200) => new Response(JSON.stringify(d), { statu
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-  if (req.method === 'GET') return new Response(null, { status: 204, headers: CORS });
+  if (req.method === 'GET') {   // buđenje na početku igre: imenik se pripremi sada (najviše jednom po pokretanju funkcije), a ne kad igrač čeka „Misliš na X?”
+    if (!IMENIK) { const x = ucitajImenik().then(() => {}, () => {}); (globalThis as Zapis).EdgeRuntime?.waitUntil?.(x); }
+    return new Response(null, { status: 204, headers: CORS });
+  }
   if (req.method !== 'POST') return json({ message: 'Nepoznat poziv.' }, 405);
   const prijava = req.headers.get('Authorization') ?? '';
   if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(prijava)) return json({ message: 'Treba prijava.', hint: 'prijava' }, 401);

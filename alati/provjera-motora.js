@@ -5,8 +5,9 @@
    - pregled: ono što igrač stvarno dobije (točno, „Misliš na X?”, „Ima više odgovora”), ako ga motor ima.
    Upotreba: node alati/provjera-motora.js [--motor put/do/motor.js] [--stari stari/motor.js [--strogo]] [--razlike izlaz.md]
              [--json izlaz.json] [--uzorak 0.25] [--banka banka.json]   (inače cijela banka iz povijesti gita, alati/banka.js)
-   Uz --stari ispisuje svaku razliku judgea prema starom motoru i razvrstava je: vlastito ime, rimski broj, stop-riječ ili
-   izjednačenje. Razlika koja ne pripada nijednoj vrsti ruši test. --strogo ruši test na svakoj razlici (za promjene koje
+   Uz --stari ispisuje svaku razliku judgea prema starom motoru i razvrstava je: vlastito ime, rimski broj (isti broj drukčije
+   napisan), stop-riječ, izjednačenje ili krivi broj (stari je primao drugog papu ili susjednu godinu).
+   Razlika koja ne pripada nijednoj vrsti ruši test. --strogo ruši test na svakoj razlici (za promjene koje
    ne smiju dirati judge).
    Izlazni kod je 1 ako ne prođe bilo koji cilj iz popisa na kraju ispisa. */
 'use strict';
@@ -102,6 +103,28 @@ const DODATNI = [
   ['q210-spomendani-hrvatskih-svetaca', 'Bl. Alojzije Stepinac', 'Bl. Alojzije Stepinac – 10. veljače'],
   ['svetiimenomstjepan', 'sv. Stjepan Uagrski', 'sv. Stjepan Ugarski', 'pitaj'],  // a ne tiho Stjepan Prvomučenik
   ['q015-biblijska-mjesta-na-b', 'Betelhem', 'Betlehem', 'pitaj'],                // a ne tiho Betel
+  // stvarni unosi igrača na kojima je motor griješio
+  ['svetiimenompetarip', 'pavao 6', 'Sv. Pavao VI.'],
+  ['q234-pape-18-stoljeca', 'Pio 6', 'Pio VI.'],
+  ['q234-pape-18-stoljeca', 'Pio VIII', 'NISTA'],                                 // nije Pio VII.
+  ['pape', 'Ivan Pavao III', 'NISTA'],
+  ['pape', 'benedikt 14', 'NISTA'],                                               // nije Benedikt XVI.
+  ['pape', 'pavao6', 'Pavao VI.', 'pitaj'],
+  ['ivani', 'Ivan Pavao I', 'Bl. Ivan Pavao I. (Albino Luciani)'],                // autor je ovu grešku zapisao u napomenu odgovora
+  ['ivani', 'ivan', 'KRIVO'],
+  ['svetiimenomstjepan', 'Stjepan I.', 'sv. Stjepan I., papa'],
+  ['svetiimenomstjepan', 'stjepan uagrski', 'sv. Stjepan Ugarski', 'pitaj'],
+  ['bezgresno', '1855', 'NISTA'],                                                 // dogma je iz 1854.
+  ['bezgresno', '1854', 'Dogma iz 1854.'],
+  ['q140-crkveni-raskoli', '1045', 'NISTA'],
+  ['q151-blagoslovljena-voda', 'blagoslov auta', 'NISTA'],                        // ne nudi „Blagoslov kuća”
+  ['q321-biblijski-zagovornici', 'terezija', 'NISTA'],                            // ne nudi Jeremiju
+  ['blazenstva', 'žena', 'NISTA'],
+  ['biblijskilikovinah', 'horeus', 'NISTA'],
+  ['marijinaukazanjako', 'lu4d', 'Lurd (1858.)', 'pitaj'],
+  ['draguljiikovineubi', 'mijed', 'Bakar (mjed)', 'pitaj'],
+  ['q208-strani-sveci-na-hrvatskom-tlu', 'mauro', 'Sv. Mavro Porečki', 'pitaj'],
+  ['q128-biblijska-mjesta-na-k', 'kafar aum', 'Kafarnaum', 'pitaj'],
 ];
 function prirodni(popis) {
   const rez = [];
@@ -196,6 +219,18 @@ function kljucneTest() {
   return { z, primjeri };
 }
 
+/* ===== 3c. Sveci bez naslova: u banci piše „Sv. Stjepan Ugarski”, a igrači pišu „stjepan ugarski” ===== */
+function bezNaslovaTest() {
+  const r = M.rng(11), z = { n: 0, ok: 0, krivi: 0, tn: 0, tIsti: 0, tPita: 0, tKrivi: 0 }, primjeri = [], g = n => n.replace(/\s*\([^)]*\)/g, '').split(/\s+[–—]\s+|,\s|:\s/)[0].trim();
+  for (const c of K) for (const e of c.A) {
+    const m = /^(sv|bl)\.\s+(.+)$/i.exec(g(e.n)); if (!m) continue;
+    const n = m[2]; if (c.A.some(x => x !== e && M.norm(g(x.n).replace(/^(sv|bl)\.\s+/i, '')) === M.norm(n))) continue;
+    for (const u of [n, 'sveti ' + n.toLowerCase()]) { const p = presuda(c, u).p; z.n++; if (p.e === e) z.ok++; else if (p.e) z.krivi++; }
+    for (const [v, u] of tipfeleri(n, r)) { if (v === 'bez kvačica') continue; const p = presuda(c, u).p; z.tn++; if (p.e === e) { z.tIsti++; if (p.k === 'pitaj') z.tPita++; } else if (p.e) { z.tKrivi++; primjeri.push(`${c.id}: „${u}” → ${p.k} ${ime(p.e)}, treba ${e.n}`); } }
+  }
+  return { z, primjeri };
+}
+
 /* ===== 4. Lažni pogoci: imena iz drugih kategorija i poznati krivi odgovori ===== */
 /* Poznati krivi odgovori kao unosi: riječi uzorka kako ih motor čita i uzorak kako ga je autor napisao (sa stop-riječima) */
 function kriviUnosi(c) {
@@ -237,9 +272,53 @@ function lazniTest() {
   return { z, primjeri, primjeriT, primjeriK };
 }
 
+/* ===== 4b. Brojevi: isti broj drukčije napisan je isti odgovor, a drugi broj uz isto ime nije ===== */
+const RV = { II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13, XIV: 14, XV: 15, XVI: 16 };
+function brojeviTest() {
+  const z = { isti: 0, istiLose: [], drugi: 0, drugiLose: [], godina: 0, godinaLose: [] };
+  const prima = (c, u, e) => { const r = presuda(c, u); return r.j.e === e || r.p.e === e; };
+  for (const c of K) for (const e of c.A) {
+    const a = /^(.*?)\b([IVX]+)\b\.?$/.exec(e.n.replace(/\s*\(.*/, '')), b = /^(.*?)\b([IVX]{2,})\b\.?/.exec(e.n);
+    if (a && RV[a[2]]) for (const u of [a[1] + RV[a[2]], (a[1] + RV[a[2]] + '.').toLowerCase(), (a[1] + a[2]).toLowerCase()]) { z.isti++; const r = presuda(c, u); if (r.j.e !== e) z.istiLose.push(`${c.id}: „${u}” → ${ime(r.j.e) || 'ništa'}, treba ${e.n}`); }
+    if (b && RV[b[2]]) for (const x of ['II', 'III', 'VI', 'IX', 'XIII', 'XX', '19']) if (x !== b[2]) { z.drugi++; if (prima(c, b[1] + x, e)) z.drugiLose.push(`${c.id}: „${b[1] + x}” → ${e.n}`); }
+    const god = new Set(e.P.filter(p => p[0].length === 1 && /^\d{4}$/.test(p[0][0])).map(p => +p[0][0]));
+    for (const g of god) for (const u of [g + 1, g - 1]) if (!god.has(u)) { z.godina++; if (prima(c, String(u), e)) z.godinaLose.push(`${c.id}: „${u}” → ${e.n}`); }
+  }
+  return z;
+}
+
+/* ===== 4c. Svojstva koja vrijede za svaki unos: pregled i judge se slažu, a način pisanja ne mijenja presudu ===== */
+function svojstvaTest() {
+  const r = M.rng(7), lose = []; let n = 0;
+  const provjeri = (c, u) => {
+    n++; let j, p; try { j = M.judge(c, u); p = M.pregled(c, u, IMENIK); } catch (e) { lose.push(`iznimka: ${c.id} „${u}” ${e.message}`); return ''; }
+    const kriv = !j !== !p || p && (p.stanje === 'tocno' && (j.kind !== 'a' || j.e !== p.e) || p.stanje === 'krivo' && j.kind !== 'w' || p.stanje === 'nema' && j.kind !== 'none' || p.stanje === 'pitaj' && j.kind === 'a' && j.e === p.e);
+    if (kriv) lose.push(`neslaganje: ${c.id} „${u}” judge ${j && j.kind} ${j && ime(j.e)}, pregled ${p && p.stanje} ${p && ime(p.e)}`);
+    return p ? `${j.kind} ${ime(j.e)} ${p.stanje} ${ime(p.e)}` : '';
+  };
+  const NACIN = { 'velika slova': u => u.toUpperCase(), 'mala slova': u => u.toLowerCase(), 'bez kvačica': bezKvacica, 'đ kao dj': u => u.replace(/đ/g, 'dj').replace(/Đ/g, 'Dj'), 'znak na kraju': u => u + '!', 'razmaci': u => '  ' + u.replace(/ /g, '   ') + ' ',
+    'tvrdi razmak': u => u.replace(/ /g, '\u00a0'), 'navodnici': u => '"' + u + '"', 'NFD': u => u.normalize('NFD'), 'crtice': u => u.replace(/ /g, '-'), 'nevidljivi znak': u => u + '\u200b' };
+  for (const c of K) for (const e of c.A) if (r() < .2) { const o = provjeri(c, e.n); for (const [k, f] of Object.entries(NACIN)) { const v = f(e.n); if (v !== e.n && provjeri(c, v) !== o) lose.push(`ovisi o zapisu (${k}): ${c.id} „${v}”`); } }
+  const zn = [...'abcčćdđefghijklmnoprsštuvzžIVX0123456789 .,-–()\'"„”*|;:/\\<>&%$#@!?\u00a0\u200b🙏łøß'];
+  for (let i = 0; i < 20000; i++) {
+    const c = K[Math.floor(r() * K.length)], a = c.A[Math.floor(r() * c.A.length)].n, b = K[Math.floor(r() * K.length)].A[0].n;
+    provjeri(c, r() < .4 ? Array.from({ length: Math.floor(r() * 30) }, () => zn[Math.floor(r() * zn.length)]).join('') : r() < .5 ? a.slice(0, Math.floor(r() * a.length)) + b.slice(Math.floor(r() * b.length)) : a.split(' ').filter(() => r() < .6).concat(b.split(' ').filter(() => r() < .2)).join(' '));
+  }
+  for (const u of [null, undefined, '', ' ', '*', '.', '|', 0, 123, '__proto__', 'constructor', 'a'.repeat(5000), 'ab '.repeat(3000)]) provjeri(K[0], u);
+  return { n, lose };
+}
+
 /* ===== 5. Razlike judgea prema starom motoru ===== */
 const ARAP = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15, xvi: 16, xvii: 17, xviii: 18, xix: 19, xx: 20, xxi: 21, xxii: 22, xxiii: 23 };
 const arapski = u => u.replace(/(\s)([IVXivx]+)\.?(?=\s|$)/g, (m, r, b) => ARAP[b.toLowerCase()] ? r + ARAP[b.toLowerCase()] : m);
+const RIMB = Object.fromEntries(Object.entries(ARAP).map(([a, b]) => [b, a]));
+const rimskim = u => u.replace(/(\s)(\d{1,2})\.?(?=\s|$)/g, (m, r, b) => RIMB[b] ? r + RIMB[b].toUpperCase() : m);
+/* Stari motor primio je odgovor, a broj u unosu ne pripada tom odgovoru: ni po imenu ni po uzorcima. */
+function kriviBroj(c, u, e) {
+  u = u.replace(/[()]/g, ' ');
+  const br = s => [...M.norm(arapski(s)).matchAll(/\b\d+\b|\d+$/g)].map(x => x[0]), bu = br(' ' + u), uz = (c.a.find(s => s.split('|')[0] === e.n) || '').split('|')[3] || '', svoji = new Set([...br(e.n), ...uz.split(';').flatMap(x => br(' ' + x))]);
+  return bu.length > 0 && svoji.size > 0 && !bu.some(x => svoji.has(x));
+}
 const rijeci = s => M.norm(s.replace(/\*/g, ' ')).split(' ').filter(Boolean);
 const zb = s => rijeci(s).join('');
 const razmak = (u, n) => Math.min(M.lev(zb(u), zb(n)), M.lev(zb(u), zb(glavni(n))));
@@ -248,16 +327,19 @@ function vrstaRazlike(S, c, cs, u, st, no) {
   if (no && no.kind === 'a') {
     const n = no.e.n, x = rijeci(u).join(' ');
     if (x === rijeci(n).join(' ') || x === rijeci(glavni(n)).join(' ')) return 'vlastito ime';
-    const ar = arapski(u); if (ar !== u) { const j = S.judge(cs, ar); if (j && j.kind === 'a' && j.e.n === n) return 'rimski broj'; }
+    for (const ar of [arapski(u), rimskim(u)]) if (ar !== u) { const j = S.judge(cs, ar); if (j && j.kind === 'a' && j.e.n === n || rijeci(ar).join(' ') === rijeci(arapski(n)).join(' ') || rijeci(ar).join(' ') === rijeci(n).join(' ')) return 'rimski broj'; }
     if (st.kind === 'none') {
       const sve = rijeci(u), uz = (c.a.find(s => s.split('|')[0] === n) || '').split('|')[3] || '';
       const ima = uz.split(';').some(p => p.trim() && M.norm(p).split(' ').every(w => w.endsWith('*') ? sve.some(t => t.startsWith(w.slice(0, -1))) : sve.includes(w) || M.toks(w + ' x', 1).length < 2));
       if (ima) return 'stop-riječ';
     }
     if (st.kind === 'a' && st.e.n !== n && razmak(u, n) < razmak(u, st.e.n)) return 'izjednačenje';
-    return 'NERAZVRSTANO';
+    // isti odgovor, ali stari je uz njega brojio i odgovor sa susjednom godinom (Zagreb 1994. i 1998.)
+    if (st.kind === 'a' && st.e.n === n && st.multi && !no.multi && /\d{3}/.test(u)) return 'krivi broj';
+    return st.kind === 'a' && kriviBroj(c, u, st.e) ? 'krivi broj' : 'NERAZVRSTANO';
   }
-  if (no && no.kind === 'w' && st.kind === 'none') return arapski(u) !== u ? 'rimski broj' : 'stop-riječ';
+  if (no && no.kind === 'w' && st.kind === 'none') return arapski(u) !== u || rimskim(u) !== u ? 'rimski broj' : 'stop-riječ';
+  if (st.kind === 'a' && kriviBroj(c, u, st.e)) return 'krivi broj';
   return 'NERAZVRSTANO';
 }
 function razlikeTest(S) {
@@ -322,7 +404,7 @@ function brzina() {
 /* ===== izvještaj ===== */
 (async () => {
 const t0 = process.hrtime.bigint();
-const R = { motor: arg('--motor', 'motor.js'), imaPregled, tocna: tocnaImena(), prirodni: prirodni(PRIRODNI), dodatni: prirodni(DODATNI), tipfeleri: tipfeleriTest(), kljucne: kljucneTest(), lazni: lazniTest() };
+const R = { motor: arg('--motor', 'motor.js'), imaPregled, tocna: tocnaImena(), prirodni: prirodni(PRIRODNI), dodatni: prirodni(DODATNI), tipfeleri: tipfeleriTest(), kljucne: kljucneTest(), bezNaslova: bezNaslovaTest(), lazni: lazniTest(), brojevi: brojeviTest(), svojstva: imaPregled ? svojstvaTest() : null };
 R.okruzenja = await okruzenja(); R.brzina = brzina();
 const ms = Number(process.hrtime.bigint() - t0) / 1e6;
 const pct = (a, b, d = 1) => b ? (100 * a / b).toFixed(d).replace('.', ',') + ' %' : '-';
@@ -336,24 +418,30 @@ console.log(`\n3. Tipfeleri (${Z.n}): judge isti ${pct(Z.jIsti, Z.n)}, drugi ${p
 for (const [v, b] of Object.entries(R.tipfeleri.po)) console.log(`   ${v.padEnd(18)} n=${String(b.n).padStart(5)}  judge isti ${pct(b.jIsti, b.n).padStart(7)} drugi ${pct(b.jDrugi, b.n).padStart(6)} · pregled isti ${pct(b.pIsti, b.n).padStart(7)} drugi ${pct(b.pDrugi, b.n).padStart(6)}`);
 const Q = R.kljucne.z;
 console.log(`\n3b. Tipfeleri na ključnoj riječi (${Q.n}): judge isti ${pct(Q.jIsti, Q.n)}, drugi ${pct(Q.jDrugi, Q.n, 2)} · pregled isti ${pct(Q.pIsti, Q.n)} (od toga pita ${pct(Q.pPitaj, Q.n)}), drugi ${pct(Q.pDrugi, Q.n, 2)}, „ima više” ${pct(Q.pDvo, Q.n)}`);
+const BN = R.bezNaslova.z;
+console.log(`\n3c. Sveci bez „sv.” i „bl.”: pravi ${BN.ok}/${BN.n}, krivi ${BN.krivi} · s tipfelerom (${BN.tn}): pravi ${pct(BN.tIsti, BN.tn)} (od toga pita ${pct(BN.tPita, BN.tn)}), krivi ${pct(BN.tKrivi, BN.tn, 2)}`); R.bezNaslova.primjeri.slice(0, 4).forEach(x => console.log('      ' + x));
 console.log(`\n4. Lažni pogoci: tuđa imena ${L.n}: judge prihvaća ${L.jPrihvaceno} (${pct(L.jPrihvaceno, L.n, 2)}) · pregled siguran ${L.pTocno} (${pct(L.pTocno, L.n, 2)}), pita ${L.pPitaj} (${pct(L.pPitaj, L.n, 2)})`);
 console.log(`   tuđa imena s tipfelerom ${L.tn}: judge prihvaća ${pct(L.tj, L.tn, 2)} · pregled siguran ${pct(L.tTocno, L.tn, 2)}, pita ${pct(L.tPitaj, L.tn, 2)}`);
 console.log(`   poznati krivi ${L.krivih}: judge krivo ${pct(L.krivihJudge, L.krivih)} · pregled ostaje krivo/nema ${L.krivihOstaloKrivo} (${pct(L.krivihOstaloKrivo, L.krivih)})`);
 R.lazni.primjeriK.forEach(x => console.log(`      ${x.k}: „${x.u}” → ${x.dobio}`));
+const BR = R.brojevi, SV = R.svojstva, pr5 = L5 => L5.slice(0, 5).forEach(x => console.log('      ' + x));
+console.log(`\n4b. Brojevi: isti broj drukčije napisan, ne prepozna ${BR.istiLose.length}/${BR.isti} · drugi broj uz isto ime, prima ili nudi ${BR.drugiLose.length}/${BR.drugi} · susjedna godina, prima ${BR.godinaLose.length}/${BR.godina}`); pr5(BR.istiLose); pr5(BR.drugiLose); pr5(BR.godinaLose);
+if (SV) { console.log(`\n4c. Svojstva na ${SV.n} unosa (način pisanja, nasumični unosi, pregled i judge): ${SV.lose.length} povreda`); pr5(SV.lose); }
 console.log(`\n5. Okruženja: Node ${R.okruzenja.node ? 'da' : 'NE'} · preglednik ${R.okruzenja.preglednik ? 'da' : 'NE'} · modul (Deno) ${R.okruzenja.modul ? 'da' : 'NE'}`);
 console.log(`\n6. Brzina: kategorija ${B.kategorija} (${B.odgovora} odgovora, ${B.uzoraka} uzoraka), unos od 80 znakova, najsporije: judge ${B.max('judge').toFixed(2)} ms, pregled ${B.max('pregled').toFixed(2)} ms`);
 
 const CILJEVI = [
   ['točna imena: judge 100 %', T.jOk === T.n], ['točna imena: pregled 100 % bez pitanja', T.pOk === T.n],
   [`prirodni unosi ${P.length}/${P.length}`, P.every(x => x.pOk)], ['dodatni unosi motora v2', D.every(x => x.pOk)],
-  ['tipfeler na krivom odgovoru ispod 1 % (pregled)', Z.pDrugi < Z.n * .01 && Q.pDrugi < Q.n * .01], ['tipfeler na krivom odgovoru ispod 1 % (judge)', Z.jDrugi < Z.n * .01 && Q.jDrugi < Q.n * .01],
+  ['tipfeler na krivom odgovoru ispod 1 % (pregled)', Z.pDrugi < Z.n * .01 && Q.pDrugi < Q.n * .01 && BN.tKrivi < BN.tn * .01], ['svetac bez naslova prepoznat u barem 99,5 %', BN.ok >= BN.n * .995], ['tipfeler na krivom odgovoru ispod 1 % (judge)', Z.jDrugi < Z.n * .01 && Q.jDrugi < Q.n * .01],
+  ['isti broj drukčije napisan je isti odgovor', !BR.istiLose.length], ['drugi broj uz isto ime i susjedna godina nisu isti odgovor', !BR.drugiLose.length && !BR.godinaLose.length], ['pregled i judge se slažu, a način pisanja ne mijenja presudu', !!SV && !SV.lose.length],
   ['judge i pregled ispod 2 ms', B.rez.every(x => x.ms < 2)], ['isti motor.js u Nodeu, pregledniku i kao modul', R.okruzenja.node && R.okruzenja.preglednik && R.okruzenja.modul],
 ];
 if (arg('--stari')) {
   const S = require(path.resolve(arg('--stari'))), R5 = R.razlike = razlikeTest(S), po = {};
   R5.popis.forEach(x => { (po[x.vrsta] = po[x.vrsta] || []).push(x); });
   console.log(`\n7. Razlike judgea prema starom motoru: ${R5.popis.length} različitih unosa (uspoređeno ${R5.n})`);
-  const VR = ['vlastito ime', 'rimski broj', 'stop-riječ', 'izjednačenje', 'NERAZVRSTANO'], redak = x => `${x.k}: „${x.u}” | ${x.staro} → ${x.novo}`;
+  const VR = ['vlastito ime', 'rimski broj', 'stop-riječ', 'izjednačenje', 'krivi broj', 'NERAZVRSTANO'], redak = x => `${x.k}: „${x.u}” | ${x.staro} → ${x.novo}`;
   VR.forEach(v => console.log(`   ${v.padEnd(14)} ${(po[v] || []).length}`));
   VR.forEach(v => { if (po[v]) { console.log(`\n   ${v}:`); po[v].forEach(x => console.log(`     [${x.skupina}] ${redak(x)}`)); } });
   if (arg('--razlike')) fs.writeFileSync(arg('--razlike'), `# Razlike judgea prema starom motoru\n\n${VR.filter(v => po[v]).map(v => `## ${v} (${po[v].length})\n\n| Unos iz testa | Kategorija | Unos | Prije | Sada |\n|---|---|---|---|---|\n${po[v].map(x => `| ${x.skupina} | \`${x.k}\` | ${x.u} | ${x.staro} | ${x.novo} |`).join('\n')}`).join('\n\n')}\n`);

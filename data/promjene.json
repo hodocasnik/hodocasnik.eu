@@ -11,7 +11,7 @@
     "d": "2026-12-07",
     "tip": "dionica",
     "naslov": "Igra bolje čita odgovore",
-    "opis": "Ime napisano točno kako stoji na popisu sada se uvijek prizna kao taj odgovor, pa Kleofa više nije „učenici na putu u Emaus”. Papu možeš napisati i rimskim brojem, velikim ili malim slovima (Siksto IV, siksto i). Kad se zatipkaš u prezimenu, na primjer sv. Stjepan Uagrski, igra više ne uzima prvog Stjepana, nego pita: Misliš na sv. Stjepana Ugarskog? Odgovore iz zadnjih sedam dana pregledat ćemo ponovno, a kilometri koje si zaslužio stižu sami."
+    "opis": "Ime napisano točno kako stoji na popisu sada se uvijek prizna kao taj odgovor, pa Kleofa više nije „učenici na putu u Emaus”. Papu možeš napisati rimskim ili običnim brojem (Pio VI, pio 6), ali broj mora biti točan. Svece možeš pisati i bez „sv.”. Kad se zatipkaš u prezimenu, na primjer Stjepan Uagrski, igra više ne uzima prvog Stjepana, nego pita: Misliš na sv. Stjepana Ugarskog? Odgovore iz zadnjih sedam dana pregledat ćemo ponovno, a kilometri koje si zaslužio stižu sami."
   },
   {
     "id": "mislis-na",
@@ -19,6 +19,13 @@
     "tip": "dionica",
     "naslov": "Misliš na…?",
     "opis": "Kad se zatipkaš ili napišeš ime u padežu (Tmoa, Krmapus, u Bariju), igra više ne javlja da toga nema, nego pita: Misliš na Tomu? Enter ili Da prihvaća odgovor, a Esc ili Ne šalje ga kako je napisan. Pitanje se ne broji kao krivi pokušaj, ali vrijeme teče. Točno napisano ime sada se uvijek prepoznaje, i kad ima više riječi (Marija Magdalena, Joakim i Ana), a papu možeš napisati i rimskim brojem (Ivan Pavao I)."
+  },
+  {
+    "id": "nova-adresa",
+    "d": "2026-12-07",
+    "tip": "putokaz",
+    "naslov": "Nova adresa: hodocasnik.eu",
+    "opis": "Igra se preselila na hodocasnik.eu. Tko otvori staru adresu, sam stiže na novu, zajedno s vatricama, ormarom i profilom."
   },
   {
     "id": "nova-tema",

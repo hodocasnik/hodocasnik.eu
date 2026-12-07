@@ -166,12 +166,12 @@ function renderCard() {
   if (S.phase === 'q') {
     C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
     + `<div class="dno qdno">
-    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
+    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
     <p class="qpre" id="pre" role="status" aria-live="assertive"></p>
     <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span></div></div>`;
     $('#f').onsubmit = e => { e.preventDefault(); submit($('#ans').value); };
     $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } };
-    $('#ans').onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
+    $('#f').parentNode.onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
     $('#skip').onclick = () => submit('', true);
     $('#ans').focus({ preventScroll: true }); return;
   }
@@ -459,11 +459,16 @@ function wrongTry(text, msg) {
    Pitanje nije krivi pokušaj, a vrijeme teče. Dok igrač piše ništa se ne šalje i ništa se ne otkriva. */
 let pit = null, dvo = '';
 function pre(html) { const el = $('#pre'); if (el) el.innerHTML = html; }
+/* Držanje tipke Enter šalje više puta zaredom: prijedlog i ponovno slanje vrijede tek kad je igrač stigao pročitati pitanje. */
+const PROCITAJ = 350;
+let pitanoU = 0;
 function pitaj(u, d) {
-  pit = { u, oznaka: d.oznaka };
+  pit = { u, oznaka: d.oznaka }; pitanoU = performance.now(); $('#err').textContent = '';
   pre(`Misliš na <b>${esc(d.prijedlog)}</b>? <button class="skip" type="button" id="pda">Da</button><button class="skip" type="button" id="pne">Ne, pošalji kako piše</button>`);
   $('#pda').onclick = () => submit(u);
   $('#pne').onclick = posaljiOvako;
+  // dodir gumba ne smije oduzeti polju fokus: na mobitelu bi se zatvorila tipkovnica i gumbi bi se pomaknuli ispod prsta
+  document.querySelectorAll('#pre button').forEach(b => { b.onpointerdown = b.onmousedown = ev => ev.preventDefault(); });
   const inp = $('#ans'); if (inp) inp.focus({ preventScroll: true });
 }
 function posaljiOvako() { const inp = $('#ans'); if (inp) submit(inp.value, false, true); }
@@ -474,23 +479,26 @@ async function submit(text, skip, ovako) {
   if (!skip) {
     if (!clean) return;
     if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry('', 'Taj je odgovor već bio. Probaj nešto drugo.'); return; }
+    if (!ovako && (pit && pit.u === clean || dvo === clean) && performance.now() - pitanoU < PROCITAJ) return;
   }
   const da = !skip && !ovako && pit && pit.u === clean ? pit : null, ne = ovako || dvo === clean && !!clean;
-  salje = true; const gumb = document.querySelector('#f button'), ceka = setTimeout(() => { if (salje) pre('Provjeravam…'); }, 600); if (gumb) gumb.disabled = true;
+  /* Dok se čeka presuda polje je samo za čitanje (tipkovnica ostaje otvorena), da se novi tekst ne pomiješa s odgovorom na stari. */
+  salje = true; const polje = $('#ans'), slobodno = () => { salje = false; if (gumb) gumb.disabled = false; if (polje) polje.readOnly = false; }; if (polje) polje.readOnly = true;
+  const gumb = document.querySelector('#f button'), ceka = setTimeout(() => { if (salje) pre('Provjeravam…'); }, 600); if (gumb) gumb.disabled = true;
   let d;
   try { d = skip ? await sud().zavrsi(id) : da ? await sud().potvrdi(id, clean, da.oznaka) : await sud().odgovori(id, clean, ne); }
   catch (e) {
     if (S !== moja) return;
-    salje = false; if (gumb) gumb.disabled = false;
+    slobodno();
     if (skip || istek) { bezVeze(e, () => ask()); return; }
     pre(esc(e.mreza ? 'Nema veze. Pritisni Enter da pošalješ ponovno.' : e.message)); return;
   } finally { clearTimeout(ceka); }
   if (S !== moja) return;
-  salje = false; if (gumb) gumb.disabled = false;
+  slobodno();
   if (!d.rezultat) {
     if (istek) { istek = false; return submit('', true); }
     if (d.stanje === 'pitaj') { dvo = ''; pitaj(clean, d); return; }
-    if (d.stanje === 'dvosmisleno') { pit = null; dvo = clean; pre('Tome odgovara više odgovora s popisa. Dopiši još koju riječ ili pošalji ponovno.'); return; }
+    if (d.stanje === 'dvosmisleno') { pit = null; dvo = clean; pitanoU = performance.now(); pre('Tome odgovara više odgovora s popisa. Dopiši još koju riječ ili pošalji ponovno.'); return; }
     pit = null; dvo = ''; pre('');
     if (d.odbijeno === 'oznaka') { pre('Pitanje je isteklo. Pošalji odgovor ponovno.'); return; }
     if (d.odbijeno === 'previse') { wrongTry('', 'Za jednu kategoriju možeš poslati najviše 40 odgovora. Idi dalje gumbom „Ne znam, idem dalje”.'); return; }

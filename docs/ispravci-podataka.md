@@ -2,16 +2,26 @@
 
 Popis je izradio `node alati/priprema-kategorije.js` s motorom v2 iz `data/kategorije.json` od 7. prosinca 2026. **Baza nije dirana**, a `data/kategorije.json` se ne uređuje ručno: ispravci idu u `igra.odgovori.uzorci` i `igra.krivi_odgovori` tek uz odobrenje.
 
-Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis ima četiri dijela, po važnosti:
+Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis ima pet dijelova, po važnosti:
 
 1. **Krivi odgovor koji igra prima kao točan** (vrsta „krivi odgovor”): uzorak krivog odgovora pokriva i točan odgovor iste kategorije, pa krivi nikad ne dođe na red. Treba ukloniti jedan od njih.
 2. **Glavni dio imena koji motor prima, a uzorci ne** (tablica pri kraju). Većina je u redu: „Bl. Alojzije Stepinac” uz „– 10. veljače”. Neki su samo početak molitve ili izreke: „Bože” iz „Bože, čuvaj Hrvatsku”, „Zdravo” iz „Zdravo, Kraljice”. Ako takav početak ne treba vrijediti, dodaj ga kao krivi odgovor te kategorije i motor ga više neće primiti.
 3. **Uzorci bez imena**: kad igrač uz ime doda riječ viška, pravilo o imenu ne pomaže i presuđuju uzorci, a oni daju drugi odgovor. Prijedlog „dodati uzorak” je provjeren: popravlja to ime, a ostale presude u kategoriji ostaju iste. „Ručno” znači da takav uzorak ne pomaže ili mijenja drugo ime (npr. Kleofa: `kleof*` stoji i uz Učenike na putu u Emaus).
-4. **Najširi uzorci** (tablica na kraju): odgovori koji primaju puno imena iz drugih kategorija.
+4. **Prave riječi koje prolaze kao tipfeler** (stvarni unosi igrača, a agent ih je ocijenio krivima). Motor oprašta jedno slovo i za uzorke koji su i sami tipfeleri, npr. `tola` uz Štolu. Svaku popravlja jedan krivi odgovor; provjereno je da pritom nijedno ime u kategoriji ne promijeni presudu:
+
+   | Kategorija | Igrač upiše | Sada se prizna | Dodati krivi odgovor |
+   |---|---|---|---|
+   | `ruho` | toga | Štola | `toga` |
+   | `ruho` | kutu | Roketa (cota) | `kut*` |
+   | `ruho` | dovratnik | Amikt (naramenik) | `dovratnik*` |
+   | `david` | geba | Bat-Šeba | `geba` |
+   | `q335-sz-likovi-na-a` | amor | Amon, judejski kralj | `amor` |
+
+5. **Najširi uzorci** (tablica na kraju): odgovori koji primaju puno imena iz drugih kategorija.
 
 - Imena koja judge ne čita kao vlastiti odgovor: 0
-- Imena koja sami uzorci ne čitaju kao vlastiti odgovor: 217 (uzorak od riječi imena popravlja 213, bez promjene ostalih presuda)
-- Glavni dio imena koji motor prima, a uzorci ne: 96
+- Imena koja sami uzorci ne čitaju kao vlastiti odgovor: 200 (uzorak od riječi imena popravlja 196, bez promjene ostalih presuda)
+- Glavni dio imena koji motor prima, a uzorci ne: 103
 - Krivi odgovor koji igra prima kao točan: 2
 - Preširoki uzorci (3 ili više od 200 tuđih imena): 644
 - Kratke osnove sa zvjezdicom (3 slova): 1174
@@ -148,6 +158,7 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 |---|---|---|---|
 | uzorci bez imena | „Ne živi čovjek samo o kruhu” | uzorci daju „Kamenje da postane kruh” (više pojmova) | dodati uzorak `ne zivi covje* samo kruhu` |
 | uzorci bez imena | Korizma kao spomen na 40 dana | uzorci daju „Četrdeset dana posta” (više pojmova) | dodati uzorak `korizm* kao spome* 40 dana` |
+| uzorci bez imena | Izraelovih 40 godina u pustinji | uzorci daju „Četrdeset dana posta” (više pojmova) | dodati uzorak `izraelovi* 40 godin* pustinj*` |
 
 ### Isusovi protivnici (`isusoviprotivnici`)
 
@@ -483,44 +494,22 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 |---|---|---|---|
 | uzorci bez imena | Poziv Mateja (Levija) | uzorci daju „Izgon zloduha u svinje” (više pojmova) | dodati uzorak `poziv matej* levij*` |
 
-### Crkva u srednjem vijeku (`q239-crkva-u-srednjem-vijeku`)
-
-| Vrsta | Odgovor | Nalaz | Prijedlog |
-|---|---|---|---|
-| uzorci bez imena | Gutenbergova Biblija (oko 1455.) | uzorci daju „Pad Carigrada (1453.)” (više pojmova) | dodati uzorak `gutenbergov* biblij* oko 1455` |
-
 ### Crkva u 19. stoljeću (`q240-crkva-u-19-stoljecu`)
 
 | Vrsta | Odgovor | Nalaz | Prijedlog |
 |---|---|---|---|
-| uzorci bez imena | Dogma o Bezgrešnom začeću (1854.) | uzorci daju „Ukazanja u Lurdu (1858.)” (više pojmova) | dodati uzorak `dogma bezgresno* zacec* 1854` |
 | uzorci bez imena | Pad Papinske Države (1870.) | uzorci daju „Prvi vatikanski sabor (1869.–1870.)” (više pojmova) | dodati uzorak `pad papinsk* drzav* 1870` |
-| uzorci bez imena | Obnova Družbe Isusove (1814.) | uzorci daju „Dogma o Bezgrešnom začeću (1854.)” (više pojmova) | dodati uzorak `obnov* druzb* 1814` |
-| uzorci bez imena | Syllabus errorum (1864.) | uzorci daju „Dogma o Bezgrešnom začeću (1854.)” (više pojmova) | dodati uzorak `syllabu* erroru* 1864` |
-| uzorci bez imena | Zatočeništvo Pija VII. (1809.–1814.) | uzorci daju „Dogma o Bezgrešnom začeću (1854.)” (više pojmova) | dodati uzorak `zatocenistv* pija vii 1809 1814` |
-| uzorci bez imena | Ukazanje u La Saletteu (1846.) | uzorci daju „Newmanovo obraćenje (1845.)” (više pojmova) | dodati uzorak `ukazanj* la salette* 1846` |
 | uzorci bez imena | Proglašenje papinske nezabludivosti (1870.) | uzorci daju „Prvi vatikanski sabor (1869.–1870.)” (više pojmova) | dodati uzorak `proglasenj* papinsk* nezabludivost* 1870` |
-| uzorci bez imena | Čudotvorna medaljica (1830.) | uzorci daju „Prvi vatikanski sabor (1869.–1870.)” (više pojmova) | dodati uzorak `cudotvorn* medaljic* 1830` |
-| uzorci bez imena | Ukazanje u Knocku (1879.) | uzorci daju „Prvi vatikanski sabor (1869.–1870.)” (više pojmova) | dodati uzorak `ukazanj* knock* 1879` |
-| uzorci bez imena | Osnutak salezijanaca (1859.) | uzorci daju „Ukazanja u Lurdu (1858.)” (više pojmova) | dodati uzorak `osnuta* salezijanac* 1859` |
-| uzorci bez imena | Ukazanje u Pontmainu (1871.) | uzorci daju „Prvi vatikanski sabor (1869.–1870.)” (više pojmova) | dodati uzorak `ukazanj* pontmain* 1871` |
 
 ### Crkva u Hrvata u 20. stoljeću (`q241-crkva-u-hrvata-u-20-stoljecu`)
 
 | Vrsta | Odgovor | Nalaz | Prijedlog |
 |---|---|---|---|
-| uzorci bez imena | Beatifikacija Stepinca (1998.) | uzorci daju „Posjet pape Ivana Pavla II. (1994.)” (više pojmova) | dodati uzorak `beatifikacij* stepinc* 1998` |
-| uzorci bez imena | Nacionalni euharistijski kongres (1984.) | uzorci daju „Posjet pape Ivana Pavla II. (1994.)” (više pojmova) | dodati uzorak `nacionaln* euharistijsk* kongre* 1984` |
-| uzorci bez imena | Velika devetnica (1976.–1984.) | uzorci daju „Suđenje Alojziju Stepincu (1946.)” (više pojmova) | dodati uzorak `velik* devetnic* 1976 1984` |
-| uzorci bez imena | Pokretanje Glasa Koncila (1962.) | uzorci daju „Sveta Stolica priznaje Hrvatsku (1992.)” (više pojmova) | dodati uzorak `pokretanj* glasa koncil* 1962` |
-| uzorci bez imena | Kuharić postaje kardinal (1983.) | uzorci daju „Nacionalni euharistijski kongres (1984.)” (više pojmova) | dodati uzorak `kuhari* postaj* kardina* 1983` |
-| uzorci bez imena | Šeper na čelu Kongregacije za nauk vjere (1968.) | uzorci daju „Beatifikacija Stepinca (1998.)” (više pojmova) | dodati uzorak `seper celu kongregacij* nauk vjere 1968` |
-| uzorci bez imena | Pokretanje Kršćanske sadašnjosti (1968.) | uzorci daju „Beatifikacija Stepinca (1998.)” (više pojmova) | dodati uzorak `pokretanj* krscansk* sadasnjost* 1968` |
-| uzorci bez imena | Ugovori Svete Stolice i Hrvatske (1996.–1998.) | uzorci daju „Suđenje Alojziju Stepincu (1946.)” (više pojmova) | dodati uzorak `ugovor* stolic* hrvatsk* 1996 1998` |
+| uzorci bez imena | Velika devetnica (1976.–1984.) | uzorci daju „Nacionalni euharistijski kongres (1984.)” (više pojmova) | dodati uzorak `velik* devetnic* 1976 1984` |
+| uzorci bez imena | Pokretanje Kršćanske sadašnjosti (1968.) | uzorci daju „Šeper na čelu Kongregacije za nauk vjere (1968.)” (više pojmova) | dodati uzorak `pokretanj* krscansk* sadasnjost* 1968` |
+| uzorci bez imena | Ugovori Svete Stolice i Hrvatske (1996.–1998.) | uzorci daju „Beatifikacija Stepinca (1998.)” (više pojmova) | dodati uzorak `ugovor* stolic* hrvatsk* 1996 1998` |
 | uzorci bez imena | Drugi papin posjet (1998.) | uzorci daju „Beatifikacija Stepinca (1998.)” (više pojmova) | dodati uzorak `drugi papin posje* 1998` |
-| uzorci bez imena | Osnutak Hrvatske biskupske konferencije (1993.) | uzorci daju „Posjet pape Ivana Pavla II. (1994.)” (više pojmova) | dodati uzorak `osnuta* hrvatsk* biskupsk* konferencij* 1993` |
-| uzorci bez imena | Kanonizacija Leopolda Mandića (1983.) | uzorci daju „Nacionalni euharistijski kongres (1984.)” (više pojmova) | dodati uzorak `kanonizacij* leopold* mandic* 1983` |
-| uzorci bez imena | Kanonizacija Nikole Tavelića (1970.) | uzorci daju „Međunarodni marijanski kongres (1971.)” (više pojmova) | dodati uzorak `kanonizacij* nikol* tavelic* 1970` |
+| uzorci bez imena | Kanonizacija Leopolda Mandića (1983.) | uzorci daju „Kuharić postaje kardinal (1983.)” (više pojmova) | dodati uzorak `kanonizacij* leopold* mandic* 1983` |
 
 ### Redovi na B (`q246-redovi-na-b`)
 
@@ -769,12 +758,6 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 |---|---|---|---|
 | uzorci bez imena | Marija Magdalena | uzorci daju „Marija, Isusova majka” (više pojmova) | dodati uzorak `marij* magdalen*` |
 
-### Sveci našega vremena (`svecinasegavremena`)
-
-| Vrsta | Odgovor | Nalaz | Prijedlog |
-|---|---|---|---|
-| uzorci bez imena | Bl. Albino Luciani (Ivan Pavao I.) | uzorci daju „Sv. Ivan Pavao II.” (više pojmova) | dodati uzorak `albin* lucian* ivan pavao` |
-
 ### Sveti kraljevi i kraljice (`svetikraljeviikral`)
 
 | Vrsta | Odgovor | Nalaz | Prijedlog |
@@ -870,7 +853,7 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 |---|---|---|---|
 | uzorci bez imena | Ana proročica | uzorci daju „Ana, Samuelova majka” (više pojmova) | dodati uzorak `ana prorocic*` |
 
-## Glavni dio imena koji motor prima, a uzorci ne (96)
+## Glavni dio imena koji motor prima, a uzorci ne (103)
 
 | Kategorija | Upisano | Prizna se | Samo uzorci bi dali |
 |---|---|---|---|
@@ -896,7 +879,7 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 | `ikonografija` | Silazak nad pakao | Silazak nad pakao (Anastasis) | „Silazak Duha Svetoga” (više pojmova) |
 | `ispovijed` | Otpust | Otpust: „Idi u miru” | ništa |
 | `isusovapitanja` | Bože moj | Bože moj, Bože moj, zašto si me ostavio? | ništa |
-| `ivani` | Bl. Ivan Pavao I. | Bl. Ivan Pavao I. (Albino Luciani) | „Ivan Pavao II.” |
+| `ivani` | Bl. Ivan Pavao I. | Bl. Ivan Pavao I. (Albino Luciani) | krivi odgovor |
 | `izreke` | Tko ne radi | Tko ne radi, neka ne jede | ništa |
 | `izreke` | Ako je Bog s nama | Ako je Bog s nama, tko će protiv nas | ništa |
 | `knjigadanielova` | Kip od zlata | Kip od zlata, srebra, mjedi, željeza i gline u snu | „Zlatni kip” |
@@ -933,6 +916,13 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 | `q033-molitve-krunice` | Zdravo | Zdravo, Kraljice (Salve Regina) | ništa |
 | `q033-molitve-krunice` | K tebi | K tebi, blaženi Josipe | ništa |
 | `q034-molitve-za-posebna-vremena` | Dođi | Dođi, Duše Presveti (Veni, Sancte Spiritus) | ništa |
+| `q159-blagdani-apostola-i-evandelista` | Sv. Petar i Pavao | Sv. Petar i Pavao – 29. lipnja | krivi odgovor |
+| `q159-blagdani-apostola-i-evandelista` | Sv. Ivan apostol | Sv. Ivan apostol – 27. prosinca | krivi odgovor |
+| `q159-blagdani-apostola-i-evandelista` | Sv. Filip i Jakov | Sv. Filip i Jakov – 3. svibnja | krivi odgovor |
+| `q159-blagdani-apostola-i-evandelista` | Obraćenje sv. Pavla | Obraćenje sv. Pavla – 25. siječnja | krivi odgovor |
+| `q159-blagdani-apostola-i-evandelista` | Katedra sv. Petra | Katedra sv. Petra – 22. veljače | krivi odgovor |
+| `q159-blagdani-apostola-i-evandelista` | Sv. Šimun i Juda | Sv. Šimun i Juda – 28. listopada | krivi odgovor |
+| `q159-blagdani-apostola-i-evandelista` | Posveta bazilika sv. Petra i Pavla | Posveta bazilika sv. Petra i Pavla – 18. studenoga | krivi odgovor |
 | `q161-molitve-josipu-i-andelima` | K tebi | K tebi, blaženi Josipe | ništa |
 | `q161-molitve-josipu-i-andelima` | Sjeti se | Sjeti se, prečisti zaručniče Djevice Marije | ništa |
 | `q162-molitve-19-i-20-stoljeca` | O Marijo | O Marijo, bez grijeha začeta | ništa |
