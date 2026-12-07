@@ -189,10 +189,16 @@
     var g = n.replace(/\s*\([^)]*\)(?=\s+[^\s–—(-])/g, '').split(/\s+[–—-]\s+|,\s|\s*\(|:\s/)[0];
     return /„[^”“"]*$/.test(g) ? n : g;
   }
+  /* Počinje li ime tek tim dijelom: iza zareza i dvotočke nastavlja se rečenica (Bože, čuvaj Hrvatsku), a jedna riječ ispred
+     crtice samo najavljuje odgovor (Krist – svjetlo naroda). Ispred zagrade i datuma je cijelo ime. */
+  function samoPocetak(n, g) {
+    var iza = n.indexOf(g) === 0 ? n.slice(g.length) : '';
+    return /^[,:]\s/.test(iza) || /^\s+[–—-]\s/.test(iza) && rijeci(g).length === 1;
+  }
   /* Naslov ispred imena: u banci piše „Sv. Stjepan Ugarski”, a igrači pišu „stjepan ugarski” ili „sveti Stjepan ugarski”. */
   function bezNaslova(w, unos) { return w.length > 1 && (unos ? /^(sv|svet(i|a|o|e|og|oga|om|oj|u)|bl|blazen(i|a|og|oga|om|oj|u))$/ : /^(sv|bl)$/).test(w[0]) ? w.slice(1) : w; }
   /* Imena odgovora kako ih igrač piše. Svaki oblik: r = riječi s razmacima, f = bez razmaka (za prijedloge), b = brojevi,
-     cijelo = cijelo ime s naslovom, bn = oblik bez naslova. Osim cijelog imena broje se i glavni dio i ime bez „sv.” i „bl.”.
+     cijelo = cijelo ime s naslovom, bn = oblik bez naslova, po = samo početak imena. Osim cijelog imena broje se i glavni dio i ime bez „sv.” i „bl.”.
      Ako takvim oblikom počinje i ime drugog odgovora (Zdravo, Kraljice i Zdravo, Marijo), on nije ime jednog odgovora:
      svi = svi koji tako počinju. */
   function imena(c) {
@@ -203,7 +209,7 @@
       function dodaj(w, n, cijelo, bn) {
         var r = w.join(' '); if (!r || !cijelo && !w.some(jaka) || y.o.some(function (o) { return o.r === r; })) return;
         var svi = cijelo ? [] : x.filter(function (o) { return ((bn ? bezNaslova(o.w) : o.w).join(' ') + ' ').indexOf(r + ' ') === 0; });
-        y.o.push({ r: r, f: w.join(''), b: brojevi(n), cijelo: cijelo, bn: bn, svi: svi.length > 1 ? svi.map(function (o) { return o.e; }) : null });
+        y.o.push({ r: r, f: w.join(''), b: brojevi(n), cijelo: cijelo, bn: bn, po: !cijelo && n === g && samoPocetak(y.e.n, g), svi: svi.length > 1 ? svi.map(function (o) { return o.e; }) : null });
       }
       dodaj(y.w, y.e.n, true, false);
       dodaj(m, g, false, false);
@@ -263,13 +269,16 @@
   function presudi(c, raw) {
     var it = toks(raw);
     if (!it.length || !raw.trim()) return null;
-    var N = imena(c), sve = rijeci(raw), kan = kanon(raw), kanB = bezNaslova(kan, true), u = kan.join(' '), uB = kanB.join(' '), cu = kan.join(''), isto = [], glavno = [], red = uzIme(raw);
+    var N = imena(c), sve = rijeci(raw), kan = kanon(raw), kanB = bezNaslova(kan, true), u = kan.join(' '), uB = kanB.join(' '), cu = kan.join(''), isto = [], glavno = [], cijeloIme = false, red = uzIme(raw);
     /* rimsko I je kao riječ veznik „i”, pa ga među riječima unosa nema, a treba ga objasniti (Stjepan I. nije samo Stjepan) */
     var prvi = rastavi(raw).filter(function (x) { return x.rim && x.n === 1; }).length;
     var moze = function (h) { return h.kind !== 'a' || !drugiPoRedu(h.e.n, red); };
     N.forEach(function (x) {
       if (x.o[0].r === u) isto.push(x.e);
-      else if (x.o.some(function (o) { return !o.cijelo && !o.svi && o.r === (o.bn ? uB : u); })) glavno.push(x.e);
+      else {
+        var f = x.o.filter(function (o) { return !o.cijelo && !o.svi && o.r === (o.bn ? uB : u); });
+        if (f.length) { glavno.push(x.e); if (f.some(function (o) { return !o.po; })) cijeloIme = true; }
+      }
     });
     /* 1. Upisano je točno ime jednog odgovora: to je taj odgovor, bez obzira na uzorke. */
     if (isto.length === 1) return { kind: 'a', e: isto[0], kako: 'ime' };
@@ -285,7 +294,9 @@
     var top = H[0], o = { H: H, N: N, cu: cu, rim: rim, sve: sve, moze: moze, ime: isto.length + glavno.length > 0 };
     /* 3. Glavni dio imena („Bl. Alojzije Stepinac” uz „– 10. veljače”) i ime bez naslova vrijede samo ako cijeli unos ne odbija
        krivi odgovor (Rim, Mihej) i ako ga uzorci nekog drugog odgovora ne opisuju točno (Ana je proročica, a ne „Ana (Hanan),
-       veliki svećenik”). Krivi odgovor koji pokriva samo dio unosa („ivan” uz Ivan Pavao I.) ne odbija ime. */
+       veliki svećenik”). Krivi odgovor koji pokriva samo dio unosa („ivan” uz Ivan Pavao I.) ne odbija ime.
+       Sam početak molitve ili rečenice (Bože) koji ne prepoznaje nijedan uzorak nije odgovor: pregled pita za njega. */
+    if (!isto.length && glavno.length === 1 && !top && !cijeloIme) { o.kind = 'none'; o.pocetak = glavno[0]; return o; }
     if (!isto.length && glavno.length === 1 && !(top && top.e !== glavno[0] && top.sum === 2 * top.n && top.used.size >= new Set(it).size + prvi)) {
       o.kind = 'a'; o.e = glavno[0]; o.kako = 'ime'; return o;
     }
@@ -344,6 +355,7 @@
       if (p.jedan && !tudje && w.sum < 2 * w.n && p.B.d <= 1) return { stanje: 'pitaj', e: p.jedan, kako: 'ime' };
       return { stanje: 'krivo', m: p.m };
     }
+    if (p.pocetak) return { stanje: 'pitaj', e: p.pocetak, kako: 'ime' };
     if (p.cu.length < 3 || tudje) return { stanje: 'nema' };
     /* Judge ne zna: prvo ime (blizu), pa uzorci s premetanjem i padežima, sa svim riječima unosa. */
     if (p.B) return p.jedan ? { stanje: 'pitaj', e: p.jedan, kako: 'ime' } : { stanje: 'dvosmisleno', n: p.B.E.length };

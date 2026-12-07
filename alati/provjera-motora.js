@@ -125,6 +125,15 @@ const DODATNI = [
   ['draguljiikovineubi', 'mijed', 'Bakar (mjed)', 'pitaj'],
   ['q208-strani-sveci-na-hrvatskom-tlu', 'mauro', 'Sv. Mavro Porečki', 'pitaj'],
   ['q128-biblijska-mjesta-na-k', 'kafar aum', 'Kafarnaum', 'pitaj'],
+  // početak molitve, pjesme ili rečenice nije cijeli odgovor: igra pita
+  ['hrvatskecrkvenepje', 'Bože', 'Bože, čuvaj Hrvatsku', 'pitaj'],
+  ['hrvatskecrkvenepje', 'boze!', 'Bože, čuvaj Hrvatsku', 'pitaj'],
+  ['q032-molitve-svetaca', 'zdravo', 'Zdravo, Kraljice (Salve Regina)', 'pitaj'],
+  ['velikipetak', 'Oče', 'Oče, oprosti im', 'pitaj'],
+  ['trsat', 'Predaja', 'Predaja: sliku je naslikao sv. Luka', 'pitaj'],
+  ['svijecnica', 'Krist', 'Krist – svjetlo naroda', 'pitaj'],
+  ['svetiimenomstjepan', 'sv. Stjepan I.', 'sv. Stjepan I., papa'],               // puno ime, a ne početak: bez pitanja
+  ['q224-galilejci-u-bibliji', 'Ivana', 'Ivana, žena Huzina'],
 ];
 function prirodni(popis) {
   const rez = [];
@@ -401,10 +410,27 @@ function brzina() {
   return { kategorija: c.id, odgovora: c.A.length, uzoraka: uzoraka(c), rez, max: f => Math.max(0, ...rez.filter(x => x.f === f).map(x => x.ms)) };
 }
 
+/* 4d. Početak imena prije zareza ili dvotočke, ili jedna riječ ispred crtice, koji ne prepoznaje nijedan uzorak (Bože iz „Bože,
+   čuvaj Hrvatsku”): judge ga sam ne prima, a pregled pita za taj odgovor ili kaže da ih ima više. */
+function pocetakTest() {
+  const z = { n: 0, pita: 0, vise: 0 }, lose = [];
+  for (const c of K) for (const e of c.A) {
+    const g = glavni(e.n); if (g === e.n || !rijeci(g).some(t => M.toks(t + ' qxqxqx').length > 1 && !/^isus/.test(t))) continue;   // same pomoćne riječi (O, Ja sam, Isuse) nisu ni početak
+    const iza = e.n.slice(e.n.indexOf(g) + g.length); if (e.n.indexOf(g) !== 0 || !(/^[,:]\s/.test(iza) || /^\s+[–—-]\s/.test(iza) && rijeci(g).length === 1)) continue;
+    if (M.judge(c, g + ' qxqxqx').kind !== 'none') continue;
+    const j = M.judge(c, g), p = M.pregled ? M.pregled(c, g, IMENIK) : null; z.n++;
+    if (j.kind === 'a') lose.push(`${c.id}: judge prima „${g}” kao ${j.e.n}`);
+    else if (p && p.stanje === 'pitaj' && p.e === e) z.pita++;
+    else if (p && p.stanje === 'dvosmisleno') z.vise++;
+    else lose.push(`${c.id}: „${g}” → ${p ? p.stanje : 'ništa'}, očekivano pitanje za „${e.n}”`);
+  }
+  return { z, lose };
+}
+
 /* ===== izvještaj ===== */
 (async () => {
 const t0 = process.hrtime.bigint();
-const R = { motor: arg('--motor', 'motor.js'), imaPregled, tocna: tocnaImena(), prirodni: prirodni(PRIRODNI), dodatni: prirodni(DODATNI), tipfeleri: tipfeleriTest(), kljucne: kljucneTest(), bezNaslova: bezNaslovaTest(), lazni: lazniTest(), brojevi: brojeviTest(), svojstva: imaPregled ? svojstvaTest() : null };
+const R = { motor: arg('--motor', 'motor.js'), imaPregled, tocna: tocnaImena(), prirodni: prirodni(PRIRODNI), dodatni: prirodni(DODATNI), tipfeleri: tipfeleriTest(), kljucne: kljucneTest(), bezNaslova: bezNaslovaTest(), lazni: lazniTest(), brojevi: brojeviTest(), svojstva: imaPregled ? svojstvaTest() : null, pocetak: pocetakTest() };
 R.okruzenja = await okruzenja(); R.brzina = brzina();
 const ms = Number(process.hrtime.bigint() - t0) / 1e6;
 const pct = (a, b, d = 1) => b ? (100 * a / b).toFixed(d).replace('.', ',') + ' %' : '-';
@@ -427,6 +453,7 @@ R.lazni.primjeriK.forEach(x => console.log(`      ${x.k}: „${x.u}” → ${x.d
 const BR = R.brojevi, SV = R.svojstva, pr5 = L5 => L5.slice(0, 5).forEach(x => console.log('      ' + x));
 console.log(`\n4b. Brojevi: isti broj drukčije napisan, ne prepozna ${BR.istiLose.length}/${BR.isti} · drugi broj uz isto ime, prima ili nudi ${BR.drugiLose.length}/${BR.drugi} · susjedna godina, prima ${BR.godinaLose.length}/${BR.godina}`); pr5(BR.istiLose); pr5(BR.drugiLose); pr5(BR.godinaLose);
 if (SV) { console.log(`\n4c. Svojstva na ${SV.n} unosa (način pisanja, nasumični unosi, pregled i judge): ${SV.lose.length} povreda`); pr5(SV.lose); }
+const PO = R.pocetak; console.log(`\n4d. Početak imena koji uzorci ne prepoznaju (Bože): ${PO.z.n} · pita ${PO.z.pita}, ima ih više ${PO.z.vise}, krivo ${PO.lose.length}`); pr5(PO.lose);
 console.log(`\n5. Okruženja: Node ${R.okruzenja.node ? 'da' : 'NE'} · preglednik ${R.okruzenja.preglednik ? 'da' : 'NE'} · modul (Deno) ${R.okruzenja.modul ? 'da' : 'NE'}`);
 console.log(`\n6. Brzina: kategorija ${B.kategorija} (${B.odgovora} odgovora, ${B.uzoraka} uzoraka), unos od 80 znakova, najsporije: judge ${B.max('judge').toFixed(2)} ms, pregled ${B.max('pregled').toFixed(2)} ms`);
 
@@ -435,6 +462,7 @@ const CILJEVI = [
   [`prirodni unosi ${P.length}/${P.length}`, P.every(x => x.pOk)], ['dodatni unosi motora v2', D.every(x => x.pOk)],
   ['tipfeler na krivom odgovoru ispod 1 % (pregled)', Z.pDrugi < Z.n * .01 && Q.pDrugi < Q.n * .01 && BN.tKrivi < BN.tn * .01], ['svetac bez naslova prepoznat u barem 99,5 %', BN.ok >= BN.n * .995], ['tipfeler na krivom odgovoru ispod 1 % (judge)', Z.jDrugi < Z.n * .01 && Q.jDrugi < Q.n * .01],
   ['isti broj drukčije napisan je isti odgovor', !BR.istiLose.length], ['drugi broj uz isto ime i susjedna godina nisu isti odgovor', !BR.drugiLose.length && !BR.godinaLose.length], ['pregled i judge se slažu, a način pisanja ne mijenja presudu', !!SV && !SV.lose.length],
+  ['početak molitve ili rečenice traži potvrdu igrača', !PO.lose.length],
   ['judge i pregled ispod 2 ms', B.rez.every(x => x.ms < 2)], ['isti motor.js u Nodeu, pregledniku i kao modul', R.okruzenja.node && R.okruzenja.preglednik && R.okruzenja.modul],
 ];
 if (arg('--stari')) {

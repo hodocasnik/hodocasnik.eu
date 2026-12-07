@@ -5,7 +5,7 @@ Popis je izradio `node alati/priprema-kategorije.js` s motorom v2 iz `data/kateg
 Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis ima pet dijelova, po važnosti:
 
 1. **Krivi odgovor koji igra prima kao točan** (vrsta „krivi odgovor”): uzorak krivog odgovora pokriva i točan odgovor iste kategorije, pa krivi nikad ne dođe na red. Treba ukloniti jedan od njih.
-2. **Glavni dio imena koji motor prima, a uzorci ne** (tablica pri kraju). Većina je u redu: „Bl. Alojzije Stepinac” uz „– 10. veljače”. Neki su samo početak molitve ili izreke: „Bože” iz „Bože, čuvaj Hrvatsku”, „Zdravo” iz „Zdravo, Kraljice”. Ako takav početak ne treba vrijediti, dodaj ga kao krivi odgovor te kategorije i motor ga više neće primiti.
+2. **Glavni dio imena koji motor prima, a uzorci ne** (tablica pri kraju), npr. „Bl. Alojzije Stepinac” uz „– 10. veljače”. To su puna imena i vrijede odmah. Za sam početak molitve, pjesme ili rečenice („Bože” iz „Bože, čuvaj Hrvatsku”, „Zdravo” iz „Zdravo, Kraljice”) igra pita „Misliš na X?”, po odluci autora od 7. prosinca 2026. Ako koji od ovih ne treba vrijediti, dodaj ga kao krivi odgovor te kategorije.
 3. **Uzorci bez imena**: kad igrač uz ime doda riječ viška, pravilo o imenu ne pomaže i presuđuju uzorci, a oni daju drugi odgovor. Prijedlog „dodati uzorak” je provjeren: popravlja to ime, a ostale presude u kategoriji ostaju iste. „Ručno” znači da takav uzorak ne pomaže ili mijenja drugo ime (npr. Kleofa: `kleof*` stoji i uz Učenike na putu u Emaus).
 4. **Prave riječi koje prolaze kao tipfeler** (stvarni unosi igrača, a agent ih je ocijenio krivima). Motor oprašta jedno slovo i za uzorke koji su i sami tipfeleri, npr. `tola` uz Štolu. Svaku popravlja jedan krivi odgovor; provjereno je da pritom nijedno ime u kategoriji ne promijeni presudu:
 
@@ -21,7 +21,7 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 
 - Imena koja judge ne čita kao vlastiti odgovor: 0
 - Imena koja sami uzorci ne čitaju kao vlastiti odgovor: 200 (uzorak od riječi imena popravlja 196, bez promjene ostalih presuda)
-- Glavni dio imena koji motor prima, a uzorci ne: 103
+- Glavni dio imena koji motor prima, a uzorci ne: 43
 - Krivi odgovor koji igra prima kao točan: 2
 - Preširoki uzorci (3 ili više od 200 tuđih imena): 644
 - Kratke osnove sa zvjezdicom (3 slova): 1174
@@ -853,69 +853,27 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 |---|---|---|---|
 | uzorci bez imena | Ana proročica | uzorci daju „Ana, Samuelova majka” (više pojmova) | dodati uzorak `ana prorocic*` |
 
-## Glavni dio imena koji motor prima, a uzorci ne (103)
+## Glavni dio imena koji motor prima, a uzorci ne (43)
 
 | Kategorija | Upisano | Prizna se | Samo uzorci bi dali |
 |---|---|---|---|
 | `betlehem` | Baziliku dijele katolici | Baziliku dijele katolici, pravoslavci i Armenci | „Bazilika Rođenja” |
-| `biblijskaputovanja` | Marija | Marija – k Elizabeti | ništa |
 | `biblijskaputovanja` | Sveta obitelj | Sveta obitelj – bijeg u Egipat | ništa |
-| `biblijskaputovanja` | Učenici | Učenici – u Emaus | ništa |
-| `biblijskaputovanja` | Mojsije | Mojsije – na goru Nebo | ništa |
 | `biblijskigraditelj` | Mudar čovjek | Mudar čovjek – kuća na stijeni | ništa |
-| `blalojzijestepinac` | Geslo In te | Geslo In te, Domine, speravi | ništa |
-| `crkve-20st` | Bazilika Gospe od Mira | Bazilika Gospe od Mira, Yamoussoukro (1990.) | ništa |
-| `crkve-20st` | Svetište Božjeg milosrđa | Svetište Božjeg milosrđa, Krakov (2002.) | ništa |
-| `crkve-20st` | Crkva sv. Pija | Crkva sv. Pija, San Giovanni Rotondo (2004.) | ništa |
-| `crkve-20st` | Katedrala Gospe od Anđela | Katedrala Gospe od Anđela, Los Angeles (2002.) | ništa |
-| `crkve-20st` | Bazilika Srca Isusova | Bazilika Srca Isusova, Zagreb (1902.) | ništa |
 | `cuda-priroda` | Drugo umnažanje kruhova | Drugo umnažanje kruhova (4000) | „Umnažanje kruhova i riba” |
 | `cuda-priroda` | Čudesni ulov nakon uskrsnuća | Čudesni ulov nakon uskrsnuća (153 ribe) | „Čudesni ulov riba” |
-| `cvjetnica` | Ako ovi umuknu | Ako ovi umuknu, kamenje će vikati | ništa |
-| `darovibibliji` | Zlato | Zlato, tamjan i smirna mudraca | ništa |
-| `darovibibliji` | Dar Jakovljevih sinova | Dar Jakovljevih sinova: balzam, med i bademi | ništa |
-| `hrvatskecrkvenepje` | Bože | Bože, čuvaj Hrvatsku | ništa |
-| `hrvatskecrkvenepje` | Zdravo budi | Zdravo budi, mladi kralju | ništa |
 | `ikonografija` | Silazak nad pakao | Silazak nad pakao (Anastasis) | „Silazak Duha Svetoga” (više pojmova) |
-| `ispovijed` | Otpust | Otpust: „Idi u miru” | ništa |
-| `isusovapitanja` | Bože moj | Bože moj, Bože moj, zašto si me ostavio? | ništa |
 | `ivani` | Bl. Ivan Pavao I. | Bl. Ivan Pavao I. (Albino Luciani) | krivi odgovor |
-| `izreke` | Tko ne radi | Tko ne radi, neka ne jede | ništa |
-| `izreke` | Ako je Bog s nama | Ako je Bog s nama, tko će protiv nas | ništa |
 | `knjigadanielova` | Kip od zlata | Kip od zlata, srebra, mjedi, željeza i gline u snu | „Zlatni kip” |
-| `kratkemolitveizazi` | Sveta Marijo | Sveta Marijo, Majko Božja, moli za nas | ništa |
-| `kratkemolitveizazi` | Dođi | Dođi, Duše Sveti | ništa |
-| `kratkemolitveizazi` | Sveti Bože | Sveti Bože, sveti jaki, sveti besmrtni | ništa |
-| `kratkemolitveizazi` | Gospodine Isuse Kriste | Gospodine Isuse Kriste, Sine Božji, smiluj se meni grešniku | ništa |
 | `kristkralj` | Kraljevstvo istine i života | Kraljevstvo istine i života, pravde, ljubavi i mira | „Kraljevstvo moje nije od ovoga svijeta” (više pojmova) |
-| `krstenjeisusovo` | Krštenje Gospodinovo | Krštenje Gospodinovo, blagdan | ništa |
 | `krunica` | Ustanovljenje Euharistije | Ustanovljenje Euharistije (svjetla) | „Uskrsnuće (slavno)” (više pojmova) |
-| `kuleizidineubibliji` | Tko gradi kulu | Tko gradi kulu, neka proračuna troškove | ništa |
-| `marijanskemolitvei` | O Marijo | O Marijo, bez grijeha začeta | ništa |
-| `misa` | Gospodine | Gospodine, smiluj se | ništa |
 | `molitve-s` | Spomeni se | Spomeni se (Memorare) | ništa |
-| `molitveipjesmeduhu` | Dođi | Dođi, Duše Presveti (Veni Sancte Spiritus) | ništa |
 | `nadimcisvetaca` | Sv. Franjo Asiški | Sv. Franjo Asiški – Poverello | ništa |
 | `nadimcisvetaca` | Sv. Bernard | Sv. Bernard – Medeni naučitelj | ništa |
 | `nadimcisvetaca` | Sv. Terezija od Djeteta Isusa | Sv. Terezija od Djeteta Isusa – Mala Terezija | ništa |
-| `novoubibliji` | Gle | Gle, činim nešto novo | ništa |
 | `obitelj` | Jakov ili Eli | Jakov ili Eli, Josipov otac | „Jakov, „brat Gospodnji”” (više pojmova) |
-| `odgovori` | Molimo te | Molimo te, usliši nas | ništa |
-| `odgovori` | Kriste | Kriste, smiluj se | ništa |
 | `olujeipotresi` | Oluja na moru | Oluja na moru – Jona | ništa |
-| `papalavxiv` | Prve riječi | Prve riječi: Mir s vama svima! | ništa |
-| `pepelnica` | Molitva | Molitva, post i milostinja | ništa |
-| `pjevanidijelovimis` | Gospodine | Gospodine, smiluj se (Kyrie) | ništa |
-| `posloviceoboguivje` | Bog je visoko | Bog je visoko, a car daleko | ništa |
-| `posloviceoboguivje` | Tko pjeva | Tko pjeva, dvostruko moli | ništa |
-| `posloviceoboguivje` | Bog dao | Bog dao, Bog uzeo | ništa |
-| `posloviceoboguivje` | Bogu Božje | Bogu Božje, caru carevo | ništa |
 | `postinemrs` | Kad svetkovina padne u petak | Kad svetkovina padne u petak, nema nemrsa | „Petkom nemrs” (više pojmova) |
-| `presvetotrojstvo` | Izvor | Izvor, potok i rijeka | ništa |
-| `q032-molitve-svetaca` | Zdravo | Zdravo, Kraljice (Salve Regina) | ništa |
-| `q033-molitve-krunice` | Zdravo | Zdravo, Kraljice (Salve Regina) | ništa |
-| `q033-molitve-krunice` | K tebi | K tebi, blaženi Josipe | ništa |
-| `q034-molitve-za-posebna-vremena` | Dođi | Dođi, Duše Presveti (Veni, Sancte Spiritus) | ništa |
 | `q159-blagdani-apostola-i-evandelista` | Sv. Petar i Pavao | Sv. Petar i Pavao – 29. lipnja | krivi odgovor |
 | `q159-blagdani-apostola-i-evandelista` | Sv. Ivan apostol | Sv. Ivan apostol – 27. prosinca | krivi odgovor |
 | `q159-blagdani-apostola-i-evandelista` | Sv. Filip i Jakov | Sv. Filip i Jakov – 3. svibnja | krivi odgovor |
@@ -923,12 +881,6 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 | `q159-blagdani-apostola-i-evandelista` | Katedra sv. Petra | Katedra sv. Petra – 22. veljače | krivi odgovor |
 | `q159-blagdani-apostola-i-evandelista` | Sv. Šimun i Juda | Sv. Šimun i Juda – 28. listopada | krivi odgovor |
 | `q159-blagdani-apostola-i-evandelista` | Posveta bazilika sv. Petra i Pavla | Posveta bazilika sv. Petra i Pavla – 18. studenoga | krivi odgovor |
-| `q161-molitve-josipu-i-andelima` | K tebi | K tebi, blaženi Josipe | ništa |
-| `q161-molitve-josipu-i-andelima` | Sjeti se | Sjeti se, prečisti zaručniče Djevice Marije | ništa |
-| `q162-molitve-19-i-20-stoljeca` | O Marijo | O Marijo, bez grijeha začeta | ništa |
-| `q162-molitve-19-i-20-stoljeca` | K tebi | K tebi, blaženi Josipe | ništa |
-| `q162-molitve-19-i-20-stoljeca` | Vodi | Vodi, blaga svjetlosti | ništa |
-| `q184-strane-bozicne-pjesme` | Il est né | Il est né, le divin Enfant | ništa |
 | `q210-spomendani-hrvatskih-svetaca` | Bl. Alojzije Stepinac | Bl. Alojzije Stepinac – 10. veljače | ništa |
 | `q210-spomendani-hrvatskih-svetaca` | Sv. Nikola Tavelić | Sv. Nikola Tavelić – 14. studenoga | ništa |
 | `q210-spomendani-hrvatskih-svetaca` | Bl. Ivan Merz | Bl. Ivan Merz – 10. svibnja | ništa |
@@ -939,27 +891,15 @@ Motor v2 sada sam čita svih 16 706 imena, pa nijedan ispravak nije hitan. Popis
 | `q210-spomendani-hrvatskih-svetaca` | Bl. Drinske mučenice | Bl. Drinske mučenice – 15. prosinca | ništa |
 | `q210-spomendani-hrvatskih-svetaca` | Bl. Ozana Kotorska | Bl. Ozana Kotorska – 27. travnja | ništa |
 | `q224-galilejci-u-bibliji` | Ivana | Ivana, žena Huzina | „Sv. Ivan apostol” |
-| `q265-srednjovjekovne-molitve` | Zdravo | Zdravo, Kraljice (Salve Regina) | ništa |
-| `q270-marijanske-poboznosti` | Zdravo | Zdravo, Kraljice (Salve Regina) | ništa |
 | `q303-objava-i-predaja` | Duhovni smisao Pisma | Duhovni smisao Pisma (alegorijski, moralni, anagoški) | „Sveto pismo” (više pojmova) |
 | `q326-nauk-tridentskoga-sabora` | Kanonski oblik ženidbe | Kanonski oblik ženidbe (dekret Tametsi) | „Ženidba je sakrament i nerazrješiva” (više pojmova) |
 | `q327-nauk-drugoga-vatikanskog` | Nadnaravni osjećaj vjere | Nadnaravni osjećaj vjere (sensus fidei) | „Vjerska sloboda” (više pojmova) |
 | `q349-pomazano-uljem` | Aron | Aron, veliki svećenik | „Aronova brada” |
-| `redovi-19st` | Sestre Presvetog Srca Isusova | Sestre Presvetog Srca Isusova, Rijeka (1899.) | ništa |
-| `rijeci` | Bože moj | Bože moj, Bože moj, zašto si me ostavio? | ništa |
-| `sakramentzenidbe` | Obitelj | Obitelj – domaća Crkva | ništa |
 | `samoivan` | Marija Magdalena prepoznaje uskrsloga | Marija Magdalena prepoznaje uskrsloga („Rabbuni!”) | ništa |
 | `samostani-otoci` | Dominikanci u Bolu | Dominikanci u Bolu (Brač) | ništa |
-| `sedamrijecisakriza` | Bože moj | Bože moj, Bože moj, zašto si me ostavio? | ništa |
-| `sedamrijecisakriza` | Ženo | Ženo, evo ti sina! – Evo ti majke! | ništa |
 | `stvaranjesvijeta` | Razdvajanje voda pod svodom i nad njim | Razdvajanje voda pod svodom i nad njim (2. dan) | „Nebeski svod (2. dan)” (više pojmova) |
-| `svetabarbara` | „Santabarbara” | „Santabarbara” – brodsko skladište baruta | ništa |
 | `svetiimenomstjepan` | sv. Stjepan I. | sv. Stjepan I., papa | „sv. Stjepan Prvomučenik” |
-| `svijecnica` | Krist | Krist – svjetlo naroda | ništa |
 | `svisvetiidusnidan` | Potpuni oprost uz posjet groblju | Potpuni oprost uz posjet groblju (1.-8. studenoga) | „Posjet groblju” (više pojmova) |
-| `svpatrik` | Dan sv. Patrika | Dan sv. Patrika, 17. ožujka | ništa |
-| `trsat` | Predaja | Predaja: sliku je naslikao sv. Luka | ništa |
-| `velikipetak` | Oče | Oče, oprosti im | ništa |
 
 ## Najširi uzorci (40 od 644)
 

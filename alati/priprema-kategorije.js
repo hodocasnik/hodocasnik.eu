@@ -9,7 +9,8 @@
    1. vlastito ime: judge na točnom imenu odgovora mora dati taj odgovor (motor v2 to jamči pravilom o imenu);
    2. uzorci bez imena: ista provjera, ali samo uzorcima (ime uz jednu riječ viška, pa pravilo o imenu ne pomaže). Predlaže
       se uzorak od riječi imena i provjerava da popravlja to ime, a ne mijenja presudu ni za jedno drugo ime iz kategorije;
-   3. glavni dio imena („Bože” iz „Bože, čuvaj Hrvatsku”): motor ga prima, a uzorci autora ne. Autor odlučuje: ostaje, ili
+   3. glavni dio imena („Bl. Alojzije Stepinac” iz „– 10. veljače”): motor ga prima, a uzorci autora ne. Za sam početak rečenice
+      („Bože” iz „Bože, čuvaj Hrvatsku”) igra pita, pa ga ovdje nema. Autor odlučuje: ostaje, ili
       ga treba odbiti krivim odgovorom;
    4. krivi odgovor koji igra ipak prima kao točan;
    5. preširoki uzorci: koliko imena iz drugih kategorija uzorak odgovora prihvaća (uzorak 200 imena, stalno sjeme);
