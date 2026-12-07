@@ -41,7 +41,7 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
         const c2 = c.A.map(e => e.n).filter(n => n.length > 7); if (c2.some(n => prije.includes('"' + n + '"'))) bezOdgovora = false;
         if (x && !pitanoDa) {
           await odgovori(x.u); await p.waitForSelector('#pda'); const tx = await p.innerText('#pre'); await slika(p, ime + '-3-mislis-na');
-          t('pita „Misliš na X?”, a nije krivi pokušaj', tx.includes(x.n) && (await p.innerText('#tried')) === '', tx); await p.press('#ans', 'Enter'); await gotovo();
+          t('pita „Misliš na X?”, a nije krivi pokušaj', tx.includes(x.n) && (await p.innerText('#tried')) === '', tx); await p.waitForTimeout(450); await p.press('#ans', 'Enter'); await gotovo();
           t('Enter (Da) prihvaća', (await p.innerText('#kutija')).includes(x.n)); pitanoDa = true; await slika(p, ime + '-4-tocno');
         } else if (x && !pitanoNe) {
           await odgovori(x.u); await p.waitForSelector('#pne'); await p.locator('#pne').click(); await p.waitForSelector('#tried li'); t('Ne šalje kako piše: krivi pokušaj', (await p.innerText('#tried')).includes(x.u) && /nema na našem popisu/.test(await p.innerText('#err'))); pitanoNe = true;

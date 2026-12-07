@@ -680,7 +680,11 @@ begin
     x := igra.zatvori(g, x.redni, 'tocno', s.unos, s.sekunde, p_odgovor, p_vise, v_prijedlog, v_prihvacen);
     return igra.odgovor_kategorije(x);   -- zasebna naredba, da vidi upravo upisani zbroj
   end if;
-  perform igra.upisi_pokusaj(g, x.kategorija_id, s.unos, case p_stanje when 'krivo' then 'krivo_poznato' else 'nepoznato' end, null, null, s.sekunde, null, v_prijedlog, v_prihvacen);
+  -- isti krivi odgovor broji se jednom: kad se presuda izgubi na putu, igra ga pošalje ponovno
+  if not exists (select 1 from igra.pokusaji p where p.dan = g.dan and p.nacin = g.nacin and p.igra_id = g.id and p.kategorija_id = x.kategorija_id
+                  and p.ishod in ('krivo_poznato', 'nepoznato') and lower(p.unos) = lower(s.unos)) then
+    perform igra.upisi_pokusaj(g, x.kategorija_id, s.unos, case p_stanje when 'krivo' then 'krivo_poznato' else 'nepoznato' end, null, null, s.sekunde, null, v_prijedlog, v_prihvacen);
+  end if;
   return jsonb_build_object('stanje', p_stanje) || case when p_stanje = 'krivo' then jsonb_build_object('poruka', coalesce(p_poruka, '')) else '{}'::jsonb end;
 end $$;
 

@@ -76,6 +76,7 @@ node supabase/testovi/baza.js          # tijek, ograničenja, oznake, profil, pr
 node supabase/testovi/napadi.js        # isti napadi na staro i novo stanje
 node supabase/testovi/mjeri.js         # p50 i p95
 PLAYWRIGHT=playwright node supabase/testovi/preglednik.js --slike /tmp
+PLAYWRIGHT=playwright node supabase/testovi/opcije.js --slike /tmp   # sve mogućnosti pitanja, spora i prekinuta veza
 ```
 
 `stog.js` je mala zamjena za Supabase API (prijava, RPC s ulogama, Edge funkcija u Denu). Migracije i prava provjeravaju se na pravom
