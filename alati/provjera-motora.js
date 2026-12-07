@@ -4,7 +4,7 @@
    - judge: presuda bez pitanja igrača (naknadno priznavanje i „Ne, pošalji kako piše”);
    - pregled: ono što igrač stvarno dobije (točno, „Misliš na X?”, „Ima više odgovora”), ako ga motor ima.
    Upotreba: node alati/provjera-motora.js [--motor put/do/motor.js] [--stari stari/motor.js [--strogo]] [--razlike izlaz.md]
-             [--json izlaz.json] [--uzorak 0.25]
+             [--json izlaz.json] [--uzorak 0.25] [--banka banka.json]   (inače cijela banka iz povijesti gita, alati/banka.js)
    Uz --stari ispisuje svaku razliku judgea prema starom motoru i razvrstava je: vlastito ime, rimski broj, stop-riječ ili
    izjednačenje. Razlika koja ne pripada nijednoj vrsti ruši test. --strogo ruši test na svakoj razlici (za promjene koje
    ne smiju dirati judge).
@@ -14,7 +14,8 @@ const fs = require('fs'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const KORIJEN = path.join(__dirname, '..');
 const M = require(path.resolve(arg('--motor', path.join(KORIJEN, 'motor.js'))));
-const K = JSON.parse(fs.readFileSync(path.join(KORIJEN, 'data/kategorije.json'), 'utf8')).map(c => M.parse(JSON.parse(JSON.stringify(c))));
+const { banka, raspored } = require('./banka.js'), BANKA = banka();
+const K = JSON.parse(JSON.stringify(BANKA)).map(c => M.parse(c));
 const byId = Object.fromEntries(K.map(c => [c.id, c]));
 const UZORAK = +arg('--uzorak', 1);
 const imaPregled = typeof M.pregled === 'function';
@@ -260,7 +261,7 @@ function vrstaRazlike(S, c, cs, u, st, no) {
   return 'NERAZVRSTANO';
 }
 function razlikeTest(S) {
-  const KS = JSON.parse(fs.readFileSync(path.join(KORIJEN, 'data/kategorije.json'), 'utf8')).map(c => S.parse(c)), ks = Object.fromEntries(KS.map(c => [c.id, c]));
+  const KS = JSON.parse(JSON.stringify(BANKA)).map(c => S.parse(c)), ks = Object.fromEntries(KS.map(c => [c.id, c]));
   const oz = j => !j ? 'prazno' : j.kind === 'a' ? `${j.e.n}${j.multi ? ' (više pojmova)' : ''}` : j.kind === 'w' ? 'krivi odgovor' : 'ništa';
   const r = M.rng(99), R5 = { n: 0, popis: [], krivPostaoTocan: [], tudja: { n: 0, st: 0, no: 0, novi: [] } }, vidjeno = new Set();
   const usporedi = (skupina, c, u) => {
@@ -286,7 +287,7 @@ function razlikeTest(S) {
     }
   }
   const dani = []; for (let d = 0; d < 400; d++) dani.push(new Date(Date.UTC(2026, 10, 29) + d * 864e5).toISOString().slice(0, 10));
-  const rasp = JSON.parse(fs.readFileSync(path.join(KORIJEN, 'data/raspored.json'), 'utf8'));
+  const rasp = raspored();
   R5.isti = {
     dayCats: dani.every(d => [rasp, {}].every(x => JSON.stringify(M.dayCats(d, K, x, 8)) === JSON.stringify(S.dayCats(d, KS, x, 8)))),
     kod: ['dayCats', 'rng', 'seedOf', 'shuffle'].every(f => M[f].toString() === S[f].toString()),
