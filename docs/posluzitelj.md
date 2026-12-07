@@ -1,0 +1,82 @@
+# Poslužitelj presuđuje
+
+Preglednik dobije popis odgovora kategorije tek kad je igrač završi. Presudu, vrijeme i kilometre računa poslužitelj.
+
+## Tijek
+
+| Korak | Poziv | Tko radi | Što vraća |
+|---|---|---|---|
+| otvaranje igre | `/auth/v1/signup` | Supabase Auth | anonimna prijava, pamti se u pregledniku i sama produljuje |
+| dnevni put | `put_dana(p_dan, p_stara?)` | baza | 8 kategorija: id, naziv, razine, broj odgovora, dosadašnji rezultati |
+| vježba | `put_vjezbe(p_izbjegni)` | baza | isto, najviše 12 na sat po identitetu |
+| pitanje | `pocni_kategoriju(p_igra, p_kategorija)` | baza | tekst pitanja; od tog trenutka teku 33 s |
+| odgovor | Edge funkcija `sudac`, `{radnja:'odgovori', igra, kategorija, unos, ne?}` | Deno + `motor.js` | `tocno`, `pitaj` (ime jednog odgovora i oznaka), `dvosmisleno`, `krivo` (poruka) ili `nema` |
+| „Da” | `potvrdi_prijedlog(p_igra, p_kategorija, p_unos, p_oznaka)` | baza | `tocno`; oznaka vrijedi jednom, 40 s, za istu igru, kategoriju i unos |
+| „Ne” | `sudac` s `ne: true` | Deno + `motor.js` | presuda `judge`, bez pitanja |
+| odustajanje ili istek | `zavrsi_kategoriju` | baza | rezultat i nekoliko primjera |
+| popis odgovora | `rezultat_kategorije` | baza | imena, razine, izvori; samo za gotovu kategoriju, bez uzoraka |
+| završeni dani | `moji_dani(p_imam)` | baza | zapisi dana za vatrice, ormar, postignuća i kartu |
+
+Razlike prema prijedlogu iz zadatka: `dnevni_put` i `nova_vjezba` zovu se `put_dana` i `put_vjezbe`, jer stare funkcije istog imena
+moraju raditi tijekom prijelaza. Pitanje ne dolazi uz popis kategorija, nego tek s `pocni_kategoriju`. Inače bi ga igrač mogao
+pročitati prije nego krene vrijeme.
+
+## Zašto Edge funkcija, a ne PL/pgSQL
+
+- **Održavanje**: preglednik, testovi i poslužitelj koriste istu datoteku `motor.js`. U PL/pgSQL-u bi trebao drugi motor (NFD normalizacija, dvije udaljenosti, izjednačenja) i stalni test podudarnosti.
+- **Brzina**: motor treba ispod 1 ms. Ostalo su dva kratka poziva baze, pa funkcija radi u istoj regiji (`eu-central-1`).
+- **Hladni start**: funkcija nema ovisnosti, samo `motor.js`. Igra je probudi dok igrač čita uvod (`Veza.probudi`). Vrijeme se računa s pola sekunde popusta za mrežu i tolerancijom od 3 s na kraju.
+- **Sigurnost**: funkcija sama ne odlučuje tko smije slati. Igračevu prijavu prosljeđuje funkciji `posalji_unos`, a ona u bazi provjeri vlasnika, red, rok i broj slanja. Tajni ključ koristi samo za `sudac_*` funkcije.
+
+## Ograničenja
+
+- 40 slanja po kategoriji i igri; broje se i pitanja „Misliš na X?”. „Da” se ne broji, jer oznaku daje već izbrojano slanje.
+- Rok je 33 s + 3 s. Kategorija kojoj je rok prošao zatvara se pri sljedećem pozivu.
+- Kategorije idu redom, pa se iduće pitanje ne može otvoriti unaprijed.
+- Istodobna slanja idu redom; čim jedno zatvori kategoriju, presude ostalih se ne otkrivaju.
+- Vježba: 12 na sat (`igra.postavke.vjezbi_na_sat`), bez kategorija iz idućih 14 dana (`vjezba_razmak_dana`). Dosad je najviše bilo 18 završenih vježbi u danu, svih igrača zajedno.
+
+## Naknadno priznavanje
+
+Okidač na `igra.odgovori` zapiše kad se kategorija promijenila. Pogled `igra.naknadno_red` daje gotove kategorije iz zadnjih 7 dana s
+nepoznatim pokušajima presuđenim prije promjene. Prvi igrač koji otvori igru potakne `sudac` s `{radnja:'naknadno'}`: on ponovno presudi
+cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje kilometre (`moja_priznanja`). Nije potreban ni cron ni tajni ključ kod agenta.
+
+## Bez veze i povijest gita
+
+- `data/kategorije.json` je javna banka za vježbu: samo kategorije koje su već bile dnevni put i nisu više na rasporedu (`javna_banka`). Sada ih je 33, a puni se sama iz rasporeda. `data/raspored.json` više nema.
+- Bez veze nema dnevnog puta. Vježba bez veze presuđuje se u pregledniku i ne broji se.
+- 849 kategorija i raspored do travnja ostaju u povijesti gita. **Zaštita zato stvarno vrijedi za oko 50 posluženih kategorija kojih u gitu nema (baza ih poslužuje 900) i za sve nove.** I njih stare funkcije daju svakome do zaključavanja (korak 6). Nove kategorije ne spremaj u repozitorij. Ako želiš da stari raspored iz gita ne pomaže, promiješaj raspored budućih dana u bazi.
+
+## Uvođenje (svaki korak traži odobrenje)
+
+1. Supabase, Authentication → Providers: uključi **anonimne prijave**. Ograničenje je 30 novih prijava na sat po IP-adresi; za škole i župe ga povećaj u Rate Limits.
+2. Migracija `20261207160000_posluzitelj_sudi.sql`. Samo dodaje; stara igra radi dalje.
+3. Edge funkcija: `supabase functions deploy sudac --no-verify-jwt`. Uvozi `motor.js` iz korijena repozitorija, pa se **nakon svake promjene motora mora ponovno objaviti**.
+4. Provjera s jednim identitetom i `supabase/testovi/mjeri.js` na pravoj adresi; zatim Supabase advisors.
+5. Merge PR-a: GitHub Pages objavi novu igru. Najbolje malo iza ponoći.
+6. Tri dana poslije: `supabase/kasnije/zakljucaj_stari_tijek.sql`. **Dok se to ne napravi, stare funkcije i dalje daju odgovore i primaju lažne kilometre.**
+
+Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno
+izračunate kilometre. Dani odigrani bez veze s bazom nemaju upisa, pa ih poslužitelj ne može potvrditi; oni prije uvođenja ostaju samo u pregledniku.
+
+Povratak: prije koraka 6 dovoljno je vratiti prethodnu inačicu stranice. Nakon njega treba vratiti i prava starim funkcijama (naredba je na dnu skripte).
+
+## Što zaštita ne rješava
+
+- Anonimna prijava je besplatna. Tko u jednom pregledniku završi dan, vidi odgovore i može u drugom (nova prijava) odigrati isti dan. Usporava ga samo ograničenje prijava po IP-adresi. Jače od toga je CAPTCHA ili obavezan profil.
+- Igrač i dalje može tražiti odgovor na internetu; za to ima 33 sekunde.
+
+## Testovi (samo lokalno)
+
+```
+cd supabase/testovi && npm ci && cd ../..
+export PG_URL=postgres://postgres@127.0.0.1:5432/postgres   # Postgres 17
+node supabase/testovi/baza.js          # tijek, ograničenja, oznake, profil, prava, zaključavanje
+node supabase/testovi/napadi.js        # isti napadi na staro i novo stanje
+node supabase/testovi/mjeri.js         # p50 i p95
+PLAYWRIGHT=playwright node supabase/testovi/preglednik.js --slike /tmp
+```
+
+`stog.js` je mala zamjena za Supabase API (prijava, RPC s ulogama, Edge funkcija u Denu). Migracije i prava provjeravaju se na pravom
+Postgresu, ali PostgREST, Supabase Auth i ulazni poslužitelj nisu pravi; zato postoji korak 4.

@@ -1,7 +1,7 @@
 # Agenti za točne odgovore
 
-Prijedlog uz pomoćni sudac `Motor.pregled` („Misliš na X?”). Ništa od ovoga još ne radi na bazi: agenti 2 i 4 trebaju
-`docs/prijedlog-potvrde.sql` ili novi zakazani zadatak, a to se primjenjuje tek uz odobrenje.
+Prijedlog uz suca `Motor.pregled` („Misliš na X?”). Agenti 2 i 4 još ne rade: trebaju migraciju
+`supabase/migrations/20261207160000_posluzitelj_sudi.sql` i nove zakazane zadatke, a to se primjenjuje tek uz odobrenje.
 
 Podjela posla:
 
@@ -19,7 +19,7 @@ Zakazani zadatak u 6, 14 i 22 sata čita `igra.za_provjeru` i piše u `igra.prov
 - **Igrači, a ne upisi.** `za_provjeru.igraca` sada broji upise (`count(*)`), pa isti igrač koji pet puta upiše isto
   izgleda kao pet igrača. Za pravilo „barem dva igrača” treba `count(distinct igra_id)`.
 
-## 2. Agent za potvrde (novi, treba `docs/prijedlog-potvrde.sql`)
+## 2. Agent za potvrde (novi, treba pogled `igra.potvrde_prijedloga` iz migracije)
 
 Jednom dnevno čita `igra.potvrde_prijedloga` (unos, prijedlog, koliko je različitih igara prihvatilo, a koliko odbilo).
 
@@ -64,5 +64,7 @@ Revizor ništa ne briše; autor potvrđuje ili ispravlja kroz `pregled`.
   funkcije, prava ni druge tablice.
 - Automatska promjena traži barem 2 različite igre (agent 1) ili 3 (agent 2), a najviše 30 promjena po pokretanju;
   ostatak čeka sljedeće pokretanje.
-- `zabiljezi` iz prijedloga zapisuje prijedlog samo ako je to ime odgovora te kategorije, pa se kroz njega ne može
+- Prijedlog uz pokušaj upisuje poslužitelj (`sudac_presudi`), i to samo ime odgovora te kategorije, pa se kroz njega ne može
   ubaciti tekst.
+- Kad agent doda odgovor ili uzorak, ne mora ništa pokretati: prvi igrač koji otvori igru potakne ponovnu presudu nepoznatih
+  pokušaja iz zadnjih 7 dana za sve igrače (`docs/posluzitelj.md`, Naknadno priznavanje).
