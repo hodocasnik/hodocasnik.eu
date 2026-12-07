@@ -16,6 +16,7 @@ Igra je na [hodocasnik.eu](https://hodocasnik.eu).
 - Pitanja, raspored i šale dolaze iz baze igre (Supabase, Frankfurt). Kad baza ne odgovori, igra radi iz datoteka u `data/`.
 - U kodu je samo javni ključ baze. Igra smije samo pozvati javne funkcije baze; tablice se izvana ne mogu čitati.
 - Napredak igrača, odabrani lik i ormar spremaju se u pregledniku. Bez profila u bazu idu samo anonimni upisi, uz slučajnu oznaku koja vrijedi jedan dan. Pojedinosti su na stranici „O igri”.
+- `prijenos.js` seli igrače sa stare adrese (hodocasnik.github.io/hodocasnik.eu) na hodocasnik.eu zajedno s napretkom iz preglednika. Učitava se prije ostalih skripti. Stara adresa mora ostati uključena u GitHub Pages, bez vlastite domene, inače GitHub preusmjeri igrača prije nego što napredak krene s njim.
 - Vatrice: svaki završeni dnevni put je jedna vatrica, a dani zaredom su niz. Računaju se iz putova u pregledniku, pa rade i bez profila.
 - Profil hodočasnika je dobrovoljan: nadimak i ključ od 20 znakova, bez e-pošte i lozinke. Baza čuva samo SHA-256 sažetak ključa. S profilom se završeni putovi i ormar spremaju u bazu (tablice `igra.profili`, `igra.profil_dani`, `igra.pracenja`) i vraćaju se ključem ili poveznicom `#kljuc-…` na drugom uređaju. Praćenje ide kodom od 6 znakova ili poveznicom `#prati-KOD`, a po nadimku samo ako je igrač to dopustio. Igra i ovdje zove samo javne funkcije baze (`profil_novi`, `profil_ja`, `profil_dani_spremi`, `profil_spremi`, `prati`, `prijatelji`, `trazi_hodocasnike` i druge).
 

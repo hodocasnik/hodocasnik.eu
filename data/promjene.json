@@ -1,5 +1,12 @@
 [
   {
+    "id": "nova-adresa",
+    "d": "2026-12-07",
+    "tip": "putokaz",
+    "naslov": "Nova adresa: hodocasnik.eu",
+    "opis": "Igra se preselila na hodocasnik.eu. Tko otvori staru adresu, sam stiže na novu, zajedno s vatricama, ormarom i profilom."
+  },
+  {
     "id": "nova-tema",
     "d": "2026-12-06",
     "tip": "dionica",
