@@ -60,10 +60,12 @@ let rano = 0;
 const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); }));
 /* Slučajna oznaka igre vrijedi jedan dan na jednom uređaju: upisi se ne mogu povezati s drugim danima. */
 function dayId() { const k = 'hodocasnik2:igra:' + dKey; let v = store.get(k); if (!v) { v = newId(); store.set(k, v); } return v; }
-function logTries(c, r, timeout) {
+/* p i pp: prijedlog „Misliš na X?” uz pokušaj i je li prihvaćen. Baza ih zasad preskače (zabiljezi čita samo svoja
+   polja); bilježit će se kad se primijeni prijedlog u docs/prijedlog-potvrde.sql. */
+function logTries(c, r, timeout, pr = [], kraj = null) {
   if (preview || !DBOK || !c) return;
-  const L = (r.tries || []).map((t, k) => { const m = M.judge(c, t), s = r.ts && r.ts[k] != null ? Math.min(60, r.ts[k]) : undefined; return { u: t.slice(0, 80), i: m && m.kind === 'w' ? 'krivo_poznato' : 'nepoznato', s }; });
-  L.push(r.v ? { u: (r.inp || '').slice(0, 80), i: 'tocno', o: r.a, r: r.t, s: Math.min(60, r.s), km: r.km } : { u: '', i: timeout ? 'isteklo' : 'preskoceno' });
+  const L = (r.tries || []).map((t, k) => { const m = M.judge(c, t), s = r.ts && r.ts[k] != null ? Math.min(60, r.ts[k]) : undefined; const o = { u: t.slice(0, 80), i: m && m.kind === 'w' ? 'krivo_poznato' : 'nepoznato', s }; if (pr[k]) { o.p = pr[k].slice(0, 160); o.pp = false; } return o; });
+  L.push(r.v ? Object.assign({ u: (r.inp || '').slice(0, 80), i: 'tocno', o: r.a, r: r.t, s: Math.min(60, r.s), km: r.km }, kraj || {}) : { u: '', i: timeout ? 'isteklo' : 'preskoceno' });
   rpc('zabiljezi', { p: { dan: dKey, nacin: S.mode === 'daily' ? 'dnevni' : 'vjezba', igra: S.mode === 'daily' ? dayId() : S.igra, kategorija: c.id, pokusaji: L.slice(-40) } }).catch(() => {});
 }
 function logEnd() {
@@ -74,7 +76,7 @@ function logEnd() {
 
 let CATS = [], byId = {}, RASP = {}, HUM = null, USED = new Set(['walk', 'bike', 'moto', 'heli']);
 let S = { mode: 'daily', phase: 'start', cats: [], i: 0, res: [], km: 0 };
-let timer = null, tStart = 0, tries = [], tryS = [], hurried = false, rideP = null, fbJoke = '', rush = false;
+let timer = null, tStart = 0, tries = [], tryS = [], tryP = [], hurried = false, rideP = null, fbJoke = '', rush = false;
 let kutija = false;   // rezultat pitanja: kutijica s odgovorom stiže tek nakon vožnje (kao u Dokle?)
 let seen = new Set();                 // šale i vozila koji su se danas već pojavili
 
@@ -390,7 +392,7 @@ async function begin() {
   }
   ask();
 }
-function ask() { S.phase = 'q'; tries = []; tryS = []; pit = null; dvo = ''; render(); SCN.mood('think'); startTimer(); }
+function ask() { S.phase = 'q'; tries = []; tryS = []; tryP = []; pit = null; dvo = ''; odbijen = null; kraj = null; render(); SCN.mood('think'); startTimer(); }
 function startTimer() {
   stopTimer(); tStart = performance.now(); hurried = false;
   const tick = () => {
@@ -408,7 +410,7 @@ function startTimer() {
 function stopTimer() { if (timer) cancelAnimationFrame(timer); timer = null; }
 /* Krivi pokušaj ne zatvara pitanje: igrač pokušava dok ne pogodi, ne odustane ili ne istekne vrijeme. */
 function wrongTry(text, msg) {
-  tries.push(text); tryS.push(Math.round((performance.now() - tStart) / 100) / 10);
+  tries.push(text); tryS.push(Math.round((performance.now() - tStart) / 100) / 10); tryP.push(odbijen); odbijen = null;
   const err = $('#err'), inp = $('#ans'), list = $('#tried');
   // dio poruke u [[ ]] se skriva kad je tipkovnica otvorena (malo mjesta), ostatak se uvijek vidi
   err.innerHTML = esc(msg).replace(/\[\[(.*?)\]\]/g, '<span class="duze">$1</span>');
@@ -424,7 +426,7 @@ function wrongTry(text, msg) {
    i pita „Misliš na X?”. Enter ili Da prihvaća prijedlog, Esc ili Ne šalje unos kako je napisan (stari judge).
    Pitanje nije krivi pokušaj, a vrijeme teče. Dok igrač piše nema pregleda: ovdje bi otkrivao je li odgovor točan
    prije slanja (Iz prve, broj pokušaja). Imenik su imena iz kategorija koje igra ima, da se tuđe ime ne „ispravi”. */
-let pit = null, dvo = '', IMK = null;
+let pit = null, dvo = '', IMK = null, odbijen = null, kraj = null;
 const imenik = () => !M.imenik ? null : IMK && IMK.n === CATS.length ? IMK.s : (IMK = { n: CATS.length, s: M.imenik(CATS) }).s;
 function pre(html) { const el = $('#pre'); if (el) el.innerHTML = html; }
 function pitaj(u, e) {
@@ -443,9 +445,9 @@ function submit(text, skip, timeout, ovako) {
   else {
     const clean = text.trim();
     if (!clean) return;
-    if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); tryS.pop(); return; }
-    let m;
-    if (pit && pit.u === clean && !ovako) m = { kind: 'a', e: pit.e };   // „Misliš na X?” → da
+    if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); tryS.pop(); tryP.pop(); return; }
+    let m; kraj = null; odbijen = ovako && pit ? pit.e.n : null;
+    if (pit && pit.u === clean && !ovako) { m = { kind: 'a', e: pit.e }; kraj = { p: pit.e.n.slice(0, 160), pp: true }; }   // „Misliš na X?” → da
     else {
       const p = ovako || !M.pregled ? null : M.pregled(c, clean, imenik());
       if (p && p.stanje === 'pitaj') { pitaj(clean, p.e); return; }
@@ -458,8 +460,9 @@ function submit(text, skip, timeout, ovako) {
     const sec = Math.round((performance.now() - tStart) / 100) / 10, x = BONUS(sec), v = vOf(c, m.e.t);
     r = { v, t: m.e.t, a: m.e.n, r: m.e.r, note: (m.multi ? 'U odgovoru je više pojmova, pa brojimo najčešći. ' : '') + m.e.note, inp: clean, s: sec, x, km: Math.round(kmOf(v) * x) };
   }
-  r.tries = tries.slice(); r.ts = tryS.slice(); tries = []; tryS = [];
-  logTries(c, r, timeout);
+  if (odbijen && r.v) kraj = { p: odbijen.slice(0, 160), pp: false };   // Ne, a judge je ipak prepoznao unos
+  r.tries = tries.slice(); r.ts = tryS.slice(); const pr = tryP.slice(); tries = []; tryS = []; tryP = []; odbijen = null;
+  logTries(c, r, timeout, pr, kraj);
   stopTimer(); SCN.mood(null);
   const old = S.km; S.res[S.i] = r; S.km = Math.min(GOAL, S.km + r.km);
   // šala za ovaj odgovor: najviše jedna
