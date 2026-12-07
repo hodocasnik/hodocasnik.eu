@@ -62,6 +62,7 @@ const t = (ime, uvjet, sto) => { if (uvjet) { ok++; console.log('  DA ', ime); }
       await upisi('oce'); await tekst('#pre', /više odgovora/); t('više odgovora: traži još koju riječ i ne otkriva imena', !/oprosti|ruke/.test(await pre()) && (await pokusaji()).length === 0, await pre());
       await mir(); await p.press('#ans', 'Enter'); await cekaj('#tried li'); t('drugi Enter šalje unos', (await pokusaji()).join() === 'oce' && (await pre()).trim() === '');
       await upisi('<img src=x onerror=alert(1)>'); await p.waitForFunction(() => document.querySelectorAll('#tried li').length === 2); t('HTML u unosu je samo tekst', await p.locator('#tried img').count() === 0);
+      await upisi('Bože moj'); await cekaj('#pda'); t('početak rečenice: pita za cijelu', /zašto si me ostavio/.test(await pre()) && (await pokusaji()).length === 2, await pre());
       await upisi('žedan sam'); await kutija(); await dalje();
 
       // 7. broj uz ime, spor poslužitelj i prekid veze
