@@ -285,6 +285,7 @@ function renderKraj(C) {
     <p class="rezkm">${S.km}<span> / ${GOAL} km</span></p>
     <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli do ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
     <p class="arrive"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
+    <div id="albumKraj"></div>
     <div id="ormarKraj"></div>
     <h3 class="rezh">Dnevnik puta <small>km po kategoriji</small></h3>
     <ol class="graf">${graf}</ol>
@@ -306,6 +307,7 @@ function renderKraj(C) {
   C.querySelectorAll('.odgovori details').forEach(d => d.addEventListener('toggle', () => { if (d.open) popisOdgovora(d); }));
   if (window.Profil) Profil.kraj($('#vatraKraj'), dnevni);
   if (window.Ormar) Ormar.kraj($('#ormarKraj'), dnevni, dKey);
+  if (window.Album) Album.kraj($('#albumKraj'), dnevni, dKey);
   clearInterval(sutraT);
   if (dnevni) {
     const tick = () => { const el = $('#sutra'); if (!el) { clearInterval(sutraT); return; } const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000));
@@ -685,6 +687,7 @@ async function boot() {
   /* Završeni dani i naknadno priznati kilometri stižu nakon prikaza, da igra ne čeka. */
   const won = await naknadno(d.naknadno_ceka), novi = await Veza.uskladi(d.posluzitelj_od).catch(() => []);
   if (novi.length && window.Ormar && Ormar.osvjezi) Ormar.osvjezi();
+  if (novi.length && window.Album) Album.osvjezi();
   if (won.some(w => w.d === dKey) && ['start', 'end'].includes(S.phase) && S.mode === 'daily') {
     const x = await Veza.rpc('put_dana', { p_dan: dKey }).catch(() => null);
     if (x && ['start', 'end'].includes(S.phase) && S.mode === 'daily') { Object.assign(S, primi(x)); SCN.reset(S.km); save(); render(); }

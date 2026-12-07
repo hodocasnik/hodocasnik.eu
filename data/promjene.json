@@ -1,5 +1,12 @@
 [
   {
+    "id": "album-svetaca",
+    "d": "2026-12-08",
+    "tip": "dionica",
+    "naslov": "Album svetaca",
+    "opis": "U izborniku je novi Album svetaca. Za svaki završeni dnevni put dobivaš dio slagalice, a još jedan kad toga dana stigneš u Jeruzalem. Dio se otkrije uz malu animaciju i uleti u sličicu sveca. Od devet dijelova složiš sveca: deset ih čeka redom puta, od sv. Petra u Rimu do sv. Jelene Križarice u Jeruzalemu, a iza svakoga je njegova postaja. Dijelove za dosadašnje putove možeš preuzeti odmah. Svaki svetac ima karizmu koja će ti pomagati na putu; one počinju djelovati uskoro."
+  },
+  {
     "id": "vesela-vatrica",
     "d": "2026-12-07",
     "tip": "dionica",
