@@ -188,12 +188,12 @@ function renderCard() {
   if (S.phase === 'q') {
     C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
     + `<div class="dno qdno">
-    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
+    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
     <p class="qpre" id="pre" role="status" aria-live="assertive"></p>
     <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span></div></div>`;
     $('#f').onsubmit = e => { e.preventDefault(); submit($('#ans').value); };
     $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } };
-    $('#ans').onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
+    $('#f').parentNode.onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
     $('#skip').onclick = () => submit('', true);
     $('#ans').focus({ preventScroll: true }); return;
   }
@@ -410,12 +410,12 @@ function startTimer() {
 function stopTimer() { if (timer) cancelAnimationFrame(timer); timer = null; }
 /* Krivi pokušaj ne zatvara pitanje: igrač pokušava dok ne pogodi, ne odustane ili ne istekne vrijeme. */
 function wrongTry(text, msg) {
-  tries.push(text); tryS.push(Math.round((performance.now() - tStart) / 100) / 10); tryP.push(odbijen); odbijen = null;
+  if (text) { tries.push(text); tryS.push(Math.round((performance.now() - tStart) / 100) / 10); tryP.push(odbijen); odbijen = null; }   // bez teksta: samo poruka, ne broji se
   const err = $('#err'), inp = $('#ans'), list = $('#tried');
   // dio poruke u [[ ]] se skriva kad je tipkovnica otvorena (malo mjesta), ostatak se uvijek vidi
   err.innerHTML = esc(msg).replace(/\[\[(.*?)\]\]/g, '<span class="duze">$1</span>');
   list.innerHTML = tries.map(t => `<li>${esc(t)}</li>`).join('');
-  if (tries.length === 1) { const j = joke('krivo'); if (j) $('#jk').innerHTML = jokeHTML(j); }
+  if (text && tries.length === 1) { const j = joke('krivo'); if (j) $('#jk').innerHTML = jokeHTML(j); }
   inp.value = ''; inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus();
   SCN.mood('no', 900);
   // Gospa pomaže nakon svakog krivog odgovora: ruka na rame, pa pokaže prema Isusu (usp. Iv 2,5)
@@ -429,11 +429,16 @@ function wrongTry(text, msg) {
 let pit = null, dvo = '', IMK = null, odbijen = null, kraj = null;
 const imenik = () => !M.imenik ? null : IMK && IMK.n === CATS.length ? IMK.s : (IMK = { n: CATS.length, s: M.imenik(CATS) }).s;
 function pre(html) { const el = $('#pre'); if (el) el.innerHTML = html; }
+/* Držanje tipke Enter šalje više puta zaredom: prijedlog i ponovno slanje vrijede tek kad je igrač stigao pročitati pitanje. */
+const PROCITAJ = 350;
+let pitanoU = 0;
 function pitaj(u, e) {
-  pit = { u, e };
+  pit = { u, e }; pitanoU = performance.now(); $('#err').textContent = '';
   pre(`Misliš na <b>${esc(e.n)}</b>? <button class="skip" type="button" id="pda">Da</button><button class="skip" type="button" id="pne">Ne, pošalji kako piše</button>`);
   $('#pda').onclick = () => submit(u);
   $('#pne').onclick = posaljiOvako;
+  // dodir gumba ne smije oduzeti polju fokus: na mobitelu bi se zatvorila tipkovnica i gumbi bi se pomaknuli ispod prsta
+  document.querySelectorAll('#pre button').forEach(b => { b.onpointerdown = b.onmousedown = ev => ev.preventDefault(); });
   const inp = $('#ans'); if (inp) inp.focus({ preventScroll: true });
 }
 function posaljiOvako() { const inp = $('#ans'); if (inp) submit(inp.value, false, false, true); }
@@ -445,13 +450,14 @@ function submit(text, skip, timeout, ovako) {
   else {
     const clean = text.trim();
     if (!clean) return;
-    if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry(clean, 'Taj je odgovor već bio. Probaj nešto drugo.'); tries.pop(); tryS.pop(); tryP.pop(); return; }
+    if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry('', 'Taj je odgovor već bio. Probaj nešto drugo.'); return; }
+    if (!ovako && (pit && pit.u === clean || dvo === clean) && performance.now() - pitanoU < PROCITAJ) return;
     let m; kraj = null; odbijen = ovako && pit ? pit.e.n : null;
     if (pit && pit.u === clean && !ovako) { m = { kind: 'a', e: pit.e }; kraj = { p: pit.e.n.slice(0, 160), pp: true }; }   // „Misliš na X?” → da
     else {
       const p = ovako || !M.pregled ? null : M.pregled(c, clean, imenik());
       if (p && p.stanje === 'pitaj') { pitaj(clean, p.e); return; }
-      if (p && p.stanje === 'dvosmisleno' && dvo !== clean) { dvo = clean; pre('Tome odgovara više odgovora s popisa. Dopiši još koju riječ ili pošalji ponovno.'); return; }
+      if (p && p.stanje === 'dvosmisleno' && dvo !== clean) { dvo = clean; pitanoU = performance.now(); pre('Tome odgovara više odgovora s popisa. Dopiši još koju riječ ili pošalji ponovno.'); return; }
       m = p && p.stanje === 'tocno' ? { kind: 'a', e: p.e, multi: p.multi } : M.judge(c, clean);
     }
     pit = null; dvo = ''; pre('');

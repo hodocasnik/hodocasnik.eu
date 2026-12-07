@@ -26,7 +26,7 @@ Pitanja priprema umjetna inteligencija (Claude) i dodaje ih u igru odmah, a kato
 
 ## Prepoznavanje odgovora
 
-- `Motor.judge(c, unos)` presuđuje sam ono što je sigurno: točno napisano ime (ili glavni dio imena, ako ga krivi odgovor ne odbija), uzorke iz banke (riječi, `*` za osnovu, mali tipfeleri po duljini riječi, uz `nesigurno: true`) i rimski broj na kraju imena kao arapski. Kad unosu odgovara više odgovora, prednost ima onaj čije je ime najbliže, a za stvarno nabrajanje broji se najčešći.
+- `Motor.judge(c, unos)` presuđuje sam ono što je sigurno: točno napisano ime (ili glavni dio imena, ako ga krivi odgovor ne odbija), uzorke iz banke (riječi, `*` za osnovu, mali tipfeleri po duljini riječi, uz `nesigurno: true`) rimski broj kao arapski i obrnuto (Pio 6 je Pio VI.) te sveca bez „sv.” i „bl.”. Brojevi se moraju slagati: Ivan Pavao III. nije Ivan Pavao II., a 1855 nije tipfeler za 1854. Kad unosu odgovara više odgovora, prednost ima onaj čije je ime najbliže, a za stvarno nabrajanje broji se najčešći.
 - `Motor.pregled(c, unos, imenik)` je isti sudac koji zna i pitati, po uzoru na Dokle?: za premetnuta slova, padež, ime bez razmaka (Tmoa, u Bariju) i unos bliži drugom imenu igra pita „Misliš na X?”. Enter ili Da prihvaća, Esc ili Ne šalje unos kako je napisan. Unos koji je točno ime nečeg drugog iz banke (`Motor.imenik`) ne dobiva prijedlog.
 - Ista datoteka `motor.js` radi u pregledniku, u Nodeu i u Denu (poslužitelj).
 - `node alati/provjera-motora.js [--stari stari/motor.js]` mjeri oba suca na cijeloj banci (točna imena, prirodni unosi, tipfeleri, lažni pogoci, brzina), ispisuje svaku razliku judgea prema starom motoru i razvrstava je. Na kraju je popis ciljeva; ako neki ne prođe, izlazni kod je 1.
