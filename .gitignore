@@ -1,1 +1,4 @@
 alati/.cache/
+supabase/testovi/node_modules/
+supabase/.temp/
+supabase/functions/.env

@@ -1,0 +1,14 @@
+# Supabase CLI (lokalni razvoj i objava Edge funkcije). U ovoj datoteci nema ključeva.
+project_id = "hodocasnik"
+
+[db]
+major_version = 17
+
+[auth]
+enable_signup = true
+enable_anonymous_sign_ins = true
+
+[functions.sudac]
+# Novi javni ključ (sb_publishable_…) nije JWT, pa ga platforma ne može provjeriti. Identitet provjerava baza:
+# funkcija igračevu prijavu prosljeđuje javnoj funkciji posalji_unos, a ona traži auth.uid().
+verify_jwt = false

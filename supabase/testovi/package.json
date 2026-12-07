@@ -1,0 +1,6 @@
+{
+  "name": "hodocasnik-testovi-baze",
+  "private": true,
+  "description": "Lokalni testovi baze, Edge funkcije i igre. Nije dio igre i ne ide u preglednik.",
+  "dependencies": { "pg": "^8.13.0" }
+}

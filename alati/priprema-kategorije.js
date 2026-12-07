@@ -2,7 +2,7 @@
 /* Priprema kategorije: provjera uzoraka prije nego kategorija uđe u raspored (i popis ispravaka za cijelu banku).
    Ništa ne mijenja, ni datoteke ni bazu: samo ispisuje nalaze i prijedloge u Markdownu.
    Upotreba:
-     node alati/priprema-kategorije.js                      cijela banka iz data/kategorije.json
+     node alati/priprema-kategorije.js                      cijela banka iz povijesti gita (alati/banka.js)
      node alati/priprema-kategorije.js --id apostoli        jedna kategorija iz pričuve
      node alati/priprema-kategorije.js --datoteka nova.json  nova kategorija (isti oblik kao u pričuvi)
    Provjere:
@@ -21,7 +21,7 @@ const fs = require('fs'), path = require('path');
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const KORIJEN = path.join(__dirname, '..');
 const M = require(path.join(KORIJEN, 'motor.js'));
-const svi = JSON.parse(fs.readFileSync(path.join(KORIJEN, 'data/kategorije.json'), 'utf8'));
+const svi = require('./banka.js').banka();
 const kopija = o => M.parse(JSON.parse(JSON.stringify(o)));
 let cilj = svi;
 if (arg('--id')) cilj = svi.filter(c => c.id === arg('--id'));

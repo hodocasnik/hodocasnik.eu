@@ -1,0 +1,43 @@
+name: Provjera poslužitelja
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'motor.js'
+      - 'data/kategorije.json'
+      - 'alati/banka.js'
+      - '.github/workflows/provjera-posluzitelja.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  baza:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PG_URL: postgres://postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: npm ci --prefix supabase/testovi
+      - name: Tipovi Edge funkcije
+        run: deno check supabase/functions/sudac/index.ts
+      - name: Tijek, ograničenja, prava
+        run: node supabase/testovi/baza.js
+      - name: Napadi na staro i novo stanje
+        run: node supabase/testovi/napadi.js
