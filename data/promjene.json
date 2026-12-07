@@ -1,5 +1,12 @@
 [
   {
+    "id": "motor-v2",
+    "d": "2026-12-07",
+    "tip": "dionica",
+    "naslov": "Igra bolje čita odgovore",
+    "opis": "Ime napisano točno kako stoji na popisu sada se uvijek prizna kao taj odgovor, pa Kleofa više nije „učenici na putu u Emaus”. Papu možeš napisati rimskim ili običnim brojem (Pio VI, pio 6), ali broj mora biti točan. Svece možeš pisati i bez „sv.”. Kad se zatipkaš u prezimenu, na primjer Stjepan Uagrski, igra više ne uzima prvog Stjepana, nego pita: Misliš na sv. Stjepana Ugarskog? Pita i kad napišeš samo početak molitve ili pjesme, na primjer Bože. Odgovore iz zadnjih sedam dana pregledat ćemo ponovno, a kilometri koje si zaslužio stižu sami."
+  },
+  {
     "id": "mislis-na",
     "d": "2026-12-07",
     "tip": "dionica",
