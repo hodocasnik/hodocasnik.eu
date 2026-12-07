@@ -1,6 +1,6 @@
 /* Hodočasnik: Ormar. Lik je chibi složen iz dijelova (likovi/slagac.js i likovi/ormar.json), a predmeti se osvajaju igrom.
-   Sve se računa iz dnevnih rezultata koje igra već sprema u pregledniku (hodocasnik2:GGGG-MM-DD). Ništa se ne prodaje.
-   Bez profila ništa ne ide u bazu; s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil.
+   Sve se računa iz završenih dnevnih putova. Njih presuđuje poslužitelj, a u pregledniku je kopija (hodocasnik2:GGGG-MM-DD, Veza.uskladi).
+   Ništa se ne prodaje. Bez profila ormar ne ide u bazu; s profilom hodočasnika (profil.js) ormar i izgled lika spremaju se uz profil.
    Kartice: Skinovi (20 gotovih likova), Odjeća (svaki dio i njegove boje), Auto, Motor, Helikopter i Avion.
    Otključani skin otključa i svoje dijelove za karticu Odjeća. Mijenja se samo igračev lik (hodočasnik ili hodočasnica),
    Isus i Gospa nikad. Svaki lik pamti svoj izgled, auto, motor, helikopter i avion s bojom. Crtež vozila je u scena.js.
@@ -344,7 +344,7 @@ function crtajPlocu() {
     <div class="oboje" id="ormBoje" role="group" aria-label="Boja aviona" hidden></div>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
-    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su samo u ovom pregledniku: ako ih obrišeš ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Otključani skin otključa i svoje dijelove za karticu Odjeća. Svaki lik pamti svoj izgled, auto, motor, helikopter i avion. Isus i Gospa se ne presvlače: mijenja se samo tvoj lik, a auto, motor, helikopter i avion uvijek vodi Isus.</p></div>`;
+    <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su vezani samo uz ovaj preglednik: ako obrišeš njegove podatke ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Otključani skin otključa i svoje dijelove za karticu Odjeća. Svaki lik pamti svoj izgled, auto, motor, helikopter i avion. Isus i Gospa se ne presvlače: mijenja se samo tvoj lik, a auto, motor, helikopter i avion uvijek vodi Isus.</p></div>`;
   crtajMjesto();
   slika();
   box.querySelector('#ormX').onclick = zatvori;

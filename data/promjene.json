@@ -1,5 +1,12 @@
 [
   {
+    "id": "posluzitelj-sudi",
+    "d": "2026-12-07",
+    "tip": "dionica",
+    "naslov": "Poštenija igra",
+    "opis": "Odgovore sada provjerava poslužitelj, a on mjeri i vrijeme. Popis odgovora stiže tek kad kategoriju završiš, pa nitko ne može zaviriti unaprijed ni dopisati si kilometre. Ako usred pitanja osvježiš stranicu, pitanje te čeka, ali vrijeme teče. Vatrice i dosadašnji putovi ostaju, a s profilom isti dnevni put možeš nastaviti na drugom uređaju. Bez interneta nema dnevnog puta, ali možeš vježbati na kategorijama prošlih dana."
+  },
+  {
     "id": "motor-v2",
     "d": "2026-12-07",
     "tip": "dionica",

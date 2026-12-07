@@ -1,7 +1,7 @@
 /* Hodočasnik: vatrice i profil hodočasnika.
-   Vatrica je završeni dnevni put, a niz su dani zaredom. Računaju se iz putova spremljenih u pregledniku
-   (kao ormar), pa rade i bez profila. Profil je dobrovoljan: nadimak i tajni ključ, bez e-pošte i lozinke.
-   S profilom se dnevni putovi i ormar spremaju u bazu, ključem se vraćaju na drugom uređaju,
+   Vatrica je završeni dnevni put, a niz su dani zaredom. Putove presuđuje i broji poslužitelj, a u pregledniku je njihova kopija
+   (Veza.uskladi), pa vatrice rade i bez profila. Profil je dobrovoljan: nadimak i tajni ključ, bez e-pošte i lozinke.
+   S profilom su dnevni putovi i ormar vezani uz profil, ključem se vraćaju na drugom uređaju,
    a igrač može pratiti druge (kodom, poveznicom ili po nadimku ako su to dopustili) i gledati njihove vatrice. */
 {
 const $ = s => document.querySelector(s);
@@ -66,8 +66,6 @@ function vatre() {
   L.forEach(({ d }) => { run = prev && Math.round((ut(d) - ut(prev)) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; });
   return { niz, danas: set.has(DAN), ukupno: L.length, najdulji: best, set };
 }
-const attempts = r => r ? (r.tries ? r.tries.length : 0) + (r.v ? 1 : 0) : 0;
-const zaBazu = ({ d, v }) => ({ dan: d, km: v.km || 0, tocnih: v.res.filter(r => r && r.v).length, pokusaja: v.res.reduce((s, r) => s + attempts(r), 0), podaci: v });
 
 /* ===== GUMB U ZAGLAVLJU ===== */
 const btn = $('#vatraBtn');
@@ -86,26 +84,21 @@ if (P && (!P.kljuc || !P.id)) { P = null; store.del(PKEY); }
 let MOJ = null, PRIJ = null;        // sažetak profila i prijatelji iz baze
 let poziv = null;                   // { kod, profil } iz poveznice #prati-KOD
 let tudjiKljuc = null;              // ključ iz poveznice #kljuc-… kad je na uređaju već drugi profil
-let mozeOsvjeziti = () => false, pokrenuto = false;
+let mozeOsvjeziti = () => false, mojaIgra = () => null, OD = null, pokrenuto = false;
 const spremiP = () => { if (P) store.set(PKEY, P); else store.del(PKEY); };
 const izgled = () => window.Ormar && Ormar.izgled ? Ormar.izgled() : {};
 const ormarStanje = () => window.Ormar && Ormar.stanje ? Ormar.stanje() : null;
 
 let sync = null;
 function sinkroniziraj(prijava) {
-  if (!P || PREGLED) return Promise.resolve();
+  if (!P || PREGLED || !window.Veza) return Promise.resolve();
   if (sync) return sync;
   const ja = P;   // ako se igrač u međuvremenu odjavi ili prijavi drugim ključem, ovo usklađivanje staje
   sync = (async () => {
-    const L = dani();
-    const r = await rpc('profil_ja', { kljuc: ja.kljuc, dan: DAN, lokalno: L.map(x => ({ d: x.d, km: x.v.km || 0 })) });
+    /* Profil se veže na prijavu ovog uređaja; putove u profil upisuje poslužitelj, iz igara koje je sam presudio. */
+    let prof = (await Veza.rpc('profil_povezi', { p: { kljuc: ja.kljuc, dan: DAN } })).profil;
     if (P !== ja) return;
-    const vraceno = [];
-    (r.dani || []).forEach(d => { if (d.podaci && Array.isArray(d.podaci.res)) { store.set('hodocasnik2:' + d.dan, d.podaci); vraceno.push(d.dan); } });
-    const posalji = new Set(r.posalji || []);
-    let prof = r.profil;
-    const up = L.filter(x => posalji.has(x.d)).map(zaBazu);
-    for (let i = 0; i < up.length; i += 100) prof = (await rpc('profil_dani_spremi', { kljuc: ja.kljuc, dan: DAN, dani: up.slice(i, i + 100) })).profil;
+    const vraceno = await Veza.uskladi(OD);
     if (P !== ja) return;
     if (prijava && prof.ormar && window.Ormar && Ormar.vrati) Ormar.vrati(prof.ormar);
     else if (vraceno.length && window.Ormar && Ormar.osvjezi) Ormar.osvjezi();
@@ -120,6 +113,13 @@ function sinkroniziraj(prijava) {
     .finally(() => { sync = null; });
   return sync;
 }
+/* Isti profil ima jedan dnevni put: ako je danas već započet na drugom uređaju, nastavlja se taj. Provjerava se kad je igra
+   učitana i nakon prijave ključem (poveznica #kljuc-… može povezati profil i prije nego se igra učita). */
+async function istiPut() {
+  if (!P || PREGLED || !mojaIgra()) return;
+  const d = await Veza.rpc('put_dana', { p_dan: DAN }).catch(() => null);
+  if (d && mojaIgra() && d.igra !== mojaIgra() && mozeOsvjeziti()) location.reload();
+}
 let ormarT = 0;
 function ormarPromijenjen() {
   if (!P || PREGLED) return;
@@ -127,6 +127,7 @@ function ormarPromijenjen() {
   ormarT = setTimeout(() => { const ja = P; if (ja) rpc('profil_spremi', { kljuc: ja.kljuc, dan: DAN, izgled: izgled(), ormar: ormarStanje() }).then(r => { if (P === ja) MOJ = r.profil; }).catch(() => { }); }, 2500);
 }
 function odjavi(poruka) {
+  if (P && window.Veza) Veza.rpc('profil_odvezi', {}).catch(() => { });   // sljedeći putovi s ovog uređaja više ne idu u taj profil
   clearTimeout(ormarT); P = null; MOJ = null; PRIJ = null; spremiP(); osvjeziGumb();
   stanje = { pogled: 'glavni', poruka };
   if (!box.hidden) crtaj();
@@ -138,6 +139,7 @@ async function prijavi(kljuc) {
   P = { kljuc: oblikKljuca(k), id: r.profil.id, nadimak: r.profil.nadimak, kod: r.profil.kod }; spremiP();
   MOJ = r.profil;
   await sinkroniziraj(true);
+  await istiPut();
   if (poziv && poziv.profil && poziv.profil.id !== P.id) await prati({ kod: poziv.kod }).catch(() => { });
   poziv = null;
 }
@@ -514,8 +516,8 @@ async function akcija(a, b) {
     if (a === 'ne-prati') { if (!dvaput(b, 'Ne prati?')) { b.setAttribute('aria-label', 'Klikni ponovno za potvrdu'); return; } zauzet(b, true); await rpc('ne_prati', { kljuc: P.kljuc, id: b.dataset.id }); stanje.poruka = 'Više ne pratiš tog hodočasnika.'; await ucitajPrijatelje(); crtaj(); return; }
     if (a === 'ukloni') { if (!dvaput(b, 'Sigurno?')) return; zauzet(b, true); await rpc('ukloni_pratitelja', { kljuc: P.kljuc, id: b.dataset.id }); stanje.poruka = 'Taj te hodočasnik više ne prati.'; await ucitajPrijatelje(); crtaj(); return; }
     if (a === 'novi-kljuc') { if (!dvaput(b, 'Stari ključ prestaje vrijediti. Klikni ponovno.')) return; zauzet(b, true); const r = await rpc('profil_novi_kljuc', { kljuc: P.kljuc }); P.kljuc = r.kljuc; spremiP(); stanje = { pogled: 'kljuc' }; crtaj(); return; }
-    if (a === 'odjava') { if (!dvaput(b, 'Imaš spremljen ključ? Klikni ponovno.')) return; odjavi(`${rod('[Odjavljen|Odjavljena]')} si s ovog uređaja. Profil i dalje postoji, a vraćaš ga ključem. Tvoji putovi na ovom uređaju ostaju.`); return; }
-    if (a === 'obrisi') { if (!dvaput(b, 'Briše se sve. Klikni ponovno.')) return; zauzet(b, true); await rpc('profil_obrisi', { kljuc: P.kljuc }); odjavi('Profil je obrisan, zajedno sa spremljenim putovima i praćenjima. Putovi na ovom uređaju ostaju.'); return; }
+    if (a === 'odjava') { if (!dvaput(b, 'Imaš spremljen ključ? Klikni ponovno.')) return; odjavi(`${rod('[Odjavljen|Odjavljena]')} si s ovog uređaja. Profil i dalje postoji, a vraćaš ga ključem. Putovi odigrani na ovom uređaju ostaju.`); return; }
+    if (a === 'obrisi') { if (!dvaput(b, 'Briše se sve. Klikni ponovno.')) return; zauzet(b, true); await rpc('profil_obrisi', { kljuc: P.kljuc }); odjavi('Profil je obrisan, zajedno sa spremljenim putovima i praćenjima. Putovi odigrani na ovom uređaju ostaju.'); return; }
     if (a === 'tudji-da') { zauzet(b, true); const k = tudjiKljuc; tudjiKljuc = null; await prijavi(k); stanje = { pogled: 'glavni', poruka: `${rod('[Prijavljen|Prijavljena]')} si kao ${P.nadimak}.` }; PRIJ = null; crtaj(); return; }
     if (a === 'tudji-ne') { tudjiKljuc = null; stanje = { pogled: 'glavni' }; crtaj(); return; }
   } catch (err) { zauzet(b, false); if (err.kljuc) odjavi('Ključ s ovog uređaja više ne vrijedi. Prijavi se novim ključem.'); else poruka(err.message, true); }
@@ -583,9 +585,11 @@ function poticaj() {
 /* Igra javlja da je učitala dan: sad smijemo uskladiti s bazom (i, ako treba, ponovno učitati stranicu). */
 function pokreni(o) {
   if (o && o.mozeOsvjeziti) mozeOsvjeziti = o.mozeOsvjeziti;
+  if (o && o.igra) mojaIgra = o.igra;
+  if (o && o.od) OD = o.od;
   if (pokrenuto) return; pokrenuto = true;
   osvjeziGumb();
-  if (P) sinkroniziraj().catch(() => { });
+  if (P) sinkroniziraj().then(istiPut).catch(() => { });
 }
 
 osvjeziGumb();
