@@ -423,7 +423,7 @@ function wrongTry(text, msg) {
 }
 /* ===== MISLIŠ NA X? =====
    Kao u Dokle?: kad se pošalje unos s tipfelerom ili u padežu (Tmoa, u Bariju), motor (Motor.pregled) predloži odgovor
-   i pita „Misliš na X?”. Enter ili Da prihvaća prijedlog, Esc ili Ne šalje unos kako je napisan (stari judge).
+   i pita „Misliš na X?”. Enter ili Da prihvaća prijedlog, Esc ili Ne šalje unos kako je napisan (presuđuje judge).
    Pitanje nije krivi pokušaj, a vrijeme teče. Dok igrač piše nema pregleda: ovdje bi otkrivao je li odgovor točan
    prije slanja (Iz prve, broj pokušaja). Imenik su imena iz kategorija koje igra ima, da se tuđe ime ne „ispravi”. */
 let pit = null, dvo = '', IMK = null, odbijen = null, kraj = null;
@@ -590,7 +590,7 @@ async function loadDb() {
    Igra na uređaju pamti i neprepoznate pokušaje s vremenom upisa. Kad autor naknadno doda odgovor,
    igra pri sljedećem otvaranju ponovno provjeri zadnjih 7 dana i doda kilometre: vozilo prema razini
    i bonus za brzinu prema trenutku kad je pokušaj upisan. Rezultat dana smije samo narasti. */
-const NK_DAYS = 7, NKKEY = 'hodocasnik2:naknadno';
+const NK_DAYS = 7, NKKEY = 'hodocasnik2:naknadno', NK_MOTOR = 2;   // NK_MOTOR: novi motor jednom ponovno pregleda zadnjih 7 dana
 /* Istraživač: odgovor koji igra nije znala, a agent (Claude) ga je provjerio i dodao u banku.
    Tko ga je upisao prije nego što je dodan, dobiva +100 km i otključava zlatni helikopter u ormaru. */
 const ISTR_KM = 100;
@@ -598,7 +598,7 @@ const dayBack = i => new Date(Date.parse(dKey + 'T12:00:00Z') - i * 864e5).toISO
 async function naknadno() {
   if (preview) return [];
   const ver = SRC === 'baza' ? DBVER : 'datoteke', mark = store.get(NKKEY) || {};
-  if (SRC === 'baza' && ver && mark.v === ver) return [];
+  if (SRC === 'baza' && ver && mark.v === ver && mark.m === NK_MOTOR) return [];
   const days = [];
   for (let i = 0; i < NK_DAYS; i++) {
     const d = dayBack(i), sv = store.get('hodocasnik2:' + d);
@@ -643,7 +643,7 @@ async function naknadno() {
     const id = store.get('hodocasnik2:igra:' + d);
     if (DBOK && id) rpc('naknadni_km', { p: { dan: d, igra: id, km: sv.km } }).catch(() => {});
   }
-  store.set(NKKEY, { v: ver });
+  store.set(NKKEY, { v: ver, m: NK_MOTOR });
   return won;
 }
 function lateToast(won) {
