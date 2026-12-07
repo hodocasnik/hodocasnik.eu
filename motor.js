@@ -150,7 +150,6 @@
     return hits;
   }
   var IMENA = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-  function zbij(s) { return rijeci(s).join(''); }
   /* Glavni dio imena: prije „ – ”, zareza, zagrade ili dvotočke. Zagrada usred imena samo se preskače
      („Sv. Josip (Giuseppe) Moscati” je „Sv. Josip Moscati”, a ne „Sv. Josip”), a rečenica u navodnicima se ne reže. */
   function glavni(n) {
