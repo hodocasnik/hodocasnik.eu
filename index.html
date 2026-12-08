@@ -1089,7 +1089,9 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-mini>div{flex:1;min-width:0}
 .al-mini b{display:block;font:700 16px/1.2 var(--nas)}
 .al-mini small{display:block;font-size:13px;font-weight:700;color:var(--t-siva)}
-.al-mc canvas{display:block;border-radius:6px;border:2px solid var(--t-rub);background:var(--t-nav)}
+.al-mc canvas{display:block}
+.al-mc{flex:none;animation:alLebdi 1.6s ease-in-out infinite alternate}
+@keyframes alLebdi{to{transform:translateY(-4px) rotate(-3deg)}}
 .al-traka{position:relative;height:16px;border-radius:9px;background:#d8ccae;border:2px solid var(--t-rub);overflow:hidden;margin-top:6px}
 .al-traka i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffc976,#f39a33);border-right:2px solid var(--t-rub);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
 .al-traka span{position:absolute;inset:0;font:800 11px/12px Nunito,sans-serif;text-align:center;color:var(--t-rub)}
@@ -1161,8 +1163,8 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-kraj .al-kt small{display:block;font-weight:700;color:var(--muted)}
 .al-kraj .btn{width:100%}
 .al-krajn{display:flex;align-items:center;gap:10px;color:var(--t-nav)}
-.al-krajn .al-mc canvas{border-width:1px}
-@media (prefers-reduced-motion:reduce){.al-zrake,.al-okvir.zlatna::after{animation:none}}
+.al-krajn .al-mc{animation:none}
+@media (prefers-reduced-motion:reduce){.al-zrake,.al-okvir.zlatna::after,.al-mc{animation:none}}
 </style>
 </head>
 <body>
@@ -1218,7 +1220,7 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
     <section><h3>7 · Kraj dana</h3><p>Na kraju dana vidiš svoj put na karti i sve točne odgovore. U vježbi su kategorije nasumične i možeš igrati koliko želiš.</p></section>
     <section><h3>8 · Ormar</h3><p>Igrom otključavaš likove, odjeću i vozila: aute, motore, helikoptere i avione. Ništa se ne prodaje. Ormar je u izborniku ☰ gore lijevo.</p></section>
     <section><h3>9 · Vatrice i profil</h3><p>Svaki završeni dnevni put pali jednu vatricu, a dani zaredom čine niz. Profil hodočasnika nije obavezan: samo nadimak, bez e-pošte i lozinke. S njim niz ostaje spremljen, igraš na više uređaja i pratiš prijatelje.</p></section>
-    <section><h3>10 · Album svetaca</h3><p>Za svaki završeni dnevni put dobivaš dio slagalice, a još jedan kad toga dana stigneš u Jeruzalem. Od devet dijelova složiš sveca. Deset svetaca čeka te redom puta, od sv. Petra u Rimu do sv. Jelene u Jeruzalemu, i svaki ima svoju karizmu. Album je u izborniku ☰.</p></section>
+    <section><h3>10 · Album svetaca</h3><p>Album kreće zaključan. Svaki završeni dnevni put donosi jedan dio slagalice, i to nasumičnog sveca: danas možda sv. Duje, sutra sv. Franjo. Od devet dijelova složiš sveca. Deset ih je, s postaja od Rima do Jeruzalema, i svaki ima svoju karizmu. Album je u izborniku ☰.</p></section>
     <p class="ref">Pitanja naknadno pregledava katolički svećenik i vjeroučitelj.</p>
     <div class="p2dno"><button class="btn line" id="howUvod" type="button">Pogledaj uvod ponovno</button><button class="btn gold" id="howOk" type="button">Razumijem</button></div>
   </div>

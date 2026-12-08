@@ -1,7 +1,9 @@
-/* Hodočasnik: Album svetaca. Deset svetaca redom puta od Rima do Jeruzalema; svaki je slagalica od 9 dijelova.
-   Dio se dobiva za svaki završeni dnevni put, a još jedan kad toga dana stigneš u Jeruzalem (1200 km). Kao i ormar,
-   sve se računa iz završenih dnevnih putova (hodocasnik2:GGGG-MM-DD, presuđuje ih poslužitelj, Veza.uskladi), pa se dio ne
-   može dobiti dvaput. U pregledniku se pamti samo koliko je dijelova već preuzeto (animacija) i raspored dijelova.
+/* Hodočasnik: Album svetaca. Deset svetaca s postaja puta od Rima do Jeruzalema; svaki je slagalica od 9 dijelova.
+   Album kreće zaključan: svaki završeni dnevni put od ALBUM_OD donosi točno jedan dio, i to nasumičnog sveca
+   (danas sv. Duje, sutra sv. Franjo…). Da prvi svetac ne čeka dva mjeseca, dijelovi dolaze od najviše OTVORENIH svetaca
+   odjednom; kad se jedan složi, otvori se sljedeći nasumični. Kao i ormar, sve se računa iz završenih dnevnih putova
+   (hodocasnik2:GGGG-MM-DD, presuđuje ih poslužitelj, Veza.uskladi), pa se dio ne može dobiti dvaput ni unaprijed.
+   U pregledniku se pamti samo koliko je dijelova preuzeto (animacija) i sjeme nasumičnog redoslijeda.
    Sveci su chibi likovi iz istog generatora kao hodočasnik, Isus i Gospa (alati/likovi/sveci.py → likovi/sveci.png).
    Sličice, dijelovi, iskre i poleđina crtaju se hibridno kao vozila i karta: piksel-crtež se dvaput poveća algoritmom
    Scale2x, glatko razvuče i dobije tanki obris i odsjaje. Iza sveca je znamenitost njegove postaje iz same igre
@@ -10,7 +12,8 @@
 {
 const SCN = window.Scena;
 const KARIZME_RADE = false;
-const GOAL = 1200;
+const ALBUM_OD = '2026-12-08';   // dani prije ovoga ne donose dijelove
+const OTVORENIH = 3;               // od koliko svetaca odjednom dolaze dijelovi (10 = posve nasumično, prvi svetac tek za ~50 dana)
 const KEY = 'hodocasnik2:album';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -58,41 +61,56 @@ const N = 9, COLS = 3, ROWS = 3, CW = 96, CH = 128, CELLW = CW / COLS, CELLH = C
 
 /* ===== STANJE: dijelovi iz završenih dnevnih putova ===== */
 const ut = k => Date.parse(k + 'T12:00:00Z');
-function izvori() {   // popis zarađenih dijelova redom: { d, jer }
+function izvori() {   // popis zarađenih dijelova redom: jedan dio za svaki završeni dnevni put od ALBUM_OD
   const days = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i), m = /^hodocasnik2:(\d{4}-\d{2}-\d{2})$/.exec(k || '');
       if (!m) continue;
       const v = store.get(k);
-      if (v && v.phase === 'end' && Array.isArray(v.res)) days.push({ d: m[1], km: v.km || 0 });
+      if (m[1] >= ALBUM_OD && v && v.phase === 'end' && Array.isArray(v.res)) days.push({ d: m[1] });
     }
   } catch (e) { return []; }
   days.sort((a, b) => a.d.localeCompare(b.d));
-  const L = [];
-  for (const x of days) { L.push({ d: x.d, jer: false }); if (x.km >= GOAL) L.push({ d: x.d, jer: true }); }
-  return L.slice(0, SV.length * N);
+  return days.slice(0, SV.length * N);
 }
 function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 let A = null;
+function sjeme() {   // isto sjeme na svim uređajima istog hodočasnika, ako je prijava već tu
+  const p = store.get('hodocasnik2:prijava'), id = p && typeof p.id === 'string' ? p.id : '';
+  if (!id) return Math.floor(Math.random() * 1e9);
+  let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
 function ucitaj() {
-  const a = store.get(KEY) || {};
-  if (!Number.isInteger(a.seed)) a.seed = Math.floor(Math.random() * 1e9);
-  if (!Number.isInteger(a.vidjeno) || a.vidjeno < 0) a.vidjeno = 0;
-  A = a; return a;
+  let a = store.get(KEY), novo = false;
+  if (!a || a.v !== 2) { a = { v: 2 }; novo = true; }
+  if (!Number.isInteger(a.seed)) { a.seed = sjeme(); novo = true; }
+  if (!Number.isInteger(a.vidjeno) || a.vidjeno < 0) { a.vidjeno = 0; novo = true; }
+  A = a; if (novo) spremi();   // sjeme se pamti odmah, da tajni dio ne promijeni oblik
+  return a;
 }
 const spremi = () => store.set(KEY, A);
-function redoslijed(si) {   // kojim redom dijelovi jednog sveca dolaze (za svakog igrača drukčije)
-  const r = rnd(A.seed + 7919 * (si + 1)), o = [...Array(N).keys()];
-  for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-  return o;
+const mijesaj = (r, o) => { for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+/* Nasumični redoslijed svih 90 dijelova za ovog igrača: svaki dan dio nasumičnog sveca među OTVORENIH, nasumično mjesto. */
+let NIZ = null;
+function niz() {
+  if (NIZ && NIZ.seed === A.seed) return NIZ.L;
+  const r = rnd(A.seed), red = mijesaj(r, [...Array(SV.length).keys()]), otv = red.slice(0, OTVORENIH), slob = SV.map(() => mijesaj(r, [...Array(N).keys()])), L = [];
+  let dalje = otv.length;
+  while (otv.length) {
+    const j = Math.floor(r() * otv.length), si = otv[j];
+    L.push([si, slob[si].pop()]);
+    if (!slob[si].length) { otv.splice(j, 1); if (dalje < red.length) otv.push(red[dalje++]); }
+  }
+  NIZ = { seed: A.seed, L }; return L;
 }
 let IZ = [];
 function osvjeziStanje() { ucitaj(); IZ = izvori(); if (A.vidjeno > IZ.length) { A.vidjeno = IZ.length; spremi(); } }
-const imaju = si => redoslijed(si).slice(0, Math.max(0, Math.min(N, A.vidjeno - si * N)));
+const imaju = si => niz().slice(0, A.vidjeno).filter(p => p[0] === si).map(p => p[1]);
 const ceka = () => Math.max(0, IZ.length - A.vidjeno);
-const gotovi = () => Math.min(SV.length, Math.floor(A.vidjeno / N));
-const trenutni = () => A.vidjeno >= SV.length * N ? -1 : Math.floor(A.vidjeno / N);
+const gotovi = () => SV.filter((_, i) => imaju(i).length >= N).length;
+const pun = () => A.vidjeno >= SV.length * N;
 
 /* ===== HIBRIDNI PIKSEL (kao HIB u scena.js) ===== */
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
@@ -327,12 +345,6 @@ function dioEl(si, k, u) {
   d.style.cssText = `left:${(c * CELLW - PAD) * u}px;top:${(r * CELLH - PAD) * u}px;width:${(CELLW + PAD * 2) * u}px;height:${(CELLH + PAD * 2) * u}px`;
   return d;
 }
-function minijatura(si, sirina) {   // mala slagalica za ploču na kraju dana
-  const U = sirina * DPR / CW, c = cnv(CW * U, CH * U), g = c.getContext('2d'), ima = imaju(si);
-  if (ima.length >= N) g.drawImage(slicica(si, U), 0, 0);
-  else { g.drawImage(prazniDijelovi(si, U, ima), 0, 0); ima.forEach(k => g.drawImage(dioPlatno(si, k, U), (k % COLS * CELLW - PAD) * U, (Math.floor(k / COLS) * CELLH - PAD) * U)); }
-  c.style.width = sirina + 'px'; c.style.height = sirina * CH / CW + 'px'; return c;
-}
 
 /* ===== PROZOR ALBUMA ===== */
 const box = $('#album'), btn = $('#albumBtn');
@@ -373,25 +385,17 @@ if (btn && box) {
 const datum = d => { const [y, m, dd] = d.split('-'); return `${+dd}. ${+m}.`; };
 function ekranDio() {
   const P = poz(); P.innerHTML = ''; vrh();
-  const si = trenutni();
-  if (si < 0) { P.appendChild(el('div', 'al-ploca al-ulaz', `<div class="al-nad">Album svetaca</div><h3>Album je pun!</h3><p>Svih deset svetaca putuje s tobom.</p>`)); return; }
-  const s = SV[si], n = imaju(si).length, iz = IZ[A.vidjeno], ostalo = ceka();
-  const p = el('div', 'al-ploca al-ulaz', `<div class="al-nad">${iz.jer ? `Stigao si u Jeruzalem · ${datum(iz.d)}` : `Završeni put · ${datum(iz.d)}`}</div>
-    <h3>${iz.jer ? 'Još jedan dio!' : 'Novi dio slagalice!'}</h3>
-    <div class="al-mini"><span class="al-mc"></span><div><b>${esc(s.ime)}</b><small>Karizma: ${esc(s.kar)}</small>
-    <div class="al-traka"><i style="width:${n / N * 100}%"></i><span>${n}/${N}</span></div></div></div>
-    <p>${iz.jer ? 'Toga si dana stigao sve do Jeruzalema, pa dobivaš još jedan dio.' : 'Za svaki završeni dnevni put dobivaš dio slagalice.'}${ostalo > 1 ? ` Čeka te ukupno <b>${ostalo} ${jd(ostalo, 'dio', 'dijela', 'dijelova')}</b>.` : ''}</p>`);
-  p.querySelector('.al-mc').appendChild(minijatura(si, 66));
+  if (pun()) { P.appendChild(el('div', 'al-ploca al-ulaz', `<div class="al-nad">Album svetaca</div><h3>Album je pun!</h3><p>Svih deset svetaca putuje s tobom.</p>`)); return; }
+  if (!ceka()) { album(); return; }
+  const iz = IZ[A.vidjeno], ostalo = ceka(), [si, k] = niz()[A.vidjeno];
+  const p = el('div', 'al-ploca al-ulaz', `<div class="al-nad">Završeni put · ${datum(iz.d)}</div>
+    <h3>Novi dio slagalice!</h3>
+    <div class="al-mini"><span class="al-mc"></span><div><b>Čiji je ovaj dio?</b><small>Preuzmi ga i otkrij kojem svecu pripada.</small></div></div>
+    <p>Svaki završeni dnevni put donosi jedan dio nasumičnog sveca.${ostalo > 1 ? ` Čeka te ${ostalo} ${jd(ostalo, 'dio', 'dijela', 'dijelova')} za ${ostalo} ${jd(ostalo, 'dan', 'dana', 'dana')}.` : ''}</p>`);
+  p.querySelector('.al-mc').appendChild(kopija(poledjina(si, k, 1.5 * DPR), 54 * 1.5, 64.67 * 1.5));
   const b = el('button', 'al-btn', 'Preuzmi dio'); b.type = 'button'; b.onclick = preuzmi;
   const w = el('div', 'al-dno'); w.append(p, b);
-  if (ostalo > 1) { const sv = el('button', 'al-btn tamni', `Preuzmi sve (${ostalo})`); sv.type = 'button'; sv.onclick = preuzmiSve; w.appendChild(sv); }
   P.appendChild(w); b.focus({ preventScroll: true });
-}
-/* svi dijelovi odjednom: album, a novi dijelovi iskoče */
-function preuzmiSve() {
-  if (zauzet) return;
-  const prije = A.vidjeno; A.vidjeno = IZ.length; spremi(); tockica();
-  album(null, prije);
 }
 
 /* animacija: poleđina iskoči, zavrti se i otkrije dio, NOVO, dio uleti u svoj utor */
@@ -400,8 +404,8 @@ async function preuzmi() {
   try { await animacija(); } finally { zauzet = false; }
 }
 async function animacija() {
-  const si = trenutni(); if (si < 0) return;
-  const s = SV[si], k = redoslijed(si)[A.vidjeno - si * N], P = poz();
+  if (pun() || !ceka()) return;
+  const [si, k] = niz()[A.vidjeno], s = SV[si], P = poz();
   const dno = P.querySelector('.al-dno'); if (dno) dno.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(20px)' }], { duration: 260, fill: 'forwards' });
   await wait(240);
   P.innerHTML = '';
@@ -498,12 +502,13 @@ async function animacija() {
   requestAnimationFrame(() => { tr.style.width = n / N * 100 + '%'; ts.textContent = `${n}/${N}`; });
   vrh();
   await wait(450);
-  const dalje = () => (ceka() ? ekranDio() : zatvori());
-  const natpis = () => ceka() ? `Sljedeći dio (${ceka()})` : 'Gotovo';
+  const dalje = () => (ceka() ? ekranDio() : album());
+  const natpis = () => ceka() ? `Sljedeći dio (${ceka()})` : 'U album';
   if (n >= N) { red.remove(); await slava(si, zona, ok, napr, msg, dalje, natpis); return; }
-  msg.innerHTML = `Dobio si dio za <b>${esc(s.gen)}</b>!<br>Složi sve dijelove i dobij karizmu <b>${esc(s.kar)}</b>.`;
+  msg.innerHTML = `Dobio si dio za <b>${esc(s.gen)}</b>!<br>${n === 1 ? 'Novi svetac u albumu. ' : ''}Složi svih devet dijelova i dobij karizmu <b>${esc(s.kar)}</b>.`;
   msg.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, fill: 'forwards' });
   b1.onclick = () => album(); b2.onclick = dalje; b2.textContent = natpis();
+  if (!ceka()) { b1.textContent = 'Zatvori'; b1.onclick = zatvori; }
   red.style.visibility = 'visible'; red.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
   b2.focus({ preventScroll: true });
 }
@@ -523,6 +528,7 @@ async function slava(si, zona, ok, napr, msg, dalje, natpis) {
   kz.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'forwards' });
   const red = el('div', 'al-red'), b1 = el('button', 'al-btn tamni', 'Album'), b2 = el('button', 'al-btn', natpis());
   b1.type = b2.type = 'button'; b1.onclick = () => album(si); b2.onclick = dalje;
+  if (!ceka()) { b1.textContent = 'Zatvori'; b1.onclick = zatvori; b2.onclick = () => album(si); }
   red.append(b1, b2); zona.appendChild(red); b2.focus({ preventScroll: true });
 }
 function karizma(si, nad) {
@@ -552,43 +558,35 @@ function konfeti() {
 }
 
 /* ===== ALBUM: deset sličica ===== */
-function album(otvori, odPrije) {
+function album(otvori) {
   const P = poz(); P.innerHTML = ''; vrh();
   const w = el('div', 'al-ulaz'); w.style.width = '100%';
-  const sviDijelovi = A.vidjeno;
-  w.appendChild(el('p', 'al-zbroj', `${gotovi()} od ${SV.length} svetaca · ${sviDijelovi} od ${SV.length * N} dijelova`));
-  const g = el('div', 'al-mreza'), u = Math.max(1.1, Math.min(1.75, (Math.min(innerWidth, 440) - 28 - 14 - 26) / 2 / CW)), cur = trenutni();
+  w.appendChild(el('p', 'al-zbroj', `${gotovi()} od ${SV.length} svetaca · ${A.vidjeno} od ${SV.length * N} dijelova`));
+  const g = el('div', 'al-mreza'), u = Math.max(1.1, Math.min(1.75, (Math.min(innerWidth, 440) - 28 - 14 - 26) / 2 / CW));
   SV.forEach((s, i) => {
     const b = el('button', 'al-kar'); b.type = 'button';
     const n = imaju(i).length;
-    b.setAttribute('aria-label', `${s.ime}, ${n >= N ? 'složen' : n ? `${n} od ${N} dijelova` : 'još nema dijelova'}`);
-    b.appendChild(okvir(i, u, { silueta: i !== cur }));
+    b.setAttribute('aria-label', `${s.ime}, ${n >= N ? 'složen' : n ? `${n} od ${N} dijelova` : 'zaključan'}`);
+    b.appendChild(okvir(i, u, { silueta: true }));
     if (n >= N) b.appendChild(el('span', 'al-stanje gotov', '✓'));
-    else if (n || i === cur) b.appendChild(el('span', 'al-stanje', `${n}/${N}`));
+    else if (n) b.appendChild(el('span', 'al-stanje', `${n}/${N}`));
     b.onclick = () => detalj(i);
     g.appendChild(b);
-    if (odPrije != null) {   // „Preuzmi sve”: novi dijelovi iskoče redom
-      const red = redoslijed(i);
-      b.querySelectorAll('.al-dio').forEach(d => {
-        const k = +d.dataset.k, idx = i * N + red.indexOf(k);
-        if (idx >= odPrije) d.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)' }], { duration: 380, delay: Math.min(2400, (idx - odPrije) * 90), easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'backwards' });
-      });
-    }
   });
   w.appendChild(g);
-  if (ceka()) { const nb = el('button', 'al-btn', `Preuzmi dio (${ceka()})`); nb.type = 'button'; nb.onclick = ekranDio; w.appendChild(nb); }
-  w.appendChild(el('p', 'al-pravilo', 'Dio slagalice dobivaš za svaki završeni dnevni put, a još jedan kad toga dana stigneš u Jeruzalem. Sveci dolaze redom puta, od Rima do Jeruzalema.'));
+  if (ceka()) { const nb = el('button', 'al-btn', `Preuzmi dio${ceka() > 1 ? ` (${ceka()})` : ''}`); nb.type = 'button'; nb.onclick = ekranDio; w.appendChild(nb); }
+  w.appendChild(el('p', 'al-pravilo', 'Svaki završeni dnevni put donosi jedan dio slagalice nasumičnog sveca. Složi svih devet dijelova i svetac ti daje svoju karizmu.'));
   P.appendChild(w);
   if (otvori != null) detalj(otvori);
 }
 function detalj(i) {
   const s = SV[i], n = imaju(i).length, m = el('div', 'al-modal'), l = el('div', 'al-list');
   l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', s.ime);
-  const u = velicina(2.3), ow = el('div', 'al-okvirW'); ow.appendChild(okvir(i, u, { silueta: i !== trenutni() }));
+  const u = velicina(2.3), ow = el('div', 'al-okvirW'); ow.appendChild(okvir(i, u, { silueta: true }));
   l.appendChild(ow);
   const kz = karizma(i, n >= N ? 'Karizma' : `Karizma · složeno ${n}/${N}`); if (n < N) kz.classList.add('blijedo');
   l.appendChild(kz);
-  l.appendChild(el('p', 'al-ziv', `<b>${esc(s.ime)}</b> · ${esc(s.postaja)}. ${esc(s.zivot)}`));
+  l.appendChild(el('p', 'al-ziv', n ? `<b>${esc(s.ime)}</b> · ${esc(s.postaja)}. ${esc(s.zivot)}` : `<b>${esc(s.ime)}</b> · ${esc(s.postaja)}. Još nemaš nijedan njegov dio: dijelovi dolaze nasumično, po jedan za svaki završeni dnevni put.`));
   const b = el('button', 'al-btn tamni', 'Zatvori'); b.type = 'button'; b.onclick = () => m.remove(); l.appendChild(b);
   m.appendChild(l); m.onclick = e => { if (e.target === m) m.remove(); };
   box.appendChild(m); b.focus({ preventScroll: true });
@@ -603,17 +601,18 @@ async function kraj(el2, dnevni, dan) {
   osvjeziStanje(); tockica();
   if (!document.contains(el2)) return;
   try { await priprema(); } catch (e) { el2.innerHTML = ''; return; }
-  const si = trenutni(), n = ceka();
-  if (si < 0) { el2.innerHTML = '<p class="note al-krajn">Album svetaca je pun: svih deset svetaca putuje s tobom.</p>'; return; }
-  const s = SV[si], ima = imaju(si).length;
+  const n = ceka();
+  if (pun()) { el2.innerHTML = '<p class="note al-krajn">Album svetaca je pun: svih deset svetaca putuje s tobom.</p>'; return; }
   if (n) {
-    el2.innerHTML = `<div class="owon al-kraj in"><span class="al-mc"></span><div class="al-kt"><b>${n > 1 ? `${n} ${jd(n, 'novi dio', 'nova dijela', 'novih dijelova')} slagalice!` : 'Novi dio slagalice!'}</b>
-      <small>${esc(s.ime)} · ${ima}/${N} · karizma ${esc(s.kar)}</small></div>
+    const [si, k] = niz()[A.vidjeno];
+    el2.innerHTML = `<div class="owon al-kraj in"><span class="al-mc"></span><div class="al-kt"><b>Novi dio slagalice!</b>
+      <small>Album svetaca · preuzmi ga i otkrij čiji je</small></div>
       <button class="btn gold" type="button" id="alKraj">Preuzmi dio</button></div>`;
+    el2.querySelector('.al-mc').appendChild(kopija(poledjina(si, k, 1.1 * DPR), 54 * 1.1, 64.67 * 1.1));
   } else {
-    el2.innerHTML = `<p class="note al-krajn"><span class="al-mc"></span><span>Album svetaca: <b>${esc(s.ime)}</b> ${ima}/${N}. Sljedeći dio dobivaš za sljedeći završeni put. <button class="skip" type="button" id="alKraj">Album</button></span></p>`;
+    el2.innerHTML = `<p class="note al-krajn"><span class="al-mc"></span><span>Album svetaca: ${gotovi()} od ${SV.length} svetaca, ${A.vidjeno} od ${SV.length * N} dijelova. Sljedeći dio dobivaš za sljedeći završeni put. <button class="skip" type="button" id="alKraj">Album</button></span></p>`;
+    el2.querySelector('.al-mc').appendChild(kopija(ikonaDijela(), 30, 30));
   }
-  el2.querySelector('.al-mc').appendChild(minijatura(si, n ? 56 : 40));
   el2.querySelector('#alKraj').onclick = () => otvori(n ? null : 'album');
 }
 
