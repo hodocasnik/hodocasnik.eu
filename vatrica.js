@@ -96,8 +96,8 @@ const KARTE = {
     oci: [[5, 10], [5, 11]], sjaj: null, trep: [[4, 11], [5, 11]], spi: [[4, 11], [5, 12], [6, 11]],
     usta: [[6, 14], [7, 15]], jezik: [], rumen: [[3, 13]], spiUsta: [[7, 14]] },
 };
-function karta(K, f, budna, oci) {
-  const fn = plamenFn(f, 8, K.W, K.H, Object.assign({ iskra: budna && K.W > 20 }, K.o)), pal = budna ? VATRA : PEPEO;
+function karta(K, f, n, budna, oci) {
+  const fn = plamenFn(f, n, K.W, K.H, Object.assign({ iskra: budna && K.W > 20 }, K.o)), pal = budna ? VATRA : PEPEO;
   const c = crtaj(K.W, K.H, (x, y, ix, iy) => { const l = fn(x, y, ix, iy); return l < 0 ? null : pal[l]; }), g = c.getContext('2d');
   const p = (pts, b) => pts.forEach(([x, y]) => { g.fillStyle = b; g.fillRect(x + 2, y + 2, 1, 1); g.fillRect(K.W - 1 - x + 2, y + 2, 1, 1); });
   if (!budna) { p(K.spi, TAMNO); p(K.spiUsta, TAMNO); return c; }
@@ -106,18 +106,49 @@ function karta(K, f, budna, oci) {
   p(K.usta, TAMNO); p(K.jezik, JEZIK); p(K.rumen, RUMEN);
   return c;
 }
-/* sličice za jednu veličinu: 8 budnih otvorenih očiju, 8 trepnutih, 1 spava */
+/* Sličice za jednu veličinu: budne otvorenih očiju (velika 16, mala 8), 8 trepnutih, 1 spava.
+   Između dviju susjednih sličica crta se pretapanje, pa vatrica teče bez skokova. Sličice se rade kad zatrebaju. */
 const SLIKE = new Map();
 function slike(vrsta, Dd) {
   const kl = vrsta + ':' + Dd.toFixed(2);
   if (SLIKE.has(kl)) return SLIKE.get(kl);
-  const K = KARTE[vrsta], ob = '#5e1a14', s = {
-    K, Dd,
-    gori: Array.from({ length: 8 }, (_, f) => hibrid(karta(K, f, true, 'oci'), Dd, ob, .22)),
-    trep: Array.from({ length: 8 }, (_, f) => hibrid(karta(K, f, true, 'trep'), Dd, ob, .22)),
-    spi: hibrid(karta(K, 0, false), Dd, '#2a2f45', .2),
+  const K = KARTE[vrsta], ob = '#5e1a14', N = vrsta === 'velika' ? 16 : 8, g = [], tr = [];
+  let spi = null;
+  const s = {
+    K, Dd, N, buf: null,
+    gori: f => g[f] || (g[f] = hibrid(karta(K, f, N, true, 'oci'), Dd, ob, .22)),
+    trep: f => tr[f] || (tr[f] = hibrid(karta(K, f, 8, true, 'trep'), Dd, ob, .22)),
+    spi: () => spi || (spi = hibrid(karta(K, 0, 8, false), Dd, '#2a2f45', .2)),
+    // jedna sličica po koraku (za pripremu u stanci); true kad su sve gotove
+    korak() { if (!spi) { s.spi(); return false; } for (let f = 0; f < N; f++) if (!g[f]) { s.gori(f); return false; } for (let f = 0; f < 8; f++) if (!tr[f]) { s.trep(f); return false; } return true; },
   };
   SLIKE.set(kl, s); return s;
+}
+/* pretapanje dviju sličica iste veličine (zbrajanje u premultipliciranom prostoru: unutrašnjost ostaje puna) */
+function pretopi(s, a, b, fr) {
+  if (a === b || fr < .02) return a; if (fr > .98) return b;
+  let c = s.buf; if (!c || c.width !== a.width || c.height !== a.height) c = s.buf = platno(a.width, a.height);
+  const g = c.getContext('2d');
+  g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - fr; g.drawImage(a, 0, 0);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = fr; g.drawImage(b, 0, 0);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  return c;
+}
+/* sličice se pripremaju u stanci preglednika, malo po malo, da prvo paljenje ne zapne */
+const RED = [];
+function pripremi(s) { if (s.uRedu) return; s.uRedu = true; RED.push(s); if (RED.length === 1) rad(); }
+function rad() {
+  const ric = window.requestIdleCallback || (fn => setTimeout(() => { const t0 = performance.now(); fn({ timeRemaining: () => Math.max(0, 8 - (performance.now() - t0)) }); }, 30));
+  ric(dl => {
+    while (RED.length) { if (RED[0].korak()) RED.shift(); if (dl.timeRemaining() < 4) break; }
+    if (RED.length) rad();
+  }, { timeout: 400 });
+}
+const PERIOD = 1.05;   // jedan krug treperenja (s)
+function budnaSlika(v, t, trep) {
+  const s = v.s, N = s.N, p = mirno() ? 0 : (((t + v.faza) / PERIOD) % 1) * N, i = Math.floor(p), fr = p - i;
+  if (trep) { const q = p * 8 / N, j = Math.floor(q); return pretopi(s, s.trep(j % 8), s.trep((j + 1) % 8), q - j); }
+  return pretopi(s, s.gori(i % N), s.gori((i + 1) % N), fr);
 }
 
 /* ===== VATRICE NA STRANICI ===== */
@@ -133,16 +164,17 @@ function stil() {
 }
 /* veličina mjesta (CSS) -> platno i sličice */
 function postavi(v) {
-  const r = v.el.getBoundingClientRect(), S = Math.round(Math.min(r.width, r.height) * 2) / 2;
+  // offsetWidth/offsetHeight ne uključuju transform roditelja (npr. scale u slavlju), pa je platno uvijek točno centrirano
+  const r = v.el.getBoundingClientRect(), w = v.el.offsetWidth || r.width, h = v.el.offsetHeight || r.height, S = Math.round(Math.min(w, h) * 2) / 2;
   if (!S || S === v.S) return;
   v.S = S; v.K = S >= 40 ? 2.6 : 1.8;
   const d = dpr(), cw = S * v.K, ch = S * v.K, c = v.cv;
   c.width = Math.round(cw * d); c.height = Math.round(ch * d); c.style.width = cw + 'px'; c.style.height = ch + 'px';
-  c.style.left = -(cw - r.width) / 2 + 'px'; c.style.top = -(ch - S) * .72 + 'px';
+  c.style.left = -(cw - w) / 2 + 'px'; c.style.top = -(ch - S) * .72 + 'px';
   v.dno = S + (ch - S) * .72;          // dno mjesta u koordinatama platna (CSS px)
   const vrsta = S >= 32 ? 'velika' : 'mala', K = KARTE[vrsta];
   v.s = slike(vrsta, Math.round(S * (vrsta === 'mala' ? 1.14 : .97) / K.H * d * 4) / 4);   // mala malo izađe iz okvira, kao stara 14×14 koja ga je cijelog punila
-  v.zad = '';
+  v.zad = ''; pripremi(v.s);
 }
 function vezi(el) {
   if (el.__vz) return el.__vz;
@@ -190,7 +222,7 @@ function iskre(v, x, y, n, o = {}) {
     v.cest.push({ x, y, vx: Math.cos(a) * b, vy: Math.sin(a) * b, t: 0, z: rnd(.4, .9), boja: ['#fff1b8', '#f2b134', '#e8731f', '#c0392f'][i % 4] }); }
 }
 function crtajCestice(v, g, dt) {
-  const G = Math.max(2, Math.round(v.S / 14));
+  const G = Math.max(2, Math.min(5, Math.round(v.S / 14)));
   v.cest = v.cest.filter(p => (p.t += dt) < p.z);
   for (const p of v.cest) {
     const k = p.t / p.z, ot = Math.exp(-1.8 * dt); p.vx *= ot; p.vy = p.vy * ot + v.S * 7 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -200,7 +232,7 @@ function crtajCestice(v, g, dt) {
   }
 }
 function prsten(v, g, x, y, k) {
-  const G = Math.max(2, Math.round(v.S / 14)), r = v.S * (.3 + .9 * (1 - (1 - k) ** 2.2)), deb = v.S * .16 * (1 - k * .6), a = 1 - k;
+  const G = Math.max(2, Math.min(5, Math.round(v.S / 14))), r = v.S * (.3 + .9 * (1 - (1 - k) ** 2.2)), deb = Math.min(v.S * .16, 8) * (1 - k * .6), a = 1 - k;
   g.fillStyle = '#ffb453';
   for (let yy = Math.floor((y - r - deb) / G) * G; yy <= y + r + deb; yy += G) for (let xx = Math.floor((x - r - deb) / G) * G; xx <= x + r + deb; xx += G) {
     if (Math.abs(Math.hypot(xx + G / 2 - x, yy + G / 2 - y) - r) > deb / 2) continue;
@@ -212,24 +244,30 @@ function sjaj(g, x, y, r, a) {
   gr.addColorStop(0, `rgba(255,150,60,${.55 * a})`); gr.addColorStop(.5, `rgba(255,120,40,${.18 * a})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
   g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
 }
-function sprite(v, g, s, sx, sy) {
+function sprite(v, g, s, sx, sy, a = 1) {
+  if (a <= 0) return;
   const d = dpr(), w = s.width / d, h = s.height / d, D = v.s.Dd / d, cx = v.cv.width / d / 2, by = v.dno + 2 * D;   // 2 piksela ruba karte ispod dna
-  g.save(); g.translate(cx, by); g.scale(sx, sy); g.drawImage(s, -w / 2, -h, w, h); g.restore();
+  g.save(); g.globalAlpha = a; g.translate(cx, by); g.scale(sx, sy); g.drawImage(s, -w / 2, -h, w, h); g.restore();
+}
+/* sjaj nakon paljenja/buđenja: naraste pa se mekano spusti na mirni sjaj, bez skoka na kraju animacije */
+function sjajA(S, t, k, vrh) {
+  const mir = S >= 40 ? .45 + .08 * Math.sin(t * 3) : 0;
+  return k < .35 ? vrh * k / .35 : vrh + (mir - vrh) * ease(Math.min(1, (k - .35) / .65));
 }
 function nacrtaj(v, t, dt) {
   if (!v.s) return;
-  const d = dpr(), g = v.g, a = v.anim, S = v.S, cx = v.cv.width / d / 2, sred = v.dno - S * .45;
-  const mir = mirno(), f = mir ? 0 : Math.floor(t * 10 + v.faza) % 8, trep = !mir && ((t + v.faza) % 3.3) < .14;
-  // bez animacije crta se samo kad se sličica promijeni
-  if (!a && !v.cest.length) {
-    const kl = v.budna ? (trep ? 't' : 'g') + f : 's' + (mir ? 0 : Math.round(Math.sin(t * 2.4 + v.faza) * 4));
-    if (kl === v.zad) return; v.zad = kl;
-  } else v.zad = '';
+  const d = dpr(), g = v.g, a = v.anim, S = v.S, cx = v.cv.width / d / 2, sred = v.dno - S * .45, mir = mirno();
+  const trep = !mir && ((t + v.faza) % 3.3) < .14;
+  // uz smanjeno kretanje vatrica stoji, pa se crta samo kad se promijeni
+  if (mir && !a && !v.cest.length) { const kl = v.budna ? 'g' : 's'; if (kl === v.zad) return; v.zad = kl; } else v.zad = '';
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, v.cv.width, v.cv.height);
-  if (!v.budna && !a) { const b = mir ? 0 : Math.sin(t * 2.4 + v.faza); sprite(v, g, v.s.spi, 1 + .02 * b, 1 - .03 * b); return; }
+  // disanje: mekano izduživanje i sužavanje oko dna (budna), dublji dah dok spava
+  const di = mir ? 0 : Math.sin(TAU * (t + v.faza) / 1.7), bx = 1 - .012 * di, bs = 1 + .022 * di;
+  const sp = mir ? 0 : Math.sin(t * 2.4 + v.faza), spx = 1 + .02 * sp, spy = 1 - .03 * sp;
+  if (!v.budna && !a) { sprite(v, g, v.s.spi(), spx, spy); return; }
   if (!a) {
     if (S >= 40) sjaj(g, cx, sred, S * .9, .45 + .08 * Math.sin(t * 3));
-    sprite(v, g, trep ? v.s.trep[f] : v.s.gori[f], 1, 1);
+    sprite(v, g, budnaSlika(v, t, trep), bx, bs);
     crtajCestice(v, g, dt); return;
   }
   const u = t - a.t0;
@@ -237,28 +275,30 @@ function nacrtaj(v, t, dt) {
     // spava, iskra doleti, stisne se i odskoči budna
     const ISK = .45, STIS = 1.05, BUDI = 1.17;
     if (u < BUDI) {
-      let sx = 1, sy = 1;
-      if (u > STIS) { const k = (u - STIS) / (BUDI - STIS); sx = 1 + .28 * k; sy = 1 - .45 * k; }
-      sprite(v, g, v.s.spi, sx, sy);
-      if (u >= ISK && u < STIS) { const k = ease((u - ISK) / (STIS - ISK)), x = 2 + (cx - 2) * k, y = 4 + (sred - 4) * k - Math.sin(k * Math.PI) * S * .35, G = Math.max(2, Math.round(S / 14));
+      let sx = spx, sy = spy;
+      if (u > STIS) { const k = ease((u - STIS) / (BUDI - STIS)); sx = spx + (1.28 - spx) * k; sy = spy + (.55 - spy) * k; }
+      sprite(v, g, v.s.spi(), sx, sy);
+      if (u >= ISK && u < STIS) { const k = ease((u - ISK) / (STIS - ISK)), x = 2 + (cx - 2) * k, y = 4 + (sred - 4) * k - Math.sin(k * Math.PI) * S * .35, G = Math.max(2, Math.min(5, Math.round(S / 14)));
         sjaj(g, x, y, S * .35, .9); g.fillStyle = '#f2b134'; g.fillRect(Math.round(x / G) * G - G, Math.round(y / G) * G - G, 2 * G, 2 * G); g.fillStyle = '#fff1b8'; g.fillRect(Math.round(x / G) * G - G / 2, Math.round(y / G) * G - G / 2, G, G); }
       return;
     }
     if (!a.prasak) { a.prasak = 1; iskre(v, cx, sred, 22); }
-    const k = (u - BUDI) / .75;
+    const k = Math.min(1, (u - BUDI) / .75);
     if (k < 1) prsten(v, g, cx, sred, Math.min(1, k * 1.4));
-    sjaj(g, cx, sred, S * .9, Math.min(1, k * 2) * .6);
-    const sx = kljuc([[0, .4], [.45, 1.18], [.72, .94], [.88, 1.03], [1, 1]], k), sy = kljuc([[0, .3], [.45, 1.25], [.72, .92], [.88, 1.02], [1, 1]], k);
-    sprite(v, g, v.s.gori[f], sx, sy); crtajCestice(v, g, dt);
+    sjaj(g, cx, sred, S * .9, sjajA(S, t, k, .65));
+    const sx = kljuc([[0, 1.28], [.4, 1.16], [.66, .94], [.84, 1.03], [1, 1]], k) * bx, sy = kljuc([[0, .55], [.4, 1.24], [.66, .92], [.84, 1.02], [1, 1]], k) * bs;
+    sprite(v, g, budnaSlika(v, t, false), sx, sy); sprite(v, g, v.s.spi(), sx, sy, 1 - k / .2);   // siva se pretopi u vatru
+    crtajCestice(v, g, dt);
     if (k >= 1 && !v.cest.length) v.anim = null;
     return;
   }
   // budi: odskok i nekoliko iskri
   if (!a.prasak) { a.prasak = 1; iskre(v, cx, sred, S >= 40 ? 14 : 8, { vmin: .8, vmax: 1.8 }); }
-  const k = u / .7;
-  if (S >= 40) sjaj(g, cx, sred, S * .9, Math.min(1, k * 2) * .5);
-  const sx = kljuc([[0, .55], [.45, 1.16], [.72, .95], [.88, 1.02], [1, 1]], k), sy = kljuc([[0, .45], [.45, 1.22], [.72, .93], [.88, 1.02], [1, 1]], k);
-  sprite(v, g, v.s.gori[f], sx, sy); crtajCestice(v, g, dt);
+  const k = Math.min(1, u / .7);
+  if (S >= 40) sjaj(g, cx, sred, S * .9, sjajA(S, t, k, .55));
+  const sx = kljuc([[0, .7], [.42, 1.14], [.7, .96], [.86, 1.02], [1, 1]], k) * bx, sy = kljuc([[0, .6], [.42, 1.2], [.7, .94], [.86, 1.02], [1, 1]], k) * bs;
+  sprite(v, g, budnaSlika(v, t, false), sx, sy); sprite(v, g, v.s.spi(), sx, sy, 1 - k / .25);
+  crtajCestice(v, g, dt);
   if (k >= 1 && !v.cest.length) v.anim = null;
 }
 let tece = false, zad = 0;
@@ -287,5 +327,14 @@ function start() {
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-window.Vatrica = { pregledaj };
+/* Slavlje na kraju dana pali veliku vatricu cijelom animacijom i koristi isti hibridni crtač za vatreni prsten. */
+function pali(el) {
+  if (!el) return;
+  nadogradi(el); const v = el.__vz; if (!v) return;
+  v.budna = true; v.zad = ''; v.cest = [];
+  v.anim = mirno() ? null : { tip: 'pali', t0: performance.now() / 1000 };
+  el.classList.remove('ugasla'); pokreni();
+}
+const plamenPix = (f, n, pal, W, H, o) => { const fn = plamenFn(f, n, W, H, Object.assign({ r: .35, jez: 1, iskra: false }, o)); return crtaj(W, H, (x, y, ix, iy) => { const l = fn(x, y, ix, iy); return l < 0 ? null : pal[l]; }); };
+window.Vatrica = { pregledaj, pali, hibrid, plamenPix, VATRA };
 })();

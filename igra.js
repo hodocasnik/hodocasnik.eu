@@ -701,7 +701,13 @@ async function onNext() {
    Rani hodočasnik i Bdjenje; za dnevni put ga računa poslužitelj (po Zagrebu), a ovdje je samo za prikaz do sljedećeg usklađivanja. */
 function kraj() {
   S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); cekaKartu = true; rezGotov = false; render();
-  otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => { cekaKartu = false; const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); } pokreni(); } });
+  otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => {
+    const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); }
+    // slavlje kao na Duolingu: vatrica, zajedničke vatrice s prijateljima, pa dio slagalice za album (jednom dnevno);
+    // karta današnjih hodočasnika i dnevnik puta krenu tek kad slavlje završi, da se ne odvrte iza njega
+    const sl = S.mode === 'daily' && !preview && window.Slavlje ? Slavlje.pokreni({ dan: dKey }) : null;
+    Promise.resolve(sl).catch(() => { }).then(() => { cekaKartu = false; pokreni(); });
+  } });
 }
 /* Vježba bez ponavljanja: uređaj pamti viđene kategorije (od najstarije prema najnovijoj).
    Poslužitelj najprije daje neviđene, i to one s najmanje podataka; kad su sve viđene, kreće od najdavnije viđenih. */
