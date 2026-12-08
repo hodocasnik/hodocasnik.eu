@@ -265,15 +265,27 @@ function renderUvod(C) {
   const p = $('#prac'); if (p) p.onclick = startPractice;
   const o = $('#opet'); if (o) o.onclick = () => location.reload();
 }
-/* Kraj dana: stranica s rezultatom (dolazi nakon karte). Veliki kilometri, ormar, dnevnik puta po kategorijama, vatrica,
-   kopiranje i dijeljenje, vježba, odbrojavanje do novog puta, svi odgovori i prijatelji. */
-let sutraT = null;
+/* Kraj dana: stranica s rezultatom (dolazi nakon karte). Veliki kilometri, Današnji hodočasnici (karta puta od Rima do
+   Jeruzalema: krug oko grada je to veći što je ondje danas stalo više hodočasnika, tvoj lik hoda do svog kilometra, popis
+   gradova, suputnici, „zajedno” i male brojke), Dnevnik puta (dan na putu po dionicama u boji vozila i popis s trakama),
+   album, ormar, vatrica, kopiranje i dijeljenje, vježba, odbrojavanje, svi odgovori, prijatelji, poruka autoru i ocjena dana.
+   Nigdje „bolji od”: igra ne mjeri tko je bolji, nego pokazuje gdje smo danas zajedno. Animacije kreću kad se zatvori karta. */
+let sutraT = null, STAT = null, statT = 0, cekaKartu = false, rezGotov = false;
+const BOJA = { walk: '#f28b82', donkey: '#ffb453', bike: '#ffe08a', car: '#a8d672', moto: '#5fd3bf', heli: '#78b4f0', jet: '#c3a3ff' };
+/* Zemljopisni položaj postaja (dužina, širina) za kartu, i veliki gradovi s tornjem i imenom (pomak natpisa za kartu široku 354 px). */
+const GEO = { Rim: [12.5, 41.9], Asiz: [12.6, 43.07], Loreto: [13.6, 43.44], Brezje: [14.2, 46.33], Rijeka: [14.44, 45.33], Zadar: [15.23, 44.12], Split: [16.44, 43.51],
+  Dubrovnik: [18.09, 42.65], Kotor: [18.77, 42.42], 'Drač': [19.45, 41.32], Ohrid: [20.8, 41.12], Solun: [22.94, 40.64], Carigrad: [28.98, 41.01], Nikeja: [29.72, 40.43],
+  Efez: [27.34, 37.94], Mira: [29.98, 36.26], Pafos: [32.42, 34.77], Jafa: [34.75, 32.05], Jeruzalem: [35.21, 31.77] };
+const VELIKI = { Rim: [-10, 24, 'start'], Split: [-2, -12, 'middle'], Dubrovnik: [6, -12, 'start'], Solun: [0, 26, 'middle'], Carigrad: [10, 26, 'start'], Efez: [-12, 5, 'end'], Pafos: [-12, 5, 'end'], Jeruzalem: [-6, -14, 'end'] };
+const fmt = n => Number(n).toLocaleString('hr-HR');
+const ocjenaKey = () => 'hodocasnik2:ocjena:' + dKey;
 function renderKraj(C) {
   const at = stationAt(S.km), z = SCN.zoneAt(S.km), dnevni = S.mode === 'daily' && !preview, tocnih = S.res.filter(r => r && r.v).length;
-  const maxKm = Math.max(1, ...S.res.map(r => (r && r.km) || 0));
-  const graf = S.cats.map((id, k) => {
+  const naPosluzitelju = dnevni && !!S.igra, moja = +(store.get(ocjenaKey()) || 0);
+  // dnevnik puta: popis kategorija s ikonom vozila, trakom i kilometrima (ispod puta po dionicama)
+  const dnevnik = S.cats.map((id, k) => {
     const r = S.res[k], ok = r && r.v;
-    return `<li class="${ok ? '' : 'ne'}"><span class="n">${k + 1}</span><span class="st"><i class="${ok ? '' : 'ne'}" style="width:${ok ? Math.max(3, r.km / maxKm * 100) : 0}%"></i></span><span class="km2">${ok ? `${EMO[r.v]} +${r.km}` : '0'}</span></li>`;
+    return `<li style="--d:${k}"><span class="dn-n">${k + 1}</span><span class="dn-v">${ok ? `<img src="${ikona(r.v)}" alt="${NAME[r.v]}">` : '—'}</span><span class="dn-tr" title="${esc(byId[id].k)}"><i style="width:${ok ? Math.max(1, Math.min(100, r.km / 290 * 100)) : 0}%"></i></span><span class="dn-km${ok ? '' : ' ne'}">${ok ? '+' + r.km : '0'}</span></li>`;
   }).join('');
   // odgovori dana (kao u Dokle?): kategorija s tvojim odgovorom; klikom se otvore oznake vozila, tražilica i svi točni odgovori
   const odgovori = S.cats.map((id, k) => {
@@ -285,10 +297,12 @@ function renderKraj(C) {
     <p class="rezkm">${S.km}<span> / ${GOAL} km</span></p>
     <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli do ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
     <p class="arrive"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
+    ${naPosluzitelju ? `<h3 class="rezh">Današnji hodočasnici</h3>
+    <div class="hstat" id="hStat"><div class="hk-karta" id="hKarta"></div><p class="hn" id="hN" role="status">Brojim današnje hodočasnike…</p><div id="hOstalo"></div></div>` : ''}
+    <h3 class="rezh">Dnevnik puta <small>tvoj dan na putu</small></h3>
+    <div class="dn" id="hDan"><div class="dn-put" id="dnPut"></div><ol class="dn-lista">${dnevnik}</ol></div>
     <div id="albumKraj"></div>
     <div id="ormarKraj"></div>
-    <h3 class="rezh">Dnevnik puta <small>km po kategoriji</small></h3>
-    <ol class="graf">${graf}</ol>
     <div id="vatraKraj" style="margin-top:18px"></div>
     <div class="rezgumbi"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="dijeli" type="button">Podijeli…</button></div>
     <button class="btn tirk" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj dalje ∞' : 'Nova vježba ∞'}</button>
@@ -300,6 +314,13 @@ function renderKraj(C) {
     <p class="note" style="margin-top:16px"><b>Tko je cijelo vrijeme upravljao?</b> Uzdaj se u Gospodina svim srcem i on će ravnati tvoje staze (usp. Izr 3,5-6).</p>
     ${jokeHTML(HUM && HUM.kraj && HUM.kraj[0])}
     ${window.Profil ? '<h3 class="rezh">Prijatelji</h3><button class="btn line" id="prijBtn" type="button">Igraj s obitelji i prijateljima ▶</button>' : ''}
+    ${preview ? '' : `<h3 class="rezh">Javi nam <small>greška ili ideja</small></h3>
+    <form class="hporuka" id="hPor" autocomplete="off"><label for="hTekst">${esc(rod('Imaš ideju ili si [našao|našla] grešku?'))}</label>
+      <textarea id="hTekst" rows="2" maxlength="1000" placeholder="${esc(rod('Što ne radi ili što bi [volio|voljela] u igri…'))}"></textarea>
+      <div class="hred"><p class="hmsg" id="hPorMsg" role="status"></p><button class="btn" type="submit">Pošalji</button></div></form>`}
+    ${naPosluzitelju ? `<h3 class="rezh">Kako ti je bilo danas?</h3>
+    <div class="hocjena"><div class="kv" role="group" aria-label="Ocjena dana od 1 do 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-o="${n}" aria-pressed="${n === moja}" class="${n === moja ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <p class="hlegenda"><span>1 = dosadno</span><span>5 = odlično</span></p><p class="hmsg" id="hOcMsg" role="status">${moja ? 'Hvala na ocjeni!' : ''}</p></div>` : ''}
     ${FOOT}</div></div>`;
   $('#cp').onclick = copyShare; $('#prac').onclick = startPractice; $('#kartaBtn').onclick = () => otvoriKartu();
   $('#dijeli').onclick = async () => { const text = shareText(); if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyShare(); };
@@ -314,6 +335,135 @@ function renderKraj(C) {
       el.textContent = `Novi put za ${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
     tick(); sutraT = setInterval(tick, 1000);
   }
+  danNaPutu();
+  dojmovi(naPosluzitelju);
+  if (naPosluzitelju) statistika();
+  if (rezGotov) $('#rez').classList.add('rz-kreni', 'rz-gotovo'); else if (!cekaKartu) pokreni();
+}
+/* Karta i trake kreću kad je stranica stvarno vidljiva (odmah, ili kad se zatvori karta), i samo prvi put. Dnevnik puta kreće
+   tek kad se doskrola do njega. */
+function pokreni() {
+  const z = $('#rez'); if (!z) return;
+  z.classList.add('rz-kreni'); rezGotov = true;
+  const dn = $('#hDan'); if (!dn) return;
+  if (!('IntersectionObserver' in window)) { dn.classList.add('dn-vidi'); return; }
+  const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { dn.classList.add('dn-vidi'); io.disconnect(); } }, { root: z, threshold: .25 });
+  io.observe(dn);
+}
+/* ===== DANAŠNJI HODOČASNICI ===== */
+/* Statistika s poslužitelja (statistika_puta, s kilometrima postaja). Pamti se minutu, jer se stranica zna ponovno iscrtati. */
+async function statistika() {
+  const igra = S.igra, km = S.km;
+  if (!(STAT && STAT.igra === igra && STAT.km === km && Date.now() - statT < 60000)) {
+    STAT = { igra, km, d: null }; statT = Date.now();
+    try { STAT.d = await Veza.rpc('statistika_puta', { p_igra: igra, p_postaje: SCN.ST.map(s => s.km) }); } catch (e) { STAT = null; }
+  }
+  const box = $('#hStat'); if (!box) return;
+  const d = STAT && STAT.d, ok = d && typeof d.n === 'number' && Array.isArray(d.postaje) && d.postaje.length === SCN.ST.length;
+  kartaDana(ok ? d : null);
+  if (!ok) { $('#hN').textContent = 'Statistika današnjih hodočasnika trenutačno nije dostupna.'; return; }
+  if (d.ocjena) { store.set(ocjenaKey(), d.ocjena); oznaciOcjenu(d.ocjena, false); }
+  const cnt = d.postaje, mi = mojaPostaja(), mx = Math.max(1, ...cnt), st = SCN.ST;
+  $('#hN').innerHTML = '<span class="hk-leg"><i></i><i></i></span>Veći krug: ondje je danas stalo više hodočasnika.';
+  // popis gradova: šest gdje je stalo najviše, a tvoj grad uvijek
+  let top = cnt.map((c, i) => i).filter(i => cnt[i] > 0).sort((a, b) => cnt[b] - cnt[a]).slice(0, 6);
+  if (!top.includes(mi)) top.push(mi);
+  const najv = Math.max(1, ...top.map(i => cnt[i]));
+  const red = top.map((i, j) => {
+    const p = cnt[i] / d.n, moj = i === mi, r = 4 + 8 * Math.sqrt(cnt[i] / mx);
+    return `<li class="${moj ? 'moj' : ''}" style="--d:${j}"><svg width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="${r.toFixed(1)}"/></svg><span class="hk-g">${esc(st[i].n)}${moj ? ' · ti' : ''}</span><span class="hk-tr"><i style="width:${(cnt[i] / najv * 100).toFixed(0)}%"></i></span><span class="hk-p">${p > 0 && p < .005 ? '&lt;1' : Math.round(p * 100)} %</span></li>`;
+  }).join('');
+  const ost = cnt[mi] - 1, hod = n => n % 10 === 1 && n % 100 !== 11 ? 'hodočasnikom' : 'hodočasnika';
+  const sup = d.n < 2 ? esc(rod(`[Prvi|Prva] si danas na putu. Krugovi rastu kako stižu drugi hodočasnici.`))
+    : ost < 1 ? esc(rod(`Kod ${st[mi].g} si danas [jedini|jedina].`)) : `Kod ${esc(st[mi].g)} si danas s još <b>${fmt(ost)}</b> ${hod(ost)}.`;
+  const puta = Math.floor(d.ukupno / GOAL), mil = d.ukupno >= 1e6;
+  const kriz = '<svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><rect x="9" y="1" width="4" height="24"/><rect x="2" y="7" width="18" height="4"/></svg>';
+  const pecat = `<svg class="hz-pecat" width="84" height="84" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="42" fill="none" stroke-width="3"/><circle cx="46" cy="46" r="35" fill="none" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="46" y="32" font-size="8" letter-spacing="1.5" class="m">ZAJEDNO</text><text x="46" y="55" font-size="${mil ? 17 : fmt(d.ukupno).length > 7 ? 13 : 16}" class="v">${mil ? (d.ukupno / 1e6).toFixed(1).replace('.', ',') : fmt(d.ukupno)}</text><text x="46" y="68" font-size="8" class="m">${mil ? 'mil. km danas' : 'km danas'}</text></svg>`;
+  $('#hOstalo').innerHTML = `<div class="hk-popis"><p class="hk-ph">Gdje su danas stali hodočasnici</p><ol>${red}</ol></div>
+    <p class="hk-sup">${sup}</p>
+    <div class="hz"><div class="hz-red">${pecat}<div><b>Zajedno smo danas prošli ${fmt(d.ukupno)} km</b><span>${puta >= 1 ? `To je ${fmt(puta)} ${puta % 10 === 1 && puta % 100 !== 11 ? 'put' : 'puta'} od Rima do Jeruzalema.` : `Do Jeruzalema nam fali još ${fmt(GOAL - d.ukupno)} km.`} Tvojih ${S.km} km je dio toga.</span></div></div>
+      ${puta >= 1 ? `<div class="hz-kriz">${kriz}<b>× ${fmt(puta)}</b><span>od Rima do<br>Jeruzalema</span></div>` : ''}</div>
+    <div class="hk-brojke"><div><b class="hr">${fmt(d.n)}</b><span>prošlo put</span></div><div><b>${fmt(d.na_putu || 0)}</b><span>na putu</span></div><div><b>${fmt(d.prosjek)}</b><span>km prosjek</span></div></div>`;
+}
+function mojaPostaja() { let i = 0; SCN.ST.forEach((s, j) => { if (s.km <= S.km) i = j; }); return i; }
+/* Karta: postaje na zemljopisnim mjestima, put iscrtan do tebe, krug oko grada po broju hodočasnika koji su ondje stali, tvoj lik
+   (iz ormara) hoda putem do svog kilometra. Bez statistike (d = null) karta je bez krugova. */
+function kartaDana(d) {
+  const box = $('#hKarta'); if (!box) return;
+  const W = Math.round(Math.min(420, box.clientWidth || 354)), H = Math.round(W * .82), sk = W / 354, st = SCN.ST;
+  const P = st.map(s => { const g = GEO[s.n] || [24, 40]; return { km: s.km, n: s.n, x: 10 + (g[0] - 12) / 24 * (W - 20), y: 14 + (47 - g[1]) / 16 * (H - 28) }; });
+  const tocka = km => { for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; if (km >= a.km && km <= b.km) { const t = b.km > a.km ? (km - a.km) / (b.km - a.km) : 0; return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, i]; } } const e = P[P.length - 1]; return [e.x, e.y, P.length - 2]; };
+  const km = Math.min(GOAL, S.km), [jx, jy, ji] = tocka(km), mi = mojaPostaja();
+  const pr = P.slice(0, ji + 1).map(p => [p.x, p.y]).concat([[jx, jy]]);
+  const xy = a => a.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L');
+  const put = 'M' + xy(P.map(p => [p.x, p.y])), prosao = 'M' + xy(pr);
+  const dug = Math.round(pr.reduce((s, p, i) => i ? s + Math.hypot(p[0] - pr[i - 1][0], p[1] - pr[i - 1][1]) : 0, 0)) + 2;
+  let s = `<path d="${put}" class="hk-osnova"/><path d="${prosao}" class="hk-put" style="--l:${dug}" stroke-dasharray="${dug}"/>`;
+  if (d) { const mx = Math.max(1, ...d.postaje); d.postaje.forEach((c, i) => { if (c > 0) s += `<circle cx="${P[i].x.toFixed(1)}" cy="${P[i].y.toFixed(1)}" r="${((3 + 24 * Math.sqrt(c / mx)) * sk).toFixed(1)}" class="hk-krug${i === mi ? ' moj' : ''}" style="--d:${i}"/>`; }); }
+  P.forEach((p, i) => {
+    const prosao = p.km <= km;
+    if (VELIKI[p.n]) s += `<g class="hk-toranj${prosao ? ' on' : ''}" transform="translate(${p.x.toFixed(1)},${(p.y + 1).toFixed(1)})"><rect x="-7" y="-7" width="14" height="9"/><rect x="-3" y="-15" width="6" height="8"/><rect x="-.8" y="-20" width="1.6" height="5" class="k"/><rect x="-2.5" y="-18.5" width="5" height="1.6" class="k"/><rect x="-1.6" y="-3" width="3.2" height="5" class="v"/></g>`;
+    else s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" class="hk-mala${prosao ? ' on' : ''}"/>`;
+  });
+  P.forEach(p => { const v = VELIKI[p.n]; if (v) s += `<text x="${(p.x + v[0]).toFixed(1)}" y="${(p.y + v[1]).toFixed(1)}" text-anchor="${v[2]}" class="hk-ime">${esc(p.n)}</text>`; });
+  const mozePut = window.CSS && CSS.supports && CSS.supports('offset-path', "path('M0 0 L1 1')");
+  box.style.height = H + 'px'; box.style.width = W + 'px';
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta puta od Rima do Jeruzalema: danas si stigao do ${esc(st[mi].g)}${d ? '; krugovi pokazuju gdje su stali ostali hodočasnici' : ''}">${s}</svg>
+    <div class="hk-lik" style="${mozePut ? `offset-path:path('${prosao}')` : `left:${jx.toFixed(1)}px;top:${jy.toFixed(1)}px;transform:translate(-50%,-100%)`}"></div>
+    <span class="hk-ti" style="left:${(jx - 15).toFixed(1)}px;top:${(jy - 64).toFixed(1)}px">TI</span>`;
+  box.querySelector('.hk-lik').append(likSlika());
+}
+/* Dnevnik puta: današnji put od Rima do tvoje postaje po dionicama, svaka u boji vozila; vozila redom voze svoju dionicu. */
+function danNaPutu() {
+  const box = $('#dnPut'); if (!box) return;
+  if (!S.km) { box.innerHTML = '<p class="hn">Danas ste ostali u Rimu. Sutra novi put!</p>'; return; }
+  const W = Math.round(box.clientWidth || 354), y = 58, x0 = 8, LW = W - 16; let seg = '', ik = '', xx = x0, d = 0;
+  S.cats.forEach((id, k) => {
+    const r = S.res[k]; if (!(r && r.v)) return;
+    const w = r.km / S.km * LW;
+    seg += `<line x1="${xx.toFixed(1)}" y1="${y}" x2="${(xx + w).toFixed(1)}" y2="${y}" stroke="${BOJA[r.v]}" class="dn-seg" style="--d:${d}"/><line x1="${(xx + w).toFixed(1)}" y1="${y - 7}" x2="${(xx + w).toFixed(1)}" y2="${y + 7}" class="dn-reza"/>`;
+    seg += `<text x="${(xx + w / 2).toFixed(1)}" y="${y + 24}" text-anchor="middle" fill="${BOJA[r.v]}">${k + 1}</text>`;
+    if (w > 30) { const h = w > 40 ? 22 : 16; ik += `<img class="dn-ik" src="${ikona(r.v)}" alt="${NAME[r.v]}" style="left:${xx.toFixed(1)}px;top:${y - h - 6}px;height:${h}px;--d:${d};--w:${w.toFixed(1)}px">`; }
+    xx += w; d++;
+  });
+  seg += `<text x="${x0}" y="${y + 42}" class="dn-kraj">Rim</text><text x="${x0 + LW}" y="${y + 42}" text-anchor="end" class="dn-kraj">${esc(stationAt(S.km).n)} · ${S.km} km</text>`;
+  box.innerHTML = `<svg width="${W}" height="${y + 48}" viewBox="0 0 ${W} ${y + 48}" role="img" aria-label="Današnji put po dionicama, svaka u boji svog vozila">${seg}</svg>${ik}`;
+  // vozilo vozi od početka do kraja svoje dionice (širina ikone se zna tek kad se učita)
+  box.querySelectorAll('.dn-ik').forEach(im => { const sv = () => im.style.setProperty('--x', Math.max(0, parseFloat(im.style.getPropertyValue('--w')) - im.offsetWidth) + 'px'); im.complete ? sv() : im.addEventListener('load', sv); });
+}
+/* ===== PORUKA I OCJENA ===== */
+/* Poruka autoru nosi i ono što pomaže pronaći grešku: preglednik, ekran i inačicu igre. Ključ iz adrese (#kljuc-…) se ne šalje. */
+function okolina() {
+  const v = n => { const s = [...document.scripts].find(x => (x.src || '').includes('/' + n + '.js')); const m = s && /[?&]v=(\w+)/.exec(s.src); return m ? n + m[1] : ''; };
+  return { preglednik: navigator.userAgent, ekran: `${innerWidth}x${innerHeight}@${Math.round((devicePixelRatio || 1) * 100) / 100}`,
+    inacica: [v('igra'), v('scena'), v('motor')].filter(Boolean).join(' '), faza: `${S.phase}-${S.mode === 'daily' ? 'dnevni' : 'vjezba'}` };
+}
+function oznaciOcjenu(o, poruka) {
+  document.querySelectorAll('.hocjena .kv button').forEach(b => { const da = +b.dataset.o === o; b.classList.toggle('on', da); b.setAttribute('aria-pressed', String(da)); });
+  const m = $('#hOcMsg'); if (m && poruka !== false) m.textContent = poruka || '';
+}
+function dojmovi(ocjena) {
+  const f = $('#hPor');
+  if (f) {
+    const ta = $('#hTekst'), msg = $('#hPorMsg'), b = f.querySelector('button');
+    ta.oninput = () => { if (f.classList.contains('poslano')) { f.classList.remove('poslano'); msg.textContent = ''; } };
+    f.onsubmit = async e => {
+      e.preventDefault(); const t = ta.value.trim();
+      if (t.length < 2) { msg.textContent = 'Napiši nekoliko riječi.'; ta.focus(); return; }
+      b.disabled = true; msg.textContent = 'Šaljem…';
+      try { await Veza.rpc('posalji_poruku', { p_tekst: t, p_igra: S.igra || null, p_okolina: okolina() }); ta.value = ''; f.classList.add('poslano'); msg.textContent = 'Hvala! Poruka je stigla autoru igre.'; }
+      catch (er) { msg.textContent = er.message; }
+      finally { b.disabled = false; }
+    };
+  }
+  if (!ocjena) return;
+  document.querySelectorAll('.hocjena .kv button').forEach(b => b.onclick = async () => {
+    const o = +b.dataset.o, prije = +(store.get(ocjenaKey()) || 0); if (o === prije) return;
+    oznaciOcjenu(o, 'Hvala na ocjeni!'); store.set(ocjenaKey(), o);
+    try { await Veza.rpc('ocijeni_dan', { p_igra: S.igra, p_ocjena: o }); }
+    catch (er) { store.set(ocjenaKey(), prije || null); oznaciOcjenu(prije, er.message); }
+  });
 }
 if (window.MutationObserver) new MutationObserver(() => { const el = $('#uLik'); if (el && $('#ormar').hidden) el.replaceChildren(likSlika()); }).observe($('#ormar'), { attributes: true, attributeFilter: ['hidden'] });
 /* točkice gore: osam kategorija dana (zlatna točno, crvena bez kilometara, bijela trenutna) */
@@ -550,11 +700,13 @@ async function onNext() {
 /* Kraj dana: odmah ide karta puta, a kad se zatvori, ispod čeka stranica s rezultatom. Sat završetka (0–23) treba za postignuća
    Rani hodočasnik i Bdjenje; za dnevni put ga računa poslužitelj (po Zagrebu), a ovdje je samo za prikaz do sljedećeg usklađivanja. */
 function kraj() {
-  S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); render();
+  S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); cekaKartu = true; rezGotov = false; render();
   otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => {
     const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); }
-    // slavlje kao na Duolingu: vatrica, zajedničke vatrice s prijateljima, pa dio slagalice za album (jednom dnevno)
-    if (S.mode === 'daily' && !preview && window.Slavlje) Slavlje.pokreni({ dan: dKey });
+    // slavlje kao na Duolingu: vatrica, zajedničke vatrice s prijateljima, pa dio slagalice za album (jednom dnevno);
+    // karta današnjih hodočasnika i dnevnik puta krenu tek kad slavlje završi, da se ne odvrte iza njega
+    const sl = S.mode === 'daily' && !preview && window.Slavlje ? Slavlje.pokreni({ dan: dKey }) : null;
+    Promise.resolve(sl).catch(() => { }).then(() => { cekaKartu = false; pokreni(); });
   } });
 }
 /* Vježba bez ponavljanja: uređaj pamti viđene kategorije (od najstarije prema najnovijoj).

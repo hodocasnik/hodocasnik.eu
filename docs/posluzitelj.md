@@ -16,10 +16,27 @@ Preglednik dobije popis odgovora kategorije tek kad je igrač završi. Presudu, 
 | odustajanje ili istek | `zavrsi_kategoriju` | baza | rezultat i nekoliko primjera |
 | popis odgovora | `rezultat_kategorije` | baza | imena, razine, izvori; samo za gotovu kategoriju, bez uzoraka |
 | završeni dani | `moji_dani(p_imam)` | baza | zapisi dana za vatrice, ormar, postignuća i kartu |
+| kraj dana | `statistika_puta(p_igra, p_postaje?)` | baza | današnji hodočasnici: koliko ih je prošlo put i koliko je još na putu, prosjek, zbroj km (zajedno), uz kilometre postaja koliko je hodočasnika stalo na svakoj postaji (karta s krugovima, suputnici), stupci po 50 km, po kategoriji postotak točnih i najčešći odgovor, moja ocjena; samo za moj završeni dnevni put |
+| ocjena dana | `ocijeni_dan(p_igra, p_ocjena)` | baza | ocjena 1–5 za moj završeni dnevni put; smije se promijeniti |
+| poruka autoru | `posalji_poruku(p_tekst, p_igra?, p_okolina?)` | baza | greška ili ideja s kraja dana; najviše 5 na sat i 20 na dan; autor ih čita u `igra.poruke_pregled`, ocjene u `igra.ocjene_dana` |
 
 Razlike prema prijedlogu iz zadatka: `dnevni_put` i `nova_vjezba` zovu se `put_dana` i `put_vjezbe`, jer stare funkcije istog imena
 moraju raditi tijekom prijelaza. Pitanje ne dolazi uz popis kategorija, nego tek s `pocni_kategoriju`. Inače bi ga igrač mogao
 pročitati prije nego krene vrijeme.
+
+## Statistika za autora
+
+Samo izravno u bazi (SQL editor u Supabaseu ili Claude preko `execute_sql`); igra i API ne mogu do toga (migracija `statistika_igre`).
+
+| upit | što daje |
+|---|---|
+| `select * from igra.statistika_dani limit 14;` | po danima: koliko je hodočasnika prošlo dnevni put, koliko ih nije završilo, vježbe, km (prosjek, medijan, najviše, zajedno), do Jeruzalema, točnih od 8, ocjene i poruke |
+| `select igra.izvjestaj();` ili `select igra.izvjestaj('2026-12-07');` | jedan dan: hodočasnici, samo otvorili igru, km po 100, po satima, igrači (novi i vratili se), po kategoriji igralo, točno, isteklo, preskočeno, sekunde, najčešći odgovori i neprepoznati unosi; ocjene i poruke |
+| `select * from igra.poruke_pregled where procitano_at is null;` | nepročitane poruke s kraja dana (s km i ocjenom toga puta) |
+| `select * from igra.ocjene_dana;` | ocjene dana po danima |
+| `select * from igra.putovi where dan = igra.danas();` | svi završeni putovi jednog dana (izvor: poslužitelj, preuzeto ili stari put u pregledniku) |
+
+Završeni putovi su u `igra.rezultati` (upisuju ih i poslužitelj i stari put u pregledniku). Igrač je poznat samo za putove na poslužitelju (od 7. 12. 2026.) i preuzete stare dane, pa novi i vratili se vrijede od tada.
 
 ## Zašto Edge funkcija, a ne PL/pgSQL
 

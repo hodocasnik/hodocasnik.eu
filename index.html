@@ -612,15 +612,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .rezh{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font:800 13px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--blijed)}
 .rezh::after{content:"";flex:1 1 auto;border-top:2px dashed var(--crta)}
 .rezh small{font-size:11px;letter-spacing:.08em;color:#8f86a8}
-.graf{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.graf li{display:grid;grid-template-columns:1.6em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font:800 14px Nunito,system-ui,sans-serif}
-.graf .n{color:var(--blijed);text-align:right}
-.graf .st{position:relative;height:16px;border-left:2px solid var(--crta)}
-.graf .st i{position:absolute;left:0;top:2px;bottom:2px;min-width:4px;background:var(--gold);box-shadow:inset -3px -3px 0 var(--gold2);animation:graf .9s steps(9) both}
-.graf .st i.ne{background:#3d3456;box-shadow:none;width:4px!important}
-.graf .km2{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
-.graf li.ne .km2{color:#8f86a8}
-@keyframes graf{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
 .rezgumbi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:20px}
 .rezc .btn{min-height:52px;width:100%}
 .btn.tirk{background:var(--tirk);color:var(--ink);border-color:var(--rub);margin-top:10px}
@@ -878,12 +869,6 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
 .rezc .arrive,.rezc .note{background:var(--t-krem);color:var(--t-nav);border:2px solid var(--t-rub);border-radius:12px;box-shadow:var(--t-sjena)}
 .rezc .joke{background:transparent;border:2px dashed rgba(255,244,220,.45);color:var(--mist)}
 .rezc .vpot{color:var(--t-plam)}
-.graf{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena);padding:12px 14px}
-.graf .n{color:var(--t-siva)}
-.graf .st{border-left-color:var(--t-svj)}
-.graf .st i{background:var(--t-nav);box-shadow:none;border-radius:0 4px 4px 0}
-.graf .st i.ne{background:var(--t-svj)}
-.graf .km2{color:var(--t-hrda)}.graf li.ne .km2{color:#7a8098}
 .rezgumbi .btn.line,.rezc>.btn.line{background:transparent;color:var(--t-krem);border-color:rgba(255,244,220,.6)}
 .sutra{color:#e9e2d2}
 .trenuci details{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:12px;box-shadow:var(--t-sjena)}
@@ -1165,6 +1150,100 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-krajn{display:flex;align-items:center;gap:10px;color:var(--t-nav)}
 .al-krajn .al-mc{animation:none}
 @media (prefers-reduced-motion:reduce){.al-zrake,.al-okvir.zlatna::after,.al-mc{animation:none}}
+/* ===== KRAJ DANA: DANAŠNJI HODOČASNICI (KARTA S KRUGOVIMA), DNEVNIK PUTA, PORUKA I OCJENA (prosinac 2026.) =====
+   Karta puta na tamnoj podlozi: krug oko grada (boje plamena) je to veći što je ondje danas stalo više hodočasnika, veliki gradovi
+   imaju toranj i ime, tvoj lik hoda do svog kilometra. Ispod popis gradova, suputnici, „zajedno” s pečatom i male brojke na krem
+   pločicama. Dnevnik puta: dan po dionicama u boji vozila (BOJA u igra.js) i krem popis s trakama. Animacije: .rz-kreni na #rez. */
+.hporuka,.hocjena,.hz,.dn-lista{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena);padding:14px 14px 12px;color:var(--t-nav)}
+.igra[data-faza=end] .banner{display:none}
+.hk-karta{position:relative;margin:4px auto 6px;max-width:100%}
+.hk-karta svg{display:block;position:absolute;left:0;top:0;overflow:visible}
+.hk-osnova{fill:none;stroke:rgba(255,244,220,.28);stroke-width:4;stroke-dasharray:7 5;stroke-linejoin:round}
+.hk-put{fill:none;stroke:var(--t-plam);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dashoffset:0}
+.hk-krug{fill:rgba(255,180,83,.22);stroke:var(--t-plam);stroke-width:1.5;transform-box:fill-box;transform-origin:center}
+.hk-krug.moj{stroke:var(--t-krem);stroke-width:3}
+.hk-toranj rect{fill:#8f889c;stroke:var(--t-rub);stroke-width:1.5}.hk-toranj.on rect{fill:var(--t-krem)}
+.hk-toranj rect.k{stroke:none}.hk-toranj rect.v{fill:var(--t-rub);stroke:none}
+.hk-mala{fill:var(--t-tlo);stroke:var(--t-krem);stroke-width:1.5}.hk-mala.on{fill:var(--t-krem)}
+.hk-ime{font:800 13px Nunito,system-ui,sans-serif;fill:var(--t-krem);stroke:var(--t-tlo);stroke-width:3;paint-order:stroke}
+.hk-lik{position:absolute;left:0;top:0;offset-anchor:50% 100%;offset-rotate:0deg;offset-distance:100%;pointer-events:none}
+.hk-lik canvas{display:block;width:28px;height:42px;image-rendering:pixelated}
+.hk-ti{position:absolute;width:30px;text-align:center;font:700 13px/18px var(--nas);color:var(--t-rub);background:var(--t-plam);border-radius:4px}
+.rez:not(.rz-kreni) .hk-put{stroke-dashoffset:var(--l)}
+.rez:not(.rz-kreni) .hk-lik{offset-distance:0%}
+.rez:not(.rz-kreni) .hk-krug,.rez:not(.rz-kreni) .hk-ti{opacity:0}
+.rez.rz-kreni:not(.rz-gotovo) .hk-put{animation:hkCrta 2.2s ease-in-out .2s both}
+.rez.rz-kreni:not(.rz-gotovo) .hk-lik{animation:hkHod 2.2s ease-in-out .2s both}
+.rez.rz-kreni:not(.rz-gotovo) .hk-krug{animation:hkKrug .45s ease-out calc(var(--d) * .1s + .3s) both}
+.rez.rz-kreni:not(.rz-gotovo) .hk-ti{animation:hkJavi .4s ease-out 2.4s both}
+@keyframes hkCrta{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+@keyframes hkHod{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes hkKrug{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes hkJavi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hn{margin:6px 0 0;font:700 13px/1.45 Nunito,system-ui,sans-serif;color:var(--t-svj);display:flex;align-items:center;gap:8px}
+.hn b{color:var(--t-krem)}
+.hk-leg{display:inline-flex;align-items:center;gap:3px;flex:none}
+.hk-leg i{display:block;width:9px;height:9px;border-radius:50%;background:rgba(255,180,83,.22);border:1.5px solid var(--t-plam)}.hk-leg i+i{width:17px;height:17px}
+.hk-popis{margin-top:14px}
+.hk-ph{margin:0 0 6px;font:800 11px/1 Nunito,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--t-svj)}
+.hk-popis ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.hk-popis li{display:grid;grid-template-columns:26px minmax(70px,auto) minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:30px;padding:0 8px;border-radius:8px}
+.hk-popis li.moj{background:rgba(255,180,83,.16)}
+.hk-popis circle{fill:rgba(255,180,83,.25);stroke:var(--t-plam);stroke-width:1.5}.hk-popis li.moj circle{stroke:var(--t-krem);stroke-width:2.5}
+.hk-popis .hk-g{font:800 14px/1.1 Nunito,system-ui,sans-serif;color:var(--t-krem)}
+.hk-popis .hk-tr{height:8px;background:rgba(255,244,220,.12);border-radius:4px;overflow:hidden}
+.hk-popis .hk-tr i{display:block;height:8px;background:var(--t-plam);border-radius:4px;transform-origin:left}
+.hk-popis .hk-p{font:700 14px/1 var(--nas);color:var(--t-plam);text-align:right;white-space:nowrap}
+.hk-popis li{animation:hkJavi .4s ease-out calc(var(--d) * .1s) both}.hk-popis .hk-tr i{animation:dnRast .8s ease-out calc(var(--d) * .1s + .1s) both}
+.hk-sup{margin:12px 0 0;font:700 15px/1.35 var(--nas);color:var(--t-krem)}
+.hk-sup b{color:var(--t-plam)}
+.hz{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.hz-red{display:flex;align-items:center;gap:14px}
+.hz-red b{display:block;font:700 17px/1.3 var(--nas);color:var(--t-nav)}
+.hz-red span{display:block;margin-top:4px;font:700 12px/1.4 Nunito,system-ui,sans-serif;color:var(--t-siva)}
+.hz-pecat{flex:none;transform:rotate(-8deg);animation:hzPecat .6s ease-out .3s both}
+.hz-pecat circle{stroke:#43702a}.hz-pecat text{text-anchor:middle;fill:#43702a;font-family:Nunito,system-ui,sans-serif;font-weight:800}.hz-pecat text.v{font-family:var(--nas);font-weight:700}
+@keyframes hzPecat{0%{opacity:0;transform:scale(1.9) rotate(-24deg)}70%{opacity:1;transform:scale(.93) rotate(-8deg)}100%{opacity:1;transform:rotate(-8deg)}}
+.hz-kriz{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--t-nav);border-radius:8px;padding:8px}
+.hz-kriz svg{fill:var(--t-plam)}.hz-kriz b{font:700 20px/1 var(--nas);color:var(--t-plam)}.hz-kriz span{font:800 11px/1.2 Nunito,system-ui,sans-serif;color:var(--t-svj)}
+.hk-brojke{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hk-brojke div{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:10px;padding:5px 4px;text-align:center}
+.hk-brojke b{display:block;font:700 16px/1.15 var(--nas);color:var(--t-nav)}.hk-brojke b.hr{color:var(--t-hrda)}
+.hk-brojke span{display:block;font:800 10px/1.2 Nunito,system-ui,sans-serif;color:var(--t-siva)}
+/* dnevnik puta: dan po dionicama i popis s trakama */
+.dn-put{position:relative;min-height:20px}
+.dn-put svg{display:block}
+.dn-seg{stroke-width:8;transform-box:fill-box;transform-origin:left center}
+.dn-reza{stroke:var(--t-tlo);stroke-width:2}
+.dn-put text{font:800 11px Nunito,system-ui,sans-serif}.dn-put text.dn-kraj{fill:var(--t-svj)}
+.dn-ik{position:absolute;width:auto;image-rendering:pixelated;transform:translateX(var(--x,0))}
+.dn:not(.dn-vidi) .dn-seg{transform:scaleX(0)}.dn:not(.dn-vidi) .dn-ik{opacity:0;transform:none}.dn:not(.dn-vidi) .dn-lista .dn-tr i{transform:scaleX(0)}
+.rez:not(.rz-gotovo) .dn.dn-vidi .dn-seg{animation:dnRast .35s ease-out calc(var(--d) * .35s) both}
+.rez:not(.rz-gotovo) .dn.dn-vidi .dn-ik{animation:dnVozi .35s ease-out calc(var(--d) * .35s) both}
+.rez:not(.rz-gotovo) .dn.dn-vidi .dn-lista .dn-tr i{animation:dnRast .8s cubic-bezier(.2,.8,.2,1) calc(var(--d) * .06s + .3s) both}
+@keyframes dnRast{from{transform:scaleX(0)}to{transform:none}}
+@keyframes dnVozi{from{transform:translateX(0)}to{transform:translateX(var(--x,0))}}
+.dn-lista{list-style:none;margin:12px 0 0;padding:10px 14px}
+.dn-lista li{display:grid;grid-template-columns:16px 42px minmax(0,1fr) 46px;align-items:center;gap:8px;height:30px}
+.dn-lista .dn-n{font:800 14px Nunito,system-ui,sans-serif;color:var(--t-siva);text-align:right}
+.dn-lista .dn-v{display:flex;justify-content:center;font:800 14px Nunito,system-ui,sans-serif;color:#7a8098}.dn-lista .dn-v img{height:22px;width:auto;max-width:42px;image-rendering:pixelated}
+.dn-lista .dn-tr{height:14px;border-left:2px solid var(--t-svj);display:flex;align-items:center}
+.dn-lista .dn-tr i{display:block;height:12px;background:var(--t-nav);border-radius:0 4px 4px 0;transform-origin:left}
+.dn-lista .dn-km{font:800 14px Nunito,system-ui,sans-serif;color:var(--t-hrda);text-align:right}.dn-lista .dn-km.ne{color:#7a8098}
+.hporuka label{display:block;font:800 16px/1.3 Nunito,system-ui,sans-serif;margin-bottom:8px}
+.hporuka textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;resize:vertical;padding:10px 12px;background:#fff;border:2px solid var(--t-nav);border-radius:12px;color:var(--t-nav);font:400 16px/1.4 Nunito,system-ui,sans-serif}
+.hporuka textarea::placeholder{color:#7a8098}
+.hporuka textarea:focus{outline:3px solid var(--t-plam)}
+.hred{display:flex;align-items:center;gap:12px;margin-top:10px}
+.hred .hmsg{flex:1;margin:0}
+.rezc .hporuka .btn{width:auto;min-height:46px;padding:0 24px;flex:none}
+.hmsg{min-height:20px;margin:8px 0 0;font:700 14px/1.3 Nunito,system-ui,sans-serif;color:var(--t-hrda)}
+.hocjena .kv{display:flex;gap:10px}
+.hocjena button{flex:1;min-width:0;height:54px;padding:0;background:#fff;border:2px solid var(--t-nav);border-radius:12px;box-shadow:0 3px 0 var(--t-rub);color:var(--t-nav);font:700 22px/1 var(--nas);cursor:pointer}
+.hocjena button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--t-rub)}
+.hocjena button.on{background:var(--t-nav);color:var(--t-krem)}
+.hocjena button:focus-visible{outline:3px solid var(--t-plam);outline-offset:2px}
+.hlegenda{display:flex;justify-content:space-between;margin:8px 2px 0;font:700 13px Nunito,system-ui,sans-serif;color:var(--t-siva)}
 /* ===== SLAVLJE NA KRAJU DANA (slavlje.js): vatrica, zajedničke vatrice ===== */
 html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 .sl{position:fixed;inset:0;z-index:95;overflow:hidden auto;color:#f3ecdc;font:16px/1.45 Nunito,system-ui,sans-serif;background:#1a2036;opacity:0;transition:opacity .25s;-webkit-tap-highlight-color:transparent}
@@ -1289,7 +1368,7 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 <script src="slavlje.js?v=1"></script>
 <script src="karta.js?v=7"></script>
 <script src="liturgija.js?v=1"></script>
-<script src="igra.js?v=22"></script>
+<script src="igra.js?v=23"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

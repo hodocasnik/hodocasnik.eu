@@ -1,5 +1,12 @@
 [
   {
+    "id": "rezultat-dana",
+    "d": "2026-12-08",
+    "tip": "dionica",
+    "naslov": "Današnji hodočasnici",
+    "opis": "Na kraju dana sada je karta puta od Rima do Jeruzalema: krug oko grada pokazuje koliko je hodočasnika ondje danas stalo, a tvoj lik hoda do svog kilometra. Ispod su gradovi gdje je stalo najviše hodočasnika, tvoji suputnici i koliko smo kilometara danas prošli zajedno. Dnevnik puta pokazuje tvoj dan po dionicama, svaku u boji vozila. Na dnu nam možeš poslati poruku kad nešto ne radi ili imaš ideju, i ocijeniti dan od 1 do 5."
+  },
+  {
     "id": "slavlje-kraj-dana",
     "d": "2026-12-08",
     "tip": "dionica",
