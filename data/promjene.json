@@ -3,8 +3,8 @@
     "id": "rezultat-dana",
     "d": "2026-12-08",
     "tip": "dionica",
-    "naslov": "Novi kraj dana",
-    "opis": "Stranica s rezultatom ima novo, pikselno ruho. Krivulja pokazuje kako su danas prošli svi hodočasnici i gdje si ti na njoj, a ispod piše od koliko si posto hodočasnika stigao dalje. Dnevnik puta crta kilometre svake kategorije u boji vozila, a u putovnici uz svaku kategoriju piše koliko ju je hodočasnika pogodilo i koji je odgovor bio najčešći. Na dnu nam možeš poslati poruku kad nešto ne radi ili imaš ideju, i ocijeniti dan od 1 do 5."
+    "naslov": "Današnji hodočasnici",
+    "opis": "Na kraju dana sada vidiš kako su danas prošli svi hodočasnici: krivulja pokazuje dokle je tko stigao, a tvoj lik stoji na tvom kilometru. Ispod piše od koliko si posto hodočasnika stigao dalje. Na dnu nam možeš poslati poruku kad nešto ne radi ili imaš ideju, i ocijeniti dan od 1 do 5."
   },
   {
     "id": "album-svetaca",

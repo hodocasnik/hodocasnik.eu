@@ -216,8 +216,7 @@ async function popisOdgovora(d) {
   let odg; try { odg = await sud().rezultat(cc.id); } catch (e) { delete box.dataset.gotovo; box.innerHTML = `<p class="onap">${esc(e.message)}</p>`; return; }
   const L = odg.map(e => ({ e, v: vOf(cc, e.t) })).filter(x => x.v).sort((a, b) => a.e.t - b.e.t || a.e.n.localeCompare(b.e.n, 'hr'));
   const vozila = ORDER.filter(v => L.some(x => x.v === v));
-  const st = STAT && STAT.d && STAT.d.kategorije && STAT.d.kategorije[k];
-  box.innerHTML = `<p class="oq">${esc(cc.q)}</p>${st && st.n > 1 ? `<p class="odanas">Danas: ${st.tocno} % hodočasnika pogodilo${st.cesto ? ` · najčešće <b>${esc(st.cesto)}</b> (${st.cesto_pct} %)` : ''} · prosjek ${st.km} km</p>` : ''}
+  box.innerHTML = `<p class="oq">${esc(cc.q)}</p>
     <div class="ochips2" role="group" aria-label="Vozila"><button class="och on" type="button" data-v="">Svi ${L.length}</button>${vozila.map(v => `<button class="och" type="button" data-v="${v}" title="${NAME[v]} · ${T[v].km} km"><img src="${ikona(v)}" alt="">${KRATKO[v]} ${L.filter(x => x.v === v).length}</button>`).join('')}</div>
     <input type="search" class="otrazi" placeholder="Traži među ${L.length} odgovora" aria-label="Traži odgovor" autocomplete="off" autocapitalize="off" spellcheck="false">
     <p class="onap">Kilometri koje odgovor donosi, bez bonusa za brzinu.</p>
@@ -266,174 +265,156 @@ function renderUvod(C) {
   const p = $('#prac'); if (p) p.onclick = startPractice;
   const o = $('#opet'); if (o) o.onclick = () => location.reload();
 }
-/* ===== KRAJ DANA: stranica s rezultatom, po uzoru na eraly.io =====
-   Dolazi nakon karte. Veliki kilometri, krivulja današnjih hodočasnika s oznakom TI i „bolji si od X %” (poslužitelj,
-   statistika_puta), dnevnik puta (kilometri po kategoriji, boja vozila), kopiranje i dijeljenje, odbrojavanje, nagrade (vatrica,
-   album, ormar), putovnica (odgovori s postotkom točnih, klikom svi odgovori), prijatelji, poruka autoru (greška, ideja) i ocjena
-   dana od 1 do 5. Sve je u pikselnim slovima (VT323, a veliki broj u Silkscreenu). Animacije kreću tek kad se karta zatvori. */
-const BOJA = { walk: '#ff7a9a', donkey: '#ff9a4a', bike: '#ffe066', car: '#9be25e', moto: '#4fe0c3', heli: '#6cb4ff', jet: '#c79bff' };
-const KMX = 290;                                                        // najviše km po kategoriji: mlažnjak ×1,3
-const xKm = km => Math.min(100, Math.pow(Math.max(0, km) / KMX, .6) * 100);   // dnevnik puta: blagi korijen, da se vide i kratke dionice
-const IK_PRIJ = '<svg class="rz-ik" viewBox="0 0 12 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1h1v3H5v1H2V4H1V1h1zM7 1h3v1h1v2h-1v1H7V4H6V2h1zM0 6h7v1h1v3H0V7h0zM8 6h4v4H9V7H8z"/></svg>';
-let STAT = null, statT = 0, cekaKartu = false, rezGotov = false, sutraT = null;
+/* Kraj dana: stranica s rezultatom (dolazi nakon karte). Veliki kilometri, današnji hodočasnici (krivulja s tvojim likom i
+   „bolji si od X %”), ormar, dnevnik puta po kategorijama, vatrica, kopiranje i dijeljenje, vježba, odbrojavanje do novog puta,
+   svi odgovori, prijatelji, poruka autoru (greška ili ideja) i ocjena dana od 1 do 5. */
+let sutraT = null, STAT = null, statT = 0, cekaKartu = false;
 const ocjenaKey = () => 'hodocasnik2:ocjena:' + dKey;
+function renderKraj(C) {
+  const at = stationAt(S.km), z = SCN.zoneAt(S.km), dnevni = S.mode === 'daily' && !preview, tocnih = S.res.filter(r => r && r.v).length;
+  const naPosluzitelju = dnevni && !!S.igra, moja = +(store.get(ocjenaKey()) || 0);
+  const maxKm = Math.max(1, ...S.res.map(r => (r && r.km) || 0));
+  const graf = S.cats.map((id, k) => {
+    const r = S.res[k], ok = r && r.v;
+    return `<li class="${ok ? '' : 'ne'}"><span class="n">${k + 1}</span><span class="st"><i class="${ok ? '' : 'ne'}" style="width:${ok ? Math.max(3, r.km / maxKm * 100) : 0}%"></i></span><span class="km2">${ok ? `${EMO[r.v]} +${r.km}` : '0'}</span></li>`;
+  }).join('');
+  // odgovori dana (kao u Dokle?): kategorija s tvojim odgovorom; klikom se otvore oznake vozila, tražilica i svi točni odgovori
+  const odgovori = S.cats.map((id, k) => {
+    const cc = byId[id], r = S.res[k], ok = r && r.v;
+    return `<li class="${ok ? '' : 'ne'}"><details data-k="${k}"><summary><span class="oik">${ok ? `<img src="${ikona(r.v)}" alt="${NAME[r.v]}">` : '✗'}</span><span class="kat"><small>${k + 1}. ${esc(cc.k)}</small>${ok ? esc(r.a) : r && r.inp ? `<i>${esc(r.inp)}</i>` : '<i>bez odgovora</i>'}</span><span class="kmc">+${ok ? r.km : 0}</span></summary><div class="odgv"></div></details></li>`;
+  }).join('');
+  C.innerHTML = `<div class="rez" id="rez" tabindex="-1"><div class="rezc">
+    <p class="rezt">${S.mode === 'daily' ? `Hodočasnik · dan #${dayNo}` : 'Hodočasnik · vježba'}</p>
+    <p class="rezkm">${S.km}<span> / ${GOAL} km</span></p>
+    <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli do ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
+    <p class="arrive"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
+    ${naPosluzitelju ? `<h3 class="rezh">Današnji hodočasnici <small>dokle su stigli</small></h3>
+    <div class="hstat" id="hStat"><div class="hkriv" id="hKriv" aria-hidden="true"><canvas></canvas><i class="crt"></i><span class="tko"></span>
+      <div class="osx">${[0, 200, 400, 600, 800, 1000, 1200].map(x => `<span style="left:${x / GOAL * 100}%">${x}</span>`).join('')}</div><b class="ti">TI</b></div>
+      <p class="hbolji" id="hBolji" role="status">Brojim današnje hodočasnike…</p><p class="hn" id="hN"></p></div>` : ''}
+    <div id="albumKraj"></div>
+    <div id="ormarKraj"></div>
+    <h3 class="rezh">Dnevnik puta <small>km po kategoriji</small></h3>
+    <ol class="graf">${graf}</ol>
+    <div id="vatraKraj" style="margin-top:18px"></div>
+    <div class="rezgumbi"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="dijeli" type="button">Podijeli…</button></div>
+    <button class="btn tirk" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj dalje ∞' : 'Nova vježba ∞'}</button>
+    <button class="btn line mal" id="kartaBtn" type="button">Put na karti</button>
+    <div id="cpMsg"></div>
+    ${dnevni ? '<p class="sutra" id="sutra"></p>' : ''}
+    <h3 class="rezh">Odgovori <small>dodirni kategoriju</small></h3>
+    <ol class="trenuci odgovori">${odgovori}</ol>
+    <p class="note" style="margin-top:16px"><b>Tko je cijelo vrijeme upravljao?</b> Uzdaj se u Gospodina svim srcem i on će ravnati tvoje staze (usp. Izr 3,5-6).</p>
+    ${jokeHTML(HUM && HUM.kraj && HUM.kraj[0])}
+    ${window.Profil ? '<h3 class="rezh">Prijatelji</h3><button class="btn line" id="prijBtn" type="button">Igraj s obitelji i prijateljima ▶</button>' : ''}
+    ${preview ? '' : `<h3 class="rezh">Javi nam <small>greška ili ideja</small></h3>
+    <form class="hporuka" id="hPor" autocomplete="off"><label for="hTekst">${esc(rod('Imaš ideju ili si [našao|našla] grešku?'))}</label>
+      <textarea id="hTekst" rows="2" maxlength="1000" placeholder="${esc(rod('Što ne radi ili što bi [volio|voljela] u igri…'))}"></textarea>
+      <div class="hred"><p class="hmsg" id="hPorMsg" role="status"></p><button class="btn" type="submit">Pošalji</button></div></form>`}
+    ${naPosluzitelju ? `<h3 class="rezh">Kako ti je bilo danas?</h3>
+    <div class="hocjena"><div class="kv" role="group" aria-label="Ocjena dana od 1 do 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-o="${n}" aria-pressed="${n === moja}" class="${n === moja ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <p class="hlegenda"><span>1 = dosadno</span><span>5 = odlično</span></p><p class="hmsg" id="hOcMsg" role="status">${moja ? 'Hvala na ocjeni!' : ''}</p></div>` : ''}
+    ${FOOT}</div></div>`;
+  $('#cp').onclick = copyShare; $('#prac').onclick = startPractice; $('#kartaBtn').onclick = () => otvoriKartu();
+  $('#dijeli').onclick = async () => { const text = shareText(); if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyShare(); };
+  const pb = $('#prijBtn'); if (pb) pb.onclick = () => Profil.otvori();
+  C.querySelectorAll('.odgovori details').forEach(d => d.addEventListener('toggle', () => { if (d.open) popisOdgovora(d); }));
+  if (window.Profil) Profil.kraj($('#vatraKraj'), dnevni);
+  if (window.Ormar) Ormar.kraj($('#ormarKraj'), dnevni, dKey);
+  if (window.Album) Album.kraj($('#albumKraj'), dnevni, dKey);
+  clearInterval(sutraT);
+  if (dnevni) {
+    const tick = () => { const el = $('#sutra'); if (!el) { clearInterval(sutraT); return; } const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000));
+      el.textContent = `Novi put za ${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
+    tick(); sutraT = setInterval(tick, 1000);
+  }
+  dojmovi(naPosluzitelju);
+  if (naPosluzitelju) statistika();
+}
+/* ===== DANAŠNJI HODOČASNICI, PORUKA I OCJENA ===== */
 /* Poruka autoru nosi i ono što pomaže pronaći grešku: preglednik, ekran i inačicu igre. Ključ iz adrese (#kljuc-…) se ne šalje. */
 function okolina() {
   const v = n => { const s = [...document.scripts].find(x => (x.src || '').includes('/' + n + '.js')); const m = s && /[?&]v=(\w+)/.exec(s.src); return m ? n + m[1] : ''; };
   return { preglednik: navigator.userAgent, ekran: `${innerWidth}x${innerHeight}@${Math.round((devicePixelRatio || 1) * 100) / 100}`,
     inacica: [v('igra'), v('scena'), v('motor')].filter(Boolean).join(' '), faza: `${S.phase}-${S.mode === 'daily' ? 'dnevni' : 'vjezba'}` };
 }
-function renderKraj(C) {
-  const at = stationAt(S.km), z = SCN.zoneAt(S.km), dnevni = S.mode === 'daily' && !preview, tocnih = S.res.filter(r => r && r.v).length;
-  const naPosluzitelju = dnevni && !!S.igra;
-  const log = S.cats.map((id, k) => {
-    const r = S.res[k], ok = r && r.v;
-    return `<li class="${ok ? '' : 'ne'}" style="--b:${ok ? BOJA[r.v] : '#5a5180'};--x:${ok ? xKm(r.km) : 0}%;--d:${k}"><span class="n">${k + 1}</span><span class="tr" title="${ok ? `${esc(byId[id].k)}: ${NAME[r.v]}, ${r.km} km` : `${esc(byId[id].k)}: 0 km`}"><i></i><b></b></span></li>`;
-  }).join('');
-  const crte = ORDER.map(v => `<i style="left:${xKm(T[v].km)}%;--b:${BOJA[v]}"></i>`).join('');
-  const os = ORDER.map((v, j) => `<span style="left:${xKm(T[v].km)}%;color:${BOJA[v]}" title="${NAME[v]}">${T[v].km}</span>`).join('');
-  // putovnica (kao „passport” u Eralyju): kategorija, tvoj odgovor, postotak točnih (kad stigne statistika) i kilometri; klikom svi odgovori
-  const putovnica = S.cats.map((id, k) => {
-    const cc = byId[id], r = S.res[k], ok = r && r.v;
-    return `<li class="${ok ? '' : 'ne'}" style="--b:${ok ? BOJA[r.v] : '#4a4370'}"><details data-k="${k}"><summary><span class="n">${k + 1}</span><span class="t"><b>${esc(cc.k)}</b><small>${ok ? esc(r.a) : r && r.why ? esc(r.why.replace(/\.$/, '').toLowerCase()) : 'bez odgovora'}<span class="pst" data-k="${k}"></span></small></span><span class="c">${ok ? r.km : 0}</span></summary><div class="odgv"></div></details></li>`;
-  }).join('');
-  const moja = +(store.get(ocjenaKey()) || 0);
-  C.innerHTML = `<div class="rez rz${rezGotov ? ' kreni gotovo' : ''}" id="rez" tabindex="-1"><div class="rezc">
-    <p class="rz-kick">${S.mode === 'daily' ? `Hodočasnik · dan ${dayNo}` : 'Hodočasnik · vježba'}</p>
-    <p class="rz-km" aria-label="${S.km} od ${GOAL} km"><b id="rzKm">${S.km}</b><span>/${GOAL}</span><small>km</small></p>
-    <p class="rz-gdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli do ${esc(at.g)}`} · ${esc(z.n)}</p>
-    <p class="rz-sit"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
-    ${naPosluzitelju ? `<div class="rz-stat" id="rzStat"><div class="rz-kriv" id="rzKriv" aria-hidden="true"><canvas></canvas><i class="crt"></i><b class="tko"></b>
-      <div class="osx">${[0, 200, 400, 600, 800, 1000, 1200].map(x => `<span style="left:${x / GOAL * 100}%">${x}</span>`).join('')}</div><span class="ti">TI</span></div>
-      <p class="rz-bolji" id="rzBolji" role="status"><span class="tk"><i></i><i></i><i></i></span></p><p class="rz-n" id="rzN"></p></div>` : ''}
-    <h3 class="rz-h">Dnevnik puta <small>duže = rjeđe</small></h3>
-    <div class="rz-log"><div class="crte">${crte}</div><ol>${log}</ol><div class="os">${os}</div></div>
-    <p class="rz-sazetak">${tocnih} od ${N} točno · ${S.res.reduce((s, r) => s + attempts(r), 0)} pokušaja</p>
-    <div class="rz-gumbi"><button class="rz-btn zlato" id="cp" type="button">Kopiraj rezultat</button><button class="rz-btn" id="dijeli" type="button">Podijeli</button></div>
-    <div id="cpMsg"></div>
-    ${dnevni ? '<p class="rz-sutra" id="sutra"></p>' : ''}
-    ${dnevni ? '<h3 class="rz-h">Nagrade</h3><div id="vatraKraj"></div><div id="albumKraj"></div><div id="ormarKraj"></div>' : ''}
-    <h3 class="rz-h">Putovnica <small>dodirni kategoriju</small></h3>
-    <ol class="rz-put">${putovnica}</ol>
-    ${window.Profil ? `<h3 class="rz-h">Prijatelji</h3><button class="rz-btn siri" id="prijBtn" type="button">${IK_PRIJ}<span>Igraj s obitelji i prijateljima</span></button>` : ''}
-    <div class="rz-gumbi dva"><button class="rz-btn" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj ∞' : 'Nova vježba ∞'}</button><button class="rz-btn" id="kartaBtn" type="button">Put na karti</button></div>
-    ${preview ? '' : `<div class="rz-crta"></div>
-    <form class="rz-poruka" id="rzPor" autocomplete="off"><label for="rzTekst">${esc(rod('Imaš ideju ili si [našao|našla] grešku? Javi nam'))}</label>
-      <div class="red"><textarea id="rzTekst" rows="1" maxlength="1000" placeholder="greška ili ideja…"></textarea><button type="submit">Pošalji</button></div>
-      <p class="rz-msg" id="rzPorMsg" role="status"></p></form>`}
-    ${naPosluzitelju ? `<div class="rz-crta"></div>
-    <div class="rz-ocjena"><p id="rzOcT">Kako ti je bilo danas? <span>1 = dosadno · 5 = odlično</span></p>
-      <div class="kv" role="group" aria-labelledby="rzOcT">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-o="${n}" aria-pressed="${n === moja}" class="${n === moja ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <p class="rz-msg" id="rzOcMsg" role="status">${moja ? 'Hvala na ocjeni!' : ''}</p></div>` : ''}
-    <div class="rz-crta"></div>
-    <p class="rz-upr"><b>Tko je cijelo vrijeme upravljao?</b> Uzdaj se u Gospodina svim srcem i on će ravnati tvoje staze (usp. Izr 3,5-6).</p>
-    ${jokeHTML(HUM && HUM.kraj && HUM.kraj[0])}
-    ${FOOT}</div></div>`;
-  $('#cp').onclick = copyShare; $('#prac').onclick = startPractice; $('#kartaBtn').onclick = () => otvoriKartu();
-  $('#dijeli').onclick = async () => { const text = shareText(); if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyShare(); };
-  const pb = $('#prijBtn'); if (pb) pb.onclick = () => Profil.otvori();
-  C.querySelectorAll('.rz-put details').forEach(d => d.addEventListener('toggle', () => { if (d.open) popisOdgovora(d); }));
-  if (window.Profil) Profil.kraj($('#vatraKraj'), dnevni);
-  if (window.Ormar) Ormar.kraj($('#ormarKraj'), dnevni, dKey);
-  if (window.Album) Album.kraj($('#albumKraj'), dnevni, dKey);
-  dojmovi(naPosluzitelju);
-  clearInterval(sutraT);
-  if (dnevni) {
-    const tick = () => { const el = $('#sutra'); if (!el) { clearInterval(sutraT); return; } const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000));
-      el.innerHTML = `Novi put za <b>${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}</b>`; };
-    tick(); sutraT = setInterval(tick, 1000);
-  }
-  if (naPosluzitelju) statistika();
-  if (!cekaKartu) pokreniRez();
-}
-/* Animacije kraja (brojanje kilometara, trake, krivulja) kreću kad je stranica stvarno vidljiva: odmah, ili kad se zatvori karta. */
-function pokreniRez() {
-  const rz = $('#rez'); if (!rz || rz.classList.contains('kreni')) return;
-  rz.classList.add('kreni'); rezGotov = true;
-  const el = $('#rzKm'), cilj = S.km;
-  if (el && !reduce && cilj > 0) {
-    const t0 = performance.now(), D = 900;
-    const korak = t => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / D), q = Math.floor(p * 18) / 18; el.textContent = Math.round(cilj * (1 - Math.pow(1 - q, 3))); if (p < 1) requestAnimationFrame(korak); else el.textContent = cilj; };
-    el.textContent = 0; requestAnimationFrame(korak);
-  }
-  if (STAT && STAT.d) krivulja(STAT.d, true);
-}
-/* Statistika današnjih hodočasnika s poslužitelja. Pamti se minutu (stranica se zna ponovno iscrtati), a kad se km promijene, odmah ide nova. */
+/* Statistika s poslužitelja (statistika_puta). Pamti se minutu, jer se stranica zna ponovno iscrtati; kad se km promijene, ide nova. */
 async function statistika() {
   const igra = S.igra, km = S.km;
   if (!(STAT && STAT.igra === igra && STAT.km === km && Date.now() - statT < 60000)) {
     STAT = { igra, km, d: null }; statT = Date.now();
     try { STAT.d = await Veza.rpc('statistika_puta', { p_igra: igra }); } catch (e) { STAT = null; }
   }
-  const box = $('#rzStat'); if (!box) return;
+  const box = $('#hStat'); if (!box) return;
   const d = STAT && STAT.d;
-  if (!d || typeof d.n !== 'number' || !Array.isArray(d.hist)) { box.innerHTML = '<p class="rz-n">Statistika današnjih hodočasnika trenutačno nije dostupna.</p>'; return; }
-  const B = $('#rzBolji'), ostali = d.n - 1, pct = d.bolji_od;
+  if (!d || typeof d.n !== 'number' || !Array.isArray(d.hist)) { box.innerHTML = '<p class="hn">Statistika današnjih hodočasnika trenutačno nije dostupna.</p>'; return; }
+  const ostali = d.n - 1, pct = d.bolji_od;
   box.classList.toggle('sam', ostali < 1);
-  B.innerHTML = ostali < 1 ? esc(rod('[Prvi|Prva] si danas [prošao|prošla] put!'))
-    : pct >= 100 ? esc(rod('[Stigao|Stigla] si najdalje od svih danas!'))
-    : pct <= 0 && !d.isto ? 'Posljednji će biti prvi <small>Mt&nbsp;20,16</small>'
-    : esc(rod(`[Bolji|Bolja] si od ${pct} % današnjih hodočasnika`));
-  $('#rzN').textContent = ostali < 1 ? 'Krivulja raste kako stižu drugi hodočasnici.' : `Hodočasnika danas: ${d.n} · prosjek ${d.prosjek} km`;
-  // postotak točnih uz svaku kategoriju u putovnici
-  (d.kategorije || []).forEach((x, k) => { const s = document.querySelector(`.rz-put .pst[data-k="${k}"]`); if (s && x && x.n > 1) s.textContent = ` · ${x.tocno} % ${x.tocno === 1 ? 'pogodio' : 'pogodilo'}`; });
+  $('#hBolji').innerHTML = ostali < 1 ? esc(rod('[Prvi|Prva] si danas [prošao|prošla] put!'))
+    : pct >= 100 ? esc(rod('[Stigao|Stigla] si najdalje od svih današnjih hodočasnika!'))
+    : pct <= 0 && !d.isto ? 'Posljednji će biti prvi <small>(Mt 20,16)</small>'
+    : rod(`[Bolji|Bolja] si od <b>${pct} %</b> današnjih hodočasnika`);
+  $('#hN').textContent = ostali < 1 ? 'Krivulja raste kako stižu drugi hodočasnici.' : `Hodočasnika danas: ${d.n} · prosjek ${d.prosjek} km`;
   if (d.ocjena) { store.set(ocjenaKey(), d.ocjena); oznaciOcjenu(d.ocjena, false); }
-  const rz = $('#rez'); if (rz && rz.classList.contains('kreni')) krivulja(d, !rz.classList.contains('gotovo'));
+  if (ostali >= 1) krivulja(d, !cekaKartu);
 }
-/* Krivulja: glatka gustoća iz stupaca po 50 km (Gaussova jezgra), nacrtana na malom platnu i povećana bez zaglađivanja (pikseli 2×2). */
-function krivulja(d, anim) {
-  const box = $('#rzKriv'); if (!box || d.n < 2) return;
-  const cv = box.querySelector('canvas'), P = 2, W = Math.max(60, Math.round(box.clientWidth / P)), H = 62;
-  cv.width = W; cv.height = H; cv.style.width = W * P + 'px'; cv.style.height = H * P + 'px';
+/* Krivulja: glatka gustoća iz stupaca po 50 km (Gaussova jezgra). Na tvom kilometru stoji tvoj lik iz ormara. Crta se kad je
+   stranica vidljiva: odmah, ili kad se zatvori karta. */
+function krivulja(d, sad) {
+  const box = $('#hKriv'); if (!box) return;
+  if (!sad) { box.dataset.ceka = '1'; return; }
+  delete box.dataset.ceka;
+  const cv = box.querySelector('canvas'), R = Math.min(3, devicePixelRatio || 1), Wc = box.clientWidth, Hc = 120, W = Math.round(Wc * R), H = Math.round(Hc * R);
+  cv.width = W; cv.height = H; cv.style.width = Wc + 'px'; cv.style.height = Hc + 'px';
   const h = d.hist, kor = d.korak || 50, sred = h.map((_, b) => Math.min(GOAL, b * kor + kor / 2)), n = h.reduce((a, b) => a + b, 0) || 1;
   const pros = h.reduce((a, c, b) => a + c * sred[b], 0) / n, sd = Math.sqrt(h.reduce((a, c, b) => a + c * (sred[b] - pros) ** 2, 0) / n);
   const bw = Math.max(n < 6 ? 90 : 55, 1.06 * sd * Math.pow(n, -.2));
   const f = x => h.reduce((a, c, b) => c ? a + c * Math.exp(-.5 * ((x - sred[b]) / bw) ** 2) : a, 0);
   const Y = []; let mx = 0; for (let i = 0; i < W; i++) { Y[i] = f(i / (W - 1) * GOAL); mx = Math.max(mx, Y[i]); }
-  const dno = H - 3, vis = H - 10, y = v => dno - v / mx * vis;
-  const g = cv.getContext('2d');
+  const dno = H - 2 * R, vis = H - 14 * R, y = v => dno - v / mx * vis;
+  const g = cv.getContext('2d'), CS = getComputedStyle(box);
   const crtaj = t => {
-    const do_ = Math.max(1, Math.round(t * W));
+    const do_ = Math.max(2, Math.round(t * W));
     g.clearRect(0, 0, W, H);
-    g.fillStyle = '#3d3570'; g.fillRect(0, dno + 1, W, 1);
     g.beginPath(); g.moveTo(0, dno); for (let i = 0; i < do_; i++) g.lineTo(i, y(Y[i])); g.lineTo(do_ - 1, dno); g.closePath();
-    g.fillStyle = 'rgba(79,224,195,.16)'; g.fill();
+    const gr = g.createLinearGradient(0, dno - vis, 0, dno); gr.addColorStop(0, CS.getPropertyValue('--hk-pun1') || 'rgba(255,180,83,.55)'); gr.addColorStop(1, CS.getPropertyValue('--hk-pun2') || 'rgba(255,180,83,.08)');
+    g.fillStyle = gr; g.fill();
     g.beginPath(); for (let i = 0; i < do_; i++) i ? g.lineTo(i, y(Y[i])) : g.moveTo(i, y(Y[i]));
-    g.strokeStyle = '#4fe0c3'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke();
+    g.strokeStyle = CS.getPropertyValue('--hk-crta') || '#1f2740'; g.lineWidth = 3 * R; g.lineJoin = g.lineCap = 'round'; g.stroke();
+    g.fillStyle = CS.getPropertyValue('--hk-os') || '#c9cde0'; g.fillRect(0, dno, W, 2 * R);
   };
-  const km = Math.min(GOAL, d.km), xi = Math.round(km / GOAL * (W - 1)), ty = y(Y[xi]);
+  const km = Math.min(GOAL, d.km), xi = Math.round(km / GOAL * (W - 1)), ty = y(Y[xi]) / R;
   const crt = box.querySelector('.crt'), tko = box.querySelector('.tko'), ti = box.querySelector('.ti'), lijevo = `${km / GOAL * 100}%`;
-  crt.style.left = tko.style.left = ti.style.left = lijevo; crt.style.top = tko.style.top = ty * P + 'px'; crt.style.height = (dno - ty) * P + 'px';
+  crt.style.left = tko.style.left = ti.style.left = lijevo; crt.style.top = tko.style.top = ty + 'px'; crt.style.height = (dno / R - ty) + 'px';
+  if (!tko.firstChild) tko.append(likSlika());
   box.classList.add('ima');
-  if (!anim || reduce) { crtaj(1); box.classList.add('oznaka'); return; }
+  const prvi = !(STAT && STAT.nacrtano); if (STAT) STAT.nacrtano = true;
+  if (reduce || !prvi) { crtaj(1); box.classList.add('oznaka'); return; }
   box.classList.remove('oznaka');
-  const t0 = performance.now(), D = 850;
-  const k = t => { if (!cv.isConnected) return; const p = Math.min(1, (t - t0) / D); crtaj(Math.floor(p * 16) / 16); if (p < 1) requestAnimationFrame(k); else box.classList.add('oznaka'); };
+  const t0 = performance.now(), D = 900;
+  const k = t => { if (!cv.isConnected) return; const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); crtaj(e); if (p < 1) requestAnimationFrame(k); else box.classList.add('oznaka'); };
   requestAnimationFrame(k);
 }
-/* Poruka autoru i ocjena dana. */
 function oznaciOcjenu(o, poruka) {
-  document.querySelectorAll('.rz-ocjena .kv button').forEach(b => { const da = +b.dataset.o === o; b.classList.toggle('on', da); b.setAttribute('aria-pressed', String(da)); });
-  const m = $('#rzOcMsg'); if (m && poruka !== false) m.textContent = poruka || '';
+  document.querySelectorAll('.hocjena .kv button').forEach(b => { const da = +b.dataset.o === o; b.classList.toggle('on', da); b.setAttribute('aria-pressed', String(da)); });
+  const m = $('#hOcMsg'); if (m && poruka !== false) m.textContent = poruka || '';
 }
 function dojmovi(ocjena) {
-  const f = $('#rzPor');
+  const f = $('#hPor');
   if (f) {
-    const ta = $('#rzTekst'), msg = $('#rzPorMsg'), b = f.querySelector('button');
-    const visina = () => { ta.style.height = 'auto'; ta.style.height = Math.min(220, ta.scrollHeight) + 'px'; };
-    ta.oninput = () => { visina(); if (f.classList.contains('poslano')) { f.classList.remove('poslano'); msg.textContent = ''; } };
-    ta.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.onsubmit(e); } };
+    const ta = $('#hTekst'), msg = $('#hPorMsg'), b = f.querySelector('button');
+    ta.oninput = () => { if (f.classList.contains('poslano')) { f.classList.remove('poslano'); msg.textContent = ''; } };
     f.onsubmit = async e => {
       e.preventDefault(); const t = ta.value.trim();
       if (t.length < 2) { msg.textContent = 'Napiši nekoliko riječi.'; ta.focus(); return; }
       b.disabled = true; msg.textContent = 'Šaljem…';
-      try { await Veza.rpc('posalji_poruku', { p_tekst: t, p_igra: S.igra || null, p_okolina: okolina() }); ta.value = ''; visina(); f.classList.add('poslano'); msg.textContent = 'Hvala! Poruka je stigla autoru igre.'; }
+      try { await Veza.rpc('posalji_poruku', { p_tekst: t, p_igra: S.igra || null, p_okolina: okolina() }); ta.value = ''; f.classList.add('poslano'); msg.textContent = 'Hvala! Poruka je stigla autoru igre.'; }
       catch (er) { msg.textContent = er.message; }
       finally { b.disabled = false; }
     };
   }
   if (!ocjena) return;
-  document.querySelectorAll('.rz-ocjena .kv button').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('.hocjena .kv button').forEach(b => b.onclick = async () => {
     const o = +b.dataset.o, prije = +(store.get(ocjenaKey()) || 0); if (o === prije) return;
     oznaciOcjenu(o, 'Hvala na ocjeni!'); store.set(ocjenaKey(), o);
     try { await Veza.rpc('ocijeni_dan', { p_igra: S.igra, p_ocjena: o }); }
@@ -675,8 +656,9 @@ async function onNext() {
 /* Kraj dana: odmah ide karta puta, a kad se zatvori, ispod čeka stranica s rezultatom. Sat završetka (0–23) treba za postignuća
    Rani hodočasnik i Bdjenje; za dnevni put ga računa poslužitelj (po Zagrebu), a ovdje je samo za prikaz do sljedećeg usklađivanja. */
 function kraj() {
-  S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); rezGotov = false; cekaKartu = true; render();
-  otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => { cekaKartu = false; const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); } pokreniRez(); } });
+  S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); cekaKartu = true; render();
+  otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => { cekaKartu = false; const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); }
+    const k = $('#hKriv'); if (k && k.dataset.ceka && STAT && STAT.d) krivulja(STAT.d, true); } });
 }
 /* Vježba bez ponavljanja: uređaj pamti viđene kategorije (od najstarije prema najnovijoj).
    Poslužitelj najprije daje neviđene, i to one s najmanje podataka; kad su sve viđene, kreće od najdavnije viđenih. */
