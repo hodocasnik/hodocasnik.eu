@@ -203,13 +203,81 @@ function aureola(g, x, y, k, t) {
   g.lineWidth = 1.7 * k; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(x, yy - .6, rx, ry, 0, Math.PI * 1.12, Math.PI * 1.42); g.stroke();
   g.restore();
 }
-async function podijeli(n, gumbEl) {
-  const tekst = `Moja vatrica na Hodočasniku gori već ${dana(n)} zaredom. Pridruži se na put!`, url = 'https://hodocasnik.eu';
+/* misao dana ispod vatrice: svaki dan druga (svi igrači isti dan vide istu), redom kroz cijeli popis prije ponavljanja */
+const MISLI = [
+  ['Tvoj osmijeh je tvoj plamen. Ne zaboravi ga dijeliti.'],
+  ['Ti si kao plamen: učini dobro djelo i zapali druge.'],
+  ['Mala vatra grije cijelu sobu. I tvoja mala dobrota je dovoljna.'],
+  ['Plamen ništa ne gubi kad zapali drugu svijeću. Dijeli radost.'],
+  ['Vi ste svjetlo svijeta.', 'Mt 5,14'],
+  ['Danas nekome reci lijepu riječ. Riječ može ugrijati srce.'],
+  ['Vatra raste kad je hraniš. Vjera raste kad je živiš.'],
+  ['Jedna svijeća razbija tamu cijele sobe. Budi nečija svijeća.'],
+  ['Molitva je drvo za tvoju vatricu. Ne zaboravi je danas.'],
+  ['Nasmiješi se nekome tko je tužan. I to je hodočašće.'],
+  ['Budi ono što trebaš biti i zapalit ćeš cijeli svijet.', 'sv. Katarina Sijenska'],
+  ['Hodočasnik ne žuri. Svaki korak je dar.'],
+  ['Zahvali danas za tri stvari. Zahvalnost razgori srce.'],
+  ['Gospodin je svjetlost moja i spasenje moje.', 'Ps 27,1'],
+  ['Tvoja vatrica grije i one koji je ne vide.'],
+  ['Oprosti nekome danas. Oproštenje je najtoplija vatra.'],
+  ['I najmanja iskra može zapaliti veliku vatru.'],
+  ['Učini dobro u tišini. Bog vidi i ono skriveno.'],
+  ['Svjetiljka se ne stavlja pod posudu. Neka se tvoje dobro vidi.'],
+  ['Kad ti je teško, sjeti se: i noću zvijezde svijetle.'],
+  ['Javi se danas nekome tko ti nedostaje.'],
+  ['Vjera je plamen koji se predaje iz ruke u ruku.'],
+  ['Ne gasi tuđi plamen da bi tvoj jače gorio.'],
+  ['Vatra se ne čuva, vatra se dijeli.'],
+  ['Svaki dan na putu korak je bliže Bogu.'],
+  ['Ljubav je jedina vatra koja nikad ne izgori.'],
+  ['Pogledaj nekoga u oči i nasmiješi se. Tako malo, a toliko znači.'],
+  ['Budi kao vatra u ognjištu: tiha, ali topla.'],
+  ['Tvoja je riječ svjetiljka nozi mojoj.', 'Ps 119,105'],
+  ['Ondje gdje je mrak, ti donesi svjetlo.'],
+  ['Sveci su obični ljudi koji su dopustili da ih Bog zapali.'],
+  ['Danas podijeli nešto svoje: vrijeme, osmijeh ili kruh.'],
+  ['Plamen uvijek gleda prema gore. Podigni i ti pogled.'],
+  ['Ugrij nečiji dan lijepom porukom.'],
+  ['Možda baš danas netko moli za tebe. Zato tvoja vatrica gori.'],
+  ['Jutro počni molitvom, a dan završi zahvalom.'],
+  ['Iz male iskre dobrote rađa se velika radost.'],
+  ['Budi svjetlo i kad te nitko ne gleda.'],
+  ['Ne broji koliko daješ. Ni vatra ne broji koliko grije.'],
+  ['Kad ne znaš što reći, nasmiješi se. I to je molitva.'],
+  ['Svaki dobar dan počinje malim „da” Bogu.'],
+  ['Neka sunce ne zađe nad tvojom srdžbom. Pomiri se još danas.', 'prema Ef 4,26'],
+  ['Dobra riječ je kao drvo na vatri: sve oko sebe ugrije.'],
+  ['Bog ne traži savršene, nego srca koja gore.'],
+  ['Sutra je nova dionica puta. Vrati se da vatra ne utrne.'],
+  ['Hodaj polako, ali ne stani. Tvoja vatrica ide s tobom.'],
+  ['Budi danas nečiji anđeo čuvar.'],
+  ['Svjetlo u tebi veće je od svake tame oko tebe.'],
+  ['Pogledaj nebo i zahvali. Isti Bog pali zvijezde i tvoje srce.'],
+  ['Daj malo više nego što misliš da možeš. Bog će dodati ostalo.'],
+  ['Tvoja dobrota putuje dalje nego što misliš.'],
+  ['Zapali danas svijeću za nekoga tko je treba.'],
+  ['Ne treba ti velik plamen. Treba ti plamen koji ne prestaje.'],
+  ['Ustrajnost je tajna vatre. Vidimo se sutra!'],
+  ['Gdje su dvojica ili trojica sabrana u moje ime, ondje sam ja među njima.', 'Mt 18,20'],
+  ['Ljubi svoga bližnjega kao sebe samoga.', 'Mk 12,31'],
+  ['Dobro djelo je iskra. Ne znaš koliku će vatru zapaliti.'],
+  ['Tvoja vatrica danas je nečiji razlog za osmijeh.'],
+];
+const nzd = (a, b) => b ? nzd(b, a % b) : a;
+function misaoDana(dan) {
+  const N = MISLI.length, d = Math.floor(Date.UTC(+dan.slice(0, 4), +dan.slice(5, 7) - 1, +dan.slice(8, 10)) / 864e5);
+  let k = Math.round(N * .618); while (nzd(k, N) !== 1) k++;   // korak bez zajedničkog djelitelja: prođe sve poruke prije ponavljanja
+  return MISLI[((d * k) % N + N) % N];
+}
+async function podijeli(n, gumbEl, misao) {
+  const tekst = `${misao ? misao + ' ' : ''}Moja vatrica na Hodočasniku gori već ${dana(n)} zaredom. Pridruži se na put!`, url = 'https://hodocasnik.eu';
   try { if (navigator.share) { await navigator.share({ title: 'Hodočasnik', text: tekst, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${tekst} ${url}`); const st = gumbEl.textContent; gumbEl.textContent = 'Kopirano!'; setTimeout(() => { gumbEl.textContent = st; }, 1600); } catch (e) { }
 }
 async function vatricaEkran(o) {
   const niz = Math.max(1, o.niz), prije = niz - 1, danas = o.danas, C = cilj(niz), rekord = niz >= 2 && niz >= (o.najdulji || 0);
+  const M = o.misao != null ? MISLI[((o.misao % MISLI.length) + MISLI.length) % MISLI.length] : misaoDana(o.dan || kljucDana(new Date()));
   const E = ekran('sl-vatra'), { sad, fx, host } = E;
   sad.innerHTML = `<div class="sl-plamen"><span class="sl-zrake" aria-hidden="true"></span><span class="plamen ugasla sl-vel" data-ostro="1.7"></span><span class="sl-dodir" aria-hidden="true">Dodirni me!</span></div>
     <div class="sl-broj" aria-hidden="true"><div class="sl-odo"></div></div>
@@ -219,7 +287,7 @@ async function vatricaEkran(o) {
     <div class="sl-cilj sakrij"><div class="sl-cilj-vrh"><span class="sl-cilj-nas">Sljedeći cilj</span><b class="sl-cilj-n"></b></div>
       <div class="sl-cilj-red"><div class="sl-bar"><i></i><span class="plamen sl-bpl"></span></div><canvas class="sl-znacka"></canvas></div>
       <p class="sl-cilj-tx"></p></div>
-    <p class="sl-poruka sakrij">${POSEBNI[niz] ? `<b>${POSEBNI[niz]}</b>` : niz === 1 ? '<b>Prva vatrica gori!</b>' : ''}Vrati se sutra da vatra ne utrne.</p>
+    <p class="sl-poruka sakrij">${POSEBNI[niz] ? `<b>${POSEBNI[niz]}</b>` : niz === 1 ? '<b>Prva vatrica gori!</b>' : ''}<span class="sl-misao">${M[0].split(' ').map(r => `<span class="sl-r">${esc(r)}</span>`).join(' ')}</span>${M[1] ? `<small class="sl-izvor">${esc(M[1])}</small>` : ''}</p>
     <div class="sl-dno sakrij"></div>`;
   host.setAttribute('aria-label', `${dana(niz)} zaredom`);
   const kut = sad.querySelector('.sl-plamen'), pl = sad.querySelector('.sl-vel'), brojEl = sad.querySelector('.sl-broj'), oznaka = sad.querySelector('.sl-oznaka'), dodir = sad.querySelector('.sl-dodir');
@@ -239,7 +307,7 @@ async function vatricaEkran(o) {
   const tc = sad.querySelector('.sl-traka'), STEP = 9, trake = Array.from({ length: STEP + 1 }, (_, k) => tjedan(o.tjedan, danas, k / STEP, k > 0));
   postavi(tc, trake[0]);
   const zn = sad.querySelector('.sl-znacka'), dno = sad.querySelector('.sl-dno'), b = gumb(o.ime ? `Bravo, ${esc(o.ime)}!` : 'Nastavi'), dij = el('button', 'sl-link', 'Podijeli vatricu');
-  dij.type = 'button'; dij.onclick = () => podijeli(niz, dij); dno.append(b, dij);
+  dij.type = 'button'; dij.onclick = () => podijeli(niz, dij, M[0]); dno.append(b, dij);
 
   // zrake, meki sjaj, žeravice i aureola (od 7 dana)
   const zrEl = sad.querySelector('.sl-zrake');
@@ -332,8 +400,12 @@ async function vatricaEkran(o) {
     postavi(zn, ZS); traka(0, true); ciljTekst(C.sljedeci, niz); ce.classList.remove('mijenja');
   }
   await cekaj(200);
+  // misao dana: riječ po riječ
   sad.querySelector('.sl-poruka').classList.remove('sakrij');
-  await cekaj(180); dno.classList.remove('sakrij');
+  const rijeci = sad.querySelectorAll('.sl-r');
+  rijeci.forEach((w, i) => animiraj(w, [{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 120 + i * 60, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'both' }));
+  { const iz = sad.querySelector('.sl-izvor'); if (iz) animiraj(iz, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 160 + rijeci.length * 60, fill: 'both' }); }
+  await cekaj(Math.min(1100, 260 + rijeci.length * 60)); dno.classList.remove('sakrij');
   if (!REDUCE) setTimeout(() => { if (host.isConnected) dodir.classList.add('vidi'); setTimeout(() => dodir.classList.remove('vidi'), 3600); }, 700);
   await naDodir(b, host);
   E.zatvori();
@@ -423,12 +495,12 @@ async function pokreni(o = {}) {
     const d = new Date(dan + 'T12:00:00'), danas = (d.getDay() + 6) % 7;
     const tjedan = DANI.map((_, i) => { const x = new Date(d); x.setDate(d.getDate() - danas + i); return i < danas && v.set.has(kljucDana(x)); });
     const zaj = Profil.prijavljen ? Promise.race([Profil.zajedno(), new Promise(r => setTimeout(() => r(null), 6000))]).catch(() => null) : Promise.resolve(null);
-    await vatricaEkran({ niz: v.niz, danas, tjedan, ime: Profil.nadimak, najdulji: v.najdulji });
+    await vatricaEkran({ niz: v.niz, danas, tjedan, ime: Profil.nadimak, najdulji: v.najdulji, dan, misao: o.misao });
     const Z = await zaj;
     if (Z && Z.lista.length) await prijateljiEkran(Z);
     if (window.Album && Album.stanje) { const s = Album.stanje(); if (s.dijelova > s.preuzeto) { Album.otvori(); return; } }
     if (kamo && kamo.focus && document.contains(kamo)) kamo.focus({ preventScroll: true });
   } finally { tece = false; }
 }
-window.Slavlje = { pokreni, get otvoreno() { return tece; } };
+window.Slavlje = { pokreni, get otvoreno() { return tece; }, misli: () => MISLI.map(m => m.slice()), misaoDana };
 }
