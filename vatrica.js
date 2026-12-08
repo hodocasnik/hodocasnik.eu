@@ -100,9 +100,11 @@ const KARTE = {
   velika: { W: 30, H: 36, N: 12, fps: 11, o: { r: .38, jez: .7, sw: 0, dit: .12, ditDo: 1 }, u: .32,
     oci: [[10, 21], [11, 21], [10, 22], [11, 22], [10, 23], [11, 23]], sjaj: [10, 21], trep: [[9, 23], [10, 23], [11, 23], [12, 23]],
     sreca: [[9, 23], [10, 22], [11, 22], [12, 23]], spi: [[9, 22], [10, 23], [11, 23], [12, 22]],
+    cudi: [[10, 20], [11, 20], [9, 21], [10, 21], [11, 21], [9, 22], [10, 22], [11, 22], [10, 23], [11, 23]], cudiUsta: [[14, 26], [13, 27], [14, 27], [14, 28]],
     usta: [[12, 26], [13, 27], [14, 27]], jezik: [[14, 28]], rumen: [[7, 25], [8, 25]], spiUsta: [[14, 27]] },
   mala: { W: 16, H: 19, N: 8, fps: 10, o: { r: .41, jez: .5, sw: 0, dit: 0 }, u: .34,
     oci: [[5, 10], [5, 11]], sjaj: null, trep: [[4, 11], [5, 11]], sreca: [[4, 11], [5, 10], [6, 11]], spi: [[4, 11], [5, 12], [6, 11]],
+    cudi: [[5, 9], [4, 10], [5, 10], [5, 11]], cudiUsta: [[7, 14], [7, 15]],
     usta: [[6, 14], [7, 15]], jezik: [], rumen: [[3, 13]], spiUsta: [[7, 14]] },
 };
 function tijeloKarta(K, f, budna) {
@@ -113,6 +115,7 @@ function liceKarta(K, tip) {
   const c = platno(K.W + 4, K.H + 4, true), g = c.getContext('2d');
   const p = (pts, b) => pts.forEach(([x, y]) => { g.fillStyle = b; g.fillRect(x + 2, y + 2, 1, 1); g.fillRect(K.W - 1 - x + 2, y + 2, 1, 1); });
   if (tip === 'spi') { p(K.spi, TAMNO); p(K.spiUsta, TAMNO); return c; }
+  if (tip === 'cudi') { p(K.cudi, TAMNO); if (K.sjaj) p([K.sjaj], '#ffffff'); p(K.cudiUsta, TAMNO); p(K.rumen, RUMEN); return c; }
   if (tip === 'oci') { p(K.oci, TAMNO); if (K.sjaj) p([K.sjaj], '#ffffff'); }
   else p(K[tip], TAMNO);
   p(K.usta, TAMNO); p(K.jezik, JEZIK); p(K.rumen, RUMEN);
@@ -133,7 +136,7 @@ function slike(vrsta, Dd) {
     // jedna sličica po koraku; true kad su sve gotove
     korak() {
       if (!siva) { s.siva(); return false; }
-      for (const tip of ['spi', 'oci', 'sreca', 'trep']) if (!L[tip]) { s.lice(tip); return false; }
+      for (const tip of ['spi', 'oci', 'sreca', 'cudi', 'trep']) if (!L[tip]) { s.lice(tip); return false; }
       for (let f = 0; f < N; f++) if (!g[f]) { s.gori(f); return false; }
       return true;
     },
@@ -186,10 +189,10 @@ function savij(v, src, t, A, brz) {
   return c;
 }
 /* tijelo (već savijeno) i lice na platno, s dnom na dnu mjesta; sx/sy su odskok i disanje oko dna */
-function lik(v, g, tijelo, lice, sx, sy, xl, a = 1) {
+function lik(v, g, tijelo, lice, sx, sy, xl, a = 1, dy = 0, rot = 0) {
   if (a <= 0) return;
   const d = dpr(), D = v.s.Dd / d, cx = v.cv.width / d / 2, by = v.dno + 2 * D;
-  g.save(); g.globalAlpha = a; g.translate(cx, by); g.scale(sx, sy);
+  g.save(); g.globalAlpha = a; g.translate(cx, by + dy); if (rot) g.rotate(rot); g.scale(sx, sy);
   const w = tijelo.width / d, h = tijelo.height / d; g.drawImage(tijelo, -w / 2, -h, w, h);
   if (lice) { const lw = lice.width / d, lh = lice.height / d; g.drawImage(lice, -lw / 2 + xl, -lh, lw, lh); }
   g.restore();
@@ -331,7 +334,8 @@ function nacrtaj(v, t, dt) {
   if (!mir && v.budna && S >= 40 && (v.zar -= dt) <= 0) { v.zar = rnd(.22, .5); v.cest.push({ tip: 'zar', x: cx + rnd(-.16, .16) * S, y: v.dno - S * rnd(.5, .8), vy: -S * rnd(.45, .75), t: 0, z: rnd(.7, 1.2), f: rnd(0, TAU) }); }
   if (!a) {
     if (S >= 40) sjaj(g, cx, sred, S * .9, mirniSjaj(S, t));
-    const [c, xl] = gori(); lik(v, g, c, s.lice(trep ? 'trep' : 'oci'), bx, bs, xl);
+    const iz = v.izraz && t < v.izraz.do ? v.izraz.tip : null;
+    const [c, xl] = gori(); lik(v, g, c, s.lice(iz || (trep ? 'trep' : 'oci')), bx, bs, xl);
     crtajCestice(v, g, dt); return;
   }
   const u = t - a.t0;
@@ -341,7 +345,7 @@ function nacrtaj(v, t, dt) {
     if (u < BUDI) {
       let sx = spx, sy = spy;
       if (u > STIS) { const k = ease((u - STIS) / (BUDI - STIS)); sx = spx + (1.28 - spx) * k; sy = spy + (.55 - spy) * k; }
-      const [c, xl] = spava(); lik(v, g, c, s.lice('spi'), sx, sy, xl);
+      const [c, xl] = spava(); lik(v, g, c, s.lice(u < ISK + .3 ? 'spi' : 'cudi'), sx, sy, xl);   // otvori oči kad vidi iskru
       if (u >= ISK && u < STIS) { const k = ease((u - ISK) / (STIS - ISK)), x = 2 + (cx - 2) * k, y = 4 + (sred - 4) * k - Math.sin(k * Math.PI) * S * .35, G = Math.max(2, Math.min(5, Math.round(S / 14)));
         sjaj(g, x, y, S * .35, .9); g.fillStyle = '#f2b134'; g.fillRect(Math.round(x / G) * G - G, Math.round(y / G) * G - G, 2 * G, 2 * G); g.fillStyle = '#fff1b8'; g.fillRect(Math.round(x / G) * G - G / 2, Math.round(y / G) * G - G / 2, G, G); }
       crtajCestice(v, g, dt);
@@ -353,6 +357,29 @@ function nacrtaj(v, t, dt) {
     sjaj(g, cx, sred, S * .9, sjajA(S, t, k, .65));
     const sx = kljuc([[0, 1.28], [.4, 1.16], [.66, .94], [.84, 1.03], [1, 1]], k) * bx, sy = kljuc([[0, .55], [.4, 1.24], [.66, .92], [.84, 1.02], [1, 1]], k) * bs;
     const [c, xl] = gori(1 - k / .2); lik(v, g, c, s.lice(k < .8 ? 'sreca' : trep ? 'trep' : 'oci'), sx, sy, xl);   // siva se pretopi u vatru
+    crtajCestice(v, g, dt);
+    if (k >= 1 && !v.cest.some(p => !p.tip)) v.anim = null;
+    return;
+  }
+  if (a.tip === 'skok') {
+    // dodir: čučne, skoči i nasmije se (ili se začudi)
+    if (!a.prasak) { a.prasak = 1; iskre(v, cx, sred - S * .15, S >= 40 ? 10 : 5, { kut: -Math.PI / 2, raspon: 1.1, vmin: .7, vmax: 1.5 }); }
+    const k = Math.min(1, u / .62);
+    if (S >= 40) sjaj(g, cx, sred, S * .9, mirniSjaj(S, t) + .25 * Math.sin(Math.PI * k));
+    const sx = kljuc([[0, 1], [.14, 1.18], [.42, .9], [.7, 1.05], [.86, .98], [1, 1]], k) * bx, sy = kljuc([[0, 1], [.14, .76], [.42, 1.16], [.7, .95], [.86, 1.02], [1, 1]], k) * bs;
+    const dy = -S * .28 * Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (k - .12) / .5))));
+    const [c, xl] = gori(); lik(v, g, c, s.lice(k < .85 ? a.lice : 'oci'), sx, sy, xl, 1, dy);
+    crtajCestice(v, g, dt);
+    if (k >= 1 && !v.cest.some(p => !p.tip)) v.anim = null;
+    return;
+  }
+  if (a.tip === 'ples') {
+    // ples veselja: njiše se lijevo-desno i poskakuje u ritmu, nasmijana
+    const T = 1.7, k = Math.min(1, u / T), ritam = Math.sin(TAU * 2.5 * k), jen = Math.pow(1 - k, .6);
+    if (S >= 40) sjaj(g, cx, sred, S * .9, mirniSjaj(S, t) + .18 * jen);
+    if (!a.zad || Math.sign(ritam) !== a.zad) { a.zad = Math.sign(ritam) || 1; iskre(v, cx + a.zad * S * .3, v.dno - S * .2, S >= 40 ? 4 : 2, { kut: -Math.PI / 2, raspon: .7, vmin: .5, vmax: 1 }); }
+    const rot = .16 * ritam * jen, dy = -S * .09 * Math.abs(ritam) * jen, sq = 1 - .06 * (1 - Math.abs(ritam)) * jen;
+    const [c, xl] = gori(); lik(v, g, c, s.lice(k < .92 ? 'sreca' : 'oci'), bx * (2 - sq), bs * sq, xl, 1, dy, rot);
     crtajCestice(v, g, dt);
     if (k >= 1 && !v.cest.some(p => !p.tip)) v.anim = null;
     return;
@@ -401,5 +428,14 @@ function pali(el) {
   el.classList.remove('ugasla'); pokreni();
 }
 const plamenPix = (f, n, pal, W, H, o) => { const fn = plamenFn(f, n, W, H, Object.assign({ r: .35, jez: 1, iskra: false }, o)); return crtaj(W, H, (x, y, ix, iy) => { const l = fn(x, y, ix, iy); return l < 0 ? null : pal[l]; }); };
-window.Vatrica = { pregledaj, pali, hibrid, plamenPix, VATRA };
+/* zabava za slavlje: skok na dodir, ples veselja, izraz lica na zadano vrijeme (budna vatrica) */
+function zabava(el, tip, o = {}) {
+  if (!el || mirno()) return; nadogradi(el); const v = el.__vz;
+  if (!v || !v.budna || (v.anim && v.anim.tip === 'pali')) return;
+  v.anim = Object.assign({ tip, t0: performance.now() / 1000 }, o); pokreni();
+}
+const skok = (el, lice) => zabava(el, 'skok', { lice: lice || (Math.random() < .25 ? 'cudi' : 'sreca') });
+const ples = el => zabava(el, 'ples');
+function izraz(el, tip, s) { if (!el) return; nadogradi(el); const v = el.__vz; if (v) v.izraz = { tip, do: performance.now() / 1000 + s }; }
+window.Vatrica = { pregledaj, pali, skok, ples, izraz, hibrid, plamenPix, VATRA };
 })();
