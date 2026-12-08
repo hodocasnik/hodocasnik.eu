@@ -26,7 +26,7 @@ const animiraj = (e, kf, o) => REDUCE ? (Object.assign(e.style, kf[kf.length - 1
 
 /* ===== GLATKO CRTANJE (platno barem u dvostrukoj gustoći) ===== */
 const D2 = Math.max(2, DPR);
-function glatko(w, h, fn) { const c = platno(w * D2, h * D2), g = c.getContext('2d'); g.scale(D2, D2); fn(g); c.cssW = w; c.cssH = h; return c; }
+function glatko(w, h, fn, q = 1) { const c = platno(w * D2 * q, h * D2 * q), g = c.getContext('2d'); g.scale(D2 * q, D2 * q); fn(g); c.cssW = w; c.cssH = h; return c; }
 function postavi(cv, src) { cv.width = src.width; cv.height = src.height; cv.style.width = src.cssW + 'px'; cv.style.height = src.cssH + 'px'; pokazi(cv, src); }
 function pokazi(cv, src) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(src, 0, 0); }
 
@@ -46,7 +46,7 @@ function cifra(d, boje) {
     g.fillStyle = gr; g.fillText(String(d), x, y);
     g.globalCompositeOperation = 'source-atop'; const sv = g.createLinearGradient(0, P, 0, P + MJ.a * .45); sv.addColorStop(0, 'rgba(255,255,255,.32)'); sv.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = sv; g.fillRect(0, 0, w, P + MJ.a * .45);
-  });
+  }, 1.25);
 }
 /* značka cilja: vrpca u obliku V i zlatna medalja s vatricom; siva dok cilj nije dosegnut */
 function znacka(zlatna) {
@@ -211,7 +211,7 @@ async function podijeli(n, gumbEl) {
 async function vatricaEkran(o) {
   const niz = Math.max(1, o.niz), prije = niz - 1, danas = o.danas, C = cilj(niz), rekord = niz >= 2 && niz >= (o.najdulji || 0);
   const E = ekran('sl-vatra'), { sad, fx, host } = E;
-  sad.innerHTML = `<div class="sl-plamen"><span class="sl-zrake" aria-hidden="true"></span><span class="plamen ugasla sl-vel"></span><span class="sl-dodir" aria-hidden="true">Dodirni me!</span></div>
+  sad.innerHTML = `<div class="sl-plamen"><span class="sl-zrake" aria-hidden="true"></span><span class="plamen ugasla sl-vel" data-ostro="1.7"></span><span class="sl-dodir" aria-hidden="true">Dodirni me!</span></div>
     <div class="sl-broj" aria-hidden="true"><div class="sl-odo"></div></div>
     <p class="sl-oznaka">${jd(niz, 'dan', 'dana', 'dana')} zaredom</p>
     ${rekord ? '<p class="sl-rekord zlatan sakrij">Tvoj najdulji niz dosad!</p>' : o.najdulji > niz ? `<p class="sl-rekord sakrij">Rekord ${dana(o.najdulji)} · još ${o.najdulji - niz + 1} do novog</p>` : ''}
@@ -245,11 +245,11 @@ async function vatricaEkran(o) {
   const zrEl = sad.querySelector('.sl-zrake');
   let gori = false, jako = 0, zj = 0, au = 0, auCilj = 0;
   fx.crtaci.push((g, dt, t) => {
-    if (!gori) return; if (!zj) { zj = 1; zrEl.classList.add('on'); } const [x, y] = centar(pl), r = pl.getBoundingClientRect();
-    svjetlo(g, '#e8731f', x, y, 150 + 12 * Math.sin(t / 210) + jako * 130, .4 + jako * .45); jako *= Math.exp(-dt * 3);
-    if (Math.random() < dt * 7) fx.dodaj({ x: x + rnd(-34, 34), y: y + rnd(-10, 30), vx: rnd(-20, 20), vy: rnd(-120, -60), ay: -20, zivot: rnd(.7, 1.4), boja: Math.random() < .5 ? '#f2b134' : '#e8731f', sjaj: .35, otpor: .4 });
+    if (!gori) return; if (!zj) { zj = 1; zrEl.classList.add('on'); } const [x, y] = centar(pl), r = pl.getBoundingClientRect(), sc = r.width / (pl.offsetWidth || r.width);
+    svjetlo(g, '#e8731f', x, y, (150 + 12 * Math.sin(t / 210) + jako * 130) * sc, .4 + jako * .45); jako *= Math.exp(-dt * 3);
+    if (Math.random() < dt * 7) fx.dodaj({ x: x + rnd(-34, 34) * sc, y: y + rnd(-10, 30) * sc, vx: rnd(-20, 20), vy: rnd(-120, -60), ay: -20, zivot: rnd(.7, 1.4), boja: Math.random() < .5 ? '#f2b134' : '#e8731f', sjaj: .35, otpor: .4 });
     if (auCilj && au < 1) au = Math.min(1, au + dt * 2.4);   // aureola iskoči (malo preraste pa se smiri)
-    if (au > 0) aureola(g, x, r.top - 10, au < .6 ? au / .6 * 1.18 : 1.18 - .18 * ease3((au - .6) / .4), t);
+    if (au > 0) aureola(g, x, r.top - 10 * sc, sc * (au < .6 ? au / .6 * 1.18 : 1.18 - .18 * ease3((au - .6) / .4)), t);
   });
   // dodir vatrice: skok i iskre, tri brza dodira = ples
   let dodiri = [];
@@ -260,8 +260,11 @@ async function vatricaEkran(o) {
     dodir.classList.remove('vidi'); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { }
   });
 
-  kut.style.transform = brojEl.style.transform = oznaka.style.transform = 'translateY(64px)';
-  kut.style.transform += ' scale(1.2)';
+  // početak: vatrica uvećana u sredini ekrana (raste od dna), broj i natpis odmah ispod; kad krene tjedan, sve se vrati gore
+  const ZOOM = REDUCE ? 1 : 1.7, r1 = kut.getBoundingClientRect(), r2 = oznaka.getBoundingClientRect(), rast = kut.offsetHeight * (ZOOM - 1);
+  const dy = Math.round(innerHeight * .47 - (r1.top - rast + r2.bottom) / 2);
+  kut.style.transformOrigin = '50% 100%';
+  kut.style.transform = `translateY(${dy}px) scale(${ZOOM})`; brojEl.style.transform = oznaka.style.transform = `translateY(${dy}px)`;
   await cekaj(650);
   // vatrica spava, ugleda iskru (otvori oči), stisne se i odskoči budna; u isti tren se zavrti brojčanik
   Vatrica.pali(pl);
@@ -278,14 +281,14 @@ async function vatricaEkran(o) {
   });
   await cekaj(95 * (L - 1) + 420);
   // broj zasja i odskoči, vatrica zapleše od veselja
-  animiraj(brojEl, [{ transform: 'translateY(64px) scale(1)' }, { transform: 'translateY(60px) scale(1.16)', offset: .35 }, { transform: 'translateY(64px) scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'none' });
+  animiraj(brojEl, [{ transform: `translateY(${dy}px) scale(1)` }, { transform: `translateY(${dy - 4}px) scale(1.16)`, offset: .35 }, { transform: `translateY(${dy}px) scale(1)` }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'none' });
   { const r = brojEl.getBoundingClientRect(); fx.iskre(r.left + r.width / 2, r.top + 20, 16, { vmin: 120, vmax: 300, ay: 420, kut: -Math.PI / 2, raspon: 1.3, boje: ['#fff1b8', '#ffc65a', '#ffb453'] }); }
   oznaka.classList.add('upaljena');
   Vatrica.ples(pl);
   await cekaj(520);
   auCilj = niz >= 7 ? 1 : 0;
   await cekaj(380);
-  for (const [e, d] of [[kut, 0], [brojEl, 30], [oznaka, 50]]) animiraj(e, [{ transform: e.style.transform }, { transform: 'translateY(0) scale(1)' }], { duration: 560, delay: d, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  for (const [e, d] of [[kut, 0], [brojEl, 40], [oznaka, 70]]) animiraj(e, [{ transform: e.style.transform }, { transform: 'translateY(0) scale(1)' }], { duration: 720, delay: d, easing: 'cubic-bezier(.45,0,.2,1)' });
   await cekaj(300);
   { const rk = sad.querySelector('.sl-rekord'); if (rk) rk.classList.remove('sakrij'); }
   await cekaj(160);

@@ -140,7 +140,7 @@ function postavi(v) {
   const r = v.el.getBoundingClientRect(), w = v.el.offsetWidth || r.width, h = v.el.offsetHeight || r.height, S = Math.round(Math.min(w, h) * 2) / 2;
   if (!S || S === v.S) return;
   v.S = S; v.K = S >= 40 ? 2.6 : 1.8;
-  const d = dpr(), cw = S * v.K, ch = S * v.K, c = v.cv;
+  const d = v.d = Math.min(4.5, dpr() * (parseFloat(v.el.dataset.ostro) || 1)), cw = S * v.K, ch = S * v.K, c = v.cv;   // data-ostro: vatrica koja se uveća crta se gušće
   c.width = Math.round(cw * d); c.height = Math.round(ch * d); c.style.width = cw + 'px'; c.style.height = ch + 'px';
   c.style.left = -(cw - w) / 2 + 'px'; c.style.top = -(ch - S) * .72 + 'px';
   v.dno = S + (ch - S) * .72;          // dno mjesta u koordinatama platna (CSS px)
@@ -241,7 +241,7 @@ function sjajA(S, t, k, vrh) { const m = mirniSjaj(S, t); return k < .35 ? vrh *
 /* ===== CRTANJE JEDNE VATRICE ===== */
 /* lik: vatrica (budna ili siva) s licem; dno na dnu mjesta, sx/sy odskok i disanje oko dna, dy podizanje, rot nagib */
 function lik(v, g, t, o) {
-  const d = dpr(), cx = v.cv.width / d / 2, V = v.V, m = v.m, mir = mirno();
+  const d = v.d, cx = v.cv.width / d / 2, V = v.V, m = v.m, mir = mirno();
   const T = mir ? 0 : TAU * (t + v.faza) / (o.sivo ? PERIOD * 2.2 : PERIOD), A = mir ? 0 : V.A * (o.sivo ? .3 : 1), brz = o.sivo ? 2.2 : 1;
   const w = A ? y => val(v.faza, (MH - y) / MH, t, A, brz) : () => 0, G = geom(T, V.o);
   g.save(); g.globalAlpha = o.a == null ? 1 : o.a; g.translate(cx, v.dno + (o.dy || 0)); if (o.rot) g.rotate(o.rot); g.scale((o.sx || 1) * m, (o.sy || 1) * m); g.translate(-X0, -MH);
@@ -256,13 +256,13 @@ function likPrijelaz(v, g, t, o, a) {
   if (a >= .999) return lik(v, g, t, o);
   lik(v, g, t, sivo);
   let b = v.buf; if (!b || b.width !== v.cv.width || b.height !== v.cv.height) { b = v.buf = document.createElement('canvas'); b.width = v.cv.width; b.height = v.cv.height; }
-  const bg = b.getContext('2d'), d = dpr(); bg.setTransform(1, 0, 0, 1, 0, 0); bg.clearRect(0, 0, b.width, b.height); bg.setTransform(d, 0, 0, d, 0, 0);
+  const bg = b.getContext('2d'), d = v.d; bg.setTransform(1, 0, 0, 1, 0, 0); bg.clearRect(0, 0, b.width, b.height); bg.setTransform(d, 0, 0, d, 0, 0);
   lik(v, bg, t, o);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a; g.drawImage(b, 0, 0); g.restore();
 }
 function nacrtaj(v, t, dt) {
   if (!v.V) return;
-  const d = dpr(), g = v.g, a = v.anim, S = v.S, cx = v.cv.width / d / 2, sred = v.dno - S * .45, mir = mirno();
+  const d = v.d, g = v.g, a = v.anim, S = v.S, cx = v.cv.width / d / 2, sred = v.dno - S * .45, mir = mirno();
   // uz smanjeno kretanje vatrica stoji, pa se crta samo kad se promijeni
   if (mir && !a && !v.cest.length) { const kl = v.budna ? 'g' : 's'; if (kl === v.zad) return; v.zad = kl; } else v.zad = '';
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, v.cv.width, v.cv.height);
