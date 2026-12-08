@@ -4,8 +4,9 @@
    2. Zajedničke vatrice (s profilom i uzajamnim prijateljima): niz dana kad ste oboje prošli put (baza: igra.zajednicki_niz).
       Gdje ste danas oboje prošli, vatrica se probudi i broj naraste; onima koji još nisu možeš poslati poziv.
    3. Album svetaca: ako čeka dio slagalice, otvara se njegovo preuzimanje (album.js).
-   Pokazuje se jednom dnevno (hodocasnik2:slavlje). Brojke, tjedan, vatreni prsten i nebo su hibridni pikselni
-   (piksel-karta kroz Scale2x, glatko, tanki obris: Vatrica.hibrid), a iskre i sjaj idu preko. CSS je u index.html (.sl…). */
+   Pokazuje se jednom dnevno (hodocasnik2:slavlje). Sve se crta glatko (vektorski, u gustoći ekrana): nebo sa zvjezdicama,
+   brojke s prijelazom boje i obrisom, tjedan, značka, vatreni prsten (Vatrica.crtajPlamen), okrugle iskre, meke zrake i
+   konfeti. CSS je u index.html (.sl…). */
 {
 const KEY = 'hodocasnik2:slavlje';
 const DPR = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
@@ -15,7 +16,6 @@ const jd = (n, a, b, c) => { const m = n % 10, s = n % 100; return m === 1 && s 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
-const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const RUB = '#161a2b';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -24,82 +24,70 @@ const hx = c => { const v = parseInt(c.slice(1), 16); return [v >> 16, (v >> 8) 
 const centar = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const animiraj = (e, kf, o) => REDUCE ? (Object.assign(e.style, kf[kf.length - 1]), Promise.resolve()) : e.animate(kf, Object.assign({ fill: 'forwards' }, o)).finished.catch(() => { });
 
-/* ===== HIBRIDNI PIKSEL (crtač iz vatrica.js) ===== */
-function H(pix, cssD, ob = '#1d1a2c', sv = .3) { const c = Vatrica.hibrid(pix, cssD * DPR, ob, sv); c.cssW = pix.width * cssD; c.cssH = pix.height * cssD; return c; }
-function crtaj(w, h, fn) {
-  const c = platno(w + 4, h + 4), g = c.getContext('2d');
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const b = fn(x + .5, y + .5, x, y); if (b) { g.fillStyle = b; g.fillRect(x + 2, y + 2, 1, 1); } }
-  return c;
-}
+/* ===== GLATKO CRTANJE (platno barem u dvostrukoj gustoći) ===== */
+const D2 = Math.max(2, DPR);
+function glatko(w, h, fn) { const c = platno(w * D2, h * D2), g = c.getContext('2d'); g.scale(D2, D2); fn(g); c.cssW = w; c.cssH = h; return c; }
 function postavi(cv, src) { cv.width = src.width; cv.height = src.height; cv.style.width = src.cssW + 'px'; cv.style.height = src.cssH + 'px'; pokazi(cv, src); }
 function pokazi(cv, src) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(src, 0, 0); }
 
-/* brojke: Baloo 2 u pikselima, pruge boje odozgo prema dolje */
-const BROJ_V = ['#ffe08a', '#ffc65a', '#ffb453', '#f39a3d', '#e0702f'];
-const BROJ_S = ['#8d93ad', '#7a819e', '#6b7290', '#5d6482', '#525873'];
-function brojPix(n, boje, vis = 20) {
-  const s = String(n), fs = Math.round(vis * 1.42), c = platno(fs * s.length + 20, fs * 1.6), g = c.getContext('2d');
-  g.font = `800 ${fs}px "Baloo 2", Nunito, system-ui, sans-serif`; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, 10, c.height / 2);
-  const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
-  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] >= 120) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  if (x1 < 0) return platno(4, 4);
-  const w = x1 - x0 + 1, h = y1 - y0 + 1;
-  return crtaj(w, h, (x, y, ix, iy) => d[((iy + y0) * c.width + ix + x0) * 4 + 3] >= 120 ? boje[Math.min(boje.length - 1, Math.floor(iy / h * boje.length))] : null);
+/* brojke: Baloo 2, prijelaz boje odozgo prema dolje, tamni obris i blagi odsjaj gore */
+const BROJ_V = ['#fff3bd', '#ffd056', '#ffa22e', '#f2671f'];
+const BROJ_S = ['#b9bfd2', '#959bb4', '#767d9b', '#5e6584'];
+const FS = 94, OB = 5, FONT = `800 ${FS}px "Baloo 2", Nunito, system-ui, sans-serif`;
+let MJ = null;
+function cifra(d, boje) {
+  const mg = platno(4, 4).getContext('2d'); mg.font = FONT;
+  if (!MJ) { const m = mg.measureText('0123456789'); MJ = { a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent }; }
+  const m = mg.measureText(String(d)), P = OB + 3, w = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight) + 2 * P, h = Math.ceil(MJ.a + MJ.d) + 2 * P;
+  return glatko(w, h, g => {
+    const x = P + m.actualBoundingBoxLeft, y = P + MJ.a; g.font = FONT; g.textBaseline = 'alphabetic';
+    g.lineJoin = 'round'; g.lineWidth = OB * 2; g.strokeStyle = RUB; g.strokeText(String(d), x, y);
+    const gr = g.createLinearGradient(0, P, 0, P + MJ.a + MJ.d); boje.forEach((b, i) => gr.addColorStop(i / (boje.length - 1), b));
+    g.fillStyle = gr; g.fillText(String(d), x, y);
+    g.globalCompositeOperation = 'source-atop'; const sv = g.createLinearGradient(0, P, 0, P + MJ.a * .45); sv.addColorStop(0, 'rgba(255,255,255,.32)'); sv.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sv; g.fillRect(0, 0, w, P + MJ.a * .45);
+  });
 }
-
-/* jedna znamenka za brojčanik: sve iste visine (okvir od 0 do 9), obrezane samo sa strane */
-let CIF = null;
-function cifraPix(d, boje, vis = 20) {
-  const fs = Math.round(vis * 1.42), W = fs * 7, Hc = Math.round(fs * 1.6), c = platno(W, Hc), g = c.getContext('2d', { willReadFrequently: true });
-  g.font = `800 ${fs}px "Baloo 2", Nunito, system-ui, sans-serif`; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-  const okvir = txt => { g.clearRect(0, 0, W, Hc); g.fillText(txt, 10, Hc / 2); const p = g.getImageData(0, 0, W, Hc).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
-    for (let y = 0; y < Hc; y++) for (let x = 0; x < W; x++) if (p[(y * W + x) * 4 + 3] >= 120) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { x0, x1, y0, y1, p }; };
-  if (!CIF) { const o = okvir('0123456789'); CIF = [o.y0, o.y1]; }
-  const o = okvir(String(d)), h = CIF[1] - CIF[0] + 1, w = o.x1 - o.x0 + 1;
-  return crtaj(w, h, (x, y, ix, iy) => o.p[((iy + CIF[0]) * W + ix + o.x0) * 4 + 3] >= 120 ? boje[Math.min(boje.length - 1, Math.floor(iy / h * boje.length))] : null);
-}
-/* značka cilja 13×16: vrpca i medalja s plamičkom; siva dok cilj nije dosegnut */
-function znackaPix(zlatna) {
-  const Z = zlatna ? { v1: '#c0392f', v2: '#e0503a', r: '#b8741a', f: '#ffc65a', s: '#fff1b8', p: '#e8731f', j: '#fff1b8' } : { v1: '#3e4566', v2: '#4f5675', r: '#4f5675', f: '#6b7290', s: '#8d93ad', p: '#525873', j: '#8d93ad' };
-  return crtaj(13, 16, (x, y, ix, iy) => {
-    const dx = x - 6.5, dy = y - 10.3, r2 = dx * dx + dy * dy;
-    if (r2 <= 5.6 * 5.6) {
-      if (r2 >= 4.4 * 4.4) return Z.r;
-      const fx = Math.abs(dx) / (1.9 * (1 - Math.max(0, -(dy + .4)) / 3.4)), fy = dy;   // plamičak u sredini
-      if (fy > -3.6 && fy < 2.4 && fx <= 1 && (fy < 0 || dx * dx + fy * fy <= 3.6)) return Math.abs(dx) < .9 && fy > -1.2 ? Z.j : Z.p;
-      return dx + dy < -4.2 ? Z.s : Z.f;
-    }
-    if (iy <= 5) {   // vrpca: dvije trake koje se spuštaju prema medalji (V)
-      const l0 = 1.5 + iy * .55, d1 = 11.5 - iy * .55;
-      if (x >= l0 && x <= l0 + 3) return x - l0 < 1.4 ? Z.v1 : Z.v2;
-      if (x <= d1 && x >= d1 - 3) return d1 - x < 1.4 ? Z.v1 : Z.v2;
-    }
-    return null;
+/* značka cilja: vrpca u obliku V i zlatna medalja s vatricom; siva dok cilj nije dosegnut */
+function znacka(zlatna) {
+  const Z = zlatna ? { v1: '#e2452e', v2: '#b8321f', r1: '#ffd56b', r2: '#c27a17', u1: '#fff4c8', u2: '#ffc54a' } : { v1: '#5d6585', v2: '#4a5170', r1: '#a7adc3', r2: '#5d6585', u1: '#9aa1b9', u2: '#737a98' };
+  return glatko(44, 54, g => {
+    const traka = (pts, b) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = b; g.fill(); g.lineWidth = 2; g.strokeStyle = RUB; g.lineJoin = 'round'; g.stroke(); };
+    traka([[38, 2], [28, 2], [17, 26], [27, 26]], Z.v2); traka([[6, 2], [16, 2], [27, 26], [17, 26]], Z.v1);
+    const cx = 22, cy = 36, R = 15;
+    let gr = g.createLinearGradient(0, cy - R, 0, cy + R); gr.addColorStop(0, Z.r1); gr.addColorStop(1, Z.r2);
+    g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fillStyle = gr; g.fill(); g.lineWidth = 2.2; g.strokeStyle = RUB; g.stroke();
+    gr = g.createRadialGradient(cx - 4, cy - 5, 1, cx, cy, 11.5); gr.addColorStop(0, Z.u1); gr.addColorStop(1, Z.u2);
+    g.beginPath(); g.arc(cx, cy, 11.2, 0, TAU); g.fillStyle = gr; g.fill();
+    Vatrica.crtajPlamen(g, cx, cy + 8.5, 16, .3, { A: 0, sivo: !zlatna, obris: .7 });
+    if (zlatna) { g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(cx - 8, cy - 8, 2.2, 1.1, -.7, 0, TAU); g.fill(); }
   });
 }
 
-/* tjedan: kružići, plamena traka i kvačice; napredak 0..1 koliko se traka produljila do danas */
-const KVAC = ['.....##', '....##.', '##.##..', '.###...', '..#....'];
+/* tjedan: kružići, vatrena traka i kvačice; napredak 0..1 koliko se traka produljila do danas (mjere kao prije: 44,2 px po danu) */
 const CELL = 13, KR = 5.5, TD = 3.4;
-function tjedanPix(done, danas, napredak, upaljen) {
-  const cy = 6.5, cx = i => i * CELL + 6.5, lit = done.map((v, i) => v || (upaljen && i === danas));
-  const runs = []; for (let i = 0; i < 7;) { if (lit[i]) { let j = i; while (j + 1 < 7 && lit[j + 1]) j++; runs.push([i, j]); i = j + 1; } else i++; }
-  const traka = (x, y) => {
-    for (const [a, b] of runs) {
-      const xa = cx(a);
-      if (b === danas && upaljen && a === danas) { const r = KR * Math.max(.15, napredak); if ((x - xa) ** 2 + (y - cy) ** 2 <= r * r) return true; continue; }
-      let x1 = cx(b) + KR; if (b === danas && upaljen) x1 = cx(b - 1) + KR + (cx(b) - cx(b - 1)) * napredak;
-      const xb = Math.max(xa, x1 - KR);
-      if (x >= xa && x <= xb && Math.abs(y - cy) <= KR) return true;
-      if ((x - xa) ** 2 + (y - cy) ** 2 <= KR * KR || (x - xb) ** 2 + (y - cy) ** 2 <= KR * KR) return true;
+function tjedan(done, danas, napredak, upaljen) {
+  const W = (7 * CELL + 4) * TD, Hh = (13 + 4) * TD, cy = (6.5 + 2) * TD, cx = i => (i * CELL + 6.5 + 2) * TD, r = KR * TD, lit = done.map((v, i) => v || (upaljen && i === danas));
+  return glatko(W, Hh, g => {
+    for (let i = 0; i < 7; i++) {   // prazni kružići
+      g.beginPath(); g.arc(cx(i), cy, r - 1.2, 0, TAU); g.fillStyle = i === danas ? '#3a2d33' : '#2b3150'; g.fill();
+      g.lineWidth = 2.6; g.strokeStyle = i === danas ? '#c2561f' : '#454c6c'; g.stroke();
     }
-    return false;
-  };
-  const kvac = (ix, iy) => { for (let i = 0; i < 7; i++) if (lit[i] && (i !== danas || napredak >= 1)) { const r = KVAC[iy - Math.round(cy - 2.5)]; if (r && r[ix - Math.round(cx(i) - 3.5)] === '#') return true; } return false; };
-  return crtaj(7 * CELL, 13, (x, y, ix, iy) => {
-    if (traka(x, y)) return kvac(ix, iy) ? '#ffffff' : iy <= 3 ? '#ffc65a' : iy <= 8 ? '#ffb453' : '#e0702f';
-    for (let i = 0; i < 7; i++) { const r2 = (x - cx(i)) ** 2 + (y - cy) ** 2; if (r2 <= KR * KR) return i === danas ? (r2 >= (KR - 1.3) ** 2 ? '#a1461a' : '#3a2d33') : (r2 >= (KR - 1.3) ** 2 ? '#4a5170' : '#323850'); }
-    return null;
+    const runs = []; for (let i = 0; i < 7;) { if (lit[i]) { let j = i; while (j + 1 < 7 && lit[j + 1]) j++; runs.push([i, j]); i = j + 1; } else i++; }
+    const gr = g.createLinearGradient(0, cy - r, 0, cy + r); gr.addColorStop(0, '#ffd86b'); gr.addColorStop(.55, '#ffa12e'); gr.addColorStop(1, '#ec6a20');
+    for (const [a, b] of runs) {
+      let x0 = cx(a), x1 = cx(b), rr = r;
+      if (b === danas && upaljen) { if (a === danas) rr = r * Math.max(.15, napredak); else x1 = cx(b - 1) + (cx(b) - cx(b - 1)) * napredak; }
+      g.beginPath(); g.moveTo(x0, cy - rr); g.lineTo(x1, cy - rr); g.arc(x1, cy, rr, -Math.PI / 2, Math.PI / 2); g.lineTo(x0, cy + rr); g.arc(x0, cy, rr, Math.PI / 2, Math.PI * 1.5); g.closePath();
+      g.fillStyle = gr; g.fill(); g.lineWidth = 2.4; g.strokeStyle = RUB; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse((x0 + x1) / 2, cy - rr * .55, Math.max(3, (x1 - x0) / 2 + rr * .45), rr * .18, 0, 0, TAU); g.fill();
+    }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < 7; i++) if (lit[i] && (i !== danas || napredak >= 1)) {   // kvačice
+      const x = cx(i), kv = () => { g.beginPath(); g.moveTo(x - 7.5, cy + .3); g.lineTo(x - 2.4, cy + 5.4); g.lineTo(x + 8, cy - 5.6); };
+      g.save(); g.translate(0, 1.6); kv(); g.lineWidth = 5; g.strokeStyle = 'rgba(120,40,10,.45)'; g.stroke(); g.restore();
+      kv(); g.lineWidth = 4.6; g.strokeStyle = '#ffffff'; g.stroke();
+    }
   });
 }
 
@@ -114,7 +102,7 @@ function sjaj(boja) {
 const svjetlo = (g, boja, x, y, r, a) => { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a); g.drawImage(sjaj(boja), x - r, y - r, r * 2, r * 2); g.restore(); };
 class Fx {
   constructor(host) {
-    this.c = el('canvas', 'sl-fx'); host.appendChild(this.c); this.g = this.c.getContext('2d'); this.p = []; this.crtaci = []; this.G = 3; this.zivo = true;
+    this.c = el('canvas', 'sl-fx'); host.appendChild(this.c); this.g = this.c.getContext('2d'); this.p = []; this.crtaci = []; this.zivo = true;
     this.vel(); this.ro = () => this.vel(); addEventListener('resize', this.ro);
     const k = t => { if (!this.zivo || !this.c.isConnected) return this.stop(); this.korak(t); requestAnimationFrame(k); }; requestAnimationFrame(k);
   }
@@ -127,51 +115,50 @@ class Fx {
       this.dodaj({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: o.ay != null ? o.ay : 480, zivot: rnd(.45, o.zivot || 1.1), vel: Math.random() < .3 ? 2 : 1, boja: boje[i % boje.length], sjaj: o.sjaj != null ? o.sjaj : .45 }); }
   }
   konfeti(n) {
-    const B = [['#ffc65a', '#d98a1c'], ['#fff1b8', '#e0c98a'], ['#e8731f', '#a1461a'], ['#7fb2e0', '#4f7ab8'], ['#e98aa0', '#b45a72']];
-    for (let i = 0; i < n; i++) { const b = B[i % B.length]; this.dodaj({ tip: 'konf', x: rnd(0, this.w), y: rnd(-60, -6), vx: rnd(-16, 16), vy: rnd(70, 135), zivot: rnd(2.6, 3.8), kasni: rnd(0, .7), boja: b[0], boja2: b[1], f: rnd(0, TAU) }); }
+    const B = [['#ffc94d', '#e29a1f'], ['#fff3c4', '#e8d49a'], ['#ff8a2a', '#d65a17'], ['#7fc0f0', '#4b8fd0'], ['#ff8fb0', '#d9608a'], ['#8fe0a0', '#4fb46a']];
+    for (let i = 0; i < n; i++) { const b = B[i % B.length]; this.dodaj({ tip: 'konf', x: rnd(0, this.w), y: rnd(-60, -6), vx: rnd(-16, 16), vy: rnd(70, 135), zivot: rnd(2.6, 3.8), kasni: rnd(0, .7), boja: b[0], boja2: b[1], f: rnd(0, TAU), fs: rnd(5, 11), vr: rnd(-3, 3), w: rnd(8, 12) }); }
   }
   prsten(x, y, o = {}) { this.dodaj(Object.assign({ x, y, tip: 'prsten', zivot: .6, r0: 10, r1: 150, deb: 10, boja: '#ffb453' }, o)); }
   korak(t) {
     const dt = Math.min(.05, ((t - (this.zad || t)) / 1000) || 0); this.zad = t;
-    const g = this.g, G = this.G; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, this.w, this.h);
+    const g = this.g; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, this.w, this.h);
     for (const fn of this.crtaci) fn(g, dt, t);
     const zivi = [];
     for (const p of this.p) {
       if (p.kasni > 0) { p.kasni -= dt; zivi.push(p); continue; }
       p.t += dt; if (p.t >= p.zivot) continue; zivi.push(p);
       const k = p.t / p.zivot, a = 1 - k;
-      if (p.tip === 'prsten') {
-        const r = p.r0 + (p.r1 - p.r0) * (1 - (1 - k) ** 2.2), deb = p.deb * (1 - k * .6); g.fillStyle = p.boja;
-        for (let yy = Math.floor((p.y - r - deb) / G) * G; yy <= p.y + r + deb; yy += G) for (let xx = Math.floor((p.x - r - deb) / G) * G; xx <= p.x + r + deb; xx += G) {
-          if (Math.abs(Math.hypot(xx + G / 2 - p.x, yy + G / 2 - p.y) - r) > deb / 2) continue;
-          if (BY[((xx / G) & 3) + ((yy / G) & 3) * 4] / 16 >= a * 1.1) continue; g.fillRect(xx, yy, G, G);
-        }
+      if (p.tip === 'prsten') {   // glatki prsten: širi se i blijedi
+        const r = p.r0 + (p.r1 - p.r0) * (1 - (1 - k) ** 2.2), deb = p.deb * (1 - k * .6);
+        g.save(); g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.globalAlpha = .22 * a; g.lineWidth = deb * 2.2; g.strokeStyle = p.boja; g.stroke();
+        g.globalAlpha = .95 * a; g.lineWidth = deb * .6; g.strokeStyle = '#fff4d0'; g.stroke(); g.restore();
         continue;
       }
-      if (p.tip === 'konf') {   // konfet: pada, vijuga i okreće se (vodoravna/uspravna pločica), nestaje ditheringom
+      if (p.tip === 'konf') {   // konfet: pada, vijuga, vrti se i prevrće (dvije strane različite boje)
         p.x += (p.vx + Math.sin(p.t * 4.5 + p.f) * 46) * dt; p.y += p.vy * dt;
-        if (k > .8 && BY[(Math.floor(p.x / G) & 3) + (Math.floor(p.y / G) & 3) * 4] / 16 > (1 - k) * 5) continue;
-        const ok = Math.sin(p.t * 9 + p.f); g.fillStyle = ok > .3 ? p.boja : p.boja2; const w = Math.abs(ok) > .3 ? 2 * G : G, h = Math.abs(ok) > .3 ? G : 2 * G;
-        g.fillRect(Math.round(p.x / G) * G - w / 2, Math.round(p.y / G) * G - h / 2, w, h); continue;
+        const ok = Math.cos(p.t * p.fs + p.f); g.save(); g.globalAlpha = k > .82 ? (1 - k) / .18 : 1; g.translate(p.x, p.y); g.rotate(p.f + p.t * p.vr); g.scale(1, Math.max(.08, Math.abs(ok)));
+        g.fillStyle = ok > 0 ? p.boja : p.boja2; g.beginPath(); g.ellipse(0, 0, p.w / 2, p.w * .3, 0, 0, TAU); g.fill(); g.restore();
+        continue;
       }
       const ot = Math.exp(-p.otpor * dt); p.vx *= ot; p.vy = p.vy * ot + p.ay * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.sjaj) svjetlo(g, p.boja, p.x, p.y, 12 + p.vel * 5, p.sjaj * a);
-      if (BY[(Math.floor(p.x / G) & 3) + (Math.floor(p.y / G) & 3) * 4] / 16 > a * 1.25) continue;
-      g.fillStyle = p.boja; const s = G * p.vel; g.fillRect(Math.round(p.x / G) * G - s / 2, Math.round(p.y / G) * G - s / 2, s, s);
+      g.globalAlpha = Math.min(1, a * 1.3); g.fillStyle = p.boja; g.beginPath(); g.arc(p.x, p.y, (1.6 + p.vel) * (1 - k * .45), 0, TAU); g.fill(); g.globalAlpha = 1;
     }
     this.p = zivi;
   }
 }
 
-/* noćno nebo u pikselima (Bayerov prijelaz) sa zvjezdicama */
+/* noćno nebo: glatki prijelaz i meke zvjezdice */
 function nebo(host) {
-  const c = el('canvas', 'sl-nebo'), P = 4, W = Math.ceil(innerWidth / P) + 1, Hh = Math.ceil(innerHeight / P) + 1; c.width = W; c.height = Hh; host.appendChild(c);
-  const g = c.getContext('2d'), boje = ['#121627', '#1a2036', '#222844', '#2a2838', '#2c272e'].map(hx), n = boje.length - 1, img = g.createImageData(W, Hh);
-  for (let y = 0; y < Hh; y++) { const f = y / (Hh - 1) * n, i = Math.min(n - 1, Math.floor(f)), r = f - i;
-    for (let x = 0; x < W; x++) { const b = BY[(x & 3) + (y & 3) * 4] / 16 < r ? boje[i + 1] : boje[i]; img.data.set([b[0], b[1], b[2], 255], (y * W + x) * 4); } }
-  g.putImageData(img, 0, 0);
+  const c = el('canvas', 'sl-nebo'), W = innerWidth, Hh = innerHeight; c.width = W * DPR; c.height = Hh * DPR; host.appendChild(c);
+  const g = c.getContext('2d'); g.scale(DPR, DPR);
+  const gr = g.createLinearGradient(0, 0, 0, Hh); ['#121627', '#1a2036', '#222844', '#2a2838', '#2c272e'].forEach((b, i, A) => gr.addColorStop(i / (A.length - 1), b));
+  g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
   let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < W * Hh / 260; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * Hh * .7); g.fillStyle = r() < .2 ? '#fff4dc' : r() < .5 ? '#c9cde0' : '#6f7799'; g.fillRect(x, y, 1, 1); }
+  for (let i = 0; i < W * Hh / 2600; i++) { const x = r() * W, y = r() * Hh * .72, v = r(), rad = v < .15 ? 1.5 : v < .5 ? 1.05 : .75;
+    g.globalAlpha = v < .15 ? .95 : v < .5 ? .7 : .45; g.fillStyle = v < .2 ? '#fff4dc' : '#c9cde0'; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
+    if (v < .08) { g.globalAlpha = .35; g.fillRect(x - 4, y - .4, 8, .8); g.fillRect(x - .4, y - 4, .8, 8); } }
+  g.globalAlpha = 1;
 }
 
 /* ===== EKRAN ===== */
@@ -205,33 +192,16 @@ function cilj(n) {
   const sljedeci = CILJEVI.find(c => c > n) || (Math.floor(n / 500) + 1) * 500, od = [...CILJEVI].reverse().find(c => c <= n) || 0;
   return { dosegnut: CILJEVI.includes(n), od, sljedeci, prije: [...CILJEVI].reverse().find(c => c < n) || 0 };
 }
-/* pikselne zrake iza vatrice: Bayerove, polako se okreću (crta ih Fx u svakom okviru) */
-function zrake(cv) {
-  const N = 84, g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data, K = 12;
-  cv.width = cv.height = N;
-  return (t, jakost) => {
-    d.fill(0); if (jakost <= 0) { g.putImageData(img, 0, 0); return; }
-    const rot = REDUCE ? .1 : t / 1000 * .22;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const dx = x + .5 - N / 2, dy = y + .5 - N / 2, r = Math.hypot(dx, dy) / (N / 2); if (r > 1 || r < .18) continue;
-      const a = Math.atan2(dy, dx) + rot, w = (a / TAU * K % 1 + 1) % 1, klin = Math.max(0, 1 - Math.abs(w - .5) * 4.2);
-      const v = klin * (1 - r) ** 1.1 * 1.25 * jakost; if (BY[(x & 3) + (y & 3) * 4] / 16 >= v) continue;
-      const i = (y * N + x) * 4, jez = r < .5; d[i] = 255; d[i + 1] = jez ? 214 : 170; d[i + 2] = jez ? 120 : 70; d[i + 3] = jez ? 70 : 46;
-    }
-    g.putImageData(img, 0, 0);
-  };
-}
-/* aureola iznad vatrice od 7 dana: pikselni zlatni prsten koji lebdi */
+/* aureola iznad vatrice od 7 dana: zlatni obruč koji lebdi, s odsjajem */
 function aureola(g, x, y, k, t) {
-  if (k <= 0) return; const G = 3, rx = 30 * k, ry = 9 * k, ix = rx - 6.5 * k, iy = ry - 4.6 * k, yy0 = y + (REDUCE ? 0 : Math.sin(t / 420) * 2.5);
-  svjetlo(g, '#ffc65a', x, yy0, 52 * k, .35 * k);
-  // prsten = unutar vanjske, izvan unutarnje elipse; gornji rub svijetao, donji taman (kao zlatni obruč)
-  for (let yy = Math.floor((yy0 - ry - G) / G) * G; yy <= yy0 + ry + G; yy += G) for (let xx = Math.floor((x - rx - G) / G) * G; xx <= x + rx + G; xx += G) {
-    const dx = xx + G / 2 - x, dy = yy + G / 2 - yy0;
-    if ((dx / rx) ** 2 + (dy / ry) ** 2 > 1 || (dx / ix) ** 2 + (dy / iy) ** 2 < 1) continue;
-    const sv = (Math.sin(t / 300 + dx / 9) > .82 && dy < 0) ? '#ffffff' : dy < -iy * .2 ? '#fff1b8' : dy < iy * .5 ? '#ffc65a' : '#d98a1c';
-    g.fillStyle = sv; g.fillRect(xx, yy, G, G);
-  }
+  if (k <= 0) return; const rx = 27 * k, ry = 7.5 * k, yy = y + (REDUCE ? 0 : Math.sin(t / 420) * 2.5);
+  svjetlo(g, '#ffc65a', x, yy, 54 * k, .38 * k);
+  g.save(); g.lineCap = 'round';
+  g.lineWidth = 7.5 * k; g.strokeStyle = 'rgba(120,70,10,.45)'; g.beginPath(); g.ellipse(x, yy + 1.2, rx, ry, 0, 0, TAU); g.stroke();
+  const gr = g.createLinearGradient(0, yy - ry - 3, 0, yy + ry + 3); gr.addColorStop(0, '#fff7d6'); gr.addColorStop(.45, '#ffd45e'); gr.addColorStop(1, '#d58a1a');
+  g.lineWidth = 5.2 * k; g.strokeStyle = gr; g.beginPath(); g.ellipse(x, yy, rx, ry, 0, 0, TAU); g.stroke();
+  g.lineWidth = 1.7 * k; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(x, yy - .6, rx, ry, 0, Math.PI * 1.12, Math.PI * 1.42); g.stroke();
+  g.restore();
 }
 async function podijeli(n, gumbEl) {
   const tekst = `Moja vatrica na Hodočasniku gori već ${dana(n)} zaredom. Pridruži se na put!`, url = 'https://hodocasnik.eu';
@@ -241,7 +211,7 @@ async function podijeli(n, gumbEl) {
 async function vatricaEkran(o) {
   const niz = Math.max(1, o.niz), prije = niz - 1, danas = o.danas, C = cilj(niz), rekord = niz >= 2 && niz >= (o.najdulji || 0);
   const E = ekran('sl-vatra'), { sad, fx, host } = E;
-  sad.innerHTML = `<div class="sl-plamen"><canvas class="sl-zrake"></canvas><span class="plamen ugasla sl-vel"></span><span class="sl-dodir" aria-hidden="true">Dodirni me!</span></div>
+  sad.innerHTML = `<div class="sl-plamen"><span class="sl-zrake" aria-hidden="true"></span><span class="plamen ugasla sl-vel"></span><span class="sl-dodir" aria-hidden="true">Dodirni me!</span></div>
     <div class="sl-broj" aria-hidden="true"><div class="sl-odo"></div></div>
     <p class="sl-oznaka">${jd(niz, 'dan', 'dana', 'dana')} zaredom</p>
     ${rekord ? '<p class="sl-rekord zlatan sakrij">Tvoj najdulji niz dosad!</p>' : o.najdulji > niz ? `<p class="sl-rekord sakrij">Rekord ${dana(o.najdulji)} · još ${o.najdulji - niz + 1} do novog</p>` : ''}
@@ -256,7 +226,7 @@ async function vatricaEkran(o) {
 
   // brojčanik: stupac po znamenci, stara (siva) znamenka odlazi gore, nova (vatrena) dolazi odozdo
   const odo = sad.querySelector('.sl-odo'), sS = String(prije), sN = String(niz), L = Math.max(sS.length, sN.length), CIFC = {};
-  const cif = (dg, boje) => CIFC[dg + boje[0]] || (CIFC[dg + boje[0]] = H(cifraPix(dg, boje), 4, RUB));
+  const cif = (dg, boje) => CIFC[dg + boje[0]] || (CIFC[dg + boje[0]] = cifra(dg, boje));
   const stup = [];
   for (let i = 0; i < L; i++) {
     const a = sS[sS.length - L + i], b = sN[sN.length - L + i], kol = el('span', 'sl-kol');
@@ -266,17 +236,16 @@ async function vatricaEkran(o) {
     postavi(kb, cb); kb.style.marginLeft = -cb.cssW / 2 + 'px'; kb.style.opacity = 0; kol.appendChild(kb);
     odo.appendChild(kol); stup.push({ kol, ka: ca ? ka : null, kb, wa: ca ? ca.cssW : 0, wb: cb.cssW, ista: a === b && !!ca });
   }
-  const tc = sad.querySelector('.sl-traka'), STEP = 9, trake = Array.from({ length: STEP + 1 }, (_, k) => H(tjedanPix(o.tjedan, danas, k / STEP, k > 0), TD, RUB, .25));
+  const tc = sad.querySelector('.sl-traka'), STEP = 9, trake = Array.from({ length: STEP + 1 }, (_, k) => tjedan(o.tjedan, danas, k / STEP, k > 0));
   postavi(tc, trake[0]);
   const zn = sad.querySelector('.sl-znacka'), dno = sad.querySelector('.sl-dno'), b = gumb(o.ime ? `Bravo, ${esc(o.ime)}!` : 'Nastavi'), dij = el('button', 'sl-link', 'Podijeli vatricu');
   dij.type = 'button'; dij.onclick = () => podijeli(niz, dij); dno.append(b, dij);
 
   // zrake, meki sjaj, žeravice i aureola (od 7 dana)
-  const zr = zrake(sad.querySelector('.sl-zrake'));
+  const zrEl = sad.querySelector('.sl-zrake');
   let gori = false, jako = 0, zj = 0, au = 0, auCilj = 0;
   fx.crtaci.push((g, dt, t) => {
-    zr(t, zj); if (gori) zj = Math.min(1, zj + dt * 1.6);
-    if (!gori) return; const [x, y] = centar(pl), r = pl.getBoundingClientRect();
+    if (!gori) return; if (!zj) { zj = 1; zrEl.classList.add('on'); } const [x, y] = centar(pl), r = pl.getBoundingClientRect();
     svjetlo(g, '#e8731f', x, y, 150 + 12 * Math.sin(t / 210) + jako * 130, .4 + jako * .45); jako *= Math.exp(-dt * 3);
     if (Math.random() < dt * 7) fx.dodaj({ x: x + rnd(-34, 34), y: y + rnd(-10, 30), vx: rnd(-20, 20), vy: rnd(-120, -60), ay: -20, zivot: rnd(.7, 1.4), boja: Math.random() < .5 ? '#f2b134' : '#e8731f', sjaj: .35, otpor: .4 });
     if (auCilj && au < 1) au = Math.min(1, au + dt * 2.4);   // aureola iskoči (malo preraste pa se smiri)
@@ -325,7 +294,7 @@ async function vatricaEkran(o) {
   // kuglica vatre skoči u današnji kružić, traka se produlji
   { const [x0, y0] = centar(pl), r = tc.getBoundingClientRect(), x1 = r.left + (danas * CELL + 6.5 + 2) * TD, y1 = r.top + (6.5 + 2) * TD;
     if (!REDUCE) await new Promise(done => { let k = 0; fx.crtaci.push((g, dt) => { if (k > 1) return; k += dt / .5; const kk = Math.min(1, k), e = kk * kk * (3 - 2 * kk), x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(kk * Math.PI) * 90;
-      svjetlo(g, '#f2b134', x, y, 22, .8); g.fillStyle = '#e8731f'; g.fillRect(Math.round(x / 3) * 3 - 6, Math.round(y / 3) * 3 - 6, 12, 12); g.fillStyle = '#fff1b8'; g.fillRect(Math.round(x / 3) * 3 - 3, Math.round(y / 3) * 3 - 3, 6, 6);
+      svjetlo(g, '#f2b134', x, y, 26, .85); g.fillStyle = '#ff8a1c'; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); g.fillStyle = '#fff4c8'; g.beginPath(); g.arc(x - 1, y - 1, 3.6, 0, TAU); g.fill();
       if (Math.random() < .7) fx.dodaj({ x, y, vx: rnd(-30, 30), vy: rnd(-30, 30), zivot: .35, boja: '#f2b134', otpor: 2 });
       if (kk >= 1) { k = 2; done(); } }); });
     fx.iskre(x1, y1, 14, { vmin: 80, vmax: 240, ay: 300 }); fx.prsten(x1, y1, { r0: 6, r1: 40, deb: 6, zivot: .4, boja: '#fff1b8' });
@@ -334,7 +303,7 @@ async function vatricaEkran(o) {
   }
   // cilj: traka napretka do sljedeće značke, mala vatrica jaše na kraju trake
   const ce = sad.querySelector('.sl-cilj'), bar = ce.querySelector('.sl-bar'), cn = ce.querySelector('.sl-cilj-n'), ctx = ce.querySelector('.sl-cilj-tx'), cnas = ce.querySelector('.sl-cilj-nas');
-  const ZG = H(znackaPix(true), 2.6, RUB, .3), ZS = H(znackaPix(false), 2.6, RUB, .2);
+  const ZG = znacka(true), ZS = znacka(false);
   const ciljTekst = (sl, n) => { cn.textContent = dana(sl); const jos = sl - n; ctx.innerHTML = `Još <b>${dana(jos)}</b> do značke${POSEBNI[sl] ? ` „${POSEBNI[sl].replace(/!$/, '')}”` : ''}.`; };
   const traka = (p, bez) => { if (bez) { bar.classList.add('bez'); bar.style.setProperty('--p', p); void bar.offsetWidth; bar.classList.remove('bez'); } else bar.style.setProperty('--p', p); };
   const raspon = C.dosegnut ? [C.prije, niz] : [C.od, C.sljedeci];
@@ -392,16 +361,14 @@ async function prijateljiEkran(Z) {
   const prviAv = redovi[0] && redovi[0].li.classList.contains('sl-prvi') && redovi[0].li.querySelector('.sl-av');
   let prsten = 0;
   if (prviAv) {
-    const rf = Array.from({ length: 6 }, (_, f) => H(Vatrica.plamenPix(f, 6, Vatrica.VATRA, 10, 14, { r: .35, jez: 1 }), 1.5, '#5e1a14', .2));
     fx.crtaci.push((g, dt, t) => {
       if (prsten <= 0) return; prsten = Math.min(1, prsten + dt * 2.5);
-      const [x, y] = centar(prviAv), R = 33, G = 2;
+      const [x, y] = centar(prviAv), R = 33, s = t / 1000;
       svjetlo(g, '#e8731f', x, y - 5, 75, .4 * prsten);
-      for (let i = 0; i < 11; i++) { const u = i / 10, a = Math.PI * (1.02 + u * .96), vel = (.75 + .55 * Math.sin(u * Math.PI)) * prsten, s = rf[(Math.floor(t / 90) + i * 3) % 6], w = s.width / DPR * vel, h = s.height / DPR * vel;
-        g.save(); g.translate(x + Math.cos(a) * (R - 2), y + Math.sin(a) * (R - 2)); g.rotate(a + Math.PI / 2); g.drawImage(s, -w / 2, -h * .92, w, h); g.restore(); }
-      for (let k = 0; k < 64; k++) { const a = k / 64 * TAU, r = R + 1 + Math.sin(a * 5 + t / 120) * .8;
-        g.fillStyle = '#e8731f'; g.fillRect(Math.round((x + Math.cos(a) * r) / G) * G - 2, Math.round((y + Math.sin(a) * r) / G) * G - 2, 4 * prsten, 4 * prsten);
-        g.fillStyle = '#f2b134'; g.fillRect(Math.round((x + Math.cos(a) * (r - 2)) / G) * G - 1, Math.round((y + Math.sin(a) * (r - 2)) / G) * G - 1, 2, 2); }
+      for (let i = 0; i < 9; i++) { const u = i / 8, a = Math.PI * (1.04 + u * .92), vel = (12 + 9 * Math.sin(u * Math.PI)) * prsten;
+        Vatrica.crtajPlamen(g, x + Math.cos(a) * (R - 3), y + Math.sin(a) * (R - 3), vel, s, { rot: a + Math.PI / 2, faza: i * .77, A: 1.6, obris: .6 }); }
+      g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.lineWidth = 5 * prsten; g.strokeStyle = '#ff8a1c'; g.stroke();
+      g.lineWidth = 1.8 * prsten; g.strokeStyle = '#ffd86b'; g.beginPath(); g.arc(x, y, R - 1, 0, TAU); g.stroke(); g.restore();
     });
   }
   // 1. naslov, 2. glave iskoče jedna ispod druge u sredini, 3. redovi se razviju
