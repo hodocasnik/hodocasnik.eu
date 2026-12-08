@@ -1150,52 +1150,86 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-krajn{display:flex;align-items:center;gap:10px;color:var(--t-nav)}
 .al-krajn .al-mc{animation:none}
 @media (prefers-reduced-motion:reduce){.al-zrake,.al-okvir.zlatna::after,.al-mc{animation:none}}
-/* ===== KRAJ DANA: DANAŠNJI HODOČASNICI I DNEVNIK PUTA PO UZORU NA ERALY.IO, PORUKA I OCJENA (prosinac 2026.) =====
-   Krivulja i dnevnik crtaju se izravno na tamnoj podlozi, kao u Eralyju, ali u bojama i slovima Hodočasnika: krivulja je
-   boje plamena, tvoja oznaka krem kvadratić s crtom i TI, a trake dnevnika u boji vozila (BOJA u igra.js). Poruka i ocjena
-   su krem kartice kao ostatak stranice. */
-.hporuka,.hocjena{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena);padding:14px 14px 12px;color:var(--t-nav)}
-.hkriv{--hk-crta:#ffb453;--hk-pun:rgba(255,180,83,.16);--hk-os:rgba(255,244,220,.3);position:relative;height:130px;margin:10px 2px 62px}
+/* ===== KRAJ DANA: DANAŠNJI HODOČASNICI (KARTA S KRUGOVIMA), DNEVNIK PUTA, PORUKA I OCJENA (prosinac 2026.) =====
+   Karta puta na tamnoj podlozi: krug oko grada (boje plamena) je to veći što je ondje danas stalo više hodočasnika, veliki gradovi
+   imaju toranj i ime, tvoj lik hoda do svog kilometra. Ispod popis gradova, suputnici, „zajedno” s pečatom i male brojke na krem
+   pločicama. Dnevnik puta: dan po dionicama u boji vozila (BOJA u igra.js) i krem popis s trakama. Animacije: .rz-kreni na #rez. */
+.hporuka,.hocjena,.hz,.dn-lista{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena);padding:14px 14px 12px;color:var(--t-nav)}
 .igra[data-faza=end] .banner{display:none}
-.hkriv canvas{position:absolute;left:0;top:0}
-.hkriv .crt,.hkriv .tko,.hkriv .ti{position:absolute;opacity:0}
-.hkriv .crt{width:3px;margin-left:-1.5px;background:var(--t-krem)}
-.hkriv .tko{width:14px;height:14px;margin:-10px 0 0 -10px;background:var(--t-krem);border:3px solid var(--t-rub);border-radius:3px;box-shadow:inset -3px -3px 0 #e2c58c,0 0 12px rgba(255,244,220,.45);z-index:1}
-.hkriv .ti{bottom:-58px;transform:translateX(-50%);font:700 16px/1 var(--nas);letter-spacing:.14em;color:var(--t-krem)}
-.hkriv.oznaka .crt,.hkriv.oznaka .tko,.hkriv.oznaka .ti{opacity:1}
-.hkriv.oznaka .tko{animation:hkKv .4s cubic-bezier(.3,1.7,.5,1) both}
-.hkriv.oznaka .crt{animation:hkCrt .35s ease-out both;transform-origin:bottom}
-@keyframes hkKv{from{transform:scale(0)}to{transform:none}}
-@keyframes hkCrt{from{transform:scaleY(0)}to{transform:none}}
-.hkriv .osx{position:absolute;left:0;right:0;bottom:-22px;height:0;font:800 13px/1 Nunito,system-ui,sans-serif;color:var(--t-svj)}
-.hkriv .osx span{position:absolute;top:0;transform:translateX(-50%)}
-.hkriv .osx span:first-child{transform:none}.hkriv .osx span:last-child{transform:translateX(-100%)}
-.hkriv:not(.ima) .osx{visibility:hidden}
-.hstat.sam .hkriv{display:none}
-.hbolji{margin:0;font:700 19px/1.3 var(--nas);letter-spacing:.07em;text-transform:uppercase;color:var(--t-plam);text-shadow:0 0 14px rgba(255,180,83,.35)}
-.hbolji small{font:800 13px Nunito,system-ui,sans-serif;letter-spacing:.04em;color:var(--t-svj);text-shadow:none}
-.hn{margin:6px 0 0;font:700 14px/1.45 Nunito,system-ui,sans-serif;color:var(--t-svj)}
+.hk-karta{position:relative;margin:4px auto 6px;max-width:100%}
+.hk-karta svg{display:block;position:absolute;left:0;top:0;overflow:visible}
+.hk-osnova{fill:none;stroke:rgba(255,244,220,.28);stroke-width:4;stroke-dasharray:7 5;stroke-linejoin:round}
+.hk-put{fill:none;stroke:var(--t-plam);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dashoffset:0}
+.hk-krug{fill:rgba(255,180,83,.22);stroke:var(--t-plam);stroke-width:1.5;transform-box:fill-box;transform-origin:center}
+.hk-krug.moj{stroke:var(--t-krem);stroke-width:3}
+.hk-toranj rect{fill:#8f889c;stroke:var(--t-rub);stroke-width:1.5}.hk-toranj.on rect{fill:var(--t-krem)}
+.hk-toranj rect.k{stroke:none}.hk-toranj rect.v{fill:var(--t-rub);stroke:none}
+.hk-mala{fill:var(--t-tlo);stroke:var(--t-krem);stroke-width:1.5}.hk-mala.on{fill:var(--t-krem)}
+.hk-ime{font:800 13px Nunito,system-ui,sans-serif;fill:var(--t-krem);stroke:var(--t-tlo);stroke-width:3;paint-order:stroke}
+.hk-lik{position:absolute;left:0;top:0;offset-anchor:50% 100%;offset-rotate:0deg;offset-distance:100%;pointer-events:none}
+.hk-lik canvas{display:block;width:28px;height:42px;image-rendering:pixelated}
+.hk-ti{position:absolute;width:30px;text-align:center;font:700 13px/18px var(--nas);color:var(--t-rub);background:var(--t-plam);border-radius:4px}
+.rez:not(.rz-kreni) .hk-put{stroke-dashoffset:var(--l)}
+.rez:not(.rz-kreni) .hk-lik{offset-distance:0%}
+.rez:not(.rz-kreni) .hk-krug,.rez:not(.rz-kreni) .hk-ti{opacity:0}
+.rez.rz-kreni:not(.rz-gotovo) .hk-put{animation:hkCrta 2.2s ease-in-out .2s both}
+.rez.rz-kreni:not(.rz-gotovo) .hk-lik{animation:hkHod 2.2s ease-in-out .2s both}
+.rez.rz-kreni:not(.rz-gotovo) .hk-krug{animation:hkKrug .45s ease-out calc(var(--d) * .1s + .3s) both}
+.rez.rz-kreni:not(.rz-gotovo) .hk-ti{animation:hkJavi .4s ease-out 2.4s both}
+@keyframes hkCrta{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+@keyframes hkHod{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes hkKrug{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes hkJavi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hn{margin:6px 0 0;font:700 13px/1.45 Nunito,system-ui,sans-serif;color:var(--t-svj);display:flex;align-items:center;gap:8px}
 .hn b{color:var(--t-krem)}
-.hn:empty{display:none}
-/* dnevnik puta: os s brojevima kategorija, crta do kilometara, kvadratić u boji vozila i crtkane okomice na kilometrima vozila */
-.dlog{position:relative;padding-left:28px;margin-bottom:6px}
-.dlog .crte{position:absolute;left:30px;right:14px;top:0;bottom:30px;pointer-events:none}
-.dlog .crte i{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--b);opacity:.38}
-.dlog ol{list-style:none;margin:0;padding:0 14px 0 0;position:relative;border-left:2px solid rgba(255,244,220,.35)}
-.dlog li{position:relative;height:34px}
-.dlog .n{position:absolute;left:-30px;width:18px;top:50%;transform:translateY(-50%);text-align:right;font:800 15px/1 Nunito,system-ui,sans-serif;color:var(--t-svj)}
-.dlog .tr{position:absolute;inset:0}
-.dlog .tr i{position:absolute;left:0;top:50%;height:3px;margin-top:-1.5px;width:var(--x);background:var(--b);border-radius:0 2px 2px 0}
-.dlog .tr b{position:absolute;left:var(--x);top:50%;width:14px;height:14px;margin:-10px 0 0 -10px;background:var(--b);border:3px solid var(--t-rub);border-radius:3px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.2),0 0 10px color-mix(in srgb,var(--b) 55%,transparent)}
-.dlog li.ne .tr b{width:8px;height:8px;margin:-7px 0 0 -4px;background:var(--t-tlo);border:3px solid rgba(255,244,220,.35);box-shadow:none}
-.rez:not(.rz-kreni) .dlog .tr i{transform:scaleX(0)}
-.rez:not(.rz-kreni) .dlog .tr b{left:0;opacity:0}
-.rez.rz-kreni:not(.rz-gotovo) .dlog .tr i{animation:dlTraka .8s cubic-bezier(.2,.8,.2,1) calc(var(--d) * 90ms) both;transform-origin:left}
-.rez.rz-kreni:not(.rz-gotovo) .dlog .tr b{animation:dlKv .8s cubic-bezier(.2,.8,.2,1) calc(var(--d) * 90ms) both}
-@keyframes dlTraka{from{transform:scaleX(0)}to{transform:none}}
-@keyframes dlKv{from{left:0;opacity:0}15%{opacity:1}to{left:var(--x)}}
-.dlog .os{position:relative;height:30px;margin:8px 14px 0 0;font:800 13px/1 Nunito,system-ui,sans-serif}
-.dlog .os span{position:absolute;top:0;transform:translateX(-50%)}
+.hk-leg{display:inline-flex;align-items:center;gap:3px;flex:none}
+.hk-leg i{display:block;width:9px;height:9px;border-radius:50%;background:rgba(255,180,83,.22);border:1.5px solid var(--t-plam)}.hk-leg i+i{width:17px;height:17px}
+.hk-popis{margin-top:14px}
+.hk-ph{margin:0 0 6px;font:800 11px/1 Nunito,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--t-svj)}
+.hk-popis ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.hk-popis li{display:grid;grid-template-columns:26px minmax(70px,auto) minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:30px;padding:0 8px;border-radius:8px}
+.hk-popis li.moj{background:rgba(255,180,83,.16)}
+.hk-popis circle{fill:rgba(255,180,83,.25);stroke:var(--t-plam);stroke-width:1.5}.hk-popis li.moj circle{stroke:var(--t-krem);stroke-width:2.5}
+.hk-popis .hk-g{font:800 14px/1.1 Nunito,system-ui,sans-serif;color:var(--t-krem)}
+.hk-popis .hk-tr{height:8px;background:rgba(255,244,220,.12);border-radius:4px;overflow:hidden}
+.hk-popis .hk-tr i{display:block;height:8px;background:var(--t-plam);border-radius:4px;transform-origin:left}
+.hk-popis .hk-p{font:700 14px/1 var(--nas);color:var(--t-plam);text-align:right;white-space:nowrap}
+.hk-popis li{animation:hkJavi .4s ease-out calc(var(--d) * .1s) both}.hk-popis .hk-tr i{animation:dnRast .8s ease-out calc(var(--d) * .1s + .1s) both}
+.hk-sup{margin:12px 0 0;font:700 15px/1.35 var(--nas);color:var(--t-krem)}
+.hk-sup b{color:var(--t-plam)}
+.hz{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.hz-red{display:flex;align-items:center;gap:14px}
+.hz-red b{display:block;font:700 17px/1.3 var(--nas);color:var(--t-nav)}
+.hz-red span{display:block;margin-top:4px;font:700 12px/1.4 Nunito,system-ui,sans-serif;color:var(--t-siva)}
+.hz-pecat{flex:none;transform:rotate(-8deg);animation:hzPecat .6s ease-out .3s both}
+.hz-pecat circle{stroke:#43702a}.hz-pecat text{text-anchor:middle;fill:#43702a;font-family:Nunito,system-ui,sans-serif;font-weight:800}.hz-pecat text.v{font-family:var(--nas);font-weight:700}
+@keyframes hzPecat{0%{opacity:0;transform:scale(1.9) rotate(-24deg)}70%{opacity:1;transform:scale(.93) rotate(-8deg)}100%{opacity:1;transform:rotate(-8deg)}}
+.hz-kriz{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--t-nav);border-radius:8px;padding:8px}
+.hz-kriz svg{fill:var(--t-plam)}.hz-kriz b{font:700 20px/1 var(--nas);color:var(--t-plam)}.hz-kriz span{font:800 11px/1.2 Nunito,system-ui,sans-serif;color:var(--t-svj)}
+.hk-brojke{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hk-brojke div{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:10px;padding:5px 4px;text-align:center}
+.hk-brojke b{display:block;font:700 16px/1.15 var(--nas);color:var(--t-nav)}.hk-brojke b.hr{color:var(--t-hrda)}
+.hk-brojke span{display:block;font:800 10px/1.2 Nunito,system-ui,sans-serif;color:var(--t-siva)}
+/* dnevnik puta: dan po dionicama i popis s trakama */
+.dn-put{position:relative;min-height:20px}
+.dn-put svg{display:block}
+.dn-seg{stroke-width:8;transform-box:fill-box;transform-origin:left center}
+.dn-reza{stroke:var(--t-tlo);stroke-width:2}
+.dn-put text{font:800 11px Nunito,system-ui,sans-serif}.dn-put text.dn-kraj{fill:var(--t-svj)}
+.dn-ik{position:absolute;width:auto;image-rendering:pixelated;transform:translateX(var(--x,0))}
+.dn:not(.dn-vidi) .dn-seg{transform:scaleX(0)}.dn:not(.dn-vidi) .dn-ik{opacity:0;transform:none}.dn:not(.dn-vidi) .dn-lista .dn-tr i{transform:scaleX(0)}
+.rez:not(.rz-gotovo) .dn.dn-vidi .dn-seg{animation:dnRast .35s ease-out calc(var(--d) * .35s) both}
+.rez:not(.rz-gotovo) .dn.dn-vidi .dn-ik{animation:dnVozi .35s ease-out calc(var(--d) * .35s) both}
+.rez:not(.rz-gotovo) .dn.dn-vidi .dn-lista .dn-tr i{animation:dnRast .8s cubic-bezier(.2,.8,.2,1) calc(var(--d) * .06s + .3s) both}
+@keyframes dnRast{from{transform:scaleX(0)}to{transform:none}}
+@keyframes dnVozi{from{transform:translateX(0)}to{transform:translateX(var(--x,0))}}
+.dn-lista{list-style:none;margin:12px 0 0;padding:10px 14px}
+.dn-lista li{display:grid;grid-template-columns:16px 42px minmax(0,1fr) 46px;align-items:center;gap:8px;height:30px}
+.dn-lista .dn-n{font:800 14px Nunito,system-ui,sans-serif;color:var(--t-siva);text-align:right}
+.dn-lista .dn-v{display:flex;justify-content:center;font:800 14px Nunito,system-ui,sans-serif;color:#7a8098}.dn-lista .dn-v img{height:22px;width:auto;max-width:42px;image-rendering:pixelated}
+.dn-lista .dn-tr{height:14px;border-left:2px solid var(--t-svj);display:flex;align-items:center}
+.dn-lista .dn-tr i{display:block;height:12px;background:var(--t-nav);border-radius:0 4px 4px 0;transform-origin:left}
+.dn-lista .dn-km{font:800 14px Nunito,system-ui,sans-serif;color:var(--t-hrda);text-align:right}.dn-lista .dn-km.ne{color:#7a8098}
 .hporuka label{display:block;font:800 16px/1.3 Nunito,system-ui,sans-serif;margin-bottom:8px}
 .hporuka textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;resize:vertical;padding:10px 12px;background:#fff;border:2px solid var(--t-nav);border-radius:12px;color:var(--t-nav);font:400 16px/1.4 Nunito,system-ui,sans-serif}
 .hporuka textarea::placeholder{color:#7a8098}

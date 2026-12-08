@@ -16,7 +16,7 @@ Preglednik dobije popis odgovora kategorije tek kad je igrač završi. Presudu, 
 | odustajanje ili istek | `zavrsi_kategoriju` | baza | rezultat i nekoliko primjera |
 | popis odgovora | `rezultat_kategorije` | baza | imena, razine, izvori; samo za gotovu kategoriju, bez uzoraka |
 | završeni dani | `moji_dani(p_imam)` | baza | zapisi dana za vatrice, ormar, postignuća i kartu |
-| kraj dana | `statistika_puta(p_igra)` | baza | današnji hodočasnici: koliko ih je prošlo put i koliko ih je još na putu, „bolji od” u postocima, stupci po 50 km za krivulju, po kategoriji postotak točnih i najčešći odgovor, moja ocjena; samo za moj završeni dnevni put |
+| kraj dana | `statistika_puta(p_igra, p_postaje?)` | baza | današnji hodočasnici: koliko ih je prošlo put i koliko je još na putu, prosjek, zbroj km (zajedno), uz kilometre postaja koliko je hodočasnika stalo na svakoj postaji (karta s krugovima, suputnici), stupci po 50 km, po kategoriji postotak točnih i najčešći odgovor, moja ocjena; samo za moj završeni dnevni put |
 | ocjena dana | `ocijeni_dan(p_igra, p_ocjena)` | baza | ocjena 1–5 za moj završeni dnevni put; smije se promijeniti |
 | poruka autoru | `posalji_poruku(p_tekst, p_igra?, p_okolina?)` | baza | greška ili ideja s kraja dana; najviše 5 na sat i 20 na dan; autor ih čita u `igra.poruke_pregled`, ocjene u `igra.ocjene_dana` |
 

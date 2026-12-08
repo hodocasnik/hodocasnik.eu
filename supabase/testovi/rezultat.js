@@ -47,6 +47,12 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
     [s, d] = await zovi(ja, 'statistika_puta', { p_igra: d0.igra });
     t('bolji od 50 % (2 od 4 manje), jedan isto', d.n === 5 && d.bolji_od === 50 && d.isto === 1, d);
     t('na putu: samo onaj koji je krenuo, a nije završio', d.na_putu === 1 && otvorio.igra, d.na_putu);
+    t('ukupno km svih putova', d.ukupno === 600 + 200 + 1200 + 50 + 600, d.ukupno);
+    t('bez postaja nema postaja', d.postaje === null, d.postaje);
+    { const [, p1] = await zovi(ja, 'statistika_puta', { p_igra: d0.igra, p_postaje: [0, 100, 600, 1000] });
+      t('po postajama: 50 | 200 | 600, 600 | 1200', JSON.stringify(p1.postaje) === '[1,1,2,1]', p1.postaje);
+      const [s2, p2] = await zovi(ja, 'statistika_puta', { p_igra: d0.igra, p_postaje: [0, 600, 100] });
+      t('postaje moraju biti uzlazno', s2 === 400 && p2.hint === 'postaje', p2); }
     t('histogram po 50 km, 1200 u zadnjem stupcu', d.hist.reduce((a, b) => a + b, 0) === 5 && d.hist[23] === 1 && d.hist[1] === 1 && d.hist[4] === 1 && d.hist[12] === 2, d.hist);
     t('prosjek i najviše', d.prosjek === Math.round((600 + 200 + 1200 + 50 + 600) / 5) && d.najvise === 1200, d);
     const k1 = d.kategorije[0], k3 = d.kategorije[2];

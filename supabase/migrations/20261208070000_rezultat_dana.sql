@@ -70,13 +70,20 @@ end $$;
 --   bolji_od   postotak ostalih koji su stigli manje daleko (null kad sam prvi)
 --   hist       broj putova po 50 km (24 stupca, zadnji ima i 1200), za krivulju
 --   kategorije redom: koliko ih je igralo, postotak točnih, prosječni km i najčešći točni odgovor
+--   ukupno     zbroj kilometara svih današnjih putova (zajedno)
+--   postaje    uz p_postaje (km postaja, uzlazno, prva 0): koliko je hodočasnika stalo na svakoj postaji, tj. stiglo do nje,
+--              a ne do sljedeće; za kartu s krugovima i suputnike
 --   ocjena     moja ocjena dana, ako sam je dao
 -- Vježba nema današnjih hodočasnika, pa za nju vraća null.
-create function public.statistika_puta(p_igra uuid) returns jsonb
+create function public.statistika_puta(p_igra uuid, p_postaje int[] default null) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare g igra.igre := igra.moja_zavrsena(p_igra);
 begin
   if g.nacin <> 'dnevni' then return null; end if;
+  if p_postaje is not null and (cardinality(p_postaje) > 60 or array_position(p_postaje, null) is not null
+     or p_postaje <> (select array_agg(x order by x) from unnest(p_postaje) x)) then
+    raise exception 'Postaje moraju biti kilometri od manjeg prema većem.' using errcode = 'P0001', hint = 'postaje';
+  end if;
   return (
     with svi as (
       select i.id, i.km from igra.igre i where i.dan = g.dan and i.nacin = 'dnevni' and i.zavrseno_at is not null
@@ -90,6 +97,10 @@ begin
       'isto', (select count(*) filter (where km = g.km) from ostali),
       'prosjek', (select round(avg(km))::int from svi),
       'najvise', (select max(km) from svi),
+      'ukupno', (select coalesce(sum(km), 0) from svi),
+      'postaje', case when p_postaje is null then null else
+                 (select jsonb_agg(coalesce(c.n, 0) order by b.i) from generate_subscripts(p_postaje, 1) b(i)
+                  left join (select width_bucket(km, p_postaje) as i, count(*) as n from svi group by 1) c on c.i = b.i) end,
       'korak', 50,
       'hist', (select jsonb_agg(coalesce(h.n, 0) order by b.k)
                from generate_series(0, 23) b(k) left join (select least(23, km / 50) as k, count(*) as n from svi group by 1) h on h.k = b.k),
@@ -150,10 +161,10 @@ end $$;
 
 revoke all on table igra.poruke, igra.ocjene, igra.poruke_pregled, igra.ocjene_dana from public, anon, authenticated, service_role;
 revoke all on function igra.moja_zavrsena(uuid) from public, anon, authenticated, service_role;
-revoke all on function public.statistika_puta(uuid), public.posalji_poruku(text, uuid, jsonb), public.ocijeni_dan(uuid, int)
+revoke all on function public.statistika_puta(uuid, int[]), public.posalji_poruku(text, uuid, jsonb), public.ocijeni_dan(uuid, int)
   from public, anon, authenticated, service_role;
-grant execute on function public.statistika_puta(uuid), public.posalji_poruku(text, uuid, jsonb), public.ocijeni_dan(uuid, int) to authenticated;
+grant execute on function public.statistika_puta(uuid, int[]), public.posalji_poruku(text, uuid, jsonb), public.ocijeni_dan(uuid, int) to authenticated;
 
-comment on function public.statistika_puta(uuid) is 'Prijavljeni igrač: statistika današnjih hodočasnika za njegov završeni dnevni put (koliko ih je prošlo put i koliko je još na putu, krivulja, bolji od, kategorije, njegova ocjena).';
+comment on function public.statistika_puta(uuid, int[]) is 'Prijavljeni igrač: statistika današnjih hodočasnika za njegov završeni dnevni put (koliko ih je prošlo put i koliko je još na putu, krivulja, bolji od, kategorije, njegova ocjena).';
 comment on function public.posalji_poruku(text, uuid, jsonb) is 'Prijavljeni igrač: poruka autoru (greška, ideja). Najviše 5 na sat i 20 na dan.';
 comment on function public.ocijeni_dan(uuid, int) is 'Prijavljeni igrač: ocjena njegova završenog dnevnog puta od 1 do 5.';
