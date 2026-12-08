@@ -72,12 +72,20 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
 3. Edge funkcija: `supabase functions deploy sudac --no-verify-jwt`. **Inačica 1 objavljena 7. prosinca 2026.** preko Supabaseova MCP-a, s motorom uvezenim s točno određenog commita (`raw.githubusercontent.com/hodocasnik/hodocasnik.eu/7ee5b05…/motor.js`). Uvozi `motor.js` iz korijena repozitorija, pa se **nakon svake promjene motora mora ponovno objaviti**.
 4. Provjera s jednim identitetom i `supabase/testovi/mjeri.js` na pravoj adresi; zatim Supabase advisors.
 5. **Na dan objave postavi `posluzitelj_od` na taj dan** (`update igra.postavke set vrijednost = '"GGGG-MM-DD"' where kljuc = 'posluzitelj_od'`). Migracija ga je postavila na dan primjene, a dani od njega nadalje koje poslužitelj ne zna brišu se iz preglednika. Zatim merge PR-a: Cloudflare (Workers Builds) objavi novu igru na hodocasnik.eu za minutu do dvije. Najbolje malo iza ponoći.
-6. Tri dana poslije: `supabase/kasnije/zakljucaj_stari_tijek.sql`. **Dok se to ne napravi, stare funkcije i dalje daju odgovore i primaju lažne kilometre.**
+6. Migracija `zakljucaj_stari_tijek` (revizija 8. 12. 2026., nalazi #1–#4 i #17; prije skripta `supabase/kasnije/zakljucaj_stari_tijek.sql`).
+   U jednoj transakciji postavi `preuzimanje_do` (trenutak zaključavanja), ograniči preuzimanje starih dana na taj trenutak i
+   oduzme pravo izvršavanja funkcijama `dnevni_put`, `vjezba`, `nova_vjezba`, `kategorije_po_id`, `zabiljezi`, `zavrsi_put`,
+   `naknadni_km` i `profil_dani_spremi`. **Dok se to ne primijeni, stare funkcije i dalje daju odgovore i primaju lažne kilometre.**
+   Provjera nakon primjene, kao `anon`: `dnevni_put` za sutra vraća grešku prava (42501), a `put_dana` i `sudac` rade dalje.
 
 Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno
 izračunate kilometre. Dani odigrani bez veze s bazom nemaju upisa, pa ih poslužitelj ne može potvrditi; oni prije uvođenja ostaju samo u pregledniku.
+Te upise je `zabiljezi` primao bez prijave, pa `igra.preuzmi` (i kroz `preuzmi_stare_dane` i kroz `put_dana` s `p_stara`) preuzima samo
+dane do dana zaključavanja i samo pokušaje upisane prije trenutka `preuzimanje_do` (`igra.postavke`). Bez te postavke nema preuzimanja.
+Izmišljeni upisi napravljeni prije zaključavanja za taj i prethodni dan (`zabiljezi` je primao samo jučer, danas i sutra) i dalje bi
+se mogli preuzeti; u bazi 8. 12. 2026. takvih nema (nijedan nepreuzeti stari dan nema „točan” odgovor brži od 2 s).
 
-Povratak: prije koraka 6 dovoljno je vratiti prethodnu inačicu stranice. Nakon njega treba vratiti i prava starim funkcijama (naredba je na dnu skripte).
+Povratak: prije koraka 6 dovoljno je vratiti prethodnu inačicu stranice. Nakon njega treba vratiti i prava starim funkcijama (naredba je na dnu migracije).
 
 ## Što zaštita ne rješava
 
@@ -90,7 +98,8 @@ Povratak: prije koraka 6 dovoljno je vratiti prethodnu inačicu stranice. Nakon 
 cd supabase/testovi && npm ci && cd ../..
 export PG_URL=postgres://postgres@127.0.0.1:5432/postgres   # Postgres 17
 node supabase/testovi/baza.js          # tijek, ograničenja, oznake, profil, prava, zaključavanje
-node supabase/testovi/napadi.js        # isti napadi na staro i novo stanje
+node supabase/testovi/napadi.js        # isti napadi na produkciju prije revizije 8. 12. i na novo stanje
+node supabase/testovi/rezultat.js      # statistika dana, poruke i ocjena
 node supabase/testovi/mjeri.js         # p50 i p95
 PLAYWRIGHT=playwright node supabase/testovi/preglednik.js --slike /tmp
 PLAYWRIGHT=playwright node supabase/testovi/opcije.js --slike /tmp   # sve mogućnosti pitanja, spora i prekinuta veza
