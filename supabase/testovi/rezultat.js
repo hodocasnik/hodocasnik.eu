@@ -38,14 +38,14 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
       odgovor = (select naziv from igra.odgovori o where o.kategorija_id = x.kategorija_id order by razina, redni limit 1) where igra_id = $1 and redni = 2`, [d0.igra]);
     await db.query('select igra.zbroji($1)', [d0.igra]);
     [s, d] = await zovi(ja, 'statistika_puta', { p_igra: d0.igra });
-    t('sam na putu: n = 1, bolji_od je null', s === 200 && d.n === 1 && d.bolji_od === null && d.km === 600 && d.hist.length === 24 && d.hist[12] === 1, d);
+    t('sam na putu: n = 1, nema usporedbe tko je bolji', s === 200 && d.n === 1 && !('bolji_od' in d) && d.km === 600 && d.hist.length === 24 && d.hist[12] === 1, d);
     await put(drugi[0], [100, 100]); await put(drugi[1], [300, 300, 300, 300]); await put(drugi[2], [50]);
     await put(drugi[3], [300, 300]);   // isto kao ja
     const [, otvorio] = await zovi(await novi(), 'put_dana', { p_dan: danas });   // samo otvorio igru: ne broji se
     const tek = await novi(), [, krenuo] = await zovi(tek, 'put_dana', { p_dan: danas });
     await zovi(tek, 'pocni_kategoriju', { p_igra: krenuo.igra, p_kategorija: krenuo.kategorije[0].id });   // krenuo, nije završio
     [s, d] = await zovi(ja, 'statistika_puta', { p_igra: d0.igra });
-    t('bolji od 50 % (2 od 4 manje), jedan isto', d.n === 5 && d.bolji_od === 50 && d.isto === 1, d);
+    t('pet hodočasnika, bez „bolji od”', d.n === 5 && !('bolji_od' in d) && !('isto' in d), d);
     t('na putu: samo onaj koji je krenuo, a nije završio', d.na_putu === 1 && otvorio.igra, d.na_putu);
     t('ukupno km svih putova', d.ukupno === 600 + 200 + 1200 + 50 + 600, d.ukupno);
     t('bez postaja nema postaja', d.postaje === null, d.postaje);
@@ -97,8 +97,41 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
     [s, d] = await rpc(db, 'posalji_poruku', { p_tekst: 'anon' }, 'anon'); t('anon ne smije', s === 401, [s, d]);
     t('pregled poruka za autora', (await q('select * from igra.poruke_pregled')).length === 7 && (await jedan(`select km, ocjena from igra.poruke_pregled where tekst like 'Karta%'`)).ocjena === 5);
 
+    console.log('\nStatistika za autora');
+    {
+      const igraOd = async id => (await jedan(`select id from igra.igre where igrac = $1 and nacin = 'dnevni'`, [id])).id;
+      const kat1 = (await jedan('select kategorija_id k from igra.raspored where dan = $1 and mjesto = 1', [danas])).k;
+      const drugaIgra = await igraOd(drugi[0]);
+      // pokušaji prve kategorije: ja točno odmah, drugi najprije neprepoznat unos pa točno
+      await db.query(`insert into igra.pokusaji (dan, nacin, igra_id, kategorija_id, redni, unos, ishod, odgovor, razina, sekunde, km) values
+        ($1, 'dnevni', $2, $4, 1, 'odgovor', 'tocno', 'Odgovor A', 1, 10, 300),
+        ($1, 'dnevni', $3, $4, 1, '  Neki Unos ', 'nepoznato', null, null, 5, null),
+        ($1, 'dnevni', $3, $4, 2, 'odgovor', 'tocno', 'Odgovor A', 1, 20, 100)`, [danas, d0.igra, drugaIgra, kat1]);
+      // drugi[2] je igrao i jučer: vratio se
+      await db.query(`insert into igra.igre (igrac, nacin, dan, zavrseno_at) values ($1, 'dnevni', $2::date - 1, now())`, [drugi[2], danas]);
+      const iz = (await jedan('select igra.izvjestaj() i')).i;
+      t('izvještaj: 5 hodočasnika, 1 nije završio, 1 samo otvorio, 1 vježba', iz.hodocasnika === 5 && iz.nije_zavrsilo === 1 && iz.otvorilo === 1 && iz.vjezbi === 1, iz);
+      t('izvještaj: km zajedno, medijan, najviše, najmanje, do Jeruzalema',
+        iz.km.zajedno === 2650 && iz.km.medijan === 600 && iz.km.najvise === 1200 && iz.km.najmanje === 50 && iz.km.do_jeruzalema === 1, iz.km);
+      t('izvještaj: km po 100 i po satima', iz.km_po_100.length === 13 && iz.km_po_100[6] === 2 && iz.km_po_100[12] === 1 && iz.km_po_100[0] === 1
+        && iz.po_satima.length === 24 && iz.po_satima.reduce((a, b) => a + b, 0) === 5, [iz.km_po_100, iz.po_satima]);
+      t('izvještaj: 6 igrača, 5 novih, 1 se vratio', iz.igraci.igrali === 6 && iz.igraci.novi === 5 && iz.igraci.vratili_se === 1, iz.igraci);
+      const k = iz.kategorije[0];
+      t('izvještaj: kategorije redom s nazivom, igralo i točno', iz.kategorije.length === 8 && k.mjesto === 1 && k.id === kat1 && k.naziv
+        && k.igralo === 2 && k.tocno === 2 && k.tocno_pct === 100 && k.sekundi === 15 && k.km === 200, k);
+      t('izvještaj: najčešći odgovor i neprepoznati unos', k.odgovori[0].odgovor === 'Odgovor A' && k.odgovori[0].n === 2
+        && k.neprepoznato.length === 1 && k.neprepoznato[0].unos === 'neki unos', k);
+      t('izvještaj: ocjene i poruke', iz.ocjene.n === 1 && Number(iz.ocjene.prosjek) === 5 && iz.ocjene['5'] === 1 && iz.poruke.n === 7 && iz.poruke.neprocitanih === 7, [iz.ocjene, iz.poruke]);
+      const sd = await jedan('select * from igra.statistika_dani where dan = $1', [danas]);
+      t('po danima: današnji red', Number(sd.hodocasnika) === 5 && Number(sd.vjezbi) === 1 && Number(sd.nije_zavrsilo) === 1 && Number(sd.ukupno_km) === 2650
+        && sd.medijan_km === 600 && Number(sd.ocjena) === 1 && Number(sd.poruka) === 7, sd);
+      const prazno = (await jedan(`select igra.izvjestaj('2000-01-01') i`)).i;
+      t('prazan dan ne puca', prazno.hodocasnika === 0 && prazno.km.zajedno === 0 && prazno.kategorije.length === 0 && prazno.igraci.igrali === 0, prazno);
+    }
+
     console.log('\nPrava');
-    for (const [ime, sql] of [['tablica poruka', 'select * from igra.poruke'], ['tablica ocjena', 'select * from igra.ocjene'], ['pomoćna funkcija', `select igra.moja_zavrsena('${d0.igra}')`]]) {
+    for (const [ime, sql] of [['tablica poruka', 'select * from igra.poruke'], ['tablica ocjena', 'select * from igra.ocjene'], ['pomoćna funkcija', `select igra.moja_zavrsena('${d0.igra}')`],
+      ['izvještaj za autora', 'select igra.izvjestaj()'], ['statistika po danima', 'select * from igra.statistika_dani'], ['svi putovi', 'select * from igra.putovi']]) {
       const c = await db.connect();
       try { await c.query('begin'); await c.query(`set local role authenticated`); await c.query(sql); t(ime + ' nije dostupna izvana', false); }
       catch (e) { t(ime + ' nije dostupna izvana', e.code === '42501', e.message); } finally { await c.query('rollback'); c.release(); }
