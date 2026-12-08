@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O igri Hodočasnik</title>
 <script src="prijenos.js?v=1"></script>
-<link rel="stylesheet" href="fonts/fonts.css?v=3">
+<link rel="stylesheet" href="fonts/fonts.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%230e4c58%22/%3E%3Cpath d=%22M32 14v36M20 26h24%22 stroke=%22%23e6a92e%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 
 <style>
@@ -83,6 +83,7 @@ a{color:#a1461a}
 <p>Igra ne traži ime, e-poštu ni lozinku. Nema oglasa ni kolačića za praćenje. Pitanja dolaze s poslužitelja igre (Supabase, Frankfurt). On presuđuje odgovore, mjeri vrijeme i računa kilometre. Kad nema veze, možeš vježbati na kategorijama prošlih dana.</p>
 <p>Kad otvoriš igru, poslužitelj tvom pregledniku dodijeli slučajnu oznaku (anonimnu prijavu). Po njoj zna koji su putovi tvoji, da se isti dan ne bi igrao dvaput i da ti računa vatrice. Oznaka ne govori tko si, ali ostaje ista iz dana u dan, pa su u bazi dani istog preglednika povezani. Pamti se u pregledniku i ne šalje se drugim stranicama.</p>
 <p>Uz tvoj put poslužitelj sprema upisane odgovore, jesu li prepoznati, koliko je trebalo za odgovor i koliko su kilometara donijeli. Iz toga računa rezultat, a mi popravljamo pitanja. U polje za odgovor ne upisuj svoje ime ni druge osobne podatke.</p>
+<p>Na kraju dana vidiš koliko je hodočasnika danas prošlo put i od koliko si ih stigao dalje. To se računa iz kilometara svih završenih putova toga dana; tuđi odgovori ni oznake se ne prikazuju. Ako ocijeniš dan (1 do 5), ocjena se sprema uz tvoj put. Ako nam pošalješ poruku (grešku ili ideju), uz tekst se spremaju dan, tvoj put, vrsta preglednika, veličina ekrana i inačica igre, da grešku lakše pronađemo. U poruku ne upisuj ime ni druge osobne podatke.</p>
 <p>Poslužitelj, kao i svaki drugi, vodi tehničke zapise o pristupu. Uz anonimnu prijavu sustav za prijavu (Supabase Auth) sprema IP-adresu i vrstu preglednika, da prijava radi i da se spriječi zloupotreba. Igra te podatke ne koristi i ne povezuje ih s odgovorima.</p>
 <p>U pregledniku se čuvaju anonimna prijava, kopija tvojih putova (za vatrice i ormar) te odabrani lik i što nosi. Bez profila ormar ne ide u bazu. Ako obrišeš podatke preglednika za ovu stranicu, bez profila gubiš vezu sa svojim putovima i ormarom.</p>
 <p>Ako napraviš profil hodočasnika, u bazu se uz profil spremaju: nadimak, izgled lika i ormar, tvoj kod za praćenje, završeni dnevni putovi (dan, kilometri, broj točnih odgovora i pokušaja te zapis dana s upisanim odgovorima, da bi se put mogao vratiti na drugom uređaju), koje su anonimne prijave tvoji uređaji i koga pratiš. Ključ se ne sprema, nego samo njegov sažetak iz kojeg se ključ ne može izračunati. Oni koji te prate vide samo tvoj nadimak, lik, vatrice, niz i kilometre (danas i u zadnjih 7 dana), nikad tvoje odgovore. Kad obrišeš profil, odmah se brišu i putovi spremljeni uz njega, veza s tvojim uređajima i praćenja. Putovi s uređaja tada ostaju samo uz njegovu anonimnu oznaku.</p>
