@@ -102,6 +102,7 @@ function sinkroniziraj(prijava) {
     if (P !== ja) return;
     if (prijava && prof.ormar && window.Ormar && Ormar.vrati) Ormar.vrati(prof.ormar);
     else if (vraceno.length && window.Ormar && Ormar.osvjezi) Ormar.osvjezi();
+    if (vraceno.length && window.Album) Album.osvjezi();
     const iz = izgled();
     if (!prof.ormar || JSON.stringify(iz) !== JSON.stringify(prof.izgled)) prof = (await rpc('profil_spremi', { kljuc: ja.kljuc, dan: DAN, izgled: iz, ormar: ormarStanje() })).profil;
     if (P !== ja) return;

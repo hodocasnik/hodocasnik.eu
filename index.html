@@ -1055,6 +1055,116 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
 @keyframes pvZ2{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.prvi *{animation:none!important}.pv-z2{display:none}}
 @media(max-height:700px){.u2pr{display:none}.u2dno{padding-top:20px}.btn.u2go{min-height:48px;margin-top:8px}.u2stih{font-size:18px}}
+
+/* ===== ALBUM SVETACA (album.js) =====
+   Prozor preko cijelog ekrana u bojama igre: deset sličica svetaca, animacija preuzimanja dijela slagalice i karizme. */
+.albb{position:relative;display:inline-flex;align-items:center;gap:7px}
+.albb.new::after{content:"";position:absolute;top:-6px;right:-6px;width:10px;height:10px;background:var(--t-plam);border:2px solid var(--t-nav);border-radius:50%;animation:blink 1s steps(1) 4}
+html.al-otvoren,html.al-otvoren body{overflow:hidden}
+.al-ekran{position:fixed;inset:0;z-index:30;background:var(--t-tlo);color:var(--t-krem);overflow-y:auto;overscroll-behavior:contain;font:600 16px/1.45 Nunito,system-ui,sans-serif}
+.al-ekran[hidden]{display:none}
+.al{max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;position:relative}
+.al *{box-sizing:border-box}
+.al-vrh{display:flex;align-items:center;gap:10px;min-height:48px}
+.al-vrh h2{font:700 clamp(17px,5.4vw,22px)/1.1 var(--nas);margin:0;flex:1;min-width:0;white-space:nowrap;color:var(--t-krem)}
+.al-vrh h2 small{display:block;font:800 11px/1.3 Nunito,sans-serif;letter-spacing:.14em;color:var(--t-svj);text-transform:uppercase}
+.al-chip{display:inline-flex;align-items:center;gap:6px;background:var(--t-nav);border:2px solid var(--t-rub);border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.al-x{min-height:44px;border:2px solid var(--t-krem);background:transparent;color:var(--t-krem);border-radius:10px;padding:0 12px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.al-x:focus-visible,.al-btn:focus-visible,.al-kar:focus-visible{outline:3px solid var(--t-plam);outline-offset:3px}
+.al-poz{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:540px}
+.al-msg{color:var(--t-svj);text-align:center}
+.al-btn{display:block;width:100%;min-height:54px;margin-top:14px;border:2px solid var(--t-rub);border-radius:14px;background:var(--t-krem);color:var(--t-rub);font:700 19px/1 var(--nas);letter-spacing:.05em;cursor:pointer;box-shadow:0 0 0 3px var(--t-plam),0 4px 0 3px #8a4f1a}
+.al-btn:active{transform:translateY(3px);box-shadow:0 0 0 3px var(--t-plam),0 1px 0 3px #8a4f1a}
+.al-btn.tamni{background:var(--t-nav);color:var(--t-krem);box-shadow:0 4px 0 var(--t-rub)}
+.al-btn.tamni:active{box-shadow:0 1px 0 var(--t-rub)}
+.al-red{display:flex;gap:10px;width:100%}
+.al-red .al-btn{flex:1;width:auto;font-size:16px;padding:0 8px}
+.al-dno{width:100%}
+.al-dno .al-btn.tamni{font-size:16px;min-height:48px}
+.al-ploca{width:100%;background:var(--t-krem);color:var(--t-nav);border:2px solid var(--t-rub);border-radius:16px;box-shadow:0 5px 0 var(--t-rub);padding:16px 16px 14px;text-align:center}
+.al-nad{font:800 11px/1.2 Nunito,sans-serif;letter-spacing:.14em;color:var(--t-siva);text-transform:uppercase}
+.al-ploca h3{font:700 26px/1.15 var(--nas);margin:6px 0 2px}
+.al-ploca p{margin:8px 0 0;font-weight:700;color:#3a4160}
+.al-mini{display:flex;align-items:center;gap:12px;margin-top:12px;text-align:left;background:#f3e6c6;border-radius:12px;padding:10px}
+.al-mini>div{flex:1;min-width:0}
+.al-mini b{display:block;font:700 16px/1.2 var(--nas)}
+.al-mini small{display:block;font-size:13px;font-weight:700;color:var(--t-siva)}
+.al-mc canvas{display:block}
+.al-mc{flex:none;animation:alLebdi 1.6s ease-in-out infinite alternate}
+@keyframes alLebdi{to{transform:translateY(-4px) rotate(-3deg)}}
+.al-traka{position:relative;height:16px;border-radius:9px;background:#d8ccae;border:2px solid var(--t-rub);overflow:hidden;margin-top:6px}
+.al-traka i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffc976,#f39a33);border-right:2px solid var(--t-rub);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.al-traka span{position:absolute;inset:0;font:800 11px/12px Nunito,sans-serif;text-align:center;color:var(--t-rub)}
+.al-traka.svj{background:#3a4566}
+.al-traka.svj span{color:var(--t-krem);text-shadow:0 1px 0 var(--t-rub)}
+.al-okvir{position:relative;padding:10px;border-radius:16px;background:linear-gradient(145deg,#f7e6b8,#d9b465 45%,#f4dca0 60%,#b98a2a);box-shadow:0 0 0 2px var(--t-rub),0 6px 0 2px var(--t-rub)}
+.al-okvir.zlatna{background:linear-gradient(135deg,#fff3c4,#e8b93a 30%,#fff0b0 48%,#c8901f 70%,#ffe28a);box-shadow:0 0 0 2px var(--t-rub),0 6px 0 2px var(--t-rub),0 0 22px 4px rgba(255,200,80,.55)}
+.al-okvir.zlatna::after{content:"";position:absolute;inset:0;border-radius:16px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:alSjaj 3.2s ease-in-out infinite;pointer-events:none;mix-blend-mode:overlay}
+@keyframes alSjaj{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.al-unutra{position:relative;border-radius:8px;background:#263055;box-shadow:inset 0 0 0 2px var(--t-rub)}
+.al-unutra>canvas{display:block;border-radius:8px}
+.al-dio{position:absolute;pointer-events:none}
+.al-cijela{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+.al-plocica{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);background:var(--t-nav);color:var(--t-krem);border:2px solid var(--t-rub);border-radius:10px;padding:4px 14px 5px;font:700 15px/1.1 var(--nas);white-space:nowrap;box-shadow:0 3px 0 var(--t-rub);text-align:center;max-width:110%}
+.al-plocica small{display:block;font:800 9.5px/1.2 Nunito,sans-serif;letter-spacing:.14em;color:var(--t-svj);text-transform:uppercase}
+.zlatna .al-plocica{background:linear-gradient(#5a3a10,#3a2508);color:#ffe7a0}
+.al-zona{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;margin-top:6px}
+.al-zrake{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.26) 0 9deg,transparent 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:alVrti 18s linear infinite}
+.al-zrake.on{opacity:1}
+@keyframes alVrti{to{transform:rotate(360deg)}}
+.al-leti{position:absolute;left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
+.al-flip{position:relative;transform-style:preserve-3d}
+.al-flip canvas{position:absolute;left:0;top:0}
+.al-sjena{position:absolute;left:50%;width:70%;height:14px;margin-left:-35%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%);z-index:19;pointer-events:none}
+.al-prsten{position:absolute;border-radius:50%;border:3px solid rgba(255,236,170,.95);box-shadow:0 0 10px rgba(255,214,120,.8);pointer-events:none;z-index:21}
+.al-novo{position:absolute;z-index:22;font:800 40px/1 'Baloo 2',Nunito,sans-serif;color:#ffe08a;pointer-events:none;
+  text-shadow:0 2px 0 #b8640e,2px 0 0 var(--t-rub),-2px 0 0 var(--t-rub),0 2px 0 var(--t-rub),0 -2px 0 var(--t-rub),2px 2px 0 var(--t-rub),-2px 2px 0 var(--t-rub),2px -2px 0 var(--t-rub),-2px -2px 0 var(--t-rub),0 5px 0 var(--t-rub)}
+.al-iskra{position:absolute;z-index:22;pointer-events:none}
+.al-iskra canvas{display:block;height:auto}
+.al-bljesak{position:absolute;z-index:18;border-radius:50%;pointer-events:none;background:radial-gradient(rgba(255,244,200,.95),rgba(255,200,100,.35) 40%,transparent 70%)}
+.al-poruka{text-align:center;margin-top:30px;font-weight:700;font-size:17px;min-height:50px}
+.al-poruka b{color:var(--t-plam)}
+.al-napr{width:100%;max-width:300px;margin:12px auto 0;display:flex;align-items:center;gap:10px}
+.al-napr .al-traka{flex:1;margin:0;height:18px}
+.al-ik canvas{display:block;width:24px;height:auto}
+.al-slava{font:700 24px/1.15 var(--nas);text-align:center;margin:0 0 18px;color:#ffe7a0;text-shadow:0 2px 0 var(--t-rub)}
+.al-karizma{width:100%;margin-top:26px;background:var(--t-krem);color:var(--t-nav);border:2px solid var(--t-rub);border-radius:14px;box-shadow:0 4px 0 var(--t-rub);padding:12px 14px;text-align:left}
+.al-karizma .al-nad{color:var(--t-hrda)}
+.al-karizma h3{font:700 20px/1.15 var(--nas);margin:4px 0}
+.al-karizma p{margin:4px 0 0;font-weight:700;color:#2e3656}
+.al-karizma p.z{font-weight:600;font-style:italic;color:#5a5f78;font-size:14.5px}
+.al-karizma .al-uskoro{font-size:13px;font-weight:700;color:var(--t-hrda)}
+.al-karizma.blijedo{opacity:.85}
+.al-konfeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.al-zbroj{color:var(--t-svj);font-weight:700;text-align:center;margin:2px 0 10px;font-size:14.5px}
+.al-mreza{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 14px;width:100%;padding:6px 2px 20px;justify-items:center}
+.al-kar{position:relative;cursor:pointer;background:none;border:0;padding:0;color:inherit}
+.al-mreza .al-okvir{padding:6px;border-radius:12px}
+.al-mreza .al-unutra,.al-mreza .al-unutra>canvas{border-radius:6px}
+.al-mreza .al-plocica{font-size:12.5px;padding:3px 8px 4px;bottom:-15px;border-radius:8px;max-width:108%;overflow:hidden;text-overflow:ellipsis}
+.al-mreza .al-plocica small{font-size:8.5px}
+.al-stanje{position:absolute;right:-6px;top:-8px;z-index:3;background:var(--t-plam);color:var(--t-rub);border:2px solid var(--t-rub);border-radius:9px;font:800 12px/1 Nunito,sans-serif;padding:3px 6px}
+.al-stanje.gotov{background:#7fd08a}
+.al-pravilo{color:var(--t-svj);font-size:14px;text-align:center;margin:14px 0 0}
+.al-modal{position:fixed;inset:0;z-index:35;background:rgba(14,16,28,.74);display:flex;align-items:flex-end;justify-content:center;animation:alFade .2s}
+.al-list{width:100%;max-width:440px;max-height:94vh;overflow:auto;background:var(--t-tlo);border-top:2px solid var(--t-krem);border-radius:20px 20px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom));animation:alGore .3s cubic-bezier(.2,1.2,.4,1)}
+.al-okvirW{display:flex;justify-content:center;margin:4px 0 26px}
+.al-ziv{margin:12px 2px 0;color:var(--t-svj);font-weight:600}
+.al-ziv b{color:var(--t-krem)}
+@keyframes alFade{from{opacity:0}}
+@keyframes alGore{from{transform:translateY(40%)}}
+.al-ulaz{animation:alUlaz .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes alUlaz{from{opacity:0;transform:translateY(24px) scale(.96)}}
+/* ploča na kraju dana */
+.al-kraj{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;color:var(--t-nav)}
+.al-kraj .al-kt{flex:1;min-width:0}
+.al-kraj .al-kt b{margin:0;font-size:20px}
+.al-kraj .al-kt small{display:block;font-weight:700;color:var(--muted)}
+.al-kraj .btn{width:100%}
+.al-krajn{display:flex;align-items:center;gap:10px;color:var(--t-nav)}
+.al-krajn .al-mc{animation:none}
+@media (prefers-reduced-motion:reduce){.al-zrake,.al-okvir.zlatna::after,.al-mc{animation:none}}
 </style>
 </head>
 <body>
@@ -1069,6 +1179,7 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
     <button class="ghost vatrab" id="vatraBtn" type="button"><svg class="plamen" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="7" y="0" width="1" height="1" fill="#1f1724"/><rect x="6" y="1" width="1" height="1" fill="#1f1724"/><rect x="7" y="1" width="1" height="1" fill="#c0392f"/><rect x="8" y="1" width="1" height="1" fill="#1f1724"/><rect x="6" y="2" width="1" height="1" fill="#1f1724"/><rect x="7" y="2" width="2" height="1" fill="#c0392f"/><rect x="9" y="2" width="1" height="1" fill="#1f1724"/><rect x="5" y="3" width="1" height="1" fill="#1f1724"/><rect x="6" y="3" width="3" height="1" fill="#c0392f"/><rect x="9" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="4" width="1" height="1" fill="#1f1724"/><rect x="5" y="4" width="1" height="1" fill="#1f1724"/><rect x="6" y="4" width="1" height="1" fill="#c0392f"/><rect x="7" y="4" width="1" height="1" fill="#e8731f"/><rect x="8" y="4" width="2" height="1" fill="#c0392f"/><rect x="10" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="1" height="1" fill="#1f1724"/><rect x="2" y="5" width="1" height="1" fill="#c0392f"/><rect x="3" y="5" width="1" height="1" fill="#1f1724"/><rect x="5" y="5" width="1" height="1" fill="#1f1724"/><rect x="6" y="5" width="1" height="1" fill="#c0392f"/><rect x="7" y="5" width="2" height="1" fill="#e8731f"/><rect x="9" y="5" width="1" height="1" fill="#c0392f"/><rect x="10" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="1" height="1" fill="#1f1724"/><rect x="2" y="6" width="2" height="1" fill="#c0392f"/><rect x="4" y="6" width="2" height="1" fill="#1f1724"/><rect x="6" y="6" width="1" height="1" fill="#c0392f"/><rect x="7" y="6" width="3" height="1" fill="#e8731f"/><rect x="10" y="6" width="1" height="1" fill="#c0392f"/><rect x="11" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="1" height="1" fill="#1f1724"/><rect x="2" y="7" width="4" height="1" fill="#c0392f"/><rect x="6" y="7" width="2" height="1" fill="#e8731f"/><rect x="8" y="7" width="1" height="1" fill="#f2b134"/><rect x="9" y="7" width="1" height="1" fill="#e8731f"/><rect x="10" y="7" width="2" height="1" fill="#c0392f"/><rect x="12" y="7" width="1" height="1" fill="#1f1724"/><rect x="1" y="8" width="1" height="1" fill="#1f1724"/><rect x="2" y="8" width="2" height="1" fill="#c0392f"/><rect x="4" y="8" width="3" height="1" fill="#e8731f"/><rect x="7" y="8" width="2" height="1" fill="#f2b134"/><rect x="9" y="8" width="2" height="1" fill="#e8731f"/><rect x="11" y="8" width="1" height="1" fill="#c0392f"/><rect x="12" y="8" width="1" height="1" fill="#1f1724"/><rect x="1" y="9" width="1" height="1" fill="#1f1724"/><rect x="2" y="9" width="1" height="1" fill="#c0392f"/><rect x="3" y="9" width="2" height="1" fill="#e8731f"/><rect x="5" y="9" width="3" height="1" fill="#f2b134"/><rect x="8" y="9" width="1" height="1" fill="#fff1b8"/><rect x="9" y="9" width="1" height="1" fill="#f2b134"/><rect x="10" y="9" width="1" height="1" fill="#e8731f"/><rect x="11" y="9" width="1" height="1" fill="#c0392f"/><rect x="12" y="9" width="1" height="1" fill="#1f1724"/><rect x="1" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="10" width="1" height="1" fill="#c0392f"/><rect x="3" y="10" width="1" height="1" fill="#e8731f"/><rect x="4" y="10" width="2" height="1" fill="#f2b134"/><rect x="6" y="10" width="3" height="1" fill="#fff1b8"/><rect x="9" y="10" width="1" height="1" fill="#f2b134"/><rect x="10" y="10" width="2" height="1" fill="#e8731f"/><rect x="12" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#c0392f"/><rect x="4" y="11" width="1" height="1" fill="#e8731f"/><rect x="5" y="11" width="1" height="1" fill="#f2b134"/><rect x="6" y="11" width="3" height="1" fill="#fff1b8"/><rect x="9" y="11" width="1" height="1" fill="#f2b134"/><rect x="10" y="11" width="1" height="1" fill="#e8731f"/><rect x="11" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="12" width="1" height="1" fill="#e8731f"/><rect x="6" y="12" width="3" height="1" fill="#f2b134"/><rect x="9" y="12" width="1" height="1" fill="#e8731f"/><rect x="10" y="12" width="2" height="1" fill="#1f1724"/><rect x="5" y="13" width="5" height="1" fill="#1f1724"/></svg><b class="n">0</b><span class="t">Vatrice i profil</span></button>
     <a class="ghost putb" id="putBtn" href="put.html"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="1" width="9" height="1" fill="#1f1724"/><rect x="0" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="2" width="9" height="1" fill="#fff8e6"/><rect x="10" y="2" width="1" height="1" fill="#1f1724"/><rect x="0" y="3" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="10" height="1" fill="#fff8e6"/><rect x="11" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="2" height="1" fill="#fff8e6"/><rect x="3" y="4" width="6" height="1" fill="#c48618"/><rect x="9" y="4" width="3" height="1" fill="#fff8e6"/><rect x="12" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="10" height="1" fill="#fff8e6"/><rect x="11" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="9" height="1" fill="#fff8e6"/><rect x="10" y="6" width="1" height="1" fill="#1f1724"/><rect x="1" y="7" width="3" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="7" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="7" width="4" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="8" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="9" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="10" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="11" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="11" width="1" height="1" fill="#1f1724"/><rect x="2" y="12" width="1" height="1" fill="#5aa564"/><rect x="3" y="12" width="1" height="1" fill="#1f1724"/><rect x="4" y="12" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="12" width="1" height="1" fill="#5e3b1a"/><rect x="6" y="12" width="1" height="1" fill="#1f1724"/><rect x="7" y="12" width="1" height="1" fill="#5aa564"/><rect x="2" y="13" width="2" height="1" fill="#357a42"/><rect x="4" y="13" width="2" height="1" fill="#1f1724"/><rect x="6" y="13" width="3" height="1" fill="#357a42"/></svg><span class="t">Stanje na putu</span></a>
     <button class="ghost ormb" id="ormBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="3" y="1" width="3" height="1" fill="#1f1724"/><rect x="8" y="1" width="3" height="1" fill="#1f1724"/><rect x="2" y="2" width="1" height="1" fill="#1f1724"/><rect x="3" y="2" width="3" height="1" fill="#24a0a0"/><rect x="6" y="2" width="2" height="1" fill="#1f1724"/><rect x="8" y="2" width="3" height="1" fill="#24a0a0"/><rect x="11" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="3" width="4" height="1" fill="#24a0a0"/><rect x="6" y="3" width="1" height="1" fill="#f2b134"/><rect x="7" y="3" width="5" height="1" fill="#24a0a0"/><rect x="12" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="5" height="1" fill="#24a0a0"/><rect x="6" y="4" width="1" height="1" fill="#f2b134"/><rect x="7" y="4" width="6" height="1" fill="#24a0a0"/><rect x="13" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="5" height="1" fill="#24a0a0"/><rect x="6" y="5" width="1" height="1" fill="#f2b134"/><rect x="7" y="5" width="6" height="1" fill="#24a0a0"/><rect x="13" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="4" height="1" fill="#1f1724"/><rect x="4" y="6" width="2" height="1" fill="#24a0a0"/><rect x="6" y="6" width="1" height="1" fill="#f2b134"/><rect x="7" y="6" width="3" height="1" fill="#24a0a0"/><rect x="10" y="6" width="4" height="1" fill="#1f1724"/><rect x="3" y="7" width="1" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#17706f"/><rect x="5" y="7" width="1" height="1" fill="#24a0a0"/><rect x="6" y="7" width="1" height="1" fill="#f2b134"/><rect x="7" y="7" width="3" height="1" fill="#24a0a0"/><rect x="10" y="7" width="1" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#17706f"/><rect x="5" y="8" width="5" height="1" fill="#24a0a0"/><rect x="10" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#17706f"/><rect x="5" y="9" width="5" height="1" fill="#24a0a0"/><rect x="10" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#17706f"/><rect x="5" y="10" width="5" height="1" fill="#24a0a0"/><rect x="10" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="6" height="1" fill="#17706f"/><rect x="10" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="8" height="1" fill="#1f1724"/></svg><span class="t">Ormar</span></button>
+    <button class="ghost albb" id="albumBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="5" y="2" width="4" height="1" fill="#1f1724"/><rect x="4" y="3" width="1" height="1" fill="#1f1724"/><rect x="5" y="3" width="4" height="1" fill="#f2b134"/><rect x="9" y="3" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="4" height="1" fill="#1f1724"/><rect x="5" y="4" width="4" height="1" fill="#f2b134"/><rect x="9" y="4" width="4" height="1" fill="#1f1724"/><rect x="1" y="5" width="1" height="1" fill="#1f1724"/><rect x="2" y="5" width="10" height="1" fill="#f2b134"/><rect x="12" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="1" height="1" fill="#1f1724"/><rect x="2" y="6" width="10" height="1" fill="#f2b134"/><rect x="12" y="6" width="2" height="1" fill="#1f1724"/><rect x="1" y="7" width="1" height="1" fill="#1f1724"/><rect x="2" y="7" width="11" height="1" fill="#f2b134"/><rect x="13" y="7" width="1" height="1" fill="#1f1724"/><rect x="1" y="8" width="1" height="1" fill="#1f1724"/><rect x="2" y="8" width="1" height="1" fill="#d9822b"/><rect x="3" y="8" width="10" height="1" fill="#f2b134"/><rect x="13" y="8" width="1" height="1" fill="#1f1724"/><rect x="1" y="9" width="1" height="1" fill="#1f1724"/><rect x="2" y="9" width="1" height="1" fill="#d9822b"/><rect x="3" y="9" width="9" height="1" fill="#f2b134"/><rect x="12" y="9" width="2" height="1" fill="#1f1724"/><rect x="1" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="10" width="2" height="1" fill="#d9822b"/><rect x="4" y="10" width="8" height="1" fill="#f2b134"/><rect x="12" y="10" width="1" height="1" fill="#1f1724"/><rect x="1" y="11" width="1" height="1" fill="#1f1724"/><rect x="2" y="11" width="4" height="1" fill="#d9822b"/><rect x="6" y="11" width="6" height="1" fill="#f2b134"/><rect x="12" y="11" width="1" height="1" fill="#1f1724"/><rect x="1" y="12" width="12" height="1" fill="#1f1724"/><rect x="6" y="3" width="2" height="1" fill="#ffe08a"/><rect x="3" y="5" width="3" height="1" fill="#ffe08a"/></svg><span class="t">Album svetaca</span></button>
     <button class="ghost howb" id="howBtn" type="button"><span class="qm" aria-hidden="true">?</span><span class="t">Kako se igra</span></button>
     <a class="ghost oigrib" href="o-igri.html"><span class="t">O igri</span></a>
   </div>
@@ -1094,6 +1205,7 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
 <footer class="band foot">Rijetkost odgovora procjena je autora igre, a ne statistika igrača. Uz svaki odgovor stoji izvor: Sveto pismo, Katekizam Katoličke Crkve (KKC) ili liturgijske knjige. Svi crteži nacrtani su kodom. <a href="o-igri.html">O igri</a> · <a href="put.html">Stanje na putu</a></footer>
 <div class="ucitavanje" id="ucitavanje" role="status" aria-label="Učitavam igru"><b>Hodočasnik</b><span class="tk" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <div class="modal" id="ormar" hidden></div>
+<div class="al-ekran" id="album" hidden></div>
 <div class="modal" id="profil" hidden></div>
 <div class="modal" id="karta" hidden></div>
 <div class="modal" id="how" hidden>
@@ -1108,6 +1220,7 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
     <section><h3>7 · Kraj dana</h3><p>Na kraju dana vidiš svoj put na karti i sve točne odgovore. U vježbi su kategorije nasumične i možeš igrati koliko želiš.</p></section>
     <section><h3>8 · Ormar</h3><p>Igrom otključavaš likove, odjeću i vozila: aute, motore, helikoptere i avione. Ništa se ne prodaje. Ormar je u izborniku ☰ gore lijevo.</p></section>
     <section><h3>9 · Vatrice i profil</h3><p>Svaki završeni dnevni put pali jednu vatricu, a dani zaredom čine niz. Profil hodočasnika nije obavezan: samo nadimak, bez e-pošte i lozinke. S njim niz ostaje spremljen, igraš na više uređaja i pratiš prijatelje.</p></section>
+    <section><h3>10 · Album svetaca</h3><p>Album kreće zaključan. Svaki završeni dnevni put donosi jedan dio slagalice, i to nasumičnog sveca: danas možda sv. Duje, sutra sv. Franjo. Od devet dijelova složiš sveca. Deset ih je, s postaja od Rima do Jeruzalema, i svaki ima svoju karizmu. Album je u izborniku ☰.</p></section>
     <p class="ref">Pitanja naknadno pregledava katolički svećenik i vjeroučitelj.</p>
     <div class="p2dno"><button class="btn line" id="howUvod" type="button">Pogledaj uvod ponovno</button><button class="btn gold" id="howOk" type="button">Razumijem</button></div>
   </div>
@@ -1118,12 +1231,13 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
 <script src="likovi/slagac.js?v=3"></script>
 <script src="scena.js?v=38"></script>
 <script src="ormar.js?v=14"></script>
+<script src="album.js?v=1"></script>
 <script src="prvi.js?v=1"></script>
 <script src="postignuca.js?v=1"></script>
-<script src="profil.js?v=5"></script>
+<script src="profil.js?v=6"></script>
 <script src="karta.js?v=7"></script>
 <script src="liturgija.js?v=1"></script>
-<script src="igra.js?v=20"></script>
+<script src="igra.js?v=21"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

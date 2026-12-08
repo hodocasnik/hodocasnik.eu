@@ -1,5 +1,12 @@
 [
   {
+    "id": "album-svetaca",
+    "d": "2026-12-08",
+    "tip": "dionica",
+    "naslov": "Album svetaca",
+    "opis": "U izborniku je novi Album svetaca. Kreće zaključan, a svaki završeni dnevni put donosi jedan dio slagalice, i to nasumičnog sveca: danas možda sv. Duje, sutra sv. Franjo. Dio se otkrije uz malu animaciju i uleti u sličicu svoga sveca. Od devet dijelova složiš sveca, a deset ih čeka s postaja puta od Rima do Jeruzalema, svaki ispred svoje postaje. Svaki svetac ima karizmu koja će ti pomagati na putu; one počinju djelovati uskoro."
+  },
+  {
     "id": "vesela-vatrica",
     "d": "2026-12-07",
     "tip": "dionica",
