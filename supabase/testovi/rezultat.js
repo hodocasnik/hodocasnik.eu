@@ -41,8 +41,12 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
     t('sam na putu: n = 1, bolji_od je null', s === 200 && d.n === 1 && d.bolji_od === null && d.km === 600 && d.hist.length === 24 && d.hist[12] === 1, d);
     await put(drugi[0], [100, 100]); await put(drugi[1], [300, 300, 300, 300]); await put(drugi[2], [50]);
     await put(drugi[3], [300, 300]);   // isto kao ja
+    const [, otvorio] = await zovi(await novi(), 'put_dana', { p_dan: danas });   // samo otvorio igru: ne broji se
+    const tek = await novi(), [, krenuo] = await zovi(tek, 'put_dana', { p_dan: danas });
+    await zovi(tek, 'pocni_kategoriju', { p_igra: krenuo.igra, p_kategorija: krenuo.kategorije[0].id });   // krenuo, nije završio
     [s, d] = await zovi(ja, 'statistika_puta', { p_igra: d0.igra });
     t('bolji od 50 % (2 od 4 manje), jedan isto', d.n === 5 && d.bolji_od === 50 && d.isto === 1, d);
+    t('na putu: samo onaj koji je krenuo, a nije završio', d.na_putu === 1 && otvorio.igra, d.na_putu);
     t('histogram po 50 km, 1200 u zadnjem stupcu', d.hist.reduce((a, b) => a + b, 0) === 5 && d.hist[23] === 1 && d.hist[1] === 1 && d.hist[4] === 1 && d.hist[12] === 2, d.hist);
     t('prosjek i najviše', d.prosjek === Math.round((600 + 200 + 1200 + 50 + 600) / 5) && d.najvise === 1200, d);
     const k1 = d.kategorije[0], k3 = d.kategorije[2];

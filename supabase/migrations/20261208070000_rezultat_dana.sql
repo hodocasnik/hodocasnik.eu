@@ -66,6 +66,7 @@ end $$;
 
 -- Statistika dana za kraj dnevnog puta: svi završeni dnevni putovi istog dana.
 --   n          koliko je hodočasnika danas završilo put (sa mnom)
+--   na_putu    koliko ih je danas krenulo (odgovaralo na barem jedno pitanje), a još nije završilo
 --   bolji_od   postotak ostalih koji su stigli manje daleko (null kad sam prvi)
 --   hist       broj putova po 50 km (24 stupca, zadnji ima i 1200), za krivulju
 --   kategorije redom: koliko ih je igralo, postotak točnih, prosječni km i najčešći točni odgovor
@@ -83,6 +84,8 @@ begin
     select jsonb_build_object(
       'dan', g.dan, 'km', g.km,
       'n', (select count(*) from svi),
+      'na_putu', (select count(*) from igra.igre i where i.dan = g.dan and i.nacin = 'dnevni' and i.zavrseno_at is null
+                  and exists (select 1 from igra.igra_kategorije x where x.igra_id = i.id and x.pocetak is not null)),
       'bolji_od', (select case when count(*) = 0 then null else floor(100.0 * count(*) filter (where km < g.km) / count(*))::int end from ostali),
       'isto', (select count(*) filter (where km = g.km) from ostali),
       'prosjek', (select round(avg(km))::int from svi),
@@ -151,6 +154,6 @@ revoke all on function public.statistika_puta(uuid), public.posalji_poruku(text,
   from public, anon, authenticated, service_role;
 grant execute on function public.statistika_puta(uuid), public.posalji_poruku(text, uuid, jsonb), public.ocijeni_dan(uuid, int) to authenticated;
 
-comment on function public.statistika_puta(uuid) is 'Prijavljeni igrač: statistika današnjih hodočasnika za njegov završeni dnevni put (krivulja, bolji od, kategorije, njegova ocjena).';
+comment on function public.statistika_puta(uuid) is 'Prijavljeni igrač: statistika današnjih hodočasnika za njegov završeni dnevni put (koliko ih je prošlo put i koliko je još na putu, krivulja, bolji od, kategorije, njegova ocjena).';
 comment on function public.posalji_poruku(text, uuid, jsonb) is 'Prijavljeni igrač: poruka autoru (greška, ideja). Najviše 5 na sat i 20 na dan.';
 comment on function public.ocijeni_dan(uuid, int) is 'Prijavljeni igrač: ocjena njegova završenog dnevnog puta od 1 do 5.';

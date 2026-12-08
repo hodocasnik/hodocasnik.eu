@@ -288,8 +288,9 @@ function renderKraj(C) {
     <p class="rezkm">${S.km}<span> / ${GOAL} km</span></p>
     <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli do ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
     <p class="arrive"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
-    ${naPosluzitelju ? `<h3 class="rezh">Današnji hodočasnici <small>dokle su stigli</small></h3>
-    <div class="hstat" id="hStat"><div class="hkriv" id="hKriv" aria-hidden="true"><canvas></canvas><i class="crt"></i><span class="tko"></span>
+    ${naPosluzitelju ? `<h3 class="rezh">Današnji hodočasnici</h3>
+    <div class="hstat" id="hStat"><div class="hbroj" id="hBroj"><div><b>·</b><span>prošlo put danas</span></div><div><b>·</b><span>još na putu</span></div><div><b>·</b><span>prosječno km</span></div></div>
+      <div class="hkriv" id="hKriv" aria-hidden="true"><canvas></canvas><i class="crt"></i><span class="tko"></span>
       <div class="osx">${[0, 200, 400, 600, 800, 1000, 1200].map(x => `<span style="left:${x / GOAL * 100}%">${x}</span>`).join('')}</div><b class="ti">TI</b></div>
       <p class="hbolji" id="hBolji" role="status">Brojim današnje hodočasnike…</p><p class="hn" id="hN"></p></div>` : ''}
     <div id="albumKraj"></div>
@@ -354,7 +355,9 @@ async function statistika() {
     : pct >= 100 ? esc(rod('[Stigao|Stigla] si najdalje od svih današnjih hodočasnika!'))
     : pct <= 0 && !d.isto ? 'Posljednji će biti prvi <small>(Mt 20,16)</small>'
     : rod(`[Bolji|Bolja] si od <b>${pct} %</b> današnjih hodočasnika`);
-  $('#hN').textContent = ostali < 1 ? 'Krivulja raste kako stižu drugi hodočasnici.' : `Hodočasnika danas: ${d.n} · prosjek ${d.prosjek} km`;
+  const brojke = [d.n, d.na_putu || 0, d.prosjek]; document.querySelectorAll('#hBroj b').forEach((b, i) => { b.textContent = brojke[i]; });
+  $('#hBroj').setAttribute('aria-label', `Danas je put prošlo ${d.n}, još je na putu ${d.na_putu || 0}, prosječno ${d.prosjek} km`);
+  $('#hN').textContent = ostali < 1 ? 'Krivulja raste kako stižu drugi hodočasnici.' : '';
   if (d.ocjena) { store.set(ocjenaKey(), d.ocjena); oznaciOcjenu(d.ocjena, false); }
   if (ostali >= 1) krivulja(d, !cekaKartu);
 }
