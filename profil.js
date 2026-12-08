@@ -593,7 +593,20 @@ function pokreni(o) {
   if (P) sinkroniziraj().then(istiPut).catch(() => { });
 }
 
+/* Zajedničke vatrice za slavlje na kraju dana: uzajamni prijatelji i niz dana kad ste oboje prošli put (baza: igra.zajednicki_niz).
+   Ako baza još nema moj današnji put, a prijatelj je danas već prošao, niz je ipak narastao. */
+async function zajedno() {
+  if (!P) return null;
+  const r = await ucitajPrijatelje(), ja = vatre().danas;
+  const lista = (r && r.pratim || []).filter(x => x.prati_mene && x.zajedno).map(x => {
+    let z = { niz: +x.zajedno.niz || 0, danas: !!x.zajedno.danas };
+    if (!z.danas && ja && x.danas != null) z = { niz: z.niz + 1, danas: true };
+    return { id: x.id, nadimak: x.nadimak, izgled: x.izgled, zajedno: z, prosao: x.danas != null, zena: !!(x.izgled && x.izgled.lik === 'z') };
+  });
+  return { ja: { nadimak: P.nadimak, izgled: izgled() }, lista };
+}
+
 osvjeziGumb();
 poveznice();
-window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, get prijavljen() { return !!P; }, get nadimak() { return P ? P.nadimak : null; } };
+window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, zajedno, avatar, get prijavljen() { return !!P; }, get nadimak() { return P ? P.nadimak : null; } };
 }

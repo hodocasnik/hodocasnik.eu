@@ -1,5 +1,12 @@
 [
   {
+    "id": "slavlje-kraj-dana",
+    "d": "2026-12-08",
+    "tip": "dionica",
+    "naslov": "Slavlje na kraju dana i zajedničke vatrice",
+    "opis": "Kad prijeđeš dnevni put i zatvoriš kartu, vatrica se zapali preko cijelog ekrana: iskra je probudi, broj dana skoči, a današnji dan u tjednu dobije kvačicu. Zatim dolaze zajedničke vatrice: s prijateljem koji prati tebe i kojeg ti pratiš imaš zajednički niz dana kad ste oboje prošli put. Ako je i on danas prošao, vatrica vam plane, a onima koji još nisu možeš poslati poziv. Na kraju, ako te čeka dio slagalice, otvara se album svetaca."
+  },
+  {
     "id": "album-svetaca",
     "d": "2026-12-08",
     "tip": "dionica",

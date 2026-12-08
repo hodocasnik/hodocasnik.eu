@@ -1165,6 +1165,57 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-krajn{display:flex;align-items:center;gap:10px;color:var(--t-nav)}
 .al-krajn .al-mc{animation:none}
 @media (prefers-reduced-motion:reduce){.al-zrake,.al-okvir.zlatna::after,.al-mc{animation:none}}
+/* ===== SLAVLJE NA KRAJU DANA (slavlje.js): vatrica, zajedničke vatrice ===== */
+html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
+.sl{position:fixed;inset:0;z-index:95;overflow:hidden auto;color:#f3ecdc;font:16px/1.45 Nunito,system-ui,sans-serif;background:#1a2036;opacity:0;transition:opacity .25s;-webkit-tap-highlight-color:transparent}
+.sl.in{opacity:1}.sl.van{opacity:0}
+.sl-nebo{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.sl-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.sl-sad{position:relative;z-index:2;min-height:100%;width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 22px);box-sizing:border-box}
+.sl canvas{display:block}
+.sl .sakrij{opacity:0;transform:translateY(16px);pointer-events:none}
+.sl-tjedan,.sl-poruka,.sl-dno,.sl-nas,.sl-pod{transition:opacity .35s,transform .45s cubic-bezier(.3,.7,.2,1)}
+.sl-nas{font:700 26px/1.15 var(--nas);letter-spacing:.02em;color:var(--t-plam);text-align:center;margin:6px 0 4px;text-shadow:0 3px 0 var(--t-rub)}
+.sl-pod{margin:0 0 14px;color:var(--t-svj);font-weight:700;text-align:center;font-size:15px}
+.sl-dno{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:18px}
+.sl .sl-btn{width:100%;min-height:58px;font-size:21px;box-shadow:var(--t-sjena),0 0 0 5px var(--t-plam);margin:6px 0 4px}
+.sl .sl-btn.sl-poz{box-shadow:var(--t-sjena);font-size:18px;background:var(--t-krem);color:var(--t-rub);border-color:var(--t-rub)}
+.sl-link{background:none;border:0;color:var(--t-svj);font:800 15px Nunito,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:12px 18px;min-height:44px;cursor:pointer}
+.sl .btn:focus-visible,.sl-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sl-plamen{margin-top:30px;height:126px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 80%}
+.plamen.sl-vel{width:120px;height:120px}
+.sl-broj{position:relative;height:86px;display:grid;place-items:center;margin-top:8px}
+.sl-b{grid-area:1/1;filter:drop-shadow(0 4px 0 var(--t-rub))}
+.sl-oznaka{margin:2px 0 0;font:700 24px/1 var(--nas);letter-spacing:.04em;color:#7a819e;text-shadow:0 3px 0 var(--t-rub);transition:color .4s}
+.sl-oznaka.upaljena{color:var(--t-plam)}
+.sl-tjedan{margin-top:26px;display:flex;flex-direction:column;align-items:center}
+.sl-dani{display:grid;grid-template-columns:repeat(7,44.2px);padding:0 6.8px;margin-bottom:4px}
+.sl-dani span{text-align:center;font:800 13px Nunito,system-ui,sans-serif;color:#8d93ad}
+.sl-dani span.danas{color:var(--t-svj)}.sl-dani span.danas.upaljen{color:var(--t-plam)}
+.sl-poruka{margin:18px 0 0;text-align:center;color:var(--t-svj);font-weight:700;font-size:16px;max-width:300px}
+.sl-poruka b{display:block;color:var(--t-krem);font:700 19px/1.25 var(--nas);margin-bottom:4px}
+.sl-lista{list-style:none;margin:6px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:10px}
+.sl-red{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px 0 8px}
+.sl-red.sl-prvi{min-height:86px;margin-bottom:4px}
+.sl-pil{position:absolute;inset:0;border-radius:14px;background:rgba(255,244,220,.07);border:2px solid rgba(201,205,224,.14);opacity:0;transform:scaleX(.08);transition:transform .45s cubic-bezier(.3,.7,.2,1),opacity .2s}
+.sl-red.sl-prvi .sl-pil{background:rgba(255,180,83,.12);border-color:rgba(255,180,83,.45)}
+.sl-red.otvoren .sl-pil{opacity:1;transform:none}
+.sl-av{position:relative;flex:none;width:52px;height:52px;display:grid;place-items:center;z-index:1}
+.sl-red.sl-prvi .sl-av{width:70px;height:70px}
+.sl-krug{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid var(--t-rub);box-shadow:0 3px 0 var(--t-rub);display:flex;align-items:flex-start;justify-content:center;box-sizing:border-box}
+.sl-red.sl-prvi .sl-krug{width:60px;height:60px;border-color:var(--t-plam)}
+.sl-g{flex:none;display:block;overflow:hidden;width:40px;height:44px}
+.sl-g .olik{width:58px!important;height:auto!important;margin:-6px 0 0 -9px;image-rendering:pixelated}
+.sl-krug.par .sl-g{width:28px}.sl-krug.par .sl-g .olik{width:50px!important;margin:0 0 0 -11px}
+.sl-ime,.sl-niz{position:relative;z-index:1;opacity:0;transition:opacity .3s .15s}
+.sl-red.otvoren .sl-ime,.sl-red.otvoren .sl-niz{opacity:1}
+.sl-ime{flex:1;min-width:0;display:flex;flex-direction:column}
+.sl-ime b{font:800 17px/1.2 Nunito,system-ui,sans-serif;color:var(--t-krem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-ime small{color:#8d93ad;font-weight:700;font-size:13px}
+.sl-red.sl-danas .sl-ime small{color:#e8b066}
+.sl-niz{display:flex;align-items:center;gap:6px;font:800 20px Nunito,system-ui,sans-serif;color:#7a819e;font-variant-numeric:tabular-nums}
+.plamen.sl-mpl{width:26px;height:26px}
+.sl-n.gori{color:var(--t-plam)}
 </style>
 </head>
 <body>
@@ -1227,17 +1278,18 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 </div>
 <script src="motor.js?v=6"></script>
 <script src="veza.js?v=1"></script>
-<script src="vatrica.js?v=1"></script>
+<script src="vatrica.js?v=3"></script>
 <script src="likovi/slagac.js?v=3"></script>
 <script src="scena.js?v=38"></script>
 <script src="ormar.js?v=14"></script>
 <script src="album.js?v=1"></script>
 <script src="prvi.js?v=1"></script>
 <script src="postignuca.js?v=1"></script>
-<script src="profil.js?v=6"></script>
+<script src="profil.js?v=7"></script>
+<script src="slavlje.js?v=1"></script>
 <script src="karta.js?v=7"></script>
 <script src="liturgija.js?v=1"></script>
-<script src="igra.js?v=21"></script>
+<script src="igra.js?v=22"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>
