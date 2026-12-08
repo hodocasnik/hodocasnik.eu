@@ -190,7 +190,7 @@ function iskre(v, x, y, n, o = {}) {
     v.cest.push({ x, y, vx: Math.cos(a) * b, vy: Math.sin(a) * b, t: 0, z: rnd(.4, .9), boja: ['#fff1b8', '#f2b134', '#e8731f', '#c0392f'][i % 4] }); }
 }
 function crtajCestice(v, g, dt) {
-  const G = Math.max(2, Math.round(v.S / 14));
+  const G = Math.max(2, Math.min(5, Math.round(v.S / 14)));
   v.cest = v.cest.filter(p => (p.t += dt) < p.z);
   for (const p of v.cest) {
     const k = p.t / p.z, ot = Math.exp(-1.8 * dt); p.vx *= ot; p.vy = p.vy * ot + v.S * 7 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -200,7 +200,7 @@ function crtajCestice(v, g, dt) {
   }
 }
 function prsten(v, g, x, y, k) {
-  const G = Math.max(2, Math.round(v.S / 14)), r = v.S * (.3 + .9 * (1 - (1 - k) ** 2.2)), deb = v.S * .16 * (1 - k * .6), a = 1 - k;
+  const G = Math.max(2, Math.min(5, Math.round(v.S / 14))), r = v.S * (.3 + .9 * (1 - (1 - k) ** 2.2)), deb = Math.min(v.S * .16, 8) * (1 - k * .6), a = 1 - k;
   g.fillStyle = '#ffb453';
   for (let yy = Math.floor((y - r - deb) / G) * G; yy <= y + r + deb; yy += G) for (let xx = Math.floor((x - r - deb) / G) * G; xx <= x + r + deb; xx += G) {
     if (Math.abs(Math.hypot(xx + G / 2 - x, yy + G / 2 - y) - r) > deb / 2) continue;
@@ -240,7 +240,7 @@ function nacrtaj(v, t, dt) {
       let sx = 1, sy = 1;
       if (u > STIS) { const k = (u - STIS) / (BUDI - STIS); sx = 1 + .28 * k; sy = 1 - .45 * k; }
       sprite(v, g, v.s.spi, sx, sy);
-      if (u >= ISK && u < STIS) { const k = ease((u - ISK) / (STIS - ISK)), x = 2 + (cx - 2) * k, y = 4 + (sred - 4) * k - Math.sin(k * Math.PI) * S * .35, G = Math.max(2, Math.round(S / 14));
+      if (u >= ISK && u < STIS) { const k = ease((u - ISK) / (STIS - ISK)), x = 2 + (cx - 2) * k, y = 4 + (sred - 4) * k - Math.sin(k * Math.PI) * S * .35, G = Math.max(2, Math.min(5, Math.round(S / 14)));
         sjaj(g, x, y, S * .35, .9); g.fillStyle = '#f2b134'; g.fillRect(Math.round(x / G) * G - G, Math.round(y / G) * G - G, 2 * G, 2 * G); g.fillStyle = '#fff1b8'; g.fillRect(Math.round(x / G) * G - G / 2, Math.round(y / G) * G - G / 2, G, G); }
       return;
     }
@@ -287,5 +287,14 @@ function start() {
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-window.Vatrica = { pregledaj };
+/* Slavlje na kraju dana pali veliku vatricu cijelom animacijom i koristi isti hibridni crtač za vatreni prsten. */
+function pali(el) {
+  if (!el) return;
+  nadogradi(el); const v = el.__vz; if (!v) return;
+  v.budna = true; v.zad = ''; v.cest = [];
+  v.anim = mirno() ? null : { tip: 'pali', t0: performance.now() / 1000 };
+  el.classList.remove('ugasla'); pokreni();
+}
+const plamenPix = (f, n, pal, W, H, o) => { const fn = plamenFn(f, n, W, H, Object.assign({ r: .35, jez: 1, iskra: false }, o)); return crtaj(W, H, (x, y, ix, iy) => { const l = fn(x, y, ix, iy); return l < 0 ? null : pal[l]; }); };
+window.Vatrica = { pregledaj, pali, hibrid, plamenPix, VATRA };
 })();
