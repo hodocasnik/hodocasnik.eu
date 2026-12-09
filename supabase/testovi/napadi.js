@@ -92,6 +92,14 @@ const ima = (x, n) => JSON.stringify(x || '').includes(n);
     const sB = await uRedu(dbB, K[0], 'qwxzv');
     zapisi('Podmetanje uputa agentu: upis starog tijeka u `igra.za_provjeru` (#3)', { uspio: !!(await uRedu(dbA, K[3], uputa)), opis: 'izmišljeni unos čeka agenta' },
       { uspio: !!(await uRedu(dbB, K[3], uputa)) || !sB, opis: `stari upis nije u redu; unos iz igre poslužitelja jest (${sB ? sB.igraca : 0} igrač)` });
+
+    // 8. dva privatna prozora (dvije besplatne anonimne prijave) s istim izmišljenim unosom ispune pravilo „dva igrača” (#20)
+    const dvaProzora = async (st, db) => { const u = 'Qwzx Pvlk Izmisljen'; for (let i = 0; i < 2; i++) { const x = await new Igrac(st).prijavi(), p = (await x.rpc('put_dana', { p_dan: danas })).d;
+      await x.rpc('pocni_kategoriju', { p_igra: p.igra, p_kategorija: K[0] }); await x.odgovori(p.igra, K[0], u); }
+      return jedan(db, 'select * from igra.za_provjeru where kategorija_id = $1 and unos_norm = igra.norm_unos($2)', [K[0], u]); };
+    const zA = await dvaProzora(A, dbA), zB = await dvaProzora(B, dbB);
+    zapisi('Dva privatna prozora s istim izmišljenim unosom: pravilo „dva igrača” (#20)', { uspio: !!zA && zA.igraca >= 2, opis: `igraca = ${zA ? zA.igraca : 0}: agent bi odluku odmah upisao u banku` },
+      { uspio: !zB || zB.igraca >= 2, opis: zB ? `igraca = ${zB.igraca} od ${zB.igraca_svi}: odluka čeka drugog igrača ili autora` : 'unos nije u redu (pogled ne radi)' });
   } finally { await A.ugasi(); await B.ugasi(); }
   console.log('\n| Napad | Prije | Poslije |\n|---|---|---|');
   R.forEach(x => console.log(`| ${x.napad} | ${x.prije.nema ? 'nema što napasti' : x.prije.uspio ? '**uspijeva**' : 'odbijeno'}: ${x.prije.opis} | ${x.poslije.uspio ? '**USPIJEVA**' : 'odbijeno'}: ${x.poslije.opis} |`));
