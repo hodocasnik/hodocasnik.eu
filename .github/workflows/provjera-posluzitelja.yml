@@ -41,3 +41,5 @@ jobs:
         run: node supabase/testovi/baza.js
       - name: Napadi na staro i novo stanje
         run: node supabase/testovi/napadi.js
+      - name: Okidač sadržaja (više odgovora iste kategorije u jednoj naredbi)
+        run: node supabase/testovi/okidac.js

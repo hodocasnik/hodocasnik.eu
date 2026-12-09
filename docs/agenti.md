@@ -55,8 +55,8 @@ update igra.provjere set ceka = false, pregledano_at = now(), pregled = 'potvrde
 
 Prije nego što promijeniš uzorke ili ukloniš odgovor, spremi redak u `igra.odgovori_arhiv` (cijeli redak i id-ove iz `igra.provjere`
 koji na njega upućuju, jer brisanje `provjere.odgovor_id` postavlja na null). Igračima se time ništa ne oduzima: `igra_kategorije`
-pamti odgovor i nagradu Istraživač, a naknadno priznavanje rezultat smije samo povećati. Mijenjaj redak po redak: okidač
-`igra.sadrzaj_promijenjen()` do ispravka pada kad jedna naredba mijenja dva odgovora iste kategorije.
+pamti odgovor i nagradu Istraživač, a naknadno priznavanje rezultat smije samo povećati. Okidač `igra.sadrzaj_promijenjen()` do 9. 12. 2026. u 16:43
+padao je kad jedna naredba mijenja dva odgovora iste kategorije; od migracije `sadrzaj_jednom_po_kategoriji` skupne izmjene rade.
 
 B1 je očišćen 9. 12. 2026. u 16:27 (autorovo „primijeni”): 14 odgovora dobilo je uže uzorke, 1 je uklonjen, svih 69 odluka
 ima pregled (16 `ispravljeno`, 53 `potvrdeno`); popis s razlozima i izvorima autor ima izvan repozitorija.
