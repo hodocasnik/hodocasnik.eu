@@ -1,14 +1,15 @@
 /* Testovi poslužitelja: cijeli tijek preko istih poziva kakve šalje preglednik (prijava, RPC, Edge funkcija), samo lokalno.
    Pokretanje: PG_URL=… DENO=… node supabase/testovi/baza.js */
 'use strict';
-const { baza, zakljucaj, pokreni, rpc, Igrac, KORIJEN } = require('./stog.js');
+const { baza, zakljucaj, ZAKLJUCAJ, pokreni, rpc, Igrac, KORIJEN } = require('./stog.js');
+const { randomUUID } = require('crypto');
 const M = require(KORIJEN + '/motor.js');
 let proslo = 0; const palo = [];
 const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } else { palo.push(ime); console.log('  NE ', ime, d === undefined ? '' : JSON.stringify(d).slice(0, 400)); } };
 const spavaj = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const db = await baza('hod_testovi'), st = await pokreni(db);
+  const db = await baza('hod_testovi', { migracije: f => f !== ZAKLJUCAJ }), st = await pokreni(db);   // stari tijek se zaključa pri kraju
   const q = async (s, p) => (await db.query(s, p)).rows, jedan = async (s, p) => (await q(s, p))[0];
   const danas = (await jedan('select igra.danas()::text d')).d;
   const odgovori = async k => (await q('select naziv, razina, uzorci from igra.odgovori where kategorija_id = $1 order by razina desc, redni', [k]));
@@ -131,6 +132,28 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     r = await b.rpc('preuzmi_stare_dane', { p_igre: [{ d: jucer, igra: stari }] }); t('isti stari dan ne može preuzeti drugi igrač', r.d.preuzeto === 0);
     const pol = '22222222-2222-4222-8222-222222222222', i1 = (await odgovori(K[0]))[0].naziv; await h.rpc('zabiljezi', { p: { dan: danas, nacin: 'dnevni', igra: pol, kategorija: K[0], pokusaji: [{ u: i1, i: 'tocno', o: i1, r: 1, s: 5, km: 1 }] } }, { prijava: false });
     r = await h.rpc('put_dana', { p_dan: danas, p_stara: pol }); t('dan započet starom inačicom nastavlja se na 2. kategoriji', r.d.kategorije[0].stanje === 'gotovo' && r.d.kategorije[1].stanje === 'ceka' && r.d.km > 0, r.d.kategorije && r.d.kategorije.map(x => x.stanje));
+    // Ove dane stara inačica igra prije zaključavanja, a igrač ih preuzima tek poslije (vidi Preuzimanje nakon zaključavanja).
+    const kasni = await new Igrac(st).prijavi(), kasni2 = await new Igrac(st).prijavi(), stari2 = randomUUID(), pol2 = randomUUID();
+    for (const id of JK) { const o = (await odgovori(id))[0]; await kasni.rpc('zabiljezi', { p: { dan: jucer, nacin: 'dnevni', igra: stari2, kategorija: id, pokusaji: [{ u: o.naziv, i: 'tocno', o: o.naziv, r: 1, s: 10, km: 400 }] } }, { prijava: false }); }
+    await kasni2.rpc('zabiljezi', { p: { dan: danas, nacin: 'dnevni', igra: pol2, kategorija: K[0], pokusaji: [{ u: i1, i: 'tocno', o: i1, r: 1, s: 5, km: 1 }] } }, { prijava: false });
+
+    console.log('\nRed za agenta (za_provjeru)');
+    const uRedu = async (k, u) => jedan('select igraca, upisa from igra.za_provjeru where kategorija_id = $1 and unos_norm = igra.norm_unos($2)', [k, u]);
+    const nepoznat = 'Zxqv Probnik', drugi = 'Zxqv Drugi Probnik', igraj = async (x, k, unosi) => { const p = (await x.rpc('put_dana', { p_dan: danas })).d; await x.rpc('pocni_kategoriju', { p_igra: p.igra, p_kategorija: k }); const s = []; for (const u of unosi) s.push((await x.odgovori(p.igra, k, u)).d.stanje); return s; };
+    /* Vježba s kategorijom k (isti postupak kao gore za Azariju). */
+    const vjezbaj = async (x, k, u) => { const v = (await x.rpc('put_vjezbe', {})).d; await db.query(`delete from igra.igra_kategorije where igra_id = $1 and redni > 1`, [v.igra]);
+      await db.query(`update igra.igra_kategorije set kategorija_id = $2 where igra_id = $1`, [v.igra, k]); await x.rpc('pocni_kategoriju', { p_igra: v.igra, p_kategorija: k }); return (await x.odgovori(v.igra, k, u)).d.stanje; };
+    const x1 = await new Igrac(st).prijavi(), x2 = await new Igrac(st).prijavi(), s1 = await igraj(x1, K[0], [nepoznat]), s2 = await igraj(x2, K[0], [nepoznat]), s3 = await vjezbaj(x1, K[0], 'zxqv  PROBNIK');
+    let z = await uRedu(K[0], nepoznat); t('isti unos dvaju igrača (jedan i u vježbi): 2 igrača, 3 upisa', z && z.igraca === 2 && z.upisa === 3, { z, s1, s2, s3 });
+    const x3 = await new Igrac(st).prijavi(), pr3 = await napravi(x3, 'Dva uređaja'), x4 = await new Igrac(st).prijavi(); await x4.rpc('profil_povezi', { p: { kljuc: pr3.kljuc } });
+    await igraj(x3, K[0], [drugi]); await vjezbaj(x4, K[0], drugi);
+    z = await uRedu(K[0], drugi); t('isti profil na dva uređaja (dnevni put i vježba) je jedan igrač', z && z.igraca === 1 && z.upisa === 2, z);
+    await a.rpc('zabiljezi', { p: { dan: danas, nacin: 'dnevni', igra: randomUUID(), kategorija: K[2], pokusaji: [{ u: 'Stari Neprovjereni', i: 'nepoznato', s: 4 }] } }, { prijava: false });
+    t('upisi starog tijeka i preuzetih starih dana nisu u redu', !(await uRedu(K[2], 'Stari Neprovjereni')) && !(await uRedu(JK[0], 'krivo')) && !(await uRedu(JK[1], 'krivo'))
+      && !!(await jedan(`select 1 from igra.pokusaji where igra_id = $1 and unos = 'krivo' and ishod = 'nepoznato'`, [stari])));
+    await db.query(`insert into igra.provjere (kategorija_id, unos, unos_norm, igraca, presuda, obrazlozenje, ceka) values ($1, $2, igra.norm_unos($2), 2, 'tocno', 'Probno.', true)`, [K[0], nepoznat]);
+    const ck = await jedan('select igraca_tada, igraca_sada from igra.provjere_ceka where kategorija_id = $1 and unos = $2', [K[0], nepoznat]);
+    t('odluka koja čeka autora: u provjere_ceka s brojem igrača, a iz reda je izašla', ck && ck.igraca_sada === 2 && !(await uRedu(K[0], nepoznat)), ck);
 
     console.log('\nPrava');
     const prava = await q(`select p.proname, has_function_privilege('anon', p.oid, 'execute') an, has_function_privilege('authenticated', p.oid, 'execute') au, p.prosecdef, p.proconfig from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1`);
@@ -141,6 +164,8 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     const tab = await q(`select c.relname, c.relrowsecurity r, (select count(*)::int from pg_policy p where p.polrelid = c.oid) p, has_table_privilege('anon', c.oid, 'select,insert,update,delete') or has_table_privilege('authenticated', c.oid, 'select,insert,update,delete') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relkind = 'r'`);
     t('sve tablice: RLS uključen, bez politika, bez prava za anon i authenticated', tab.every(x => x.r && x.p === 0 && !x.x), tab.filter(x => !x.r || x.p || x.x));
     r = await a.rpc('sudac_kategorija', { p_id: K[3] }); t('igrač ne može zvati sudac_kategorija', r.status === 403, r);
+    const pog = await q(`select c.relname, has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('service_role', c.oid, 'select') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relname in ('za_provjeru', 'provjere_ceka')`);
+    t('red za agenta i odluke koje čekaju: nedostupni izvana', pog.length === 2 && pog.every(x => !x.x), pog);
 
     console.log('\nZaključavanje starog tijeka');
     await zakljucaj(db);
@@ -148,6 +173,26 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     r = await a.rpc('put_dana', { p_dan: danas }); t('novi tijek radi dalje', r.status === 200);
     r = await a.rpc('profil_ja', { p: { kljuc: pr.kljuc } }, { prijava: false }); t('profil radi dalje', r.status === 200);
     r = await a.rpc('javna_banka', {}, { prijava: false }); const bud = new Set((await q('select kategorija_id k from igra.raspored where dan >= igra.danas() - 1')).map(x => x.k)); t(`javna banka: ${r.d.length} odigranih kategorija, nijedna s rasporeda`, r.d.length > 0 && r.d.every(x => !bud.has(x.id)));
+
+    console.log('\nPreuzimanje nakon zaključavanja');
+    const zak = await jedan(`select (select vrijednost #>> '{}' from igra.postavke where kljuc = 'preuzimanje_do') d, (select vrijednost #>> '{}' from igra.postavke where kljuc = 'stari_tijek_zakljucan') z`);
+    t('preuzimanje_do je trenutak zaključavanja', zak.d && zak.d === zak.z, zak);
+    r = await kasni.rpc('preuzmi_stare_dane', { p_igre: [{ d: jucer, igra: stari2 }] });
+    t('dan koji je stara inačica odigrala prije zaključavanja i dalje se preuzima', r.d.preuzeto === 1 && ((await jedan('select izvor from igra.igre where id = $1', [stari2])) || {}).izvor === 'preuzeto', r);
+    r = await kasni2.rpc('put_dana', { p_dan: danas, p_stara: pol2 }); t('dan započet starom inačicom prije zaključavanja nastavlja se', r.d.igra === pol2 && r.d.kategorije[0].stanje === 'gotovo' && r.d.km > 0, r.d.igra);
+    /* Izmišljeni „točni” pokušaji upisani izravno u bazu, sa zadanim vremenom upisa (kad je prazno: sada, nakon zaključavanja). */
+    const izmisli = async (dan, kad) => { const id = randomUUID(); for (const k of (await jedan('select igra.dan_kategorije($1) k', [dan])).k) { const o = (await odgovori(k))[0];
+      await db.query(`insert into igra.pokusaji (dan, nacin, igra_id, kategorija_id, redni, unos, ishod, odgovor, razina, sekunde, km, created_at) values ($1, 'dnevni', $2, $3, 1, $4, 'tocno', $4, $5, 1, 400, coalesce($6::timestamptz, now()))`, [dan, id, k, o.naziv, o.razina, kad]); } return id; };
+    const n1 = await new Igrac(st).prijavi(), lz = await izmisli(danas, null);
+    r = await n1.rpc('preuzmi_stare_dane', { p_igre: [{ d: danas, igra: lz }] }); t('pokušaji upisani nakon zaključavanja se ne preuzimaju', r.d.preuzeto === 0 && !(await jedan('select 1 from igra.igre where id = $1', [lz])), r);
+    r = await n1.rpc('put_dana', { p_dan: danas, p_stara: lz }); t('ni kroz put_dana(p_stara)', r.d.igra !== lz && r.d.km === 0, r.d.igra);
+    const prije = (await jedan(`select ((vrijednost #>> '{}')::timestamptz - interval '1 minute')::text k from igra.postavke where kljuc = 'preuzimanje_do'`)).k;
+    const sutra = (await jedan('select (igra.danas() + 1)::text d')).d, lz2 = await izmisli(sutra, prije), n2 = await new Igrac(st).prijavi();
+    r = await n2.rpc('preuzmi_stare_dane', { p_igre: [{ d: sutra, igra: lz2 }] }); t('dan nakon dana zaključavanja se ne preuzima, ni s ranijim upisima', r.d.preuzeto === 0, r);
+    const lz3 = await izmisli(jucer, prije), n3 = await new Igrac(st).prijavi(), post = await jedan(`delete from igra.postavke where kljuc = 'preuzimanje_do' returning kljuc, vrijednost, opis`);
+    r = await n3.rpc('preuzmi_stare_dane', { p_igre: [{ d: jucer, igra: lz3 }] }); t('bez postavke preuzimanje_do nema preuzimanja', r.d.preuzeto === 0, r);
+    await db.query('insert into igra.postavke (kljuc, vrijednost, opis) values ($1, $2::jsonb, $3)', [post.kljuc, JSON.stringify(post.vrijednost), post.opis]);
+    r = await n3.rpc('preuzmi_stare_dane', { p_igre: [{ d: jucer, igra: lz3 }] }); t('s postavkom se isti upisi od prije zaključavanja preuzimaju (granica je trenutak zaključavanja)', r.d.preuzeto === 1, r);
     void spavaj; void rpc;
   } catch (e) { palo.push('iznimka: ' + e.message); console.error(e); }
   await st.ugasi();

@@ -47,7 +47,10 @@ async function baza(ime, { migracije = () => true, kategorija = 849 } = {}) {
   for (const f of L.filter(f => f >= '20261207210131' && migracije(f))) await primijeni(f);
   return db;
 }
-const zakljucaj = db => db.query(fs.readFileSync(path.join(KORIJEN, 'supabase/kasnije/zakljucaj_stari_tijek.sql'), 'utf8'));
+/* Migracija koja zaključava stari tijek. baza(…, { migracije: f => f !== ZAKLJUCAJ }) je stanje prije nje, a zakljucaj(db) je primijeni.
+   Sve migracije prije nje (f < ZAKLJUCAJ) su produkcija prije revizije 8. 12. 2026. */
+const ZAKLJUCAJ = fs.readdirSync(path.join(KORIJEN, 'supabase/migrations')).find(f => f.endsWith('_zakljucaj_stari_tijek.sql'));
+const zakljucaj = db => db.query(fs.readFileSync(path.join(KORIJEN, 'supabase/migrations', ZAKLJUCAJ), 'utf8'));
 
 /* Poziv javne funkcije kao PostgREST: uloga iz prijave ili ključa, imenovani argumenti, jedna transakcija. */
 const OBLIK = new WeakMap();
@@ -125,4 +128,4 @@ class Igrac {
   rpc(fn, a, o) { return this.zovi('/rest/v1/rpc/' + fn, a, o); }
   odgovori(igra, kategorija, unos, ne) { return this.zovi('/functions/v1/sudac', { radnja: 'odgovori', igra, kategorija, unos, ...(ne ? { ne: true } : {}) }); }
 }
-module.exports = { baza, zakljucaj, pokreni, rpc, Igrac, KORIJEN };
+module.exports = { baza, zakljucaj, ZAKLJUCAJ, pokreni, rpc, Igrac, KORIJEN };
