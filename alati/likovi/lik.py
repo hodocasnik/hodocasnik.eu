@@ -348,6 +348,7 @@ class R:
     # =================================================================== KOŽA
     def r_koza(self, skin, under='#d9d4c8'):
         st, S = self.st, hx(skin)
+        self._koza = S
         SD = dark(S, 0.84)
         if not self.side:
             # noge
@@ -374,6 +375,11 @@ class R:
                 else:
                     hm = ell(x, y, st.hand_r * 0.95, st.hand_r * 1.12)
                     self.add(hm if sd == 'L' else mirror(hm), S, 'ruka', 'koza')
+                    if CV.detalji and not (sd == 'L' and self.spec.get('arm') == 'up'):   # prsti
+                        r_ = st.hand_r
+                        pr = (taper((x - r_ * 0.28, y + r_ * 0.2), (x - r_ * 0.3, y + r_ * 0.95), 0.4, 0.35) |
+                              taper((x + r_ * 0.22, y + r_ * 0.25), (x + r_ * 0.2, y + r_ * 1.0), 0.4, 0.35)) & erode(hm)
+                        self.add(pr if sd == 'L' else mirror(pr), dark(S, 0.8), 'ruka', 'koza', ol=False, sh=None)
             # glava
             head = self.head_mask()
             e1, e2, edy = st.ear
@@ -403,7 +409,13 @@ class R:
             if self.pose in ('stap', 'knjiga'):
                 self.add(self.D(hx_, hy_, st.hand_r * 1.02), S, 'ispred', 'koza')
             else:
-                self.add(self.D(hx_, hy_, st.hand_r * 0.95), S, 'ruka', 'koza')
+                hm = self.D(hx_, hy_, st.hand_r * 0.95)
+                self.add(hm, S, 'ruka', 'koza')
+                if CV.detalji and self.spec.get('arm') != 'up':   # prsti
+                    r_ = st.hand_r
+                    pr = (self.T((hx_ + r_ * 0.1, hy_ + r_ * 0.15), (hx_ + r_ * 0.35, hy_ + r_ * 0.85), 0.4, 0.35) |
+                          self.T((hx_ - r_ * 0.35, hy_ + r_ * 0.25), (hx_ - r_ * 0.25, hy_ + r_ * 0.85), 0.4, 0.35)) & erode(hm)
+                    self.add(pr, dark(S, 0.8), 'ruka', 'koza', ol=False, sh=None)
             # vrat, trup
             neck = self.P([(-st.nhw * 0.7, self.hcy + self.ry * 0.3), (st.nhw * 1.0, self.hcy + self.ry * 0.3),
                            (st.nhw * 1.0, self.ys + 1.5), (-st.nhw * 0.7, self.ys + 1.5)])
