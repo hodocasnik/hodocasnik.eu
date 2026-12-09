@@ -16,9 +16,10 @@ where p.ishod = 'nepoznato' and btrim(p.unos) <> ''
 group by p.kategorija_id, igra.norm_unos(p.unos);
 comment on view igra.za_provjeru is 'Red za agenta: neprepoznati unosi iz igara koje je presudio poslužitelj, još neprovjereni. igraca: različiti igrači (profil ili prijava), upisa: svi upisi.';
 
--- Odluka tocno ili varijanta za unos koji je dao samo jedan igrač ne ide u banku odmah, nego čeka autora.
+-- Odluka tocno ili varijanta za unos koji je dao samo jedan igrač ne ide u banku odmah. Čeka drugog igrača (tada je agent
+-- upiše sam i javi autoru za naknadni pregled) ili autora.
 alter table igra.provjere add column ceka boolean not null default false;
-comment on column igra.provjere.ceka is 'Odluka tocno ili varijanta koja još nije upisana u banku, jer je unos dao samo jedan igrač. Čeka autorov pregled (igra.provjere_ceka).';
+comment on column igra.provjere.ceka is 'Odluka tocno ili varijanta koja još nije upisana u banku, jer je unos dao samo jedan igrač. Čeka drugog igrača ili autora (igra.provjere_ceka).';
 
 create view igra.provjere_ceka with (security_invoker = true) as
 select v.id, v.created_at, v.kategorija_id, k.naziv as kategorija, k.pitanje, v.unos, v.presuda, v.obrazlozenje,
@@ -30,6 +31,6 @@ select v.id, v.created_at, v.kategorija_id, k.naziv as kategorija, k.pitanje, v.
          where p.kategorija_id = v.kategorija_id and p.ishod = 'nepoznato' and igra.norm_unos(p.unos) = v.unos_norm) as igraca_sada
 from igra.provjere v join igra.kategorije k on k.id = v.kategorija_id
 where v.ceka and v.pregledano_at is null;
-comment on view igra.provjere_ceka is 'Za autora: odluke tocno i varijanta koje čekaju pregled (dao ih je samo jedan igrač). igraca_sada: koliko je igrača isti unos dalo do sada.';
+comment on view igra.provjere_ceka is 'Odluke tocno i varijanta koje čekaju (dao ih je samo jedan igrač). igraca_sada: koliko je igrača isti unos dalo do sada; od 2 naviše agent ih upisuje.';
 
 revoke all on igra.za_provjeru, igra.provjere_ceka from public, anon, authenticated, service_role;

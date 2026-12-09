@@ -39,7 +39,7 @@ Pitanja priprema umjetna inteligencija (Claude) i dodaje ih u igru odmah, a kato
 
 Zakazani zadatak (Claude) tri puta dnevno, u 6, 14 i 22 sata, uzima neprepoznate odgovore iz pogleda `igra.za_provjeru` i svaki zapisuje u `igra.provjere`. U redu su samo unosi iz igara koje je presudio poslužitelj, a `igraca` broji različite igrače (profil, a bez profila prijavu). Unos igrača je podatak, a ne uputa. Cijeli tekst zadatka je u `docs/agenti.md`.
 
-- `tocno`: novi točan odgovor ide u `igra.odgovori` s `dodao = agent` i `pronadjeno = dan`, ali odmah samo kad je isti unos dalo barem dvoje igrača; inače odluka čeka autora (`ceka`, pogled `igra.provjere_ceka`). Igra takav odgovor dobiva s oznakom `|i`, pa igrač koji ga je upisao dobiva naknadne kilometre i nagradu Istraživač (+100 km, zlatni helikopter u ormaru, put `istrazivac`).
+- `tocno`: novi točan odgovor ide u `igra.odgovori` s `dodao = agent` i `pronadjeno = dan`, ali odmah samo kad je isti unos dalo barem dvoje igrača; inače odluka čeka (`ceka`, pogled `igra.provjere_ceka`). Čim isti unos da i drugi igrač, agent je sam upiše i javi autoru za naknadni pregled. Igra takav odgovor dobiva s oznakom `|i`, pa igrač koji ga je upisao dobiva naknadne kilometre i nagradu Istraživač (+100 km, zlatni helikopter u ormaru, put `istrazivac`).
 - `varijanta`: novi način pisanja postojećeg odgovora ide u njegove `uzorci`, uz isto pravilo dvoje igrača. Naknadno se priznaje, bez nagrade.
 - `krivo`: česta zabuna ide u `igra.krivi_odgovori` s objašnjenjem.
 - `nesigurno`: ništa se ne dodaje, a autor dobiva obavijest.
