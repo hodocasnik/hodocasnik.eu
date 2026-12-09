@@ -111,10 +111,11 @@ def stack(lay):
 
 
 def breath(a, st):
+    R = CV.R   # u gušćim stilovima pomak za jedan piksel lika (R piksela platna)
     b = a.copy()
-    y = int(st.breath_y)
-    b[1:y + 1] = a[0:y]
-    b[0] = 0
+    y = int(st.breath_y) * R
+    b[R:y + R] = a[0:y]
+    b[:R] = 0
     return b
 
 

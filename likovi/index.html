@@ -97,8 +97,8 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-rad
 <script src="slagac.js"></script>
 <script>
 {
-const STY = ['A'];
-const NAZ = { D: 'D · Hodočasnik', A: 'A · Chibi' };
+let STY = ['A'];
+const NAZ = { D: 'D · Hodočasnik', A: 'A · Chibi', C: 'C · Glatko' };
 const KAN = { boja: 'Boja', boja2: 'Druga boja', oci: 'Boja očiju', obrve: 'Obrve' };
 const S = window.innerWidth >= 560 ? 3 : 2;
 let o, lik, stil = 'A', anim = 'stoji', sheets = {}, token = 0;
@@ -128,14 +128,14 @@ async function refresh() {
 
 function tick(time) {
   $('figs').querySelectorAll('.fig').forEach(b => {
-    const s = b.dataset.st, st = o.m.stilovi[s], sh = sheets[s], c = b.querySelector('canvas');
+    const s = b.dataset.st, st = o.m.stilovi[s], sh = sheets[s], c = b.querySelector('canvas'), k = st.S || 1;
     const ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = k > 1; ctx.imageSmoothingQuality = 'high';
     ctx.clearRect(0, 0, c.width, c.height);
     if (!sh) return;
     const row = anim === 'stoji' ? 0 : anim === 'desno' ? 1 : 2, n = row ? 8 : 4, fps = row ? 10 : 4;
     const f = Math.floor(time / 1000 * fps) % n;
-    ctx.drawImage(sh, f * st.W, row * st.H, st.W, st.H, 0, c.height - st.H * S, st.W * S, st.H * S);
+    ctx.drawImage(sh, f * st.W * k, row * st.H * k, st.W * k, st.H * k, 0, c.height - st.H * S, st.W * S, st.H * S);
   });
   requestAnimationFrame(tick);
 }
@@ -146,9 +146,7 @@ async function thumbs() {
   box.innerHTML = o.m.kompleti.map(k => `<button class="card" data-id="${esc(k.id)}"><canvas width="${st.W}" height="${st.H}" style="width:${st.W * sc}px;height:${st.H * sc}px"></canvas><span>${esc(k.ime)}</span></button>`).join('');
   box.querySelectorAll('.card').forEach(b => b.onclick = () => { lik = o.komplet(b.dataset.id); syncSpol(); renderSlots(); refresh(); });
   for (const b of box.querySelectorAll('.card')) {
-    const sh = await o.slozi(stil, o.komplet(b.dataset.id));
-    const c = b.querySelector('canvas'), ctx = c.getContext('2d');
-    ctx.drawImage(sh, 0, 0, st.W, st.H, 0, 0, st.W, st.H);
+    await o.sprijeda(o.komplet(b.dataset.id), b.querySelector('canvas'), 3, stil);
   }
 }
 
@@ -235,7 +233,8 @@ $('copy').onclick = async () => {
 
 (async () => {
   try {
-    o = await Slagac.ucitaj('');
+    o = await Slagac.ucitaj('', '6');
+    STY = o.stilovi().filter(s => NAZ[s]); stil = o.zadani;
     const saved = load();
     lik = (saved && saved.lik) || o.komplet('z01_mlada_hodocasnica');
     if (saved && STY.includes(saved.stil) && saved.v === 3) stil = saved.stil;

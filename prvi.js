@@ -15,7 +15,7 @@ const listovi = {};
 function list(id) {
   if (!listovi[id]) {
     const k = SL && SL.m.kompleti.find(x => x.id === id);
-    listovi[id] = k ? SL.slozi('A', k) : Promise.reject(new Error('nema lika ' + id));
+    listovi[id] = k ? SL.slozi(SL.zadani, k, null, { k: 3 }) : Promise.reject(new Error('nema lika ' + id));
   }
   return listovi[id];
 }
@@ -24,11 +24,14 @@ function nacrtaj(root) {
   if (!SL) return;
   root.querySelectorAll('canvas[data-lik]').forEach(c => {
     const id = ID[c.dataset.lik] || c.dataset.lik, [x, y] = POGLED[c.dataset.p] || POGLED.sprijeda;
-    c.width = W; c.height = H;
     list(id).then(sh => {
-      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H);
-      if (c.dataset.z) { g.save(); g.translate(W, 0); g.scale(-1, 1); }
-      g.drawImage(sh, x * W, y * H, W, H, 0, 0, W, H);
+      // mjerilo lista: piksela po pikselu lika (stil A 1, stil C složen u 3)
+      const k = sh.width / (8 * W), w = W * k, h = H * k;
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      c.classList.toggle('glatko', k > 1);
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h);
+      if (c.dataset.z) { g.save(); g.translate(w, 0); g.scale(-1, 1); }
+      g.drawImage(sh, x * w, y * h, w, h, 0, 0, w, h);
       if (c.dataset.z) g.restore();
     }).catch(() => {});
   });

@@ -234,7 +234,7 @@ function likSlika() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 96; c.className = 'olik ochibi'; c.setAttribute('aria-hidden', 'true');
   try {
     const iz = window.Ormar && Ormar.izgled ? Ormar.izgled() : null;
-    if (iz && iz.chibi && SCN.likovi) SCN.likovi().then(sl => sl.slozi('A', iz.chibi)).then(sh => { if (sh) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, 0, 0, 64, 96, 0, 0, 64, 96); } }).catch(() => { });
+    if (iz && iz.chibi && SCN.likovi) SCN.likovi().then(sl => sl.sprijeda(iz.chibi, c, 2)).catch(() => { });
   } catch (e) { }
   return c;
 }

@@ -1053,12 +1053,13 @@ function mount(root, cfg) {
   /* igračev lik: hoda udesno ili ulijevo, a na kraju maše sprijeda. Isti omjer prema vozilima kao u igri (Lk.r: piksel lika
      u pikselima scene), na cijelim pikselima zaslona, pa je oštar kao u igri */
   function crtajLik(Lk, sx, sy, kadar, lijevo) {
-    const dpr = L.dpr, s = Lk.r ? Math.max(1, Math.round(dpr * L.cs * Lk.r)) : Lk.k ? dpr * L.cs * Lk.k : Math.max(1, Math.round(dpr * L.cs)), W = Lk.W, H = Lk.H;
+    const dpr = L.dpr, s = Lk.r ? Math.max(1, Math.round(dpr * L.cs * Lk.r)) : Lk.k ? dpr * L.cs * Lk.k : Math.max(1, Math.round(dpr * L.cs)), W = Lk.W, H = Lk.H, S = Lk.S || 1;
     const [col, row, sid] = kadar === 'mah' ? [4 + mah, 0, Lk.sid.fu] : [kadar, lijevo ? 2 : 1, Lk.sid.hod];
     const ax = kadar !== 'mah' && lijevo ? W - 1 - sid[0] : sid[0];
     const r = crtajLk(W, H, s, sx - (ax + .5) * s / dpr, sy - (sid[1] + 1) * s / dpr);
-    gl.imageSmoothingEnabled = s % 1 !== 0; gl.imageSmoothingQuality = 'high'; gl.clearRect(0, 0, lk.width, lk.height);
-    gl.drawImage(Lk.sh, col * W, row * H, W, H, 0, 0, W * s, H * s);
+    // list stila C (S piksela po pikselu lika) crta se glatko umanjen
+    gl.imageSmoothingEnabled = S > 1 || s % 1 !== 0; gl.imageSmoothingQuality = 'high'; gl.clearRect(0, 0, lk.width, lk.height);
+    gl.drawImage(Lk.sh, col * W * S, row * H * S, W * S, H * S, 0, 0, W * s, H * s);
     return r;
   }
 
