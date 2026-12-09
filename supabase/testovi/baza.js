@@ -178,6 +178,7 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     t('sve javne funkcije: security definer i prazan search_path', prava.every(x => x.prosecdef && (x.proconfig || []).some(y => /^search_path=("")?$/.test(y))), prava.filter(x => !x.prosecdef || !(x.proconfig || []).some(y => /^search_path=("")?$/.test(y))).map(x => [x.proname, x.proconfig]));
     const tab = await q(`select c.relname, c.relrowsecurity r, (select count(*)::int from pg_policy p where p.polrelid = c.oid) p, has_table_privilege('anon', c.oid, 'select,insert,update,delete') or has_table_privilege('authenticated', c.oid, 'select,insert,update,delete') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relkind = 'r'`);
     t('sve tablice: RLS uključen, bez politika, bez prava za anon i authenticated', tab.every(x => x.r && x.p === 0 && !x.x), tab.filter(x => !x.r || x.p || x.x));
+    t('igra.odgovori_arhiv (B1) je među tim tablicama', tab.some(x => x.relname === 'odgovori_arhiv'));
     r = await a.rpc('sudac_kategorija', { p_id: K[3] }); t('igrač ne može zvati sudac_kategorija', r.status === 403, r);
     const pog = await q(`select c.relname, has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('service_role', c.oid, 'select') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relname in ('za_provjeru', 'provjere_ceka', 'sumnjive_odluke')`);
     t('red za agenta, odluke koje čekaju i sumnjive odluke: nedostupni izvana', pog.length === 3 && pog.every(x => !x.x), pog);
