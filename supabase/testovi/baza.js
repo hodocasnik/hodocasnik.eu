@@ -138,22 +138,37 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     await kasni2.rpc('zabiljezi', { p: { dan: danas, nacin: 'dnevni', igra: pol2, kategorija: K[0], pokusaji: [{ u: i1, i: 'tocno', o: i1, r: 1, s: 5, km: 1 }] } }, { prijava: false });
 
     console.log('\nRed za agenta (za_provjeru)');
-    const uRedu = async (k, u) => jedan('select igraca, upisa from igra.za_provjeru where kategorija_id = $1 and unos_norm = igra.norm_unos($2)', [k, u]);
+    const uRedu = async (k, u) => jedan('select igraca, igraca_svi, upisa from igra.za_provjeru where kategorija_id = $1 and unos_norm = igra.norm_unos($2)', [k, u]);
+    /* Završeni dnevni putovi u prošlosti, izravno u bazu (za pravilo „barem 3 završena dnevna puta”). */
+    const zavrseni = async (x, dani) => { for (const n of dani) await db.query(`insert into igra.igre (igrac, nacin, dan, km, zavrseno_at) values ($1, 'dnevni', igra.danas() - $2::int, 400, now())`, [x.id, n]); };
     const nepoznat = 'Zxqv Probnik', drugi = 'Zxqv Drugi Probnik', igraj = async (x, k, unosi) => { const p = (await x.rpc('put_dana', { p_dan: danas })).d; await x.rpc('pocni_kategoriju', { p_igra: p.igra, p_kategorija: k }); const s = []; for (const u of unosi) s.push((await x.odgovori(p.igra, k, u)).d.stanje); return s; };
     /* Vježba s kategorijom k (isti postupak kao gore za Azariju). */
     const vjezbaj = async (x, k, u) => { const v = (await x.rpc('put_vjezbe', {})).d; await db.query(`delete from igra.igra_kategorije where igra_id = $1 and redni > 1`, [v.igra]);
       await db.query(`update igra.igra_kategorije set kategorija_id = $2 where igra_id = $1`, [v.igra, k]); await x.rpc('pocni_kategoriju', { p_igra: v.igra, p_kategorija: k }); return (await x.odgovori(v.igra, k, u)).d.stanje; };
     const x1 = await new Igrac(st).prijavi(), x2 = await new Igrac(st).prijavi(), s1 = await igraj(x1, K[0], [nepoznat]), s2 = await igraj(x2, K[0], [nepoznat]), s3 = await vjezbaj(x1, K[0], 'zxqv  PROBNIK');
-    let z = await uRedu(K[0], nepoznat); t('isti unos dvaju igrača (jedan i u vježbi): 2 igrača, 3 upisa', z && z.igraca === 2 && z.upisa === 3, { z, s1, s2, s3 });
+    let z = await uRedu(K[0], nepoznat); t('dvije svježe anonimne prijave se ne broje (#20): 0 igrača od 2, 3 upisa', z && z.igraca === 0 && z.igraca_svi === 2 && z.upisa === 3, { z, s1, s2, s3 });
+    const pr1 = await napravi(x1, 'Probni Prvi'); await napravi(x2, 'Probni Drugi');
+    z = await uRedu(K[0], nepoznat); t('dvije svježe prijave s profilom se ne broje: profil sam ne vrijedi ništa', z && z.igraca === 0 && z.igraca_svi === 2, z);
+    const x1b = await new Igrac(st).prijavi(); await x1b.rpc('profil_povezi', { p: { kljuc: pr1.kljuc } });
+    await zavrseni(x2, [10, 11, 12]); await zavrseni(x1, [10, 11]); await zavrseni(x1b, [12]);
+    z = await uRedu(K[0], nepoznat); t('broje se: 3 dana na jednoj prijavi i profil s 3 dana na dva uređaja (2 + 1)', z && z.igraca === 2 && z.igraca_svi === 2, z);
+    const treci = 'Zxqv Treci Probnik', x5 = await new Igrac(st).prijavi(); await zavrseni(x5, [20, 21]); await igraj(x5, K[0], [treci]);
+    z = await uRedu(K[0], treci); t('2 završena dnevna puta nisu dovoljna', z && z.igraca === 0 && z.igraca_svi === 1, z);
+    await zavrseni(x5, [22]); z = await uRedu(K[0], treci); t('a 3 jesu', z && z.igraca === 1, z);
     const x3 = await new Igrac(st).prijavi(), pr3 = await napravi(x3, 'Dva uređaja'), x4 = await new Igrac(st).prijavi(); await x4.rpc('profil_povezi', { p: { kljuc: pr3.kljuc } });
-    await igraj(x3, K[0], [drugi]); await vjezbaj(x4, K[0], drugi);
-    z = await uRedu(K[0], drugi); t('isti profil na dva uređaja (dnevni put i vježba) je jedan igrač', z && z.igraca === 1 && z.upisa === 2, z);
+    await igraj(x3, K[0], [drugi]); await vjezbaj(x4, K[0], drugi); await zavrseni(x3, [30, 31]); await zavrseni(x4, [31]);
+    z = await uRedu(K[0], drugi); t('isti dan na dva uređaja istog profila broji se jednom (2 dana: ne broji se)', z && z.igraca === 0 && z.igraca_svi === 1 && z.upisa === 2, z);
+    await zavrseni(x4, [32]); z = await uRedu(K[0], drugi); t('isti profil na dva uređaja (dnevni put i vježba) s 3 dana je jedan igrač', z && z.igraca === 1 && z.igraca_svi === 1 && z.upisa === 2, z);
     await a.rpc('zabiljezi', { p: { dan: danas, nacin: 'dnevni', igra: randomUUID(), kategorija: K[2], pokusaji: [{ u: 'Stari Neprovjereni', i: 'nepoznato', s: 4 }] } }, { prijava: false });
     t('upisi starog tijeka i preuzetih starih dana nisu u redu', !(await uRedu(K[2], 'Stari Neprovjereni')) && !(await uRedu(JK[0], 'krivo')) && !(await uRedu(JK[1], 'krivo'))
       && !!(await jedan(`select 1 from igra.pokusaji where igra_id = $1 and unos = 'krivo' and ishod = 'nepoznato'`, [stari])));
     await db.query(`insert into igra.provjere (kategorija_id, unos, unos_norm, igraca, presuda, obrazlozenje, ceka) values ($1, $2, igra.norm_unos($2), 2, 'tocno', 'Probno.', true)`, [K[0], nepoznat]);
-    const ck = await jedan('select igraca_tada, igraca_sada from igra.provjere_ceka where kategorija_id = $1 and unos = $2', [K[0], nepoznat]);
-    t('odluka koja čeka autora: u provjere_ceka s brojem igrača, a iz reda je izašla', ck && ck.igraca_sada === 2 && !(await uRedu(K[0], nepoznat)), ck);
+    const ck = await jedan('select igraca_tada, igraca_sada, igraca_sada_svi from igra.provjere_ceka where kategorija_id = $1 and unos = $2', [K[0], nepoznat]);
+    t('odluka koja čeka autora: u provjere_ceka s brojem igrača, a iz reda je izašla', ck && ck.igraca_sada === 2 && ck.igraca_sada_svi === 2 && !(await uRedu(K[0], nepoznat)), ck);
+    await db.query(`insert into igra.provjere (kategorija_id, unos, unos_norm, igraca, presuda, obrazlozenje, ceka) values ($1, $2, igra.norm_unos($2), 1, 'tocno', 'Probno.', true)`, [K[0], treci]);
+    await db.query(`insert into igra.provjere (kategorija_id, unos, unos_norm, igraca, presuda, obrazlozenje) values ($1, 'Stari Neprovjereni', igra.norm_unos('Stari Neprovjereni'), 1, 'varijanta', 'Probno.')`, [K[2]]);
+    const sum = await q(`select unos, stari_bez_igre, stari_preuzeto from igra.sumnjive_odluke where kategorija_id = any ($1)`, [[K[0], K[2]]]);
+    t('sumnjive odluke: samo unos iz starog tijeka, ne unos s poslužitelja', sum.length === 1 && sum[0].unos === 'Stari Neprovjereni' && sum[0].stari_bez_igre === '1', sum);
 
     console.log('\nPrava');
     const prava = await q(`select p.proname, has_function_privilege('anon', p.oid, 'execute') an, has_function_privilege('authenticated', p.oid, 'execute') au, p.prosecdef, p.proconfig from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1`);
@@ -163,9 +178,12 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     t('sve javne funkcije: security definer i prazan search_path', prava.every(x => x.prosecdef && (x.proconfig || []).some(y => /^search_path=("")?$/.test(y))), prava.filter(x => !x.prosecdef || !(x.proconfig || []).some(y => /^search_path=("")?$/.test(y))).map(x => [x.proname, x.proconfig]));
     const tab = await q(`select c.relname, c.relrowsecurity r, (select count(*)::int from pg_policy p where p.polrelid = c.oid) p, has_table_privilege('anon', c.oid, 'select,insert,update,delete') or has_table_privilege('authenticated', c.oid, 'select,insert,update,delete') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relkind = 'r'`);
     t('sve tablice: RLS uključen, bez politika, bez prava za anon i authenticated', tab.every(x => x.r && x.p === 0 && !x.x), tab.filter(x => !x.r || x.p || x.x));
+    t('igra.odgovori_arhiv (B1) je među tim tablicama', tab.some(x => x.relname === 'odgovori_arhiv'));
     r = await a.rpc('sudac_kategorija', { p_id: K[3] }); t('igrač ne može zvati sudac_kategorija', r.status === 403, r);
-    const pog = await q(`select c.relname, has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('service_role', c.oid, 'select') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relname in ('za_provjeru', 'provjere_ceka')`);
-    t('red za agenta i odluke koje čekaju: nedostupni izvana', pog.length === 2 && pog.every(x => !x.x), pog);
+    const pog = await q(`select c.relname, has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('service_role', c.oid, 'select') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relname in ('za_provjeru', 'provjere_ceka', 'sumnjive_odluke')`);
+    t('red za agenta, odluke koje čekaju i sumnjive odluke: nedostupni izvana', pog.length === 3 && pog.every(x => !x.x), pog);
+    const brj = await jedan(`select has_function_privilege('anon', 'igra.igrac_se_broji(uuid)', 'execute') or has_function_privilege('authenticated', 'igra.igrac_se_broji(uuid)', 'execute') x`);
+    t('igra.igrac_se_broji: nedostupna izvana', !brj.x);
 
     console.log('\nZaključavanje starog tijeka');
     await zakljucaj(db);

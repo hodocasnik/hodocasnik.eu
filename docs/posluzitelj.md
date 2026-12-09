@@ -86,6 +86,16 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
    Zapisi 30 minuta nakon primjene (6:57–7:29): igra nije poslala nijedan zahtjev, pa ni 4xx ni 5xx (zadnji igrač bio je u 5:09).
    Zato je nova igra provjerena i izravno, kao `authenticated` u transakciji s `rollback`: `put_dana` vraća put s 8 kategorija, a `preuzmi_stare_dane` radi.
    Tekst zakazanog zadatka agenta zamijenjen tekstom iz `docs/agenti.md` u 6:59.
+8. Migracija `igraci_za_provjeru` (nalaz #20 i popis B1): `igra.igrac_se_broji` (igrač se broji tek s 3 završena dnevna puta, a profil
+   zbraja dane svih svojih uređaja), stupci `igraca`/`igraca_svi` u `za_provjeru` i `igraca_sada`/`igraca_sada_svi` u `provjere_ceka`
+   te pogled `igra.sumnjive_odluke`. **Primijenjeno 9. prosinca 2026. u 14:03:12** (verzija `20261209130312`); tekst zakazanog
+   zadatka agenta zamijenjen tekstom iz `docs/agenti.md` u 14:03:56.
+   Provjereno: 42501 za `dnevni_put` kao `anon`; prava starih i novih funkcija ista kao poslije koraka 6; `igrac_se_broji` i sva tri
+   pogleda bez prava za `anon`, `authenticated` i `service_role`; otisak funkcije i pogleda isti je kao u testovima (`sumnjive_odluke`
+   kad testovi rade u UTC-u, jer se datum u pogledu ispisuje u vremenskoj zoni sesije). U tom trenutku: `za_provjeru` 9 unosa, nijedan
+   s `igraca` ≥ 2; `provjere_ceka` 61 (33 tocno, 28 varijanta), nijedna s `igraca_sada` ≥ 2; `sumnjive_odluke` 69 (19 tocno, 50 varijanta);
+   od 34 igrača u zadnja 3 dana broji se njih 7. Advisors nepromijenjeni (14 za `anon`, 16 za `authenticated`). Uzorci svih 18 068
+   odgovora isti su kao u 10:45. Zapisi do 14:07: osim primjene i provjere 42501 nema grešaka; igra u tom vremenu nije slala zahtjeve.
 
 Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno
 izračunate kilometre. Dani odigrani bez veze s bazom nemaju upisa, pa ih poslužitelj ne može potvrditi; oni prije uvođenja ostaju samo u pregledniku.
