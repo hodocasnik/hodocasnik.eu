@@ -1,19 +1,25 @@
 -- Tko se broji kao igrač za pravilo „dva igrača” (revizija 7.–9. 12. 2026., nalaz #20) i popis sumnjivih odluka agenta (B1).
 --
 -- #20: anonimna prijava je besplatna, pa dva privatna prozora s istim izmišljenim unosom ispune pravilo „dva igrača”, a agent
--- odluku tocno ili varijanta odmah upiše u banku. Od sada se broje samo igrači s profilom ili s barem 3 završena dnevna puta.
+-- odluku tocno ili varijanta odmah upiše u banku. Od sada se broje samo igrači s barem 3 završena dnevna puta; igrač s profilom
+-- zbraja dane svih svojih uređaja (identiteta). Profil sam po sebi ne vrijedi ništa, jer je i on besplatan (profil_novi bez prijave).
 -- U igra.za_provjeru i igra.provjere_ceka stupac igraca (igraca_sada) broji samo njih; novi stupac igraca_svi (igraca_sada_svi)
 -- broji sve, kao dosad. Unos samo novih prijava i dalje dolazi agentu (zbog presuda krivo i besmisleno), ali s igraca = 0.
+-- Isto pravilo agent primjenjuje i na krive odgovore (docs/agenti.md): krivi uzorak jednog igrača čeka.
 
 -- ===== 1. TKO SE BROJI =====
 
--- Prijava (identitet) se broji ako je povezana s profilom ili ako je završila barem 3 dnevna puta.
+-- Prijava (identitet) se broji ako je ona, ili profil s kojim je povezana zajedno sa svim svojim uređajima, završila
+-- dnevne putove u barem 3 različita dana.
 create function igra.igrac_se_broji(p_igrac uuid) returns boolean
 language sql stable set search_path = '' as $$
-  select exists (select 1 from igra.identiteti i where i.igrac = p_igrac)
-      or (select count(*) from igra.igre g where g.igrac = p_igrac and g.nacin = 'dnevni' and g.zavrseno_at is not null) >= 3
+  select (select count(distinct g.dan) from igra.igre g
+           where g.nacin = 'dnevni' and g.zavrseno_at is not null
+             and g.igrac in (select p_igrac
+                             union
+                             select j.igrac from igra.identiteti i join igra.identiteti j on j.profil_id = i.profil_id where i.igrac = p_igrac)) >= 3
 $$;
-comment on function igra.igrac_se_broji(uuid) is 'Za pravilo „dva igrača”: prijava s profilom ili s barem 3 završena dnevna puta (nalaz #20).';
+comment on function igra.igrac_se_broji(uuid) is 'Za pravilo „dva igrača”: barem 3 dana sa završenim dnevnim putom; profil zbraja dane svih svojih uređaja (nalaz #20).';
 revoke all on function igra.igrac_se_broji(uuid) from public, anon, authenticated, service_role;
 
 -- ===== 2. RED ZA AGENTA =====
@@ -30,7 +36,7 @@ left join igra.identiteti i on i.igrac = g.igrac
 where p.ishod = 'nepoznato' and btrim(p.unos) <> ''
   and not exists (select 1 from igra.provjere v where v.kategorija_id = p.kategorija_id and v.unos_norm = igra.norm_unos(p.unos))
 group by p.kategorija_id, igra.norm_unos(p.unos);
-comment on view igra.za_provjeru is 'Red za agenta: neprepoznati unosi iz igara koje je presudio poslužitelj, još neprovjereni. igraca: različiti igrači koji se broje (profil ili barem 3 završena dnevna puta), igraca_svi: svi igrači, upisa: svi upisi.';
+comment on view igra.za_provjeru is 'Red za agenta: neprepoznati unosi iz igara koje je presudio poslužitelj, još neprovjereni. igraca: različiti igrači koji se broje (barem 3 dana sa završenim dnevnim putom, profil zbraja svoje uređaje), igraca_svi: svi igrači, upisa: svi upisi.';
 
 create or replace view igra.provjere_ceka with (security_invoker = true) as
 select v.id, v.created_at, v.kategorija_id, k.naziv as kategorija, k.pitanje, v.unos, v.presuda, v.obrazlozenje,
@@ -47,7 +53,8 @@ select v.id, v.created_at, v.kategorija_id, k.naziv as kategorija, k.pitanje, v.
          where p.kategorija_id = v.kategorija_id and p.ishod = 'nepoznato' and igra.norm_unos(p.unos) = v.unos_norm) as igraca_sada_svi
 from igra.provjere v join igra.kategorije k on k.id = v.kategorija_id
 where v.ceka and v.pregledano_at is null;
-comment on view igra.provjere_ceka is 'Odluke tocno i varijanta koje čekaju. igraca_sada: igrači koji se broje (profil ili barem 3 završena dnevna puta) i dali su isti unos; od 2 naviše agent ih upisuje. igraca_sada_svi: svi igrači.';
+comment on view igra.provjere_ceka is 'Odluke tocno, varijanta i krivo (s prijedlogom krivog uzorka) koje čekaju. igraca_sada: igrači koji se broje (barem 3 dana sa završenim dnevnim putom) i dali su isti unos; od 2 naviše agent ih upisuje. igraca_sada_svi: svi igrači.';
+comment on column igra.provjere.ceka is 'Odluka tocno, varijanta ili krivo (s prijedlogom krivog uzorka) koja još nije upisana u banku, jer je unos dalo manje od dvoje igrača koji se broje. Čeka drugog igrača ili autora (igra.provjere_ceka).';
 
 -- ===== 3. SUMNJIVE ODLUKE IZ STAROG TIJEKA (B1) =====
 
