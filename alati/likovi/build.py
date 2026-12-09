@@ -103,7 +103,7 @@ def layers(parts):
 
 
 def stack(lay):
-    img = np.zeros((CV.H, CV.W, 4), np.uint8)
+    img = np.zeros((CV.NH, CV.NW, 4), np.uint8)
     for key in ORDER:
         if key in lay:
             over(img, lay[key])

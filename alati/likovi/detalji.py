@@ -13,8 +13,17 @@ class Detalji:
         """Šiljasti vrhovi pramenova na donjem rubu kose."""
         if self.st.key in ('C', 'S'):
             return m
-        bot = m & ~shift(m, 0, -1)
         y0 = (self.HY + self.hcy) if self.side else self.hy
+        if CV.R > 1:
+            # u gušćim stilovima: šiljasti vrhovi (V-zarezi) umjesto izrezanih piksela
+            D = max(2, int(round(CV.R * 1.15)))
+            tri = 1 - np.abs(((CV.PCX + 0.5) / 3.0) % 1.0 * 2 - 1)
+            dub = np.clip((tri - 0.3) / 0.7, 0, 1) * D
+            cut = M()
+            for k in range(1, D + 1):
+                cut |= m & ~ishift(m, 0, -k) & (dub >= k)
+            return m & ~(cut & (CV.PCY > y0 - self.ry * 0.35))
+        bot = m & ~shift(m, 0, -1)
         cut = bot & (((CV.XX + (CV.YY // 2)) % 3) == 0) & (CV.PCY > y0 - self.ry * 0.35)
         return m & ~cut
 
@@ -111,6 +120,40 @@ class Detalji:
         if vrsta == 'tunika':
             xc = int(math.floor(cx))
             self.px([(xc - 1, st.sh_y + 0.5 * sb + i) for i in range(0, int(3 * sb), 2)] + [(xc, st.sh_y + 1.5 * sb + i) for i in range(0, int(3 * sb), 2)], CORD, T, G)
+        if CV.detalji >= 3:
+            self.det_top_f3(vrsta, C, C2, body, neck, inner)
+
+    def det_top_f3(self, vrsta, C, C2, body, neck, inner):
+        """Treći krug detalja za gornji dio (sprijeda)."""
+        st, cx, sb, R = self.st, self.cx, self.sb, CV.R
+        T, G = 'tijelo', 'gornji'
+        Cd = dark(C, 0.8)
+        def porub(od, do):   # vodoravna traka od..do piksela lika iznad donjeg ruba
+            return (body & ~ishift(body, 0, -int(do * R))) & ishift(body, 0, -int(od * R))
+        if vrsta in ('majica', 'hudica', 'tunika'):   # rebrasti ovratnik
+            rib = idilate(neck, R) & body & ~neck
+            self.add(rib, dark(C, 0.86), T, G, ol=False, sh=None)
+            self.add(rib & (((CV.IX // max(1, R // 2)) % 2) == 0), light(C, 0.12), T, G, ol=False, sh=None)
+        if vrsta in ('kosulja', 'kosulja_k'):   # šiljci ovratnika
+            ov = sym(poly([(cx - 0.4, st.sh_y - 0.9), (cx - st.nhw - 1.9 * sb, st.sh_y - 0.9), (cx - 1.2 * sb, st.sh_y + 2.4 * sb)]))
+            self.add(ov & body, light(C, 0.14), T, G, k=1, sh=None, olcol=Cd)
+        if vrsta == 'hudica':   # vezice i džep klokan
+            for sg in (-1, 1):
+                x_ = cx + sg * 1.6 * sb - (0.5 if sg > 0 else 0)
+                self.add(taper((x_, st.sh_y + 0.4), (x_, st.sh_y + 4 * sb - 0.4), 0.55, 0.55) & body, '#eeeeee', T, G, ol=False, sh=None)
+            pk = poly([(cx - self.whw * 0.62, st.waist_y - 1.0), (cx + self.whw * 0.62, st.waist_y - 1.0), (cx + self.whw * 0.95, st.hip_y - 0.6), (cx - self.whw * 0.95, st.hip_y - 0.6)])
+            self.add((pk & ~erode(pk)) & inner & ~(CV.PCY > st.hip_y - 1.0), Cd, T, G, ol=False, sh=None)
+        if vrsta == 'jakna':   # stojeći ovratnik i jezičac patentnog zatvarača
+            ov = idilate(neck, R) & body & ~neck
+            self.add(ov, C2, T, G, ol=False, sh=None)
+            self.add(ell(cx - 1.6 * sb, st.sh_y + 2.6, 0.5, 0.8) & body, '#e8e8ec', T, G, ol=False, sh=None)
+        if vrsta in ('haljina', 'haljina_k'):   # ukrasni porub
+            self.add(porub(2, 3), light(C, 0.28), T, G, ol=False, sh=None)
+        if vrsta == 'tunika':   # vezeni porub od točkica
+            self.add(zrno(porub(1.5, 2.5) & (((CV.XX + CV.YY) % 2) == 0)), light(C, 0.38), T, G, ol=False, sh=None)
+        if vrsta == 'bluza':   # sitni gumbi do vrata
+            xc = cx - 0.5
+            self.add(zrno(pts([(xc, y) for y in np.arange(st.sh_y + 1.5, st.waist_y - 1, 2.2 * sb)])) & body, '#c8323a', T, G, ol=False, sh=None)
 
     def det_sleeve_f(self, vrsta, C, sl, sd, short):
         if self.st.key == 'S':
@@ -190,6 +233,12 @@ class Detalji:
             loops = rect(self.cx - self.whw * 0.55, st.waist_y - 0.6, self.cx - self.whw * 0.55, st.waist_y + 0.4 * sb)
             self.add(sym(loops) & m, light(C, 0.25), T, G, ol=False, sh=None)
             self.px([(self.cx - self.hhw + 1.0, st.hip_y - 0.6 * sb)], '#d8b04a', T, G)
+        if CV.detalji >= 3 and vrsta in ('hlace', 'tajice', 'siroke', 'kratke'):   # džepovi i petlje za remen
+            pocket = taper((self.cx - self.whw + 1.2 * sb, st.waist_y + 0.6), (self.cx - self.hhw + 0.6, st.hip_y - 0.5 * sb), 0.6, 0.6)
+            self.add(sym(pocket) & inner, Cd, T, G, ol=False, sh=None)
+            if vrsta != 'tajice':
+                loops = rect(self.cx - self.whw * 0.55, st.waist_y - 0.6, self.cx - self.whw * 0.55, st.waist_y + 0.4 * sb)
+                self.add(sym(loops) & m, light(C, 0.22), T, G, ol=False, sh=None)
         if vrsta == 'siroke':
             for o in (-0.25, 0.3):
                 f = (np.abs(CV.PCX - (kx + o * st.knee_w)) < 0.5) & (CV.PCY > st.knee_y) & (CV.PCY < st.ankle_y - 1)
