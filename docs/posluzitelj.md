@@ -63,7 +63,7 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
 
 - `data/kategorije.json` je javna banka za vježbu: samo kategorije koje su već bile dnevni put i nisu više na rasporedu (`javna_banka`). Sada ih je 33, a puni se sama iz rasporeda. `data/raspored.json` više nema.
 - Bez veze nema dnevnog puta. Vježba bez veze presuđuje se u pregledniku i ne broji se.
-- 849 kategorija i raspored do travnja ostaju u povijesti gita. **Zaštita zato stvarno vrijedi za oko 50 posluženih kategorija kojih u gitu nema (baza ih poslužuje 900) i za sve nove.** I njih stare funkcije daju svakome do zaključavanja (korak 6). Nove kategorije ne spremaj u repozitorij. Ako želiš da stari raspored iz gita ne pomaže, promiješaj raspored budućih dana u bazi.
+- 849 kategorija i raspored do travnja ostaju u povijesti gita. **Zaštita zato stvarno vrijedi za oko 50 posluženih kategorija kojih u gitu nema (baza ih poslužuje 900) i za sve nove.** I njih su stare funkcije davale svakome do zaključavanja 9. 12. 2026. (korak 6). Nove kategorije ne spremaj u repozitorij. Ako želiš da stari raspored iz gita ne pomaže, promiješaj raspored budućih dana u bazi.
 
 ## Uvođenje (svaki korak traži odobrenje)
 
@@ -77,6 +77,15 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
    oduzme pravo izvršavanja funkcijama `dnevni_put`, `vjezba`, `nova_vjezba`, `kategorije_po_id`, `zabiljezi`, `zavrsi_put`,
    `naknadni_km` i `profil_dani_spremi`. **Dok se to ne primijeni, stare funkcije i dalje daju odgovore i primaju lažne kilometre.**
    Provjera nakon primjene, kao `anon`: `dnevni_put` za sutra vraća grešku prava (42501), a `put_dana` i `sudac` rade dalje.
+   **Primijenjeno 9. prosinca 2026. u 6:57:38** (verzija `20261209055738`); `preuzimanje_do` = `stari_tijek_zakljucan` = `2026-12-09T05:57:38Z`.
+   Provjereno: 42501 za `dnevni_put` kao `anon`, svih 8 funkcija bez prava za `anon` i `authenticated`, `profil_pogled` samo `anon`,
+   funkcije nove igre i dalje za `authenticated`; advisors: SECURITY DEFINER dostupnih ulozi `anon` 22 → 14, ulozi `authenticated` 17 → 16.
+7. Migracija `za_provjeru_posluzitelj` (nalaz #3): red za agenta samo iz igara poslužitelja, `igra.provjere.ceka` i `igra.provjere_ceka`.
+   **Primijenjeno 9. prosinca 2026. u 6:57:57** (verzija `20261209055757`); `za_provjeru` 163 → 138 unosa, svi iz igara poslužitelja.
+   Otisak `igra.preuzmi`, `igra.za_provjeru` i `igra.provjere_ceka` u produkciji isti je kao u testovima.
+   Zapisi 30 minuta nakon primjene (6:57–7:29): igra nije poslala nijedan zahtjev, pa ni 4xx ni 5xx (zadnji igrač bio je u 5:09).
+   Zato je nova igra provjerena i izravno, kao `authenticated` u transakciji s `rollback`: `put_dana` vraća put s 8 kategorija, a `preuzmi_stare_dane` radi.
+   Tekst zakazanog zadatka agenta zamijenjen tekstom iz `docs/agenti.md` u 6:59.
 
 Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno
 izračunate kilometre. Dani odigrani bez veze s bazom nemaju upisa, pa ih poslužitelj ne može potvrditi; oni prije uvođenja ostaju samo u pregledniku.
