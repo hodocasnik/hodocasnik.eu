@@ -83,6 +83,8 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
 7. Migracija `za_provjeru_posluzitelj` (nalaz #3): red za agenta samo iz igara poslužitelja, `igra.provjere.ceka` i `igra.provjere_ceka`.
    **Primijenjeno 9. prosinca 2026. u 6:57:57** (verzija `20261209055757`); `za_provjeru` 163 → 138 unosa, svi iz igara poslužitelja.
    Otisak `igra.preuzmi`, `igra.za_provjeru` i `igra.provjere_ceka` u produkciji isti je kao u testovima.
+   Zapisi 30 minuta nakon primjene (6:57–7:29): igra nije poslala nijedan zahtjev, pa ni 4xx ni 5xx (zadnji igrač bio je u 5:09).
+   Zato je nova igra provjerena i izravno, kao `authenticated` u transakciji s `rollback`: `put_dana` vraća put s 8 kategorija, a `preuzmi_stare_dane` radi.
    Tekst zakazanog zadatka agenta zamijenjen tekstom iz `docs/agenti.md` u 6:59.
 
 Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno
