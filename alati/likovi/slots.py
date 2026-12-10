@@ -373,7 +373,8 @@ class Lik(Detalji, R):
                 sl = self.arm_f_mask(w_add=sleeve_wadd, frac=frac, side=sd, flare=sleeve_flare)
                 self.add(sl, C, RU, 'gornji', sh2='b' if short else None)
                 self.det_sleeve_f(vrsta, C, sl, sd, short)
-                if CV.detalji >= 3 and not short and not cuff:   # manžeta na kraju rukava
+                # manžeta na kraju rukava; halja ima zvonasti rukav, pa bi manžeta bila okrugla mrlja preko šake
+                if CV.detalji >= 3 and not short and not cuff and vrsta != 'halja':
                     cm = self.arm_f_mask(w_add=sleeve_wadd + 0.1, frac=(0.84, 0.94), side=sd, flare=sleeve_flare)
                     self.add(cm & sl, dark(C, 0.86), RU, 'gornji', ol=False, sh=None)
                     self.add((cm & sl) & ~ishift(cm & sl, 0, CV.T), light(C, 0.2), RU, 'gornji', ol=False, sh=None)
