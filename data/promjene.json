@@ -1,5 +1,12 @@
 [
   {
+    "id": "naslikana-pozadina",
+    "d": "2026-12-11",
+    "tip": "dionica",
+    "naslov": "Cijeli put je nanovo naslikan",
+    "opis": "Svaka postaja od Rima do Jeruzalema dobila je novu, bogato naslikanu pozadinu: bazilika sv. Petra, Asiz, La Verna, Loreto, Brezje, Trsat, Zadar, Split, Dubrovnik, Kotor, Drač, Ohrid, Solun, Carigrad, Nikeja, Efez, Mira, Pafos, Jafa i Jeruzalem s praznim grobom. Naslikani su i krajevi između postaja: talijanski brežuljci, dalmatinska obala, crnogorske planine, Via Egnatia, grčki maslinici, Anadolija, more i Sveta Zemlja. Dok putuješ, slike se polako pretapaju jedna u drugu, a uz cestu stoje fontane, kapelice, stabla i kućice svakoga kraja."
+  },
+  {
     "id": "vatrica-duolingo",
     "d": "2026-12-08",
     "tip": "dionica",
