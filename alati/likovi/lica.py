@@ -1,6 +1,7 @@
 """Lica za stilove D i A: muško i žensko, sprijeda i sa strane."""
 import math
-from px2 import hx, mix, q, dark, light
+from px2 import CV, hx, mix, q, dark, light
+import lica_v
 
 EYE_K = '#241a24'
 WHITE = '#f6f4ee'
@@ -100,6 +101,8 @@ def lice(r, oci, obrve):
     st, k, sex = r.st, r.st.key, r.sex
     if k == 'S':
         return lice_S(r, oci, obrve)
+    if k == 'A' and CV.vektor_lice:
+        return lica_v.lice(r, oci, obrve)
     I = hx(oci)
     cols = {'K': EYE_K, 'D': dark(I, 0.6), 'I': I, 'L': light(I, 0.35), 'W': WHITE}
     BR = dark(hx(obrve), 0.85)
@@ -164,6 +167,8 @@ def koza(r, S):
     st, k, f = r.st, r.st.key, r.f
     if k == 'S':
         return koza_S(r, S)
+    if k == 'A' and CV.vektor_lice:
+        return lica_v.koza(r, S)
     W = st.W
     G = 'glava'
     shade = dark(S, 0.86)

@@ -178,11 +178,10 @@ function avatar(iz, w) {
   const S = window.Scena;
   if (S && S.likList && S.likovi) S.likovi().then(sl => {
     const lik = iz && iz.chibi && iz.chibi.odabir ? iz.chibi : sl.komplet(POCETNI_SKIN[iz && iz.lik === 'z' ? 'z' : 'm']);
-    return lik && sl.slozi('A', lik);
-  }).then(sh => {
-    if (!sh) return;
-    c.width = 64; c.height = 96; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, 0, 0, 64, 96, 0, 0, 64, 96);
-    c.className = 'olik ochibi'; c.style.width = '';
+    return lik && sl.sprijeda(lik, c, w >= 100 ? 6 : 3);
+  }).then(gotovo => {
+    if (!gotovo) return;
+    c.className = 'olik ochibi' + (c.classList.contains('glatko') ? ' glatko' : ''); c.style.width = '';
   }).catch(() => { });
   return c;
 }
@@ -191,10 +190,11 @@ function nacrtajAvatare(el) {
   el.querySelectorAll('.pav[data-iz]').forEach(s => { let iz = {}; try { iz = JSON.parse(s.dataset.iz); } catch (e) { } s.replaceChildren(avatar(iz, s.classList.contains('golem') ? 110 : s.classList.contains('velik') ? 44 : 24)); });
   // u junaku profila Isus stoji uz hodočasnika, kao u igri
   const isus = el.querySelector('.pf-isus'), S = window.Scena;
-  if (isus && S && S.likovi) S.likovi().then(sl => sl.slozi('A', sl.komplet('isus'))).then(sh => {
-    if (!sh || !isus.isConnected) return;
-    const c = document.createElement('canvas'); c.width = 64; c.height = 96; c.className = 'olik ochibi';
-    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, 0, 0, 64, 96, 0, 0, 64, 96);
+  if (isus && S && S.likovi) S.likovi().then(sl => {
+    const c = document.createElement('canvas'); c.className = 'olik ochibi';
+    return sl.sprijeda(sl.komplet('isus'), c, 4);
+  }).then(c => {
+    if (!c || !isus.isConnected) return;
     isus.replaceChildren(c);
   }).catch(() => { });
 }

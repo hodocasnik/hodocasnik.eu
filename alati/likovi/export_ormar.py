@@ -57,7 +57,7 @@ def item_frames(st, it, sex, pose, colors=None, frames=None):
     keys = set()
     for _, lay in out:
         keys |= set(lay)
-    empty = np.zeros((st.H, st.W, 4), np.uint8)
+    empty = np.zeros((CV.NH, CV.NW, 4), np.uint8)   # platno u pikselima platna (R > 1 u gušćim stilovima)
     for k in sorted(keys):   # stalni redoslijed, da isti izvor daje iste atlase
         seq = []
         for f, lay in out:

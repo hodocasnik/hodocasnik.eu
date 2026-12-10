@@ -341,7 +341,9 @@ details p{font-size:15px;margin:6px 0}
 .px-ne[data-sigurno]{font-size:13px;color:#a12a22;border-color:#a12a22}
 .px-ne:focus-visible,.pchk input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:600px){.vatrab{padding:0 10px}.vtjedan{gap:4px}.vtjedan li{padding:5px 1px 3px}.vbroj{font-size:19px}.vbroj b{font-size:30px}.plamen.velik{width:46px;height:46px}.modal .card.prof{padding:14px}.pred{padding:4px 8px;gap:8px}}
-/* chibi likovi u ormaru (ormar.js): skinovi, dijelovi odjeće i boje; lik 64×96 crta se u cijelim pikselima */
+/* chibi likovi u ormaru (ormar.js): skinovi, dijelovi odjeće i boje; lik je 64×96 piksela lika, u stilu C složen glatko
+   (razred .glatko: 6 piksela po pikselu lika, ne crta se pikselno) */
+.olik.glatko,.pv-lik.glatko,.hk-lik canvas.glatko{image-rendering:auto}
 .ofig,.likf{height:216px}
 .ofig .ochibi,.likf .ochibi{width:128px;height:192px}
 .otile .ochibi{width:64px;height:96px}
@@ -1389,17 +1391,17 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 <script src="motor.js?v=6"></script>
 <script src="veza.js?v=1"></script>
 <script src="vatrica.js?v=7"></script>
-<script src="likovi/slagac.js?v=3"></script>
-<script src="scena.js?v=38"></script>
-<script src="ormar.js?v=14"></script>
+<script src="likovi/slagac.js?v=4"></script>
+<script src="scena.js?v=39"></script>
+<script src="ormar.js?v=15"></script>
 <script src="album.js?v=1"></script>
-<script src="prvi.js?v=1"></script>
+<script src="prvi.js?v=2"></script>
 <script src="postignuca.js?v=1"></script>
-<script src="profil.js?v=7"></script>
+<script src="profil.js?v=8"></script>
 <script src="slavlje.js?v=5"></script>
-<script src="karta.js?v=7"></script>
+<script src="karta.js?v=8"></script>
 <script src="liturgija.js?v=1"></script>
-<script src="igra.js?v=23"></script>
+<script src="igra.js?v=24"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

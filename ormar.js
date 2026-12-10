@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const KEY = 'hodocasnik2:ormar';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.Slagac.ucitaj('likovi/', '5') : Promise.reject(new Error('nema slagac.js')));
+const LIKOVI_P = (SCN && SCN.likovi && SCN.likovi()) || (window.Slagac ? window.Slagac.ucitaj('likovi/', '6') : Promise.reject(new Error('nema slagac.js')));
 
 const LIKOVI = { m: 'Hodočasnik', z: 'Hodočasnica' };
 /* Šale i poruke igraču: [muški|ženski] oblik, a starije šale iz baze mijenjaju se po popisu ispod. */
@@ -188,10 +188,11 @@ primijeni();
 
 /* ===== CRTEŽI ===== */
 const LISTOVI = new Map();
-/* složeni list chibi lika (8×4 sličice): red 0 stoji sprijeda (stupci 0-3), red 1 hoda (0-7) */
+/* složeni list chibi lika (8×4 sličice): red 0 stoji sprijeda (stupci 0-3), red 1 hoda (0-7). Samo za veliki lik
+   (u stilu C list je velik, pa ih se pamti malo); sličice na pločicama slažu se samo sprijeda (SL.sprijeda). */
 function list(lik) {
   const k = JSON.stringify(lik);
-  if (!LISTOVI.has(k)) { if (LISTOVI.size > 60) LISTOVI.clear(); LISTOVI.set(k, SL.slozi('A', lik)); }
+  if (!LISTOVI.has(k)) { if (LISTOVI.size >= 2) LISTOVI.delete(LISTOVI.keys().next().value); LISTOVI.set(k, SL.slozi(SL.zadani, lik)); }
   return LISTOVI.get(k);
 }
 function platno(cls = '') {
@@ -200,12 +201,16 @@ function platno(cls = '') {
   return c;
 }
 function crtaj(c, sh, col = 0, row = 0) {
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 64, 96);
-  g.drawImage(sh, col * 64, row * 96, 64, 96, 0, 0, 64, 96);
+  // mjerilo lista: piksela po pikselu lika (stil A 1, stil C 6)
+  const k = sh.width / (8 * 64), w = 64 * k, h = 96 * k;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  c.classList.toggle('glatko', k > 1);
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h);
+  g.drawImage(sh, col * w, row * h, w, h, 0, 0, w, h);
 }
 function chibiSlika(lik, cls = '') {
   const c = platno(cls);
-  if (SL && lik) list(lik).then(sh => crtaj(c, sh)).catch(() => {});
+  if (SL && lik) SL.sprijeda(lik, c, 3).catch(() => {});
   return c;
 }
 /* auto s Isusom i likom u njemu; f = sličica vrtnje kotača */

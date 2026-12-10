@@ -90,13 +90,15 @@ const odjSig = o => [o.lik, o.kapa, o.sal, o.odjeca, o.oprema].join('.');
 /* Hodočasnica (lik 'z'): kestenjasta kosa do ramena, rep ispod kape i šiške. Sve ostalo dijeli s hodočasnikom. */
 const KOSA = ['#8a4526', '#5e2c17', '#b0633a'];
 /* ===== CHIBI LIKOVI =====
-   Hodočasnik, Isus i Gospa slažu se iz likovi/ (slagac.js, ormar.json, stil A 64×96) i crtaju se bočno.
+   Hodočasnik, Isus i Gospa slažu se iz likovi/ (slagac.js, ormar.json) i crtaju se bočno. Lik je 64×96 piksela lika;
+   u stilu C (glatki detalji i meki obris) list ima S = 6 piksela po pikselu lika i crta se glatko umanjen.
    Krajolik ostaje u svojim krupnim pikselima, a lik se crta sitnije: jedan piksel lika je pola piksela scene,
    pa mu se vide lice i odjeća. Zato platno scene radi u pikselima ekrana (KD piksela po pikselu scene).
    Dok se likovi ne slože, ili ako se ne učitaju, crtaju se stari mali likovi (pilgrim, jesus, gospa ispod). */
 const LIK_R = .84;   // piksel lika u pikselima scene: hodočasnik i Isus su oko 1,5 puta veći nego prije
 // WS: širina staroga malog lika (24 px); veličine likova u vozilima (rs) zadane su u odnosu na nju
-const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, sidra: null, ceka: null, bez: false, r: .5, up: 0, dx: 0, k: 1 };
+// S: piksela lista po pikselu lika (stil A 1, stil C 6); stil: koji se stil slaže (slagač bira C kad ga ima)
+const LIK = { sl: null, list: {}, W: 64, H: 96, S: 1, stil: 'A', WS: 24, sidra: null, ceka: null, bez: false, r: .5, up: 0, dx: 0, k: 1 };
 const likP = Z => Math.max(1, Math.round(Z * LIK_R));
 /* pomaci zbog većeg lika kad hoda: oblačići (up), razmak do Isusa (dx), sjene i svjetlo (k) */
 function likMjere(Z) {
@@ -117,17 +119,19 @@ function likOkvir(who, k, col = 0) {
   const W = LIK.W, H = LIK.H;
   const [cx, row] = k === 'hod' ? [col, 1] : LIK_OKV[k], sd = sid[L.spol][k === 'sfh' ? 'sf' : k];
   const kuk = sd[2] === 'kuk', o = LIK_SID[who];
-  return { hi: true, sh, sx: cx * W, sy: row * H, W, H, ax: sd[0], ay: sd[1], mx: kuk ? o[2] : o[0], my: kuk ? o[3] : o[1], w: 16 };
+  const S = LIK.S;   // sx, sy i k su u pikselima lista; W, H i sidra u pikselima lika
+  return { hi: true, sh, sx: cx * W * S, sy: row * H * S, k: S, W, H, ax: sd[0], ay: sd[1], mx: kuk ? o[2] : o[0], my: kuk ? o[3] : o[1], w: 16 };
 }
 const hodOkvir = (pomak = 0) => (Math.floor((S ? S.ph : 0) * 2) + pomak) % 8;   // 8 sličica hoda prate fazu koraka
 /* lik u pikselima ekrana: P piksela ekrana po pikselu lika; sidro (noge ili kuk starog lika) prolazi kroz trenutnu
-   transformaciju platna. Veliki lik ima P = likP(KD), a mali na vozilu P = piksel vozila (kao stari likovi). */
+   transformaciju platna. Veliki lik ima P = likP(KD), a mali na vozilu P = piksel vozila (kao stari likovi).
+   Pikselni list (k = 1) crta se oštro kad je P cijeli broj, a list stila C (k = 6) uvijek glatko. */
 function drawHi(g, s, x, y, P, flip) {
-  const m = g.getTransform(), lx = Math.round(x) + s.mx + .5, ly = Math.round(y) + s.my + 1;
+  const m = g.getTransform(), lx = Math.round(x) + s.mx + .5, ly = Math.round(y) + s.my + 1, k = s.k || 1;
   const ax = m.a * lx + m.c * ly + m.e, ay = m.b * lx + m.d * ly + m.f, dy = Math.round(ay - (s.ay + 1) * P);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = P < 1 || (P < 2 && P % 1 !== 0); if (g.imageSmoothingEnabled) g.imageSmoothingQuality = 'high';
-  if (flip) { g.translate(Math.round(ax + (s.ax + .5) * P), 0); g.scale(-1, 1); g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, 0, dy, s.W * P, s.H * P); }
-  else g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, Math.round(ax - (s.ax + .5) * P), dy, s.W * P, s.H * P);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = k > 1 || P < 1 || (P < 2 && P % 1 !== 0); if (g.imageSmoothingEnabled) g.imageSmoothingQuality = 'high';
+  if (flip) { g.translate(Math.round(ax + (s.ax + .5) * P), 0); g.scale(-1, 1); g.drawImage(s.sh, s.sx, s.sy, s.W * k, s.H * k, 0, dy, s.W * P, s.H * P); }
+  else g.drawImage(s.sh, s.sx, s.sy, s.W * k, s.H * k, Math.round(ax - (s.ax + .5) * P), dy, s.W * P, s.H * P);
   g.restore();
 }
 /* sličice vozila s likovima (popis vožnji, rezultat, ormar): crtaju se ponovo kad se lik složi ili presvuče */
@@ -147,21 +151,22 @@ function plocicaNova(w, h, z, riders, paint, zatvoreno = false) {   // zatvoreno
   return t.c;
 }
 function likSlozi(who, lik) {
-  if (!lik || !lik.odabir) return;
-  if (!LIK.sl) { if (who === 'p') LIK.ceka = lik; return; }
+  if (!lik || !lik.odabir) return Promise.resolve();
+  if (!LIK.sl) { if (who === 'p') LIK.ceka = lik; return Promise.resolve(); }
   const L = LIK.list[who] = LIK.list[who] || {}, t = L.t = (L.t || 0) + 1;
-  LIK.sl.slozi('A', lik).then(c => {
+  return LIK.sl.slozi(LIK.stil, lik).then(c => {
     if (L.t !== t) return;
     L.c = c; L.spol = lik.spol === 'f' ? 'f' : 'm';
     THUMBS = THUMBS.filter(x => x.c.isConnected || Date.now() - x.born < 4000); THUMBS.forEach(plocica);
   }).catch(() => {});
 }
-const LIKOVI = window.Slagac ? window.Slagac.ucitaj('likovi/', '5') : Promise.reject(new Error('nema slagac.js'));
+const LIKOVI = window.Slagac ? window.Slagac.ucitaj('likovi/', '6') : Promise.reject(new Error('nema slagac.js'));
 LIKOVI.then(sl => {
-  const st = sl.m.stilovi.A;
-  LIK.sl = sl; LIK.W = st.W; LIK.H = st.H; LIK.sidra = st.sidra;
-  likSlozi('j', sl.komplet('isus')); likSlozi('g', sl.komplet('gospa'));
-  likSlozi('p', LIK.ceka || sl.komplet('m01_mladi_hodocasnik')); LIK.ceka = null;
+  const st = sl.m.stilovi[sl.zadani];
+  LIK.sl = sl; LIK.stil = sl.zadani; LIK.S = st.S || 1; LIK.W = st.W; LIK.H = st.H; LIK.sidra = st.sidra;
+  // prvo igračev lik (vidi se odmah na naslovnoj sceni), pa Isus i Gospa
+  const p = likSlozi('p', LIK.ceka || sl.komplet('m01_mladi_hodocasnik')); LIK.ceka = null;
+  p.finally(() => { likSlozi('j', sl.komplet('isus')); likSlozi('g', sl.komplet('gospa')); });
 }).catch(() => {});
 
 function pilgrim(f = 0, seat = false, arm = 'down', helmet = false, O = ODJ, hod = false) {
@@ -1531,13 +1536,14 @@ function drawHiNagib(g, s, x, y, P, ang, clipFn, noge, who) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(ax, ay); g.rotate(ang || 0);
   if (clipFn) { g.beginPath(); clipFn(g, P); g.clip(); }   // oblik u pikselima velikog lika puta P, ishodište u kuku
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  if (!noge) g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, -(s.ax + .5) * P, -(s.ay + 1) * P, s.W * P, s.H * P);
+  const k = s.k || 1;   // piksela lista po pikselu lika
+  if (!noge) g.drawImage(s.sh, s.sx, s.sy, s.W * k, s.H * k, -(s.ax + .5) * P, -(s.ay + 1) * P, s.W * P, s.H * P);
   else {
     // tri trake: sve do koljena kako jest, potkoljenica izdužena 'noge' puta, cipela ispod nje u pravoj veličini
     const y0 = 3, y1 = who === 'j' ? 11 : 9, r0 = s.ay + 1 + y0, r1 = s.ay + 1 + y1, X = -(s.ax + .5) * P, dl = (y1 - y0) * (noge - 1);
-    g.drawImage(s.sh, s.sx, s.sy, s.W, r0, X, -(s.ay + 1) * P, s.W * P, r0 * P);
-    g.drawImage(s.sh, s.sx, s.sy + r0, s.W, r1 - r0, X, y0 * P - .3, s.W * P, (r1 - r0) * noge * P + .6);
-    g.drawImage(s.sh, s.sx, s.sy + r1, s.W, s.H - r1, X, (y1 + dl) * P, s.W * P, (s.H - r1) * P);
+    g.drawImage(s.sh, s.sx, s.sy, s.W * k, r0 * k, X, -(s.ay + 1) * P, s.W * P, r0 * P);
+    g.drawImage(s.sh, s.sx, s.sy + r0 * k, s.W * k, (r1 - r0) * k, X, y0 * P - .3, s.W * P, (r1 - r0) * noge * P + .6);
+    g.drawImage(s.sh, s.sx, s.sy + r1 * k, s.W * k, (s.H - r1) * k, X, (y1 + dl) * P, s.W * P, (s.H - r1) * P);
   }
   g.restore();
 }
@@ -1546,8 +1552,9 @@ const DIO = new Map();
 function dijeloviLika(s, who) {
   const k = (s.sh.__nb || (s.sh.__nb = Math.random().toString(36).slice(2))) + s.sx + ',' + s.sy;
   if (DIO.has(k)) return DIO.get(k);
-  const c = document.createElement('canvas'); c.width = s.W; c.height = s.H; const g = c.getContext('2d');
-  g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, 0, 0, s.W, s.H);
+  // boje se čitaju sa sličice u pikselima lika (u stilu C uzorak iz sredine svakog piksela lika)
+  const ks = s.k || 1, c = document.createElement('canvas'); c.width = s.W; c.height = s.H; const g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingEnabled = false; g.drawImage(s.sh, s.sx, s.sy, s.W * ks, s.H * ks, 0, 0, s.W, s.H);
   const d = g.getImageData(0, 0, s.W, s.H).data, hex = (x, y) => { const i = ((s.ay + y) * s.W + s.ax + x) * 4; return d[i + 3] > 128 ? '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('') : null; };
   // najčešća boja u bedru (ispred kuka) je boja hlača ili halje
   const cnt = {}; for (let y = -3; y <= 3; y++) for (let x = 5; x <= 13; x++) { const h = hex(x, y); if (h) cnt[h] = (cnt[h] || 0) + 1; }
@@ -1563,8 +1570,9 @@ function dijeloviLika(s, who) {
   let rukav = null; for (let x = 12; x >= 8 && !rukav; x--) { const h = hex(x, -12); if (h && dist(h, '#231a26') > 80) rukav = h; }
   // cipela: izrezak dna sličice ispred kuka (od gležnja do potplata)
   const y0 = who === 'j' ? 11 : 9, sx0 = 4, sw = 18, sh0 = 18 - y0;
-  const cip = document.createElement('canvas'); cip.width = sw; cip.height = sh0; cip.getContext('2d').drawImage(c, s.ax + sx0, s.ay + y0, sw, sh0, 0, 0, sw, sh0);
-  const r = { base, hi, lo, koza: koza || '#f2c6a0', rukav: rukav || koza || '#f2c6a0', obris: '#231a26', cip, cipO: [sx0, y0], gleznja: [11, 10], tlo: [13, 16.5] };
+  const cip = document.createElement('canvas'); cip.width = sw * ks; cip.height = sh0 * ks;
+  cip.getContext('2d').drawImage(s.sh, s.sx + (s.ax + sx0) * ks, s.sy + (s.ay + y0) * ks, sw * ks, sh0 * ks, 0, 0, sw * ks, sh0 * ks);
+  const r = { base, hi, lo, koza: koza || '#f2c6a0', rukav: rukav || koza || '#f2c6a0', obris: '#231a26', cip, cipK: ks, cipO: [sx0, y0], gleznja: [11, 10], tlo: [13, 16.5] };
   DIO.set(k, r); return r;
 }
 /* šaka sa sličice (sjedeći, ruke naprijed), u pikselima velikog lika od kuka */
@@ -1592,7 +1600,7 @@ function nogaCrtaj(g, D, H, K, A, ped, k, far) {
   if (far) g.filter = 'brightness(0.72)';
   // cipela: točka potplata pod prednjim dijelom stopala ide na pedalu
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(D.cip, ped[0] - (D.tlo[0] - D.cipO[0]) * k, ped[1] - (D.tlo[1] - D.cipO[1]) * k, D.cip.width * k, D.cip.height * k);
+  g.drawImage(D.cip, ped[0] - (D.tlo[0] - D.cipO[0]) * k, ped[1] - (D.tlo[1] - D.cipO[1]) * k, D.cip.width * k / (D.cipK || 1), D.cip.height * k / (D.cipK || 1));
   g.lineCap = 'round'; g.lineJoin = 'round';
   const seg = (a, b, w) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineWidth = w; g.stroke(); };
   g.strokeStyle = D.obris; seg(K, A, wS + 2 * o); seg(H, K, wT + 2 * o);
@@ -4632,12 +4640,12 @@ const API = {
   odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); },
   likovi: () => LIKOVI,
   // složeni list chibi lika (8×4 sličice, red 0 sprijeda) za sličice u profilu i ormaru
-  likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
+  likList(lik) { return LIKOVI.then(sl => sl.slozi(sl.zadani, lik)); },
   crtez(k, a, b) { const f = { jesus: () => jesus(a || 0, false, b || 'down'), gospa: () => typeof gospa === 'function' ? gospa(a || 'mir') : null }[k]; LIK.bez = true; const r = f && f(); LIK.bez = false; return r ? r.c : null; },
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
   // karta puta: igračev složeni lik i sidra stopala (k: mjerilo prema starom malom liku); null dok se lik ne složi
   // r: piksel lika u pikselima scene (isti omjer lika i vozila kao u igri)
-  likKarta() { const L = LIK.list.p; return L && L.c && LIK.sidra ? { sh: L.c, W: LIK.W, H: LIK.H, sid: LIK.sidra[L.spol] || LIK.sidra.m, k: LIK.WS / LIK.W, r: LIK_R } : null; },
+  likKarta() { const L = LIK.list.p; return L && L.c && LIK.sidra ? { sh: L.c, W: LIK.W, H: LIK.H, S: LIK.S, sid: LIK.sidra[L.spol] || LIK.sidra.m, k: LIK.WS / LIK.W, r: LIK_R } : null; },
   // f: sličica (kotači, pedale, rotor, elisa, noge magarca)
   thumb(v, riders = false, z = 1, f = 0) { const [w, h] = ((v === 'car' || v === 'moto' || v === 'heli') && VEH[v].tile) || TILE[v]; return plocicaNova(w, h, z, riders, g => paintVehicle(g, v, f, w, h, riders), !!(VEH[v] && VEH[v].clip)); },
   // karta puta: znamenitost postaje iz njezine scene (isti crtež kao u igri), izrezana (r: x, y, w, h u pikselima scene,
