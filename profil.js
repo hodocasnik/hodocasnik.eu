@@ -98,7 +98,8 @@ function sinkroniziraj(prijava) {
     /* Profil se veže na prijavu ovog uređaja; putove u profil upisuje poslužitelj, iz igara koje je sam presudio. */
     let prof = (await Veza.rpc('profil_povezi', { p: { kljuc: ja.kljuc, dan: DAN } })).profil;
     if (P !== ja) return;
-    const vraceno = await Veza.uskladi(OD);
+    /* Usklađivanje dana ne smije zaustaviti vraćanje profila (ormar, nadimak, kod): ako padne, pokušat će se pri sljedećem otvaranju. */
+    const vraceno = await Veza.uskladi(OD).catch(e => { if (window.console) console.warn('Hodočasnik: usklađivanje dana nije uspjelo', e); return []; });
     if (P !== ja) return;
     if (prijava && prof.ormar && window.Ormar && Ormar.vrati) Ormar.vrati(prof.ormar);
     else if (vraceno.length && window.Ormar && Ormar.osvjezi) Ormar.osvjezi();
@@ -139,7 +140,9 @@ async function prijavi(kljuc) {
   const r = await rpc('profil_ja', { kljuc: k, dan: DAN });
   P = { kljuc: oblikKljuca(k), id: r.profil.id, nadimak: r.profil.nadimak, kod: r.profil.kod }; spremiP();
   MOJ = r.profil;
-  await sinkroniziraj(true);
+  /* Ključ je prihvaćen i profil je već spremljen na uređaj. Greška u usklađivanju ne smije igraču javiti da prijava nije uspjela. */
+  await sinkroniziraj(true).catch(e => { if (window.console) console.warn('Hodočasnik: usklađivanje nakon prijave nije uspjelo', e); });
+  if (!P) throw new Error('Ključ nije prepoznat.');
   await istiPut();
   if (poziv && poziv.profil && poziv.profil.id !== P.id) await prati({ kod: poziv.kod }).catch(() => { });
   poziv = null;
