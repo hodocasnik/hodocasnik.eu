@@ -56,7 +56,8 @@ function kasnije() {
   KASNIJE_P = Promise.all(L.map(jedna)).then(() => {
     // album na stranici s rezultatom (ako je već nacrtana bez njega) i priprema karte u pozadini
     if (window.Album && S && S.phase === 'end' && $('#albumKraj') && !$('#albumKraj').childElementCount) Album.kraj($('#albumKraj'), S.mode === 'daily' && !preview, dKey);
-    if (window.Karta && Karta.pripremi) Karta.pripremi();
+    // karta puta (podaci i slike) tiho se skida u pozadini kad mobitel nema drugog posla, da se na kraju dana otvori odmah
+    if (window.Karta && Karta.pripremi) setTimeout(() => window.requestIdleCallback ? requestIdleCallback(() => Karta.pripremi(), { timeout: 4000 }) : Karta.pripremi(), 2500);
   });
   return KASNIJE_P;
 }
@@ -718,7 +719,7 @@ async function onNext() {
    Rani hodočasnik i Bdjenje; za dnevni put ga računa poslužitelj (po Zagrebu), a ovdje je samo za prikaz do sljedećeg usklađivanja. */
 function kraj() {
   S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); cekaKartu = true; rezGotov = false; render();
-  otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => {
+  otvoriKartu({ zatvori: 'Nastavi ▶', naZatvori: () => {
     const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); }
     // slavlje kao na Duolingu: vatrica, zajedničke vatrice s prijateljima, pa dio slagalice za album (jednom dnevno);
     // karta današnjih hodočasnika i dnevnik puta krenu tek kad slavlje završi, da se ne odvrte iza njega

@@ -299,7 +299,7 @@ details p{font-size:15px;margin:6px 0}
 .modal .card.prof{max-width:700px}
 .modal .card.kcard{max-width:1120px;width:100%;box-sizing:border-box;max-height:94vh}
 .ktop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.ktop h2{margin:0}.ktop .btn{white-space:nowrap}
-.kdno{margin-top:18px}
+.kdno{margin-top:18px;justify-content:flex-end;position:sticky;bottom:calc(-1 * clamp(16px,2.6vw,26px));z-index:2;background:var(--panel);padding:10px 0 clamp(16px,2.6vw,26px);margin-bottom:calc(-1 * clamp(16px,2.6vw,26px))}.kdno [hidden]{display:none}
 .prof .omsg:empty{display:none}
 .prof .omsg{margin:0 0 10px;padding:6px 10px;background:#fbf1d6;border-left:4px solid var(--gold)}
 .prof .omsg.err{color:var(--pom);background:#f6e2dc;border-left-color:var(--pom)}
@@ -1397,7 +1397,7 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 <script src="profil.js?v=8"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
-<script>window.KASNIJE = ['album.js?v=1', 'slavlje.js?v=5', 'karta.js?v=7'];</script>
+<script>window.KASNIJE = ['album.js?v=1', 'slavlje.js?v=5', 'karta.js?v=10'];</script>
 <script src="igra.js?v=24"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
