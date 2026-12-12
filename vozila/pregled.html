@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hodočasnik – vozila</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* VOICE: radni pregled za autora, mirno i jasno
+   IDEA: pozornica s cestom pod nebom, ispod izbor vozila, jahača i odjeće
+   PICTURE: sivi magarac i plavi tandem s Isusom i hodočasnikom, u pokretu
+   COLOUR and TYPE: marijanska plava, kamen, zlatni naglasak; Baloo 2 + Nunito (slova igre)
+   LAYOUT: pozornica gore, kontrole, pa svi kompleti u mreži */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0f4,#0f1526);--panel:light-dark(#ffffff,#18213a);--ink:light-dark(#1b2236,#e9ecf5);
+ --muted:light-dark(#5b6378,#9aa3bb);--line:light-dark(#d7dbe5,#2a3554);--blue:#1f3a68;--blue2:#2c5292;--gold:#e8b730;--goldink:#3a2a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 14px}
+header h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:980px;margin:0 auto}
+.stage{background:#6d93c9;display:flex;justify-content:center;padding:0}
+.stage canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+.loading{color:#fff;text-align:center;padding:80px 0;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line);background:none;color:var(--ink);font:600 15px Nunito,sans-serif;min-height:44px;padding:0 14px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--blue2);color:#fff}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px Nunito,sans-serif;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{padding:18px max(4vw,16px) 8px}
+h2{font-size:24px;margin:0 0 10px;font-weight:700}
+.note{color:var(--muted);font-size:14px;margin:-4px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;
+ cursor:pointer;color:var(--ink);font:600 13px Nunito,sans-serif;text-align:left}
+.card canvas{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;display:block}
+.card[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
+footer{padding:16px max(4vw,16px) 40px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Hodočasnik · vozila</h1><p>Sivi magarac i plavi tandem iz PixelLaba, s jahačem iz ormara.</p></div></header>
+<div class="stage"><div class="loading" id="loading">Učitavam vozila…</div><canvas id="scena" hidden></canvas></div>
+<div class="bar">
+  <div class="seg" id="vozilo" role="group" aria-label="Vozilo"></div>
+  <div class="seg" id="jahac" role="group" aria-label="Jahač"></div>
+  <div class="seg" id="komplet" role="group" aria-label="Odjeća"></div>
+  <button class="btn" id="stani" aria-pressed="false">Stani</button>
+  <button class="btn" id="dalje" aria-label="Sljedeći kadar">Kadar +1</button>
+  <span class="note" id="info" aria-live="polite"></span>
+</div>
+<div class="wrap">
+<section>
+  <h2>Svi kompleti</h2>
+  <p class="note">Dodirni sličicu da je pogledaš u velikom.</p>
+  <div class="grid" id="svi"></div>
+</section>
+</div>
+<footer><div class="wrap">Pregled za autora, još nije u igri. Pozadina ovdje je samo cesta za provjeru da kopita i kotači ne kližu.</div></footer>
+<script src="vozila.js"></script>
+<script>
+{
+const NAZ = { magarac: 'Magarac', tandem: 'Tandem', decko: 'Dečko', cura: 'Cura',
+  osnovna: 'Osnovna', hudica: 'Hudica', franjevac: 'Franjevac', nosnja: 'Nošnja' };
+const $ = (id) => document.getElementById(id);
+let V, sel = { vozilo: 'magarac', jahac: 'decko', komplet: 'osnovna' }, stoji = false, vrijeme = 0, zadnje = 0, kljuc = '';
+try { Object.assign(sel, JSON.parse(localStorage.getItem('hod-vozila')) || {}); } catch (e) {}
+const spremi = () => { try { localStorage.setItem('hod-vozila', JSON.stringify(sel)); } catch (e) {} };
+
+// cesta s kamenčićima i brežuljci; miče se za brzinu vozila po kadru
+function rnd(n) { let x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
+function pozadina(c, e, t) {
+  const W = e.sirina, H = e.visina, G = e.tlo, pom = e.brzina * t;
+  const g = c.createLinearGradient(0, 0, 0, G);
+  g.addColorStop(0, '#5f88c4'); g.addColorStop(1, '#bcd2ea');
+  c.fillStyle = g; c.fillRect(0, 0, W, G);
+  c.fillStyle = '#8fae7a';
+  for (let x = 0; x < W; x++) {
+    const X = x + pom * 0.25, h = 18 + 10 * Math.sin(X / 37) + 6 * Math.sin(X / 13);
+    c.fillRect(x, G - 14 - h, 1, h + 14);
+  }
+  c.fillStyle = '#6f9a5c'; c.fillRect(0, G - 10, W, 10);
+  c.fillStyle = '#d9c49a'; c.fillRect(0, G - 4, W, H - G + 4);
+  c.fillStyle = '#c4ab7c'; c.fillRect(0, G - 4, W, 1);
+  const P = 96, o = ((pom % P) + P) % P;
+  for (let i = 0; i < 14; i++) {
+    const px = Math.floor(rnd(i) * P), py = G + Math.floor(rnd(i + 50) * (H - G - 1));
+    c.fillStyle = i % 3 ? '#b59a6c' : '#efe0bd';
+    for (let k = -1; k * P < W + P; k++) c.fillRect(Math.floor(px + k * P - o), py, 2, 1);
+  }
+}
+
+function crtajKadar(platno, s, v, j, kom, t) {
+  const e = V.m.vozila[v], c = platno.getContext('2d');
+  pozadina(c, e, t);
+  V.crtaj(c, v, j, V.odjeca(j, kom), t, 0, 0, 1);
+}
+
+const off = document.createElement('canvas');
+const kadar = (v) => Math.floor(vrijeme / V.m.vozila[v].ms);
+function glavni() {
+  const e = V.m.vozila[sel.vozilo], s = innerWidth >= 700 ? 3 : 2, cv = $('scena'), korak = kadar(sel.vozilo);
+  off.width = e.sirina; off.height = e.visina;
+  if (cv.width !== e.sirina * s || cv.height !== e.visina * s) { cv.width = e.sirina * s; cv.height = e.visina * s; }
+  crtajKadar(off, 1, sel.vozilo, sel.jahac, sel.komplet, korak);
+  const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+  c.drawImage(off, 0, 0, cv.width, cv.height);
+  $('info').textContent = `kadar ${korak % e.kadrova + 1}/${e.kadrova} · ${e.ms} ms`;
+}
+
+const male = [];
+function mreza() {
+  const box = $('svi'); box.innerHTML = '';
+  for (const v of V.popis()) for (const j of V.jahaci()) for (const k of V.kompleti(j)) {
+    const e = V.m.vozila[v], b = document.createElement('button');
+    b.className = 'card'; b.dataset.v = v; b.dataset.j = j; b.dataset.k = k;
+    const cv = document.createElement('canvas'); cv.width = e.sirina; cv.height = e.visina;
+    b.append(cv, document.createTextNode(`${NAZ[v]} · ${NAZ[j]} · ${NAZ[k] || k}`));
+    b.onclick = () => { sel = { vozilo: v, jahac: j, komplet: k }; spremi(); gumbi(); scrollTo({ top: 0, behavior: 'smooth' }); };
+    box.append(b); male.push({ cv, v, j, k });
+  }
+}
+
+function seg(id, kljuc, opcije) {
+  const el = $(id);
+  el.innerHTML = opcije.map(o => `<button data-o="${o}" aria-pressed="${sel[kljuc] === o}">${NAZ[o] || o}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { sel[kljuc] = b.dataset.o; spremi(); gumbi(); });
+}
+function gumbi() {
+  kljuc = '';
+  if (!V.kompleti(sel.jahac).includes(sel.komplet)) sel.komplet = 'osnovna';
+  seg('vozilo', 'vozilo', V.popis()); seg('jahac', 'jahac', V.jahaci()); seg('komplet', 'komplet', V.kompleti(sel.jahac));
+  document.querySelectorAll('.card').forEach(b => b.setAttribute('aria-pressed',
+    b.dataset.v === sel.vozilo && b.dataset.j === sel.jahac && b.dataset.k === sel.komplet));
+  glavni();
+}
+
+function sve() {
+  const k = V.popis().map(kadar).join(',');
+  if (k === kljuc) return;
+  kljuc = k; glavni();
+  for (const m of male) crtajKadar(m.cv, 1, m.v, m.j, m.k, kadar(m.v));
+}
+function petlja(ts) {
+  if (!stoji) vrijeme += Math.min(250, ts - (zadnje || ts));
+  zadnje = ts; sve(); requestAnimationFrame(petlja);
+}
+
+$('stani').onclick = (ev) => { stoji = !stoji; ev.target.textContent = stoji ? 'Kreni' : 'Stani'; ev.target.setAttribute('aria-pressed', stoji); };
+$('dalje').onclick = () => { vrijeme = (kadar(sel.vozilo) + 1) * V.m.vozila[sel.vozilo].ms; sve(); };
+
+Vozila.ucitaj('./').then(v => {
+  V = v; $('loading').remove(); $('scena').hidden = false;
+  if (!V.popis().includes(sel.vozilo)) sel.vozilo = 'magarac';
+  if (!V.jahaci().includes(sel.jahac)) sel.jahac = 'decko';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stoji = true; $('stani').textContent = 'Kreni'; $('stani').setAttribute('aria-pressed', true); }
+  mreza(); gumbi(); sve();
+  requestAnimationFrame(petlja);
+}).catch(e => { $('loading').textContent = 'Greška: ' + e.message; });
+}
+</script>
+</body>
+</html>
