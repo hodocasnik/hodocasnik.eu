@@ -146,6 +146,13 @@
     okvir(who, k, ph = 0) {
       const L = LIST[who]; if (!L) return null;
       const A = L.anim;
+      if (k === 'kabina') {
+        // u zatvorenoj kabini (auti iz ormara, helikopteri, avioni): kroz prozor se vidi glava, pa je sidro kuk kao kod starog
+        // malog lika (scena.js HIP_P, HIP_J); hodočasnik sjedi (vožnja, sličica 4), Isus je bočno (stoji, vidi se samo gore)
+        const kuk = who === 'p' ? (L.sp === 'z' ? [112, 148] : [112, 166]) : [122, 149], col = who === 'p' ? A.voz && A.voz[4] : who === 'j' ? A.st && A.st[0] : null;
+        if (col === null || col === undefined) return null;
+        return Object.assign(okv(who, L, col), { ax: kuk[0] - X0, ay: kuk[1], mx: who === 'p' ? 7 : 8, my: 21 });
+      }
       const hod = n => Math.floor(ph * 2.25 + (who === 'j' ? n / 2 : 0)) % n;
       let col = null;
       if (who === 'p') {
