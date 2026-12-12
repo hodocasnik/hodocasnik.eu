@@ -1,5 +1,12 @@
 [
   {
+    "id": "vozila-pixellab",
+    "d": "2026-12-12",
+    "tip": "dionica",
+    "naslov": "Nova vozila s Isusom i hodočasnikom",
+    "opis": "Auto, motor, helikopter i avion su novi i puni detalja. U autu ti i Isus sjedite iza prozora, na motoru jašete zajedno i držiš se za Isusa, a u helikopteru Isus drži palicu. U vožnji se vrte kotači i lopatice helikoptera, a avion u letu uvuče kotače."
+  },
+  {
     "id": "vatrica-duolingo",
     "d": "2026-12-08",
     "tip": "dionica",
