@@ -1785,7 +1785,7 @@ function motoFit(id, V) {
 }
 /* visina leta helikoptera i aviona: puno više nego prije, ali letjelica ne ide pod pitanje na vrhu ekrana */
 function visina(v, k = 1) {
-  const V = VEH[v], want = (v === 'jet' ? (Wi < 300 ? 130 : 180) : (Wi < 300 ? 112 : 150)) * k;
+  const V = vozD(v), want = (v === 'jet' ? (Wi < 300 ? 130 : 180) : (Wi < 300 ? 112 : 150)) * k;
   const gore = Math.min(OKV.gore || 0, Hs * .45) / SC, vrh = (V ? V.G * (V.sc || 1) : 56) + 10;
   return Math.max((v === 'jet' ? 72 : 58) * k, Math.min(want, VG + TOPR - gore - vrh));
 }
@@ -2008,6 +2008,105 @@ function avionVeh(id, boja) {
 }
 // mlažnjak je avion koji je igrač odabrao u ormaru (ODJ.avion, ODJ.avionBoja)
 Object.defineProperty(VEH, 'jet', { get: () => HIB.uklopiV(avionVeh(ODJ.avion, ODJ.avionBoja)), enumerable: true });
+
+/* ===== VOZILA IZ PIXELLABA (prosinac 2026.) =====
+   Četiri početna vozila (auto, motor, helikopter, avion) naslikana su u PixelLabu, s Isusom i hodočasnikom već u njima:
+   vozila/<ime>_<tko>.webp, tko = prazno, isus (Isus sam čeka) ili oba. Likovi sjede u 2D profilu i vidi im se jedna noga;
+   u autu glave stoje u prozorima, na motoru jašu kao na magarcu, a u helikopteru Isus drži palicu.
+   Slika se jednom smanji na mjeru vozila u igri (vel: koliko piksela lika ima jedan piksel slike, pa se mjeri kao likovi i
+   naslikana pozadina) i crta se umjesto starog vozila i starih malih likova. Dok se sve slike vozila ne učitaju (ili ako
+   se ne učitaju), crta se staro vozilo iz koda, pa igra radi i bez njih. ?stara-vozila crta stara vozila za usporedbu.
+   Vrijedi samo za početno vozilo iz ormara (id); ostala vozila iz ormara crtaju se kao i prije.
+   Što se miče, nije naslikano u vozilu nego je svoj sloj (dod) ili se crta ovdje:
+   - auto: naplatci (kot: središte i polumjer) u vožnji se vrte,
+   - motor: žbice su svoj sloj (zbice); dok motor stoji, crta se taj sloj, a u vožnji se ispod slike vrte nacrtane žbice
+     (zbice: središte, od kojeg do kojeg polumjera i početni kut),
+   - helikopter: lopatice su svoj sloj (rotor) koji se u letu skuplja i širi oko jarbola (rotor: stupac jarbola),
+   - avion: stajni trap je svoj sloj (trap) i crta se samo pri tlu.
+   Mjere su u pikselima slike: G red tla (dno kotača ili skija), ax stupac koji stoji na x vozila, span lijevi i desni rub,
+   mid sredina trupa (sjena helikoptera), hipP i hipJ kukovi hodočasnika i Isusa (skok u vozilo i iz njega), glavaJ vrh
+   Isusove glave (oblačić). rs je veličina u koju se lik smanji kad skoči u vozilo (prema starom malom liku, kao u HIB);
+   na motoru su likovi veliki kao na putu. */
+const STARA_VOZ = /[?&]stara-vozila/.test(location.search);
+const VOZ_V = 1, PLV_TKO = ['prazno', 'isus', 'oba'];
+const PLV = {
+  car: { ime: 'auto', id: ['auto', 'kupe'], vel: .9, w: 235, h: 84, G: 81, ax: 117, span: [2, 232], hipP: [75, 37], hipJ: [107, 40], glavaJ: [108, 8], rs: 1.2,
+    kot: [[50, 63.5, 14.5], [191, 63.5, 14.5]] },
+  moto: { ime: 'motor', id: ['moto', 'sportski'], vel: .4, w: 290, h: 276, G: 273, ax: 145, span: [2, 288], hipP: [75, 151], hipJ: [123, 163], glavaJ: [150, 24], rs: 6.8,
+    dod: ['zbice'], zbice: [[48.7, 231.5, 10, 31.5, .09], [244.3, 231.5, 16, 30, .17]] },
+  heli: { ime: 'helikopter', id: ['heli', 'civilni'], vel: .58, w: 445, h: 163, G: 160, ax: 267, mid: 267, span: [2, 442], hipP: [275, 101], hipJ: [313, 106], glavaJ: [316, 69], rs: 1.6, fly: true,
+    dod: ['rotor'], rotor: 267.5 },
+  jet: { ime: 'avion', id: ['avion', 'mlaznjak'], vel: .55, w: 500, h: 181, G: 178, ax: 306, span: [2, 497], hipP: [291, 104], hipJ: [347, 111], glavaJ: [350, 68], rs: 1.95, fly: true,
+    dod: ['trap'] }
+};
+const PLVS = {};
+function plvSlika(ime, tko) {
+  const n = ime + '_' + tko; let o = PLVS[n]; if (o) return o;
+  o = PLVS[n] = { ok: false, c: null, k: '' };
+  const im = new Image(); im.decoding = 'async';
+  im.onload = () => { o.im = im; o.ok = true; };
+  im.onerror = () => { o.err = true; };
+  im.src = 'vozila/' + n + '.webp?v=' + VOZ_V;
+  return o;
+}
+const plvSlojevi = P => PLV_TKO.concat(P.dod || []);
+// naslikano vozilo za v (car, moto, heli, jet) s mjerilom sc (piksela scene po pikselu slike), ili null: tada staro vozilo
+const PLV_GEO = {};
+function plvVozilo(v) {
+  const P = PLV[v]; if (STARA_VOZ || !P) return null;
+  const odabir = ODJ[P.id[0]]; if (odabir && odabir !== P.id[1]) return null;
+  if (S && S.veh === v && S.plNe) return null;   // vožnja je počela sa starim vozilom (slike još nisu bile učitane): ne mijenja se usred vožnje
+  if (!plvSlojevi(P).every(t => plvSlika(P.ime, t).ok)) return null;
+  const sc = P.vel * likP(KD) / KD, k = v + sc;
+  return PLV_GEO[k] || (PLV_GEO[k] = Object.assign({}, P, { pl: true, sc }));
+}
+// mjere vozila koje se crta: naslikano ako je spremno, inače staro iz VEH
+function vozD(v) { return plvVozilo(v) || VEH[v]; }
+// slika smanjena (ili povećana) na pv piksela zaslona po pikselu slike; povećanje najprije ide u cijelim pikselima, pa ostaje oštro
+function plvPlatno(V, tko, pv) {
+  const o = plvSlika(V.ime, tko); if (!o.ok) return null;
+  const k = pv.toFixed(4); if (o.k === k && o.c) return o.c;
+  const W = Math.max(1, Math.round(V.w * pv)), H = Math.max(1, Math.round(V.h * pv)), platno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  let src = o.im, sw = V.w, sh = V.h;
+  if (pv > 1) { const n = Math.ceil(pv), t = platno(sw * n, sh * n), g = t.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, t.width, t.height); src = t; sw = t.width; sh = t.height; }
+  while (sw / 2 >= W) { const t = platno(Math.round(sw / 2), Math.round(sh / 2)), g = t.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, t.width, t.height); src = t; sw = t.width; sh = t.height; }
+  const c = platno(W, H), g = c.getContext('2d'); g.imageSmoothingEnabled = sw !== W; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, W, H);
+  o.c = c; o.k = k; return c;
+}
+// crta naslikano vozilo; vraća isto što i drawVehicle (hj je ovdje mjesto za oblačić iznad Isusove glave), ili null dok slika nije spremna
+function drawVehiclePL(V, x, f, o) {
+  const T = vozT(V, x, o.alt || 0), pv = T.pv, ex = T.ex, ey = T.ey, c = plvPlatno(V, o.p ? 'oba' : o.j ? 'isus' : 'prazno', pv);
+  if (!c) return null;
+  const a = o.alpha ?? 1, vrti = !!(o.moving || (S.step && S.step.k === 'varr')), kut = S.ph * .48, sloj = n => plvPlatno(V, n, pv);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a;
+  if (V.zbice) {
+    const d = !vrti && sloj('zbice');
+    if (d) ctx.drawImage(d, ex, ey);
+    else for (const [cx, cy, r0, r1, k0] of V.zbice) {   // osam žbica, vrte se ispod slike (disk kočnice i obruč ih pokriju)
+      ctx.save(); ctx.translate(ex + cx * pv, ey + cy * pv); ctx.scale(pv, pv); ctx.rotate(k0 + kut);
+      for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.fillStyle = '#0c0d13'; ctx.fillRect(r0, -2.8, r1 - r0, 5.6); ctx.fillStyle = '#2a2c34'; ctx.fillRect(r0, -1.3, r1 - r0, 2.6); }
+      ctx.restore();
+    }
+  }
+  if (V.rotor) {
+    const d = sloj('rotor');
+    if (d) {
+      const mx = ex + V.rotor * pv, k = vrti ? [1, .7, .16, .7][f % 4] : 1;   // lopatice gledane s boka: u letu se skupljaju i šire
+      if (vrti) { ctx.globalAlpha = a * .22; ctx.drawImage(d, ex, ey); ctx.globalAlpha = a; }
+      ctx.drawImage(d, 0, 0, d.width, d.height, Math.round(mx - (mx - ex) * k), ey, Math.round(d.width * k), d.height);
+    }
+  }
+  ctx.drawImage(c, ex, ey);
+  if (V.dod && V.dod.includes('trap') && (o.alt || 0) < 6) { const d = sloj('trap'); if (d) ctx.drawImage(d, ex, ey); }
+  if (V.kot && vrti) for (const [cx, cy, r] of V.kot) {   // naplatak: krug iz iste slike, zakrenut
+    const X = ex + cx * pv, Y = ey + cy * pv;
+    ctx.save(); ctx.beginPath(); ctx.arc(X, Y, r * pv, 0, Math.PI * 2); ctx.clip(); ctx.translate(X, Y); ctx.rotate(kut); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(c, -cx * pv, -cy * pv); ctx.restore();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+  return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: [T.sx(V.glavaJ[0]), T.sy(V.glavaJ[1]) + 18], jStand: null };
+}
+if (!STARA_VOZ) setTimeout(() => Object.values(PLV).forEach(P => plvSlojevi(P).forEach(t => plvSlika(P.ime, t))), 1500);   // učitaj unaprijed, nakon prvog prikaza
 
 /* ===== REKVIZITI I POSTAJE ===== */
 const C2 = { s: '#e9dcc0', terra: '#c8643c', roof: '#c4513a', dome: '#93a7b8', door: '#5a4630', win: '#3a2c24', blue: '#2f6fb3', brick: '#c98e5f', brick2: '#e8d2b0', tile: '#a8502e', grey: '#8f9aa6' };
@@ -4976,7 +5075,7 @@ function next() {
   S.step = S.steps.shift() || null; S.t0 = performance.now();
   if (!S.step) { finish(); return; }
   const k = S.step.k, t = S.tier; S.step.c0 = S.cam; S.step.km0 = S.km;
-  if (k === 'varr') { const V = VEH[t.v]; S.veh = t.v; S.v0 = -Math.max(90, V.span[1] - V.ax + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - (V.jx - V.ax) : PX + 12; S.alpha = 1; S.rid = false; }
+  if (k === 'varr') { S.plNe = false; S.plNe = !plvVozilo(t.v); const V = vozD(t.v); S.veh = t.v; S.v0 = -Math.max(90, (V.span[1] - V.ax) * (V.pl ? V.sc : 1) + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - (V.jx - V.ax) : PX + 12; S.alpha = 1; S.rid = false; }
   if (k === 'unboard') { S.rid = false; S.hop = 1; }
   if (k === 'vfade') S.jIn = true;
 }
@@ -5040,6 +5139,7 @@ function vozT(V, x, alt = 0) {
   return { pv, ex, ey: ey + TOPR * KD, sx: lx => (ex + lx * pv) / KD, sy: ly => (ey + ly * pv) / KD };   // ey za platno uključuje pomak trake
 }
 function drawVehicle(v, x, f, o) {
+  { const PLx = plvVozilo(v), r = PLx && drawVehiclePL(PLx, x, f, o); if (r) return r; }
   const V = VEH[v], moving = o.moving, gear = (o.alt || 0) < 6, L = V.build(f, gear, moving), T = vozT(V, x, o.alt || 0);
   const hp = V.hipP && [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj = V.hipJ && [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])];
   const riders = faza => {
@@ -5072,11 +5172,11 @@ function line(x0, y0, x1, y1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y
 function skok(who, x, y, h) {
   const big = likOkvir(who, 's'), o = LIK_SID[who];
   if (!big) { draw(who === 'p' ? pilgrim(1) : jesus(0), x - o[0], y - o[1]); return; }
-  const rs = ((S.veh && VEH[S.veh] && VEH[S.veh].rs) || 1) * ((S.veh && VEH[S.veh] && VEH[S.veh].sc) || 1);
+  const VV = S.veh && vozD(S.veh), rs = ((VV && VV.rs) || 1) * ((VV && VV.sc) || 1);
   const Pb = likP(KD), Pk = KD * rs * LIK.WS / LIK.W;
   drawHi(ctx, big, x - o[0], y - o[1], Pb + (Pk - Pb) * Math.min(1, h / .8));
 }
-function drawPos(v) { const V = VEH[v], T = vozT(V, S.vx, 0); return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: V.hipJ ? [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])] : null, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null }; }
+function drawPos(v) { const V = vozD(v), T = vozT(V, S.vx, 0); return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: V.hipJ ? [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])] : null, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null }; }
 /* Gospa nakon krivog odgovora: dolazi u svjetlu, stavi ruku na rame, pokaže prema Isusu i ode. Traje oko 7,6 s,
    da je igrač stigne vidjeti i kad se scena tek pomiče u vidik (igra.js). Vremena su u sekundama od dolaska. */
 const GOSPA = { ulaz: .8, rame: 1.0, pokazuje: 3.4, mir: 6.0, izlaz: 6.8, kraj: 7.6 };
@@ -5120,7 +5220,7 @@ function render(now, dt) {
     const v = S.veh, inside = st === 'ride' || (S.rid && st !== 'unboard' && st !== 'vfade'), jOn = !(st === 'unboard' || st === 'vfade');
     const moving = st === 'ride' || (st === 'varr' && (v === 'donkey' || v === 'heli'));
     const fr = v === 'donkey' ? (moving ? Math.floor(S.ph * 1.6) % 4 : 0) : (moving || st === 'varr' ? Math.floor(S.ph) % 4 : 0);
-    { const V = VEH[v], q = V.sc || 1, c = S.vx + ((V.span[0] + V.span[1]) / 2 - V.ax) * q; shadowAt(v === 'heli' ? S.vx + ((V.mid ?? V.ax) - V.ax) * q : c, (V.span[1] - V.span[0]) * q * (v === 'heli' ? .45 : .7), S.alt); }
+    { const V = vozD(v), q = V.sc || 1, c = S.vx + ((V.span[0] + V.span[1]) / 2 - V.ax) * q; shadowAt(v === 'heli' ? S.vx + ((V.mid ?? V.ax) - V.ax) * q : c, (V.span[1] - V.span[0]) * q * (v === 'heli' ? .45 : .7), S.alt); }
     const seat = drawVehicle(v, S.vx, fr, { alt: S.alt, alpha: S.alpha, moving, j: jOn, p: inside, wave: st === 'ride', walkF: moving ? Math.floor(S.ph * 1.6) % 4 : 0 });
     const hp0 = drawPos(v);
     if (st === 'varr') draw(pilgrim(0), PX - 7, FEET - 26);
