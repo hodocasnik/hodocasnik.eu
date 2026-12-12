@@ -1,5 +1,12 @@
 [
   {
+    "id": "brzo-otvaranje",
+    "d": "2026-12-12",
+    "tip": "staza",
+    "naslov": "Igra se brže otvara",
+    "opis": "Igra se brže otvara, osobito na sporijim mobitelima: ono što treba tek na kraju dana učita se dok igraš, a od drugog dana igra se otvara iz memorije mobitela, pa se gotovo ne čeka."
+  },
+  {
     "id": "vatrica-duolingo",
     "d": "2026-12-08",
     "tip": "dionica",
