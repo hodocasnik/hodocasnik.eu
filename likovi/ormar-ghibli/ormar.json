@@ -32,7 +32,9 @@
   "stapovi": "dugi štapovi (stap=iza) crtaju se iza tijela, kratki štapovi za hodanje (stap=sprijeda) ispred; PixelLab ih u pokretu crta u komadima, pa se crta cijeli štap s bočne slike pomaknut za pokretom ruke",
   "vožnja": "u vožnji se predmeti iz ruku ne crtaju; dijelovi ruksaka ispred tijela se brišu; petlja vožnje počinje od okvira 2 (0-1 je sjedanje)",
   "rublje": "gdje se kroz odjeću u pokretu vidi bijelo donje rublje baze, popuni se bojom okolne odjeće",
-  "zalutali_pikseli": "dijelovi predmeta koji ne dodiruju tijelo brišu se (osim predmeta u rukama)"
+  "zalutali_pikseli": "dijelovi predmeta koji ne dodiruju tijelo brišu se (osim predmeta u rukama)",
+  "tjeme": "kad kosa pokriva tjeme, brišu se pikseli baze koji vire iznad gornjeg ruba kose (do 6 redova od vrha glave); brade i tonzura ne pokrivaju tjeme pa se baza ne dira",
+  "tirkizni_pikseli": "na predmetima s ocisti_tirkiz=true nekoliko zalutalih tirkiznih piksela na rubu boja se u tamni ton predmeta; isto vrijedi za svu kosu"
  },
  "koza": {
   "tonovi": {
@@ -1529,6 +1531,107 @@
       "pedaliranje-12-c-sake",
       "voznja-sjedi-ruke-naprijed"
      ]
+    },
+    {
+     "id": "ffaf637b",
+     "utor": "obuca",
+     "ime": "smeđe tenisice (campus stil)",
+     "opis": "brown suede retro low-top sneakers with a thick white rubber sole, white laces and a lighter pink toe and heel panel, no logos",
+     "mapa": "hodocasnica/predmeti/obuca-smede-tenisice-campus-stil-ffaf637b",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "7d4c940b",
+     "utor": "obuca",
+     "ime": "žute tenisice (campus stil)",
+     "opis": "yellow suede retro low-top sneakers with a thick white rubber sole, white laces and a lighter pink toe and heel panel, no logos",
+     "mapa": "hodocasnica/predmeti/obuca-zute-tenisice-campus-stil-7d4c940b",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "3139d10f",
+     "utor": "gornji",
+     "ime": "žuto-narančasta majica",
+     "opis": "a plain short-sleeve cotton t-shirt in sunny gold",
+     "mapa": "hodocasnica/predmeti/gornji-zuto-narancasta-majica-3139d10f",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "ocisti_tirkiz": true
+    },
+    {
+     "id": "74da4163",
+     "utor": "kosa",
+     "ime": "smeđa kovrčava kosa",
+     "opis": "voluminous curly chestnut-brown hair falling just past the shoulders, full of soft bouncy ringlet curls, with a full rounded crown of curls on top of the head, curly side-swept bangs and warm brown highlights",
+     "mapa": "hodocasnica/predmeti/kosa-smeda-kovrcava-kosa-74da4163",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "cc0594af",
+     "utor": "gornji",
+     "ime": "smeđa duga majica na crtice",
+     "opis": "a long-sleeve brown cotton t-shirt with thin horizontal cream stripes all over it, a round crew neckline and sleeves reaching the wrists, worn untucked",
+     "mapa": "hodocasnica/predmeti/gornji-smeda-duga-majica-na-crtice-cc0594af",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "ocisti_tirkiz": true
+    },
+    {
+     "id": "fc12b9ca",
+     "utor": "donji",
+     "ime": "crne široke hlače",
+     "opis": "loose wide-leg black cotton trousers with a relaxed baggy fit, straight wide legs reaching the ankles and falling over the top of the shoes",
+     "mapa": "hodocasnica/predmeti/donji-crne-siroke-hlace-fc12b9ca",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "ocisti_tirkiz": true
+    },
+    {
+     "id": "18aa1575",
+     "utor": "kosa",
+     "ime": "plavo-smeđe kovrče",
+     "opis": "fluffy shoulder-length curly hair in warm honey-blonde with light-brown roots and tones, full of soft bouncy spiral curls, a full rounded crown of curls on top of the head and short curly bangs",
+     "mapa": "hodocasnica/predmeti/kosa-plavo-smede-kovrce-18aa1575",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
     }
    ]
   }
@@ -1786,6 +1889,30 @@
    "oci": "plave",
    "ime_iz_koda": true,
    "kod_sha256": "cc967443070ab409a57a455dc8c2405a10b6ba96ca75f87bcf18ca368bb090a8"
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Tajni komplet 2",
+   "predmeti": [
+    "74da4163",
+    "cc0594af",
+    "fc12b9ca",
+    "ffaf637b"
+   ],
+   "ime_iz_koda": true,
+   "kod_sha256": "e420eb81d1179e1d06fa9d50691b06a53b8ed79035f4d6c1d3028e9fc4e04487"
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Tajni komplet 3",
+   "predmeti": [
+    "18aa1575",
+    "3139d10f",
+    "7616a236",
+    "7d4c940b"
+   ],
+   "ime_iz_koda": true,
+   "kod_sha256": "69db31976ead37b85cc42a49c95fd06eec99cfd9b7ff219a25c0f59cb4049343"
   }
  ]
 }

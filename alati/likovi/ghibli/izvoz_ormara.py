@@ -12,6 +12,8 @@ import hashlib, json, os, re, shutil, sys, unicodedata
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from kompleti_anim_helpers import OCISTI_TIRKIZ
 KOMPLETI = json.load(open(os.path.join(HERE, "kompleti_mapa.json")))
 KOZA = json.load(open(os.path.join(HERE, "koza.json")))
 
@@ -60,6 +62,10 @@ manifest = {
         "vožnja": "u vožnji se predmeti iz ruku ne crtaju; dijelovi ruksaka ispred tijela se brišu; petlja vožnje počinje od okvira 2 (0-1 je sjedanje)",
         "rublje": "gdje se kroz odjeću u pokretu vidi bijelo donje rublje baze, popuni se bojom okolne odjeće",
         "zalutali_pikseli": "dijelovi predmeta koji ne dodiruju tijelo brišu se (osim predmeta u rukama)",
+        "tjeme": "kad kosa pokriva tjeme, brišu se pikseli baze koji vire iznad gornjeg ruba kose (do 6 redova od vrha glave); "
+                 "brade i tonzura ne pokrivaju tjeme pa se baza ne dira",
+        "tirkizni_pikseli": "na predmetima s ocisti_tirkiz=true nekoliko zalutalih tirkiznih piksela na rubu boja se u tamni ton predmeta; "
+                            "isto vrijedi za svu kosu",
     },
     "koza": KOZA,
     "oci": {"pravilo": "na bazi su zelenkasti samo pikseli šarenice; mijenja im se nijansa, svjetlina ostaje",
@@ -113,6 +119,8 @@ for lik, info in LIKOVI.items():
             p["skriva_kosu"] = True
         elif it.get("covers_hair"):
             p["reze_kosu"] = True
+        if key[:8] in OCISTI_TIRKIZ:
+            p["ocisti_tirkiz"] = True
         if key in STAP_IZA or key[:8] in STAP_IZA:
             p["stap"] = "iza"
         if key[:8] in STAP_SPRIJEDA:
