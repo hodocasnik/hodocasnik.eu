@@ -686,6 +686,7 @@ function izborLika() {
 
 /* ===== POKRETANJE: stari slagač za scenu i Ghibli slojevi za ormar ===== */
 const spreman = Promise.all([LIKOVI_P.then(sl => { SL = sl; primijeni(); return sl; }), GH_P]).then(([sl]) => {
+  primijeni();   // s Ghibli slojevima zna se i izgled iz kompleta, pa ga scena dobije (lik na putu)
   if (!O.lik) { if (window.Prvi) Prvi.pokreni({ prvi: true }); else izborLika(); }
   return sl;
 });
