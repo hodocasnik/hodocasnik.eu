@@ -1,10 +1,9 @@
-/* Hodočasnik: vesela vatrica. Svaka vatrica u igri (element s klasom plamen) je glatka vektorska vatrica sa smješkom.
-   Oblik je isti kao prije (kapljica s dva bočna jezika, četiri sloja od crvenog ruba do kremaste jezgre), ali se crta
-   glatkim putanjama s prijelazima boja, tankim obrisom i mekim odsjajem, u svakom okviru iznova. Zato je kretanje posve
-   glatko: jezici trepere neprekidno, tijelo se njiše valom od dna prema vrhu i diše. Lice ide s tijelom: oči, treptaj,
-   osmijeh ^ ^, čuđenje (velike oči i usta o) i san. Ugašena vatrica je siva, spava, a iznad velike lete z. Velika budna
-   pušta žeravice. Na kraju dnevnog puta velika se vatrica upali cijelom animacijom: iskra doleti, vatrica je ugleda,
-   stisne se, odskoči i frcnu iskre. Za slavlje ima i skok na dodir, ples veselja i izraz lica na zadano vrijeme.
+/* Hodočasnik: vesela vatrica. Svaka vatrica u igri (element s klasom plamen) je pikselna vatrica iz PixelLaba (likovi/vatrica/,
+   trake okvira od 128×128): budna stalno treperi, siva spava (iznad velike lete z), a kad se vatrica skupi, upali se iz iskre:
+   iskra zasvijetli i naraste u vatricu (ako je spavala siva, siva se pretopi u vatru), frcnu iskre i prsten svjetla.
+   Za slavlje ima skok na dodir, ples veselja, čuđenje i sreću (izraz), a kad niz pukne, vatrica se ugasi pa zaspi.
+   Velika budna pušta žeravice i ima meki sjaj. Dok se trake ne učitaju (ili ako se ne učitaju), crta se stara glatka
+   vektorska vatrica; ona ostaje i za crtajPlamen (prsten oko prijatelja i značke u slavlju).
    Stari SVG s klasom plamen zamjenjuje se sam (MutationObserver): <span class="plamen vz …"> drži mjesto iste veličine,
    a platno unutra je veće pa iskre i odskok smiju van. Platno se crta barem u dvostrukoj gustoći. */
 (() => {
@@ -154,7 +153,7 @@ function vezi(el) {
   el.replaceChildren();
   const cv = document.createElement('canvas'); el.appendChild(cv);
   const v = { el, cv, g: cv.getContext('2d'), S: 0, vid: true, faza: Math.random() * 8, budna: !el.classList.contains('ugasla'), anim: null, cest: [], zad: '', zar: 0, zz: .6 };
-  el.__vz = v; SVE.add(v);
+  el.__vz = v; SVE.add(v); ucitajSprite();
   if (io) io.observe(el); if (ro) ro.observe(el);
   postavi(v);
   // velika upaljena vatrica (kraj dnevnog puta) pali se cijelom animacijom
@@ -182,7 +181,8 @@ function promjenaKlase(el) {
   const budna = !el.classList.contains('ugasla');
   if (budna === v.budna) return;
   v.budna = budna; v.zad = '';
-  if (budna && !mirno()) v.anim = { tip: 'budi', t0: performance.now() / 1000 };
+  if (budna && !mirno()) v.anim = { tip: 'budi', t0: performance.now() / 1000, siva: true };
+  else if (!budna && !mirno() && SPR_OK && v.S >= 32) v.anim = { tip: 'gasi', t0: performance.now() / 1000 };
   else v.anim = null;
   pokreni();
 }
@@ -238,6 +238,84 @@ function sjaj(g, x, y, r, a) {
 const mirniSjaj = (S, t) => S >= 40 ? .44 + .06 * Math.sin(t * 3) + .04 * Math.sin(t * 7.3 + 1) : 0;
 function sjajA(S, t, k, vrh) { const m = mirniSjaj(S, t); return k < .35 ? vrh * k / .35 : vrh + (m - vrh) * ease(Math.min(1, (k - .35) / .65)); }
 
+/* ===== PIKSELNA VATRICA (PixelLab) =====
+   Okvir je 128×128: vatrica stoji na y = 123, sredina je x = 64, visoka je oko 119 px. KLIP: [broj okvira, ms po okviru]. */
+const KLIP = { treperenje: [8, 110], spava: [8, 160], pali: [17, 90], gasi: [13, 110], skok: [13, 80], ples: [17, 90], sreca: [13, 90], cudi: [13, 90] };
+const SPR = {};
+let SPR_OK = false, SPR_KRENI = false;
+function ucitajSprite() {   // trake se učitaju jednom, kad se pojavi prva vatrica
+  if (SPR_KRENI) return; SPR_KRENI = true;
+  const imena = Object.keys(KLIP); let ost = imena.length;
+  for (const n of imena) {
+    const im = new Image();
+    im.onload = () => (im.decode ? im.decode().catch(() => { }) : Promise.resolve()).then(() => { SPR[n] = im; if (--ost === 0) { SPR_OK = true; for (const v of SVE) v.zad = ''; pokreni(); } });
+    im.onerror = () => { ost = -1; };   // bez traka ostaje vektorska vatrica
+    im.src = 'likovi/vatrica/' + n + '.png?v=1';
+  }
+}
+const okv = (ime, u) => Math.max(0, Math.floor(u * 1000 / KLIP[ime][1]));   // okvir klipa nakon u sekundi
+const traje = ime => KLIP[ime][0] * KLIP[ime][1] / 1000;
+const POM = document.createElement('canvas');
+/* jedan okvir klipa; dno vatrice na dnu mjesta. Pikseli ostaju oštri: cijelim brojem bez zaglađivanja, pa glatko na mjeru. */
+function sprite(v, g, ime, f, a = 1) {
+  const im = SPR[ime], n = KLIP[ime][0], fi = ((f % n) + n) % n;
+  const k = v.S * (v.S >= 32 ? .97 : 1.16) / 119, cx = v.cv.width / v.d / 2, w = 128 * k, x = cx - 64 * k, y = v.dno - 123 * k, dev = w * v.d / 128;
+  g.save(); g.globalAlpha = a; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (dev >= 1.5) {
+    const s = 128 * Math.ceil(dev - .01); if (POM.width < s) POM.width = POM.height = s;
+    const pg = POM.getContext('2d'); pg.clearRect(0, 0, s, s); pg.imageSmoothingEnabled = false; pg.drawImage(im, fi * 128, 0, 128, 128, 0, 0, s, s);
+    g.drawImage(POM, 0, 0, s, s, x, y, w, w);
+  } else g.drawImage(im, fi * 128, 0, 128, 128, x, y, w, w);
+  g.restore();
+}
+function zZ(v, cx, dt) {   // z iznad usnule velike vatrice
+  if (!mirno() && v.S >= 32 && (v.zz -= dt) <= 0) { v.zz = 1.7; v.cest.push({ tip: 'z', x: cx + v.S * .24, y: v.dno - v.S * .92, vx: v.S * .14, vy: -v.S * .3, t: 0, z: 1.8 }); }
+}
+function nacrtajPiksel(v, t, dt) {
+  const d = v.d, g = v.g, a = v.anim, S = v.S, cx = v.cv.width / d / 2, sred = v.dno - S * .45, mir = mirno(), tt = t + v.faza;   // faza: svaka vatrica treperi u svom ritmu
+  if (mir && !a && !v.cest.length) { const kl = v.budna ? 'g' : 's'; if (kl === v.zad) return; v.zad = kl; } else v.zad = '';
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, v.cv.width, v.cv.height);
+  const zivo = () => sprite(v, g, 'treperenje', mir ? 0 : okv('treperenje', tt));
+  if (a && a.tip === 'gasi') {   // niz je pukao: vatrica se ugasi, pa spava
+    const u = t - a.t0;
+    if (u < traje('gasi')) sprite(v, g, 'gasi', okv('gasi', u)); else { v.anim = null; sprite(v, g, 'spava', okv('spava', tt)); }
+    crtajCestice(v, g, dt); return;
+  }
+  if (!v.budna && !a) {
+    sprite(v, g, 'spava', mir ? 0 : okv('spava', tt)); zZ(v, cx, dt);
+    crtajCestice(v, g, dt); return;
+  }
+  // žeravice iz vrha velike budne vatrice
+  if (!mir && v.budna && S >= 40 && (v.zar -= dt) <= 0) { v.zar = rnd(.22, .5); v.cest.push({ tip: 'zar', x: cx + rnd(-.16, .16) * S, y: v.dno - S * rnd(.5, .8), vy: -S * rnd(.45, .75), t: 0, z: rnd(.7, 1.2), f: rnd(0, TAU) }); }
+  if (!a) {   // budna: stalno treperi; izraz (čuđenje, sreća) odigra se jednom
+    if (S >= 40) sjaj(g, cx, sred, S * .9, mirniSjaj(S, t));
+    const iz = v.izraz && KLIP[v.izraz.tip] && t - v.izraz.od < Math.min(v.izraz.s, traje(v.izraz.tip)) ? v.izraz : null;
+    if (iz) sprite(v, g, iz.tip, okv(iz.tip, t - iz.od)); else zivo();
+    crtajCestice(v, g, dt); return;
+  }
+  const u = t - a.t0;
+  if (a.tip === 'pali' || a.tip === 'budi') {
+    // iskra zasvijetli i naraste u vatricu; siva (ako je spavala) se pretopi u vatru dok plamen raste
+    const f = okv('pali', u), n = KLIP.pali[0];
+    if (a.siva) { const al = 1 - Math.min(1, Math.max(0, (u * 1000 / KLIP.pali[1] - 9) / 4)); if (al > 0) sprite(v, g, 'spava', okv('spava', tt), al); }
+    if (f >= 12 && !a.tp) { a.tp = t; v.cest = v.cest.filter(p => p.tip !== 'z'); iskre(v, cx, sred, S >= 40 ? 22 : 10); }
+    if (a.tp) { const k = Math.min(1, (t - a.tp) / .75); if (k < 1) prsten(v, g, cx, sred, Math.min(1, k * 1.4)); if (S >= 40 || k < 1) sjaj(g, cx, sred, S * .9, sjajA(S, t, k, .65)); }
+    else sjaj(g, cx, v.dno - S * .18, S * .4, .55 + .25 * Math.sin(u * 14));
+    if (f < n) sprite(v, g, 'pali', f); else zivo();
+    crtajCestice(v, g, dt);
+    if (f >= n && t - a.tp > .75 && !v.cest.some(p => !p.tip)) v.anim = null;
+    return;
+  }
+  // skok na dodir i ples veselja: klip jednom, uz iskre
+  const ime = KLIP[a.tip] ? a.tip : 'skok', f = okv(ime, u), n = KLIP[ime][0];
+  if (!a.prasak) { a.prasak = 1; iskre(v, cx, sred - S * .15, S >= 40 ? 10 : 5, { kut: -Math.PI / 2, raspon: 1.1, vmin: .7, vmax: 1.5 }); }
+  if (ime === 'ples' && f >= 8 && a.prasak === 1) { a.prasak = 2; iskre(v, cx, v.dno - S * .2, S >= 40 ? 6 : 3, { kut: -Math.PI / 2, raspon: .9, vmin: .5, vmax: 1.1 }); }
+  if (S >= 40) sjaj(g, cx, sred, S * .9, mirniSjaj(S, t) + .22 * Math.max(0, 1 - u / traje(ime)));
+  if (f < n) sprite(v, g, ime, f); else zivo();
+  crtajCestice(v, g, dt);
+  if (f >= n && !v.cest.some(p => !p.tip)) v.anim = null;
+}
+
 /* ===== CRTANJE JEDNE VATRICE ===== */
 /* lik: vatrica (budna ili siva) s licem; dno na dnu mjesta, sx/sy odskok i disanje oko dna, dy podizanje, rot nagib */
 function lik(v, g, t, o) {
@@ -262,6 +340,7 @@ function likPrijelaz(v, g, t, o, a) {
 }
 function nacrtaj(v, t, dt) {
   if (!v.V) return;
+  if (SPR_OK) return nacrtajPiksel(v, t, dt);
   const d = v.d, g = v.g, a = v.anim, S = v.S, cx = v.cv.width / d / 2, sred = v.dno - S * .45, mir = mirno();
   // uz smanjeno kretanje vatrica stoji, pa se crta samo kad se promijeni
   if (mir && !a && !v.cest.length) { const kl = v.budna ? 'g' : 's'; if (kl === v.zad) return; v.zad = kl; } else v.zad = '';
@@ -369,8 +448,9 @@ if (document.body) start(); else document.addEventListener('DOMContentLoaded', s
 function pali(el) {
   if (!el) return;
   nadogradi(el); const v = el.__vz; if (!v) return;
+  const siva = !v.budna || el.classList.contains('ugasla');
   v.budna = true; v.zad = ''; v.cest = [];
-  v.anim = mirno() ? null : { tip: 'pali', t0: performance.now() / 1000 };
+  v.anim = mirno() ? null : { tip: 'pali', t0: performance.now() / 1000, siva };
   el.classList.remove('ugasla'); pokreni();
 }
 /* zabava za slavlje: skok na dodir, ples veselja, izraz lica na zadano vrijeme (budna vatrica) */
@@ -381,6 +461,6 @@ function zabava(el, tip, o = {}) {
 }
 const skok = (el, lice) => zabava(el, 'skok', { lice: lice || (Math.random() < .25 ? 'cudi' : 'sreca') });
 const ples = el => zabava(el, 'ples');
-function izraz(el, tip, s) { if (!el) return; nadogradi(el); const v = el.__vz; if (v) v.izraz = { tip, do: performance.now() / 1000 + s }; }
+function izraz(el, tip, s) { if (!el) return; nadogradi(el); const v = el.__vz; if (v) { const sad = performance.now() / 1000; v.izraz = { tip, od: sad, s, do: sad + s }; pokreni(); } }
 window.Vatrica = { pregledaj, pali, skok, ples, izraz, crtajPlamen };
 })();
