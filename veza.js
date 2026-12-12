@@ -70,7 +70,11 @@ function lokalni() {
    od dana kad presuđuje poslužitelj (od). Dani odigrani starom inačicom jednom se preuzmu iz upisa koje baza već ima. */
 async function uskladi(od) {
   const L = lokalni(), pitani = [].concat(store.get(PRE + 'preuzeto') || []), stari = L.filter(x => !x.v.srv && !pitani.includes(x.d)).map(x => ({ d: x.d, igra: store.get(PRE + 'igra:' + x.d) })).filter(x => typeof x.igra === 'string');
-  if (stari.length) { for (let i = 0; i < stari.length; i += 60) await rpc('preuzmi_stare_dane', { p_igre: stari.slice(i, i + 60) }); store.set(PRE + 'preuzeto', pitani.concat(stari.map(x => x.d))); }
+  /* Prijenos starih dana je sporedan: ako padne, dani pričekaju sljedeće usklađivanje, a vraćanje dana s poslužitelja ide dalje. */
+  if (stari.length) {
+    try { for (let i = 0; i < stari.length; i += 60) await rpc('preuzmi_stare_dane', { p_igre: stari.slice(i, i + 60) }); store.set(PRE + 'preuzeto', pitani.concat(stari.map(x => x.d))); }
+    catch (e) { if (window.console) console.warn('Hodočasnik: prijenos starih dana nije uspio', e); }
+  }
   const r = await rpc('moji_dani', { p_imam: Object.fromEntries(L.filter(x => x.v.srv && x.v.phase === 'end').map(x => [x.d, x.v.km || 0])) });
   const svi = new Set(r.svi), novi = [];
   r.dani.forEach(x => { if (x.podaci && Array.isArray(x.podaci.res)) { store.set(PRE + x.dan, x.podaci); novi.push(x.dan); } });
