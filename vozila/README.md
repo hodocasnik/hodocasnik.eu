@@ -1,6 +1,11 @@
 # Vozila iz PixelLaba
 
-Nova vozila za igru, nacrtana i animirana u PixelLabu: **sivi magarac** (Isus vodi magarca za uže, hodočasnik jaše) i **plavi tandem** (Isus vozi naprijed, hodočasnik pedalira straga). Igra ih još ne koristi: dok se ne dovrše sva vozila, `scena.js` i dalje crta stara vozila kodom. Pregled je u `vozila/pregled.html`.
+Nova vozila za igru, nacrtana i animirana u PixelLabu: **sivi magarac** (Isus vodi magarca za uže, hodočasnik jaše) i **plavi tandem** (Isus vozi naprijed, hodočasnik pedalira straga). Pregled je u `vozila/pregled.html`.
+
+**U igri (faza 3):** `scena.js` crta magarca i tandem iz ovih atlasa (slojevi vozila, Isus, stremeni, uzde), a jahač je
+igračev lik iz ormara iz `likovi/put/` (`GhibliPut.jahac`), sa svim predmetima ormara, a ne samo s kompletima iz ove mape.
+Koju sličicu jahanja ili pedaliranja uzeti za svaki od 24 kadra i gdje stoji, te koji je dio daljnja noga, `put_pakiraj.py`
+izračuna iz ovih atlasa (`put.json` → `vozila`). Dok se slike ili lik ne učitaju, crta se staro vozilo iz koda.
 
 ## Što je u mapi
 

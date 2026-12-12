@@ -2040,18 +2040,26 @@ Object.defineProperty(VEH, 'jet', { get: () => HIB.uklopiV(avionVeh(ODJ.avion, O
    Mjere su u pikselima slike: G red tla (dno kotača ili skija), ax stupac koji stoji na x vozila, span lijevi i desni rub,
    mid sredina trupa (sjena helikoptera), hipP i hipJ kukovi hodočasnika i Isusa (skok u vozilo i iz njega), glavaJ vrh
    Isusove glave (oblačić). rs je veličina u koju se lik smanji kad skoči u vozilo (prema starom malom liku, kao u HIB);
-   na motoru su likovi veliki kao na putu. */
+   na motoru su likovi veliki kao na putu.
+   Hodočasnik u vozilu je igračev lik iz ormara (GhibliPut.jahac, faza 3), a ne naslikani dječak: jah kaže koja sličica
+   (a: 'voz' sjedi, 'mag' jaše; b), mjerilo s (piksela slike po pikselu lika), o (gdje je ishodište 256-prostora lika
+   u slici) i okno (prozor kroz koji se lik vidi, u pikselima slike). Na motoru (dalje) daljnja noga ide iza motora, a
+   Isus se crta preko lika (isus bez praznog motora), pa ga hodočasnik drži straga. Dok lik nije složen, ostaje oba. */
 const STARA_VOZ = /[?&]stara-vozila/.test(location.search);
 const VOZ_V = 1, PLV_TKO = ['prazno', 'isus', 'oba'];
 const PLV = {
   car: { ime: 'auto', id: ['auto', 'kupe'], vel: .9, w: 235, h: 84, G: 81, ax: 117, span: [2, 232], hipP: [75, 37], hipJ: [107, 40], glavaJ: [108, 8], rs: 1.2,
-    kot: [[50, 63.5, 14.5], [191, 63.5, 14.5]] },
+    kot: [[50, 63.5, 14.5], [191, 63.5, 14.5]],
+    jah: { a: 'voz', b: 4, s: .215, o: [47.3, -.7], okno: [[57, 14], [62, 11], [67, 9], [83, 9], [84, 25], [55, 25], [54, 21]] } },
   moto: { ime: 'motor', id: ['moto', 'sportski'], vel: .4, w: 290, h: 276, G: 273, ax: 145, span: [2, 288], hipP: [75, 151], hipJ: [123, 163], glavaJ: [150, 24], rs: 6.8,
-    dod: ['zbice'], zbice: [[48.7, 231.5, 10, 31.5, .09], [244.3, 231.5, 16, 30, .17]] },
+    dod: ['zbice'], zbice: [[48.7, 231.5, 10, 31.5, .09], [244.3, 231.5, 16, 30, .17]],
+    jah: { a: 'mag', b: 0, s: 1.04, o: [-71.5, -34.7], dalje: true } },
   heli: { ime: 'helikopter', id: ['heli', 'civilni'], vel: .58, w: 445, h: 163, G: 160, ax: 267, mid: 267, span: [2, 442], hipP: [275, 101], hipJ: [313, 106], glavaJ: [316, 69], rs: 1.6, fly: true,
-    dod: ['rotor'], rotor: 267.5 },
+    dod: ['rotor'], rotor: 267.5,
+    jah: { a: 'voz', b: 4, s: .26, o: [241.8, 52], okno: [[259, 63], [286, 63], [288, 65], [288, 84], [286, 86], [259, 86], [257, 84], [257, 65]] } },
   jet: { ime: 'avion', id: ['avion', 'mlaznjak'], vel: .55, w: 500, h: 181, G: 178, ax: 306, span: [2, 497], hipP: [291, 104], hipJ: [347, 111], glavaJ: [350, 68], rs: 1.95, fly: true,
-    dod: ['trap'] }
+    dod: ['trap'],
+    jah: { a: 'voz', b: 4, s: .24, o: [265.7, 50], okno: [[268, 60], [314, 60], [314, 75], [305, 78], [290, 79], [275, 77], [268, 72]] } }
 };
 const PLVS = {};
 function plvSlika(ime, tko) {
@@ -2075,7 +2083,7 @@ function plvVozilo(v) {
   return PLV_GEO[k] || (PLV_GEO[k] = Object.assign({}, P, { pl: true, sc }));
 }
 // mjere vozila koje se crta: naslikano ako je spremno, inače staro iz VEH
-function vozD(v) { return plvVozilo(v) || VEH[v]; }
+function vozD(v) { return plvVozilo(v) || vzVozilo(v) || VEH[v]; }
 // slika smanjena (ili povećana) na pv piksela zaslona po pikselu slike; povećanje najprije ide u cijelim pikselima, pa ostaje oštro
 function plvPlatno(V, tko, pv) {
   const o = plvSlika(V.ime, tko); if (!o.ok) return null;
@@ -2088,8 +2096,32 @@ function plvPlatno(V, tko, pv) {
   o.c = c; o.k = k; return c;
 }
 // crta naslikano vozilo; vraća isto što i drawVehicle (hj je ovdje mjesto za oblačić iznad Isusove glave), ili null dok slika nije spremna
+// Isus bez motora (isus minus prazno): crta se preko hodočasnika koji ga drži straga
+function plvIsusSam(V) {
+  const n = V.ime + '_isussam'; let o = PLVS[n]; if (o) return o.ok ? o : null;
+  const a = plvSlika(V.ime, 'isus'), b = plvSlika(V.ime, 'prazno'); if (!a.ok || !b.ok) return null;
+  const c = document.createElement('canvas'); c.width = V.w; c.height = V.h; const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(b.im, 0, 0); const B = g.getImageData(0, 0, V.w, V.h).data; g.clearRect(0, 0, V.w, V.h); g.drawImage(a.im, 0, 0);
+  const D = g.getImageData(0, 0, V.w, V.h), A = D.data;
+  for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) + Math.abs(A[i + 3] - B[i + 3]) < 6) A[i + 3] = 0;
+  g.putImageData(D, 0, 0);
+  o = PLVS[n] = { ok: true, im: c, c: null, k: '' }; return o;
+}
+// igračev lik u naslikanom vozilu: sličica b animacije a iz likovi/put (GhibliPut.jahac), u mjerilu jah.s, po želji odrezan prozorom
+function plvJahac(V, a, b, ex, ey, pv) {
+  const F = window.GhibliPut && GhibliPut.jahac(a, b), J = V.jah; if (!F) return false;
+  const k = pv * J.s, x = Math.round(ex + (J.o[0] + F.x0 * J.s) * pv), y = Math.round(ey + J.o[1] * pv);
+  ctx.save();
+  if (J.okno && a === 'voz') { ctx.beginPath(); J.okno.forEach(([px, py], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, ex + px * pv, ey + py * pv)); ctx.closePath(); ctx.clip(); }
+  ctx.imageSmoothingEnabled = k < 1; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(F.c, F.sx, F.sy, F.W, F.H, x, y, Math.round(F.W * k), Math.round(F.H * k));
+  ctx.restore(); return true;
+}
 function drawVehiclePL(V, x, f, o) {
-  const T = vozT(V, x, o.alt || 0), pv = T.pv, ex = T.ex, ey = T.ey, c = plvPlatno(V, o.p ? 'oba' : o.j ? 'isus' : 'prazno', pv);
+  // hodočasnik iz ormara (kad je složen) umjesto naslikanog dječaka; na motoru ispod je prazan motor, a Isus ide preko
+  const J = o.p && V.jah && window.GhibliPut && GhibliPut.jahac(V.jah.a, V.jah.b) && (!V.jah.dalje || (GhibliPut.jahac(V.jah.a + 'i', V.jah.b) && plvIsusSam(V)));
+  const tko = o.p ? (J ? (V.jah.dalje ? 'prazno' : 'isus') : 'oba') : o.j ? 'isus' : 'prazno';
+  const T = vozT(V, x, o.alt || 0), pv = T.pv, ex = T.ex, ey = T.ey, c = plvPlatno(V, tko, pv);
   if (!c) return null;
   const a = o.alpha ?? 1, vrti = !!(o.moving || (S.step && S.step.k === 'varr')), kut = S.ph * .48, sloj = n => plvPlatno(V, n, pv);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a;
@@ -2110,7 +2142,9 @@ function drawVehiclePL(V, x, f, o) {
       ctx.drawImage(d, 0, 0, d.width, d.height, Math.round(mx - (mx - ex) * k), ey, Math.round(d.width * k), d.height);
     }
   }
+  if (J && V.jah.dalje) plvJahac(V, V.jah.a + 'i', V.jah.b, ex, ey, pv);   // daljnja noga iza motora
   ctx.drawImage(c, ex, ey);
+  if (J) { plvJahac(V, V.jah.a, V.jah.b, ex, ey, pv); if (V.jah.dalje) { const d = plvPlatno(V, 'isussam', pv); if (d) ctx.drawImage(d, ex, ey); } }
   if (V.dod && V.dod.includes('trap') && (o.alt || 0) < 6) { const d = sloj('trap'); if (d) ctx.drawImage(d, ex, ey); }
   if (V.kot && vrti) for (const [cx, cy, r] of V.kot) {   // naplatak: krug iz iste slike, zakrenut
     const X = ex + cx * pv, Y = ey + cy * pv;
@@ -2121,6 +2155,58 @@ function drawVehiclePL(V, x, f, o) {
   return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: [T.sx(V.glavaJ[0]), T.sy(V.glavaJ[1]) + 18], jStand: null };
 }
 if (!STARA_VOZ) setTimeout(() => Object.values(PLV).forEach(P => plvSlojevi(P).forEach(t => plvSlika(P.ime, t))), 1500);   // učitaj unaprijed, nakon prvog prikaza
+
+/* ===== MAGARAC I TANDEM IZ PIXELLABA (PR #62) S JAHAČEM IZ ORMARA (faza 3) =====
+   Slojevi vozila dolaze iz vozila/ (vozila.js): sivi magarac, Isus koji ga vodi za uže, stremeni (po obući) i uzde;
+   plavi tandem s Isusom koji vozi naprijed. Jahač je igračev lik iz ormara (likovi/put/put.js, GhibliPut.jahac): bliži
+   dio ispred magarca ili bicikla, daljnja noga iza. Za svaki od 24 kadra vozila put.json kaže koju sličicu jahanja ili
+   pedaliranja uzeti i gdje stoji (iz #62). Platno vozila je u pikselima lika, pa su jahač i Isus veliki kao na putu.
+   Mjere su u pikselima platna: ax stupac koji stoji na x vozila, G red tla, span rubovi, hipP gdje hodočasnik sjeda
+   (skok), jx stupac Isusovih nogu uz magarca, glava mjesto oblačića iznad Isusove glave. Dok se slike vozila ili lik ne
+   učitaju, crta se staro vozilo iz koda. */
+let VZ = null, VZ_L = null;
+const VZG = {
+  donkey: { ime: 'magarac', ax: 108, span: [18, 282], hipP: [112, 150], jx: 240, glava: [234, 90] },
+  bike: { ime: 'tandem', ax: 100, span: [7, 255], hipP: [86, 148], glava: [175, 24], isusNaVozilu: true }
+};
+const VZ_GEO = {};
+function vzUcitaj() { if (VZ_L || STARA_VOZ || !window.Vozila) return; VZ_L = Vozila.ucitaj('vozila/').then(v => { VZ = v; }).catch(() => {}); }
+if (!STARA_VOZ) setTimeout(vzUcitaj, 1500);
+function vzVozilo(v) {
+  const G = VZG[v]; if (!G || STARA_VOZ || !VZ || !window.GhibliPut) return null;
+  if (S && S.veh === v && S.plNe) return null;   // vožnja je počela sa starim vozilom: ne mijenja se usred vožnje
+  const K = GhibliPut.vozila62(), sp = GhibliPut.spol();
+  if (!K || !K[G.ime] || !sp || !GhibliPut.jahac(v === 'donkey' ? 'mag' : 'ped', 0)) return null;   // jahač još nije složen
+  const e = VZ.velicina(G.ime), vel = GhibliPut.kP, sc = vel * likP(KD) / KD, k = v + sc;
+  return VZ_GEO[k] || (VZ_GEO[k] = Object.assign({ vz: true, pl: true, sc, w: e.sirina, h: e.visina, G: e.tlo, ms: e.ms, kadrova: e.kadrova, jx: G.jx || 0,
+    rs: (LIK.W / LIK.WS) / vel }, G));
+}
+function drawVehicleVZ(V, v, x, o) {
+  const T = vozT(V, x, o.alt || 0), pv = T.pv, ex = T.ex, ey = T.ey, sp = GhibliPut.spol() === 'z' ? 'z' : 'm', jah = sp === 'z' ? 'cura' : 'decko';
+  const e = VZ.m.vozila[V.ime], kad = o.moving ? Math.floor(performance.now() / e.ms) % e.kadrova : 0;
+  const [b, ox, oy] = GhibliPut.vozila62()[V.ime][sp][kad], ani = v === 'donkey' ? 'mag' : 'ped', obuca = GhibliPut.obuca62();
+  const a = o.alpha ?? 1;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = pv < 1; ctx.imageSmoothingQuality = 'high';
+  const jahac = dio => {   // dio: '' bliži dio, 'i' daljnja noga
+    const F = GhibliPut.jahac(ani + dio, b); if (!F) return;
+    ctx.drawImage(F.c, F.sx, F.sy, F.W, F.H, Math.round(ex + (ox + F.x0) * pv), Math.round(ey + oy * pv), Math.round(F.W * pv), Math.round(F.H * pv));
+  };
+  const sloj = ime => VZ._jedan(ctx, V.ime, jah, ime, kad, ex, ey, pv);
+  const stremen = ime => { if (!sloj(ime + ':' + obuca)) sloj(ime + ':bos'); };
+  for (const sl of e.slojevi) {
+    if (sl === 'sjena') continue;   // sjenu crta scena (kao kod ostalih vozila)
+    if (sl === '@iza') { if (o.p) jahac('i'); continue; }
+    if (sl === '@ispred') { if (o.p) jahac(''); continue; }
+    if (sl.endsWith('@obuca')) { if (o.p) stremen(sl.split('@')[0]); continue; }
+    if (sl === 'uzde' && !o.p) continue;
+    if (sl === 'isus' && !o.j) continue;
+    if (sl === 'prasina' && !o.moving) continue;
+    sloj(sl);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+  const glava = [T.sx(V.glava[0]), T.sy(V.glava[1])];
+  return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: [glava[0] - 1, glava[1] + 22], glava, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null };
+}
 
 /* ===== REKVIZITI I POSTAJE ===== */
 const C2 = { s: '#e9dcc0', terra: '#c8643c', roof: '#c4513a', dome: '#93a7b8', door: '#5a4630', win: '#3a2c24', blue: '#2f6fb3', brick: '#c98e5f', brick2: '#e8d2b0', tile: '#a8502e', grey: '#8f9aa6' };
@@ -5089,7 +5175,7 @@ function next() {
   S.step = S.steps.shift() || null; S.t0 = performance.now();
   if (!S.step) { finish(); return; }
   const k = S.step.k, t = S.tier; S.step.c0 = S.cam; S.step.km0 = S.km;
-  if (k === 'varr') { S.plNe = false; S.plNe = !plvVozilo(t.v); const V = vozD(t.v); S.veh = t.v; S.v0 = -Math.max(90, (V.span[1] - V.ax) * (V.pl ? V.sc : 1) + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - (V.jx - V.ax) : PX + 12; S.alpha = 1; S.rid = false; }
+  if (k === 'varr') { S.plNe = false; S.plNe = !(plvVozilo(t.v) || vzVozilo(t.v)); const V = vozD(t.v); S.veh = t.v; S.v0 = -Math.max(90, (V.span[1] - V.ax) * (V.pl ? V.sc : 1) + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - (V.jx - V.ax) * (V.pl ? V.sc : 1) : PX + 12; S.alpha = 1; S.rid = false; }
   if (k === 'unboard') { S.rid = false; S.hop = 1; }
   if (k === 'vfade') S.jIn = true;
 }
@@ -5154,6 +5240,7 @@ function vozT(V, x, alt = 0) {
 }
 function drawVehicle(v, x, f, o) {
   { const PLx = plvVozilo(v), r = PLx && drawVehiclePL(PLx, x, f, o); if (r) return r; }
+  { const VZx = vzVozilo(v); if (VZx) return drawVehicleVZ(VZx, v, x, o); }
   const V = VEH[v], moving = o.moving, gear = (o.alt || 0) < 6, L = V.build(f, gear, moving), T = vozT(V, x, o.alt || 0);
   const hp = V.hipP && [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj = V.hipJ && [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])];
   const riders = faza => {
@@ -5241,10 +5328,12 @@ function render(now, dt) {
     if (st === 'board') { const h = S.hop || 0, [hx2, hy2] = hp0.hp, x = PX + (hx2 - PX) * eout(h), fy = FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 10; skok('p', x, fy, h); }
     if (st === 'unboard' || st === 'vfade') {
       const h = S.hop ?? 0, [hx2, hy2] = hp0.hp; skok('p', PX + (hx2 - PX) * h, FEET + (hy2 + 5 - FEET) * h - Math.sin(Math.PI * h) * 8, h);
-      if (hp0.jStand) skok('j', JX + (hp0.jStand[0] - JX) * h, FEET, h); else { const [jx, jy] = hp0.hj; skok('j', JX + (jx - JX) * h, FEET + (jy + 7 - FEET) * h - Math.sin(Math.PI * h) * 6, h); }
+      const VVz = vozD(v);
+      if (VVz && VVz.isusNaVozilu) { /* tandem: Isus ostaje na biciklu dok vozilo ne nestane */ }
+      else if (hp0.jStand) skok('j', JX + (hp0.jStand[0] - JX) * h, FEET, h); else { const [jx, jy] = hp0.hj; skok('j', JX + (jx - JX) * h, FEET + (jy + 7 - FEET) * h - Math.sin(Math.PI * h) * 6, h); }
       if (S.spark != null) sparkles(S.vx, FEET - 14, S.spark);
     }
-    if (seat.jStand) anchor = [seat.jStand[0], FEET - 30]; else if (seat.hj) anchor = [seat.hj[0] + 1, seat.hj[1] - 22];   // na vozilu su likovi mali
+    if (seat.glava) anchor = seat.glava; else if (seat.jStand) anchor = [seat.jStand[0], FEET - 30]; else if (seat.hj) anchor = [seat.hj[0] + 1, seat.hj[1] - 22];   // na vozilu su likovi mali
   } else {
     const walkJ = S.walking && st === 'walk';
     const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;

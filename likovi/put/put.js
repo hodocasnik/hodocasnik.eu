@@ -6,7 +6,7 @@
    scena.js od ovoga traži okvir (GhibliPut.okvir) u istom obliku kao od starog slagača; dok lik nije složen, vraća
    null i scena crta starog chibija. */
 (() => {
-  const BAZA = 'likovi/put/', V = '1';
+  const BAZA = 'likovi/put/', V = '2';
   const CW = 160, CH = 224, X0 = 48, FEET = 220, SRED = 128;
   const RED = ['stap_iza', 'ruksak_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola'];
   let META = null, METAP = null;
@@ -39,7 +39,7 @@
   const RAD = document.createElement('canvas'); RAD.width = RAD.height = 256;
   const rg = RAD.getContext('2d', { willReadFrequently: true });
   function okvirSloja(e, img, a, k) {
-    const A = e.a, idx = A[a] && A[a][k] !== undefined ? A[a][k] : a !== 'sp' && A.st ? A.st[0] : null;   // bez animacije: stoji bočno
+    const A = e.a, idx = A[a] && A[a][k] !== undefined ? A[a][k] : (a === 'hod' || a === 'voz') && A.st ? A.st[0] : null;   // bez animacije: stoji bočno (nikad na magarcu ni biciklu)
     if (idx === null || idx === undefined) return null;
     const [sx, sw, sh, dx, dy] = e.f[idx]; if (!sw) return null;
     rg.clearRect(0, 0, 256, 256); rg.drawImage(img, sx, 0, sw, sh, dx, dy, sw, sh);
@@ -53,7 +53,8 @@
   }
 
   /* ---- složeni list jednog lika: ćelije u jednom redu, popis animacija → stupci ---- */
-  async function slozi(sp, gh) {
+  const JAH = ['mag', 'magi', 'ped', 'pedi'];   // jahanje (magarac, motor) i pedaliranje (tandem): bliži dio i daljnja noga
+  async function slozi(sp, gh, jah = false) {
     const M = await meta(), S = M.spol[sp]; if (!S) return null;
     const ids = (gh.i || []).map(String).filter(id => S.predmeti[id]);
     const slojevi = [{ e: S.baza, utor: 'baza', koza: gh.koza || null }, ...ids.map(id => ({ e: S.predmeti[id], utor: S.predmeti[id].u, boja: (gh.b || {})[id] || null, id }))];
@@ -62,7 +63,8 @@
     const skriva = slojevi.some(s => s.e.skriva), reze = slojevi.find(s => s.e.reze);
     const L = slojevi.filter(s => !(skriva && s.utor === 'kosa')).sort((a, b) => RED.indexOf(a.utor) - RED.indexOf(b.utor));
     const imgs = await Promise.all(L.map(s => slika(s.e.d)));
-    const anim = { hod: [], voz: [], st: [], sp: [] }, n = { hod: M.anim.hod, voz: M.anim.voz, st: 1, sp: 1 };
+    const anim = jah ? { mag: [], magi: [], ped: [], pedi: [] } : { hod: [], voz: [], st: [], sp: [] };
+    const n = { hod: M.anim.hod, voz: M.anim.voz, st: 1, sp: 1, mag: M.anim.mag || 0, magi: M.anim.mag || 0, ped: M.anim.ped || 0, pedi: M.anim.ped || 0 };
     const stupci = []; let col = 0;
     for (const a of Object.keys(anim)) for (let k = 0; k < n[a]; k++) { anim[a].push(col++); stupci.push([a, k]); }
     const c = document.createElement('canvas'); c.width = CW * stupci.length; c.height = CH;
@@ -72,7 +74,7 @@
       let kapa = null;
       if (reze) { const i = L.indexOf(reze); kapa = okvirSloja(reze.e, imgs[i], a, k); }
       L.forEach((s, i) => {
-        if (a === 'voz' && (s.utor === 'u_ruci' || s.utor === 'stap_iza')) return;   // u vožnji ništa u rukama
+        if ((a === 'voz' || JAH.includes(a)) && (s.utor === 'u_ruci' || s.utor === 'stap_iza')) return;   // u vožnji ništa u rukama
         const o = okvirSloja(s.e, imgs[i], a, k); if (!o) return;
         if (s.koza) obojiKozu(o.d.data, s.koza, S.baza.koza); else if (s.boja) oboji(o.d.data, s.boja);
         if (s.utor === 'kosa' && kapa) rezi(o, kapa);
@@ -110,7 +112,30 @@
       if (!gh || !Array.isArray(gh.i) || !gh.i.length) return Promise.resolve(null);
       const key = sp + JSON.stringify(gh); if (LIST.p && LIST.p.key === key) return Promise.resolve(LIST.p);
       const t = CEKA.p = (CEKA.p || 0) + 1;
-      return slozi(sp, gh).then(L => { if (CEKA.p !== t || !L) return null; L.key = key; LIST.p = L; if (naPromjenu) naPromjenu('p'); return L; }).catch(() => null);
+      return slozi(sp, gh).then(L => {
+        if (CEKA.p !== t || !L) return null; L.key = key; L.gh = gh; LIST.p = L; LIST.pj = null; if (naPromjenu) naPromjenu('p');
+        // sličice za magarca, tandem i motor slažu se odmah iza, da ne usporavaju prvi prikaz
+        setTimeout(() => { if (CEKA.p !== t) return; slozi(sp, gh, true).then(J => { if (CEKA.p !== t || !J) return; J.key = key; LIST.pj = J; if (naPromjenu) naPromjenu('pj'); }).catch(() => {}); }, 60);
+        return L;
+      }).catch(() => null);
+    },
+    /* jahač na vozilu: sličica b animacije a ('mag', 'magi', 'ped', 'pedi' ili 'voz') u listu 160×224, sidro nogu (80, 220);
+       null dok lik nije složen */
+    jahac(a, b) {
+      const L = a === 'voz' ? LIST.p : LIST.pj; if (!L || !L.anim[a]) return null;
+      const col = L.anim[a][((b % L.anim[a].length) + L.anim[a].length) % L.anim[a].length];
+      return col === undefined ? null : { c: L.c, sx: col * CW, sy: 0, W: CW, H: CH, x0: X0 };
+    },
+    /* kadrovi vozila iz #62: za magarac i tandem, za svaki od 24 kadra [sličica, pomak x, pomak y] 256-prostora u platnu vozila */
+    vozila62: () => META && META.vozila || null,
+    spol: () => LIST.p ? LIST.p.sp : null,
+    /* obuća za stremen magarca (imena iz #62): gojzerice/gležnjače base_shoes, tenisice sneakers, sandale sandals, bosi bos */
+    obuca62() {
+      const L = LIST.p; if (!L || !META) return 'bos';
+      const S = META.spol[L.sp], id = (L.gh.i || []).map(String).find(i => S.predmeti[i] && S.predmeti[i].u === 'obuca');
+      if (!id) return 'bos';
+      const ime = (S.predmeti[id].n || '').toLowerCase();
+      return /^tenisice$/.test(ime) ? 'sneakers' : /sandale/.test(ime) && L.sp === 'm' ? 'sandals' : 'base_shoes';
     },
     ucitajGotove() {
       ['isus', 'gospa', 'golubica'].forEach((ime, i) => { const who = 'jgd'[i]; if (LIST[who] || CEKA[who]) return; CEKA[who] = 1; gotov(ime).then(L => { if (L) { LIST[who] = L; if (naPromjenu) naPromjenu(who); } }).catch(() => {}); });

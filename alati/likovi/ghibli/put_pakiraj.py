@@ -31,11 +31,16 @@ def arg(k):
 ISUS_DIR = arg('--isus'); DODATNO = arg('--dodatno')
 
 ANIM = {'hod': ('hod-udesno', 9), 'voz': ('voznja-sjedi-ruke-naprijed', 9)}   # bočne animacije (east)
+# jahanje na magarcu i pedaliranje na tandemu (faza 3): svaka se dijeli na bliži dio (mag, ped) i daljnju nogu (magi, pedi)
+JAHANJE = {'m': {'mag': ('jahanje-12-magarac', 6), 'ped': ('pedaliranje-12-b-bez-predmeta', 12)},
+           'z': {'mag': ('jahanje-12-magarac', 6), 'ped': ('pedaliranje-12-c-sake', 12)}}
+VOZ62 = os.path.join(REPO, 'vozila')   # magarac i tandem iz PR #62: odatle se uzimaju položaj jahača i daljnja noga
+TAMNA = .83                            # daljnja noga je potamnjena kao u #62
 UTOR_RED = ['stap_iza', 'ruksak_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola']
 FEET = 220
 
 def ucitaj(p):
-    return Image.open(p).convert('RGBA')
+    return p if isinstance(p, Image.Image) else Image.open(p).convert('RGBA')
 
 def u_256(im):
     """slika bilo kojeg platna → 256×256 s istim poravnanjem (stopala 220, sredina 128)"""
@@ -87,14 +92,18 @@ def veza_63_61(a, b):
             out[s][str(q['id'])] = best[1]
     return out
 
-def okviri_predmeta(mapa61, dodatno_mapa):
+def izvoz_ime(ime):
+    """ime animacije u PixelLab izvozu (dijakritici su ispali iz imena mapa)"""
+    return ime.replace('voznja', 'vo-nja').replace('franjevacki', 'franjeva-ki').replace('-sake', '-ake')
+
+def okviri_predmeta(mapa61, dodatno_mapa, anim=ANIM):
     """putanje sličica predmeta: hod/voz (9 okvira, east), st (east), sp (south); novije iz --dodatno ako postoje"""
     r = {}
-    for k, (ime, n) in ANIM.items():
+    for k, (ime, n) in anim.items():
         d = os.path.join(IZ61, mapa61, ime)
         fs = [os.path.join(d, f'{i:02d}.png') for i in range(n)]
         if dodatno_mapa:
-            d2 = glob.glob(os.path.join(dodatno_mapa, 'animations', ime.replace('voznja', 'vo-nja').replace('franjevacki', 'franjeva-ki') + '-*', 'east'))
+            d2 = glob.glob(os.path.join(dodatno_mapa, 'animations', izvoz_ime(ime) + '-*', 'east'))
             if d2 and all(os.path.exists(os.path.join(d2[0], f'frame_{i:03d}.png')) for i in range(n)):
                 fs = [os.path.join(d2[0], f'frame_{i:03d}.png') for i in range(n)]
         if all(os.path.exists(f) for f in fs): r[k] = fs
@@ -141,11 +150,73 @@ def koza_ref(im):
     m = (a > 0) & (s > .12) & (l > .38) & ((hue < 45) | (hue > 350))
     return [int(np.median(d[..., c][m])) for c in range(3)] if m.any() else [253, 193, 145]
 
+def jahac_62(sp, lik):
+    """Iz magarca i tandema iz #62: za svaki od 24 kadra vozila koja je sličica jahanja i gdje stoji (pomak 256-prostora
+    u platnu vozila), te maska daljnje noge po sličici (unija svih slojeva 'iza', u 256-prostoru, malo proširena; bliže
+    tijelo iz #62 ostaje ispred). Daljnja noga ide iza vozila i potamni se."""
+    import cv2
+    from scipy import ndimage
+    m = json.load(open(os.path.join(VOZ62, 'vozila.json'), encoding='utf-8'))
+    jah = 'decko' if sp == 'm' else 'cura'
+    out = {}; maske = {}
+    for v, kljuc in [('magarac', 'mag'), ('tandem', 'ped')]:
+        e = m['vozila'][v]; ime, n = JAHANJE[sp][kljuc]
+        at = np.array(ucitaj(os.path.join(VOZ62, e['atlasi'][jah]))); st = e['stanice'][jah]; nz = e['nizovi'][jah]
+        B = [np.array(u_256(ucitaj(os.path.join(IZ61, lik, 'baza', ime, f'{i:02d}.png')))) for i in range(n)]
+        def sloj(ime_s, k):
+            C = np.zeros((e['visina'], e['sirina'], 4), np.uint8); q = nz.get(ime_s)
+            if not q or not q[k]: return C
+            c, dx, dy = q[k]; ax, ay, w, h = st[c]; cr = at[ay:ay + h, ax:ax + w]
+            C[dy:dy + h, dx:dx + w] = np.where(cr[..., 3:4] > 0, cr, C[dy:dy + h, dx:dx + w]); return C
+        iza_imena = [k2 for k2 in nz if k2.startswith('jahac:') and k2.endswith(':iza')]
+        kadrovi = []; zona = [np.zeros((256, 256), bool) for _ in range(n)]; blize = [np.zeros((256, 256), bool) for _ in range(n)]
+        for k in range(e['kadrova']):
+            tij = np.maximum(sloj('jahac:tijelo:ispred', k), sloj('jahac:tijelo:iza', k))
+            A = (tij[..., 3] > 0).astype(np.float32); best = None
+            # tandem: 24 kadra su jedan okret pedala, 12 sličica pedaliranja također (po samom obrisu bi se ponekad uhvatila kriva)
+            for b, bf in enumerate(B):
+                if v == 'tandem' and b != ((k + 1) // 2) % n: continue
+                bb = Image.fromarray(bf).getbbox(); T = (bf[bb[1]:bb[3], bb[0]:bb[2], 3] > 0).astype(np.float32)
+                r = cv2.matchTemplate(A, T, cv2.TM_SQDIFF); mn, _, loc, _ = cv2.minMaxLoc(r)
+                if best is None or mn < best[0]: best = (mn, b, loc[0] - bb[0], loc[1] - bb[1])
+            _, b, ox, oy = best; kadrovi.append([b, int(ox), int(oy)])
+            def u256(C):
+                M = np.zeros((256, 256), bool); a = C[..., 3] > 0; ys, xs = np.where(a)
+                xs2, ys2 = xs - ox, ys - oy; ok = (xs2 >= 0) & (xs2 < 256) & (ys2 >= 0) & (ys2 < 256); M[ys2[ok], xs2[ok]] = True; return M
+            for ime_s in iza_imena: zona[b] |= u256(sloj(ime_s, k))
+            blize[b] |= u256(sloj('jahac:tijelo:ispred', k))
+        maske[kljuc] = [ndimage.binary_dilation(zona[b], iterations=2) & ~ndimage.binary_erosion(blize[b], iterations=1) for b in range(n)]
+        out[v] = kadrovi
+        print(f'  #62 {v} {jah}: sličice {[q[0] for q in kadrovi]}, pomak {kadrovi[0][1:]}')
+    return out, maske
+
+def prati_glavu(st_baza, st_predmet, baza_okviri):
+    """Predmet na glavi (brada) bez vlastite animacije: bočna slika predmeta pomakne se za glavom u svakoj sličici
+    (glava baze nađe se u sličici po izgledu, kao što radi i PixelLab kad kopira sloj)."""
+    import cv2
+    B = np.array(u_256(st_baza)); bb = Image.fromarray(B).getbbox()
+    gl = B[bb[1]:bb[1] + 70, bb[0]:bb[2]]   # glava: gornjih 70 redaka lika
+    m = (gl[..., 3] > 0).astype(np.float32); P = u_256(st_predmet); out = []
+    for im in baza_okviri:
+        F = np.array(u_256(im))
+        r = cv2.matchTemplate(F[..., :3].astype(np.float32), gl[..., :3].astype(np.float32), cv2.TM_SQDIFF, mask=np.dstack([m] * 3))
+        _, _, loc, _ = cv2.minMaxLoc(r); dx, dy = loc[0] - bb[0], loc[1] - bb[1]
+        c = Image.new('RGBA', (256, 256), (0, 0, 0, 0)); c.alpha_composite(P, (0, 0)); c = c.transform((256, 256), Image.AFFINE, (1, 0, -dx, 0, 1, -dy))
+        out.append(c)
+    return out
+
+def podijeli_dalje(im, maska):
+    """sličica jahanja → (bliži dio, daljnja noga potamnjena)"""
+    d = np.array(u_256(im)); a = d[..., 3] > 0
+    di = d.copy(); di[..., 3] = np.where(a & maska, d[..., 3], 0); di[..., :3] = (di[..., :3] * TAMNA).astype(np.uint8)
+    dg = d.copy(); dg[..., 3] = np.where(a & ~maska, d[..., 3], 0)
+    return Image.fromarray(dg, 'RGBA'), Image.fromarray(di, 'RGBA')
+
 def main():
     a = json.load(open(IZ63, encoding='utf-8')); b = json.load(open(os.path.join(IZ61, 'ormar.json'), encoding='utf-8'))
     print('veza predmeta (#63 → ormar-ghibli)…'); veza = veza_63_61(a, b)
-    put = {'v': 1, 'platno': 256, 'stopala': FEET, 'sredina': 128, 'anim': {'hod': 9, 'voz': 9, 'voz_od': 2},
-           'red': UTOR_RED, 'spol': {}}
+    put = {'v': 2, 'platno': 256, 'stopala': FEET, 'sredina': 128, 'anim': {'hod': 9, 'voz': 9, 'voz_od': 2, 'mag': 6, 'ped': 12},
+           'red': UTOR_RED, 'spol': {}, 'vozila': {'magarac': {}, 'tandem': {}}}
     # dodatni izvoz: mapa po id-u predmeta (zadnjih 8 znakova) → mapa
     dod = {}
     if DODATNO:
@@ -161,13 +232,21 @@ def main():
     for s, lik in [('m', 'hodocasnik'), ('z', 'hodocasnica')]:
         print(f'== {s}')
         L = b['likovi'][lik]; S = {'baza': {}, 'predmeti': {}}
+        kad62, maske = jahac_62(s, lik)
+        for v in kad62: put['vozila'][v][s] = kad62[v]
+        AN = dict(ANIM, **JAHANJE[s])
         # baza
         pk = Pakir(); okv = {}; baza_im = {}
-        for k, (ime, n) in ANIM.items():
+        for k, (ime, n) in AN.items():
             baza_im[k] = [ucitaj(os.path.join(IZ61, L['baza']['mapa'], ime, f'{i:02d}.png')) for i in range(n)]
         baza_im['st'] = [ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'east.png'))]
         baza_im['sp'] = [ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'south.png'))]
-        for k, lst in baza_im.items(): okv[k] = [pk.dodaj(im) for im in lst]
+        for k, lst in baza_im.items():
+            if k in maske:
+                okv[k] = []; okv[k + 'i'] = []
+                for i, im in enumerate(lst):
+                    g, d = podijeli_dalje(im, maske[k][i]); okv[k].append(pk.dodaj(g)); okv[k + 'i'].append(pk.dodaj(d))
+            else: okv[k] = [pk.dodaj(im) for im in lst]
         meta = pk.spremi(os.path.join(OUT, s, 'baza.png'))
         S['baza'] = {'d': f'{s}/baza.png', 'f': meta, 'a': okv, 'koza': koza_ref(ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'east.png')))}
         # predmeti po id-u iz ormara u igri
@@ -178,13 +257,31 @@ def main():
             if utor == 'u_ruci' and p.get('stap') == 'iza': utor = 'stap_iza'
             kratki = p['id'][:8] + (':' + p['id'].split(':')[1] if ':' in p['id'] else '')
             dmapa = (dod.get(s) or {}).get(kratki) or (dod.get(s) or {}).get(p['id'][:8])
-            fs = okviri_predmeta(p['mapa'], dmapa)
+            fs = okviri_predmeta(p['mapa'], dmapa, AN)
+            if utor in ('u_ruci', 'stap_iza'): fs = {k: v for k, v in fs.items() if k not in JAHANJE[s]}   # u vožnji ništa u rukama
+            if utor == 'ruksak' and 'mag' in fs and 'ped' in fs:
+                # PixelLab je na pedaliranju svaki ruksak nacrtao u rukama, ispred tijela; uzima se ruksak s magarca (isto sjedi,
+                # ruke naprijed) i pomiče se za glavom i ramenima u svakoj sličici pedaliranja
+                fs['ped'] = prati_glavu(baza_im['mag'][0], ucitaj(fs['mag'][0]), baza_im['ped'])
+            if utor == 'brada':   # brada bez animacije jahanja ili pedaliranja ide za glavom
+                for k in JAHANJE[s]:
+                    if k not in fs: fs[k] = prati_glavu(baza_im['st'][0], ucitaj(fs['st'][0]), baza_im[k])
             pk = Pakir(); okv = {}; pk2 = Pakir(); okv2 = {}
             for k, lst in fs.items():
+                dalje = k in maske
+                if dalje: okv[k + 'i'] = []
                 if utor == 'ruksak':
                     okv[k] = []; okv2[k] = []
                     for i, f in enumerate(lst):
-                        gore, iza = podijeli_ruksak(ucitaj(f), baza_im[k][i]); okv[k].append(pk.dodaj(gore)); okv2[k].append(pk2.dodaj(iza))
+                        gore, iza = podijeli_ruksak(ucitaj(f), baza_im[k][i])
+                        if dalje:   # na vozilu je cijeli ruksak u bližem sloju (iza tijela), a ono što pada na daljnju nogu ide iza vozila
+                            g1, d1 = podijeli_dalje(gore, maske[k][i]); g2, d2 = podijeli_dalje(iza, maske[k][i])
+                            okv[k].append(pk.dodaj(g1)); okv2[k].append(pk2.dodaj(g2)); d1.alpha_composite(d2); okv[k + 'i'].append(pk.dodaj(d1))
+                        else: okv[k].append(pk.dodaj(gore)); okv2[k].append(pk2.dodaj(iza))
+                elif dalje:
+                    okv[k] = []
+                    for i, f in enumerate(lst):
+                        g, d = podijeli_dalje(ucitaj(f), maske[k][i]); okv[k].append(pk.dodaj(g)); okv[k + 'i'].append(pk.dodaj(d))
                 else: okv[k] = [pk.dodaj(ucitaj(f)) for f in lst]
             meta = pk.spremi(os.path.join(OUT, s, f'p{q["id"]}.png'))
             e = {'d': f'{s}/p{q["id"]}.png', 'u': utor, 'f': meta, 'a': okv, 'n': q['n']}
@@ -194,7 +291,7 @@ def main():
             if p.get('skriva_kosu'): e['skriva'] = True
             if p.get('reze_kosu'): e['reze'] = True
             S['predmeti'][str(q['id'])] = e
-            fali = [k for k in ANIM if k not in okv]
+            fali = [k for k in AN if k not in okv and not (utor in ('u_ruci', 'stap_iza') and k in JAHANJE[s])]
             print(f'  {q["id"]:>3} {utor:<9} {q["n"]:<30} {"(fali " + ", ".join(fali) + ")" if fali else ""}')
         put['spol'][s] = S
     # Isus, Gospa, golubica
@@ -208,6 +305,10 @@ def main():
             meta = pk.spremi(os.path.join(OUT, f'{ime}.png'))
             put[ime] = {'d': f'{ime}.png', 'f': meta, 'a': okv}
             print(f'== {ime}: {sum(len(v) for v in okv.values())} sličica')
+    elif os.path.exists(os.path.join(OUT, 'put.json')):   # bez --isus: Isus, Gospa i golubica ostaju kakvi jesu
+        staro = json.load(open(os.path.join(OUT, 'put.json'), encoding='utf-8'))
+        for ime in ('isus', 'gospa', 'golubica'):
+            if ime in staro: put[ime] = staro[ime]
     json.dump(put, open(os.path.join(OUT, 'put.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('put.json', os.path.getsize(os.path.join(OUT, 'put.json')), 'B;', sum(os.path.getsize(f) for f in glob.glob(os.path.join(OUT, '**', '*.png'), recursive=True)) // 1024, 'KB slika')
 
