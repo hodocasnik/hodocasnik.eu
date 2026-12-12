@@ -126,8 +126,8 @@ function likMjere(Z) {
   LIK.r = r;
   if (window.GhibliPut) {
     // Ghibli lik (likovi/put): oko 173 px visok i 60–110 px širok, crta se s pola piksela po pikselu lika
-    const g = Math.max(1, Math.round(likP(Z) * GhibliPut.kP)) / Z;
-    LIK.up = Math.max(0, Math.round(160 * g) - 27); LIK.dx = Math.max(0, Math.round(96 * g) - 16); LIK.gdx = Math.round(44 * g);
+    const g = likP(Z) * GhibliPut.kP / Z;
+    LIK.up = Math.max(0, Math.round(160 * g) - 27); LIK.dx = Math.max(0, Math.round(104 * g) - 16); LIK.gdx = Math.round(60 * g);
     LIK.k = Math.max(1, 4.2 * g);
     return;
   }
@@ -157,10 +157,10 @@ const hodOkvir = (pomak = 0) => (Math.floor((S ? S.ph : 0) * 2) + pomak) % 8;   
 /* lik u pikselima ekrana: P piksela ekrana po pikselu lika; sidro (noge ili kuk starog lika) prolazi kroz trenutnu
    transformaciju platna. Veliki lik ima P = likP(KD), a mali na vozilu P = piksel vozila (kao stari likovi). */
 function drawHi(g, s, x, y, P, flip) {
-  if (s.kP) { const c = Number.isInteger(P); P *= s.kP; if (c && P >= 1) P = Math.round(P); }   // Ghibli lik: pola piksela scene po pikselu lika; u sličicama smije biti i manji
+  if (s.kP) P *= s.kP;   // Ghibli lik: pola chibijeva mjerila (visok kao stari lik), smije biti razlomljeno
   const m = g.getTransform(), lx = Math.round(x) + s.mx + .5, ly = Math.round(y) + s.my + 1;
   const ax = m.a * lx + m.c * ly + m.e, ay = m.b * lx + m.d * ly + m.f, dy = Math.round(ay - (s.ay + 1) * P);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = P < 1 || (P < 2 && P % 1 !== 0); if (g.imageSmoothingEnabled) g.imageSmoothingQuality = 'high';
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = s.kP ? P < 1 : P < 1 || (P < 2 && P % 1 !== 0); if (g.imageSmoothingEnabled) g.imageSmoothingQuality = 'high';
   if (flip) { g.translate(Math.round(ax + (s.ax + .5) * P), 0); g.scale(-1, 1); g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, 0, dy, s.W * P, s.H * P); }
   else g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, Math.round(ax - (s.ax + .5) * P), dy, s.W * P, s.H * P);
   g.restore();

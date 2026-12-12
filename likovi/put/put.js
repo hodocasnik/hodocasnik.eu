@@ -8,7 +8,7 @@
 (() => {
   const BAZA = 'likovi/put/', V = '1';
   const CW = 160, CH = 224, X0 = 48, FEET = 220, SRED = 128;
-  const RED = ['stap_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola'];
+  const RED = ['stap_iza', 'ruksak_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola'];
   let META = null, METAP = null;
   const SLIKE = new Map();
   const slika = p => { if (!SLIKE.has(p)) SLIKE.set(p, new Promise((ok, ne) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ne(new Error(p)); i.src = BAZA + p + '?v=' + V; })); return SLIKE.get(p); };
@@ -57,6 +57,8 @@
     const M = await meta(), S = M.spol[sp]; if (!S) return null;
     const ids = (gh.i || []).map(String).filter(id => S.predmeti[id]);
     const slojevi = [{ e: S.baza, utor: 'baza', koza: gh.koza || null }, ...ids.map(id => ({ e: S.predmeti[id], utor: S.predmeti[id].u, boja: (gh.b || {})[id] || null, id }))];
+    // ruksak je u dva sloja: remeni preko odjeće i torba iza tijela (da se ruka vidi)
+    ids.forEach(id => { const e = S.predmeti[id]; if (e.iza) slojevi.push({ e: e.iza, utor: 'ruksak_iza', boja: (gh.b || {})[id] || null, id }); });
     const skriva = slojevi.some(s => s.e.skriva), reze = slojevi.find(s => s.e.reze);
     const L = slojevi.filter(s => !(skriva && s.utor === 'kosa')).sort((a, b) => RED.indexOf(a.utor) - RED.indexOf(b.utor));
     const imgs = await Promise.all(L.map(s => slika(s.e.d)));
@@ -95,7 +97,7 @@
   const CEKA = {};        // tko se slaže (zadnji zahtjev pobjeđuje)
   let naPromjenu = null;
   const sidro = { p: [7, 26], j: [8, 28], g: [8, 28] };   // sidra starih malih likova (scena.js LIK_SID), da lik stane na isto mjesto
-  const kP = 0.5 / 0.84;   // mjerilo prema chibiju: piksel Ghibli lika je pola piksela scene (chibi: 0,84)
+  const kP = 0.5;   // mjerilo prema chibiju: lik je visok kao stari chibi (173 px Ghibli ≈ 85 px chibija), pa pola chibijeva mjerila
   function okv(who, L, col) {
     const o = sidro[who] || [0, 0];
     return { hi: true, gh: true, sh: L.c, sx: col * CW, sy: 0, W: CW, H: CH, ax: SRED - X0, ay: FEET, mx: o[0], my: o[1], w: 16, kP };
@@ -129,11 +131,10 @@
       } else if (who === 'j') {
         if (k === 'hod') col = A.hod[hod(A.hod.length)];
         else if (k === 's') col = A.st[0];
-        else if (k === 'you') col = A.sp[tik(A.sp.length, 130)];   // okrenut igraču, diše
+        else if (k === 'you') col = A.sp[tik(A.sp.length, 360)];   // okrenut igraču, polako diše
       } else if (who === 'g') {
         if (k === 's') col = A.st[0];
-        else if (k === 'su') col = A.dis[tik(A.dis.length, 130)];   // uz hodočasnika: okrenuta igraču, diše (poza ruke na ramenu dolazi iz PixelLaba)
-        else if (k === 'su2') col = A.veo[tik(A.veo.length, 130)];
+        else if (k === 'su' || k === 'su2') col = A.dis[0];   // uz hodočasnika: mirna, okrenuta igraču (poze „ruka na rame” i „pokazuje” dolaze iz PixelLaba)
       }
       return col === null || col === undefined ? null : okv(who, L, col);
     },

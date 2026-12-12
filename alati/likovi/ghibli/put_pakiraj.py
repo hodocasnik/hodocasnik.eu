@@ -31,7 +31,7 @@ def arg(k):
 ISUS_DIR = arg('--isus'); DODATNO = arg('--dodatno')
 
 ANIM = {'hod': ('hod-udesno', 9), 'voz': ('voznja-sjedi-ruke-naprijed', 9)}   # bočne animacije (east)
-UTOR_RED = ['stap_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola']
+UTOR_RED = ['stap_iza', 'ruksak_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola']
 FEET = 220
 
 def ucitaj(p):
@@ -101,6 +101,37 @@ def okviri_predmeta(mapa61, dodatno_mapa):
     r['st'] = [os.path.join(IZ61, mapa61, 'east.png')]; r['sp'] = [os.path.join(IZ61, mapa61, 'south.png')]
     return r
 
+def maska_koze(d):
+    """piksel kože na bazi: topla nijansa, zasićenost, svjetlina (kao obojiKozu u put.js)"""
+    r, g, b, a = d[..., 0], d[..., 1], d[..., 2], d[..., 3]
+    mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
+    l = (mx + mn) / 510; sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1), 0)
+    hue = (np.degrees(np.arctan2(np.sqrt(3) * (g - b), 2 * r - g - b)) + 360) % 360
+    return (a > 0) & (sat > .12) & (l > .38) & ((hue < 45) | (hue > 350))
+
+def podijeli_ruksak(im, baza):
+    """Ruksak u dva sloja: remeni preko tijela (ostaju iznad odjeće) i ostatak iza baze, da ruka ostane vidljiva.
+    Ruka = koža od ramena naniže (rame = gornji rub potkošulje). Komadići koji ne dodiruju tijelo (lebdeći ostaci
+    generiranja) se brišu."""
+    from scipy import ndimage
+    im = u_256(im); baza = u_256(baza)
+    d = np.array(im); b = np.array(baza).astype(float)
+    a = b[..., 3] > 0; koza = maska_koze(b)
+    bijelo = a & ~koza & (b[..., 0] > 190) & (b[..., 1] > 190) & (b[..., 2] > 190)
+    ys = np.where(bijelo.any(axis=1))[0]; y_rame = int(ys.min()) if len(ys) else 0
+    ruka = koza.copy(); ruka[:y_rame] = False
+    tijelo = a & ~ruka
+    iza = (d[..., 3] > 0) & ~tijelo; gore = (d[..., 3] > 0) & tijelo
+    # lebdeći komadići: dio koji ne dodiruje tijelo (prošireno za 3 px)
+    blizu = ndimage.binary_dilation(a, iterations=3)
+    lab, n = ndimage.label(iza | gore)
+    for i in range(1, n + 1):
+        k = lab == i
+        if not (k & blizu).any(): iza[k] = False; gore[k] = False
+    di = d.copy(); di[..., 3] = np.where(iza, d[..., 3], 0)
+    dg = d.copy(); dg[..., 3] = np.where(gore, d[..., 3], 0)
+    return Image.fromarray(dg, 'RGBA'), Image.fromarray(di, 'RGBA')
+
 def koza_ref(im):
     """medijan boje kože na bazi (ista maska kao u ormar.js: topla nijansa, zasićenost, svjetlina)"""
     d = np.array(im).astype(float); r, g, b, a = d[..., 0], d[..., 1], d[..., 2], d[..., 3]
@@ -131,11 +162,12 @@ def main():
         print(f'== {s}')
         L = b['likovi'][lik]; S = {'baza': {}, 'predmeti': {}}
         # baza
-        pk = Pakir(); okv = {}
+        pk = Pakir(); okv = {}; baza_im = {}
         for k, (ime, n) in ANIM.items():
-            okv[k] = [pk.dodaj(ucitaj(os.path.join(IZ61, L['baza']['mapa'], ime, f'{i:02d}.png'))) for i in range(n)]
-        okv['st'] = [pk.dodaj(ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'east.png')))]
-        okv['sp'] = [pk.dodaj(ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'south.png')))]
+            baza_im[k] = [ucitaj(os.path.join(IZ61, L['baza']['mapa'], ime, f'{i:02d}.png')) for i in range(n)]
+        baza_im['st'] = [ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'east.png'))]
+        baza_im['sp'] = [ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'south.png'))]
+        for k, lst in baza_im.items(): okv[k] = [pk.dodaj(im) for im in lst]
         meta = pk.spremi(os.path.join(OUT, s, 'baza.png'))
         S['baza'] = {'d': f'{s}/baza.png', 'f': meta, 'a': okv, 'koza': koza_ref(ucitaj(os.path.join(IZ61, L['baza']['mapa'], 'east.png')))}
         # predmeti po id-u iz ormara u igri
@@ -147,10 +179,18 @@ def main():
             kratki = p['id'][:8] + (':' + p['id'].split(':')[1] if ':' in p['id'] else '')
             dmapa = (dod.get(s) or {}).get(kratki) or (dod.get(s) or {}).get(p['id'][:8])
             fs = okviri_predmeta(p['mapa'], dmapa)
-            pk = Pakir(); okv = {}
-            for k, lst in fs.items(): okv[k] = [pk.dodaj(ucitaj(f)) for f in lst]
+            pk = Pakir(); okv = {}; pk2 = Pakir(); okv2 = {}
+            for k, lst in fs.items():
+                if utor == 'ruksak':
+                    okv[k] = []; okv2[k] = []
+                    for i, f in enumerate(lst):
+                        gore, iza = podijeli_ruksak(ucitaj(f), baza_im[k][i]); okv[k].append(pk.dodaj(gore)); okv2[k].append(pk2.dodaj(iza))
+                else: okv[k] = [pk.dodaj(ucitaj(f)) for f in lst]
             meta = pk.spremi(os.path.join(OUT, s, f'p{q["id"]}.png'))
             e = {'d': f'{s}/p{q["id"]}.png', 'u': utor, 'f': meta, 'a': okv, 'n': q['n']}
+            if utor == 'ruksak':
+                meta2 = pk2.spremi(os.path.join(OUT, s, f'p{q["id"]}i.png'))
+                e['iza'] = {'d': f'{s}/p{q["id"]}i.png', 'f': meta2, 'a': okv2}
             if p.get('skriva_kosu'): e['skriva'] = True
             if p.get('reze_kosu'): e['reze'] = True
             S['predmeti'][str(q['id'])] = e
