@@ -347,264 +347,73 @@ const carGlass = () => mk(93, 29, P => {
   P.T(CP_DLO, '#4b525c'); P.R(29, 2, 19, 1, '#9aa6b4'); P.R(27, 3, 22, 1, '#6c7785');
   P.L(41, 9, 45, 4, '#ffffff'); P.L(43, 9, 46, 5, '#dfe9f2'); P.L(25, 9, 28, 5, '#dfe9f2');
 }, { ol: false, shade: false });
-// policijski auto iz ormara: vlastita limuzina s četvero vrata, crni krajevi i bijela vrata, natpis POLICIJA, svjetlo na krovu
-// sve je pomaknuto 3 piksela dolje (Y) da stane svjetlo; plavo i crveno izmjenjuju se sa sličicama vrtnje kotača
-const PY = 3, py = pts => pts.map(([x, y]) => [x, y + PY]);
-const POL_DLO = py([[22, 10], [25, 6], [29, 3], [34, 2], [52, 2], [56, 3], [61, 8], [63, 10]]);
-// dva prozora bez B-stupa, da stup ostane taman i ispod stakla
-const POL_WIN = [py([[22, 10], [25, 6], [29, 3], [34, 2], [44, 2], [44, 10]]), py([[46, 2], [52, 2], [56, 3], [61, 8], [63, 10], [46, 10]])];
-function polSprite(f) {
-  return cutBlack(mk(93, 32, P => {
-    const K0 = '#3b404a', K1 = '#262930', K2 = '#191b20', K3 = '#101115', W0 = '#ffffff', W1 = '#f2f5f8', W2 = '#e1e7ee', W3 = '#c9d1da', LN = '#aab4c0';
-    // crna karoserija: dugi poklopac, četvero vrata, prtljažnik
-    P.T(py([[1, 25], [0, 23], [0, 11], [2, 9], [14, 8], [18, 7], [23, 3], [27, 1], [33, 0], [52, 0], [57, 1], [63, 5], [67, 8], [72, 10], [84, 11], [89, 12], [91, 14], [92, 16], [92, 22], [90, 25]]), K1);
-    P.R(0, 18 + PY, 93, 4, K2); P.R(1, 22 + PY, 90, 3, K3);
-    P.L(2, 9 + PY, 14, 8 + PY, K0); P.L(72, 10 + PY, 84, 11 + PY, K0); P.L(84, 11 + PY, 90, 13 + PY, K0); P.R(1, 12 + PY, 90, 1, K0);
-    // bijeli krov i bijela vrata
-    P.T(py([[27, 1], [33, 0], [52, 0], [57, 1], [58, 2], [26, 2]]), W1); P.R(33, PY, 19, 1, W0);
-    P.T(py([[27, 11], [64, 11], [67, 14], [66, 24], [26, 24], [24, 17]]), W1);
-    P.R(25, 18 + PY, 42, 3, W2); P.R(26, 21 + PY, 41, 2, W3); P.L(27, 11 + PY, 64, 11 + PY, W0);
-    // stakla s crnim okvirom, B-stup
-    P.T(py([[20, 11], [23, 6], [28, 2], [34, 1], [53, 1], [57, 2], [63, 8], [65, 11]]), K3); P.T(POL_DLO, '#000'); P.R(44, 2 + PY, 2, 9, K3);
-    // vrata, kvake, retrovizor, natpis
-    P.L(45, 11 + PY, 45, 24 + PY, LN); P.R(37, 13 + PY, 3, 1, '#7f8a96'); P.R(57, 13 + PY, 3, 1, '#7f8a96'); P.R(62, 9 + PY, 4, 2, K2);
-    P.txt(31, 16 + PY, 'POLICIJA', K3);
-    // svjetlo na krovu: postolje i dvije polovice koje se izmjenjuju
-    const on = f % 2 === 0;
-    P.R(36, 1, 15, 2, '#30343c'); P.R(37, 0, 6, 2, on ? '#4f8dff' : '#1d3b80'); P.R(44, 0, 6, 2, on ? '#7a1f1c' : '#ff3b30');
-    P.X(38, 0, on ? '#c9ddff' : '#3a5ea8'); P.X(45, 0, on ? '#a33a33' : '#ffb3a8');
-    // naprijed i straga
-    P.T(py([[83, 13], [90, 13], [91, 15], [91, 16], [84, 16]]), '#d3e1ec'); P.L(84, 13 + PY, 90, 13 + PY, W0); P.R(84, 14 + PY, 2, 2, '#f2a33a');
-    P.R(86, 19 + PY, 5, 1, K3); P.R(0, 11 + PY, 3, 4, '#c8302a'); P.X(0, 11 + PY, '#ff6a52'); P.R(3, 11 + PY, 3, 2, '#a4231f');
-    // lukovi i kotači (isti kotači kao bijeli kupe)
-    for (const cx of [20, 76]) {
-      P.E(cx, 21 + PY, 8, 8, '#0b0c0f', true); P.R(cx - 8, 21 + PY, 17, 4, '#0b0c0f');
-      for (let k = 0; k <= 40; k++) { const a = Math.PI * (1.08 + .84 * k / 40); P.X(cx + Math.round(Math.cos(a) * 9.4), 21 + PY + Math.round(Math.sin(a) * 9), k < 22 ? K0 : K1); }
-      cpWheel(P, cx, 21 + PY, f);
-    }
-  }, { shade: false, sel: true }));
+/* ===== AUTI IZ PIXELLABA (prosinac 2026.) =====
+   Gotova pikselna slika u tri sloja (vozila/auto-<id>-*.png): karoserija s izrezanim prozorima, posvijetljena unutrašnjost
+   i staklo (blaga plava i odsjaji). Karoserija ima 4 sličice jedna ispod druge: naplatci zakrenuti za 0, 9, 18 i 27°,
+   nacrtani u pikselima (vrtnja kotača; kod novih auta korak je četvrtina razmaka među žbicama). Likovi se crtaju između unutrašnjosti i karoserije, samo unutar prozora (maska je
+   unutrašnjost), pa ništa ne viri kroz lim. Piksel auta je sc piksela scene, a duljina auta je u omjeru stvarne duljine
+   (početni kupe: 4,5 m = 139 px scene). Likovi su u svakom autu jednako veliki (LIK_AUTO piksela scene po pikselu malog
+   lika), osim kad prozor nije dovoljno visok; tad su manji, da glava ne viri. Slojevi se slažu u pikselima ekrana: oštro
+   povećanje na cijeli broj, pa glatko na točnu mjeru. Slike se učitaju kad auto zatreba; dok se ne učitaju (ili ako se ne
+   učitaju), vozi stari crtani bijeli kupe. kupe je početni auto; ostali se osvajaju u ormaru, a šest ih je skriveno
+   (otključavaju se kodom, vidi ormar.js). Stari auti crtani kodom (žuti, sivoplavi, oldtimer, GT, limuzina, policija) su izbačeni. w, h: veličina slike; hipP, hipJ: kukovi hodočasnika (iza) i Isusa (naprijed), u pikselima auta. */
+const LIK_AUTO = .9;
+const PIX = {
+  kupe: { w: 231, h: 80, sc: .6, hipP: [68, 36], hipJ: [108, 36], v: { van: 2, staklo: 2 } },
+  crni_hatch: { w: 231, h: 84, sc: 0.585, hipP: [77, 37], hipJ: [119, 37] },
+  rozi_mali: { w: 221, h: 96, sc: 0.51, hipP: [62, 40], hipJ: [111, 40] },
+  crni_karavan: { w: 232, h: 80, sc: 0.619, hipP: [82, 38], hipJ: [118, 38] },
+  crni_mali: { w: 234, h: 109, sc: 0.523, hipP: [77, 56], hipJ: [121, 56] },
+  bijeli_gradski: { w: 236, h: 104, sc: 0.479, hipP: [77, 46], hipJ: [121, 46] },
+  crveni_hatch: { w: 229, h: 84, sc: 0.577, hipP: [81, 37], hipJ: [119, 37] },
+  // auti koji se osvajaju igrom (dvosjedi: hodočasnik i Isus oboje u prozoru vrata)
+  mali_krov: { w: 225, h: 90, sc: 0.531, hipP: [56, 41], hipJ: [101, 41] },
+  retro: { w: 223, h: 96, sc: 0.551, hipP: [68, 50], hipJ: [110, 50] },
+  kombi: { w: 226, h: 101, sc: 0.613, hipP: [82, 50], hipJ: [124, 50] },
+  srebrni_kupe: { w: 238, h: 77, sc: 0.615, hipP: [74, 36], hipJ: [112, 36] },
+  suv_kupe: { w: 222, h: 84, sc: 0.624, hipP: [79, 35], hipJ: [118, 35] },
+  suv: { w: 225, h: 92, sc: 0.673, hipP: [85, 37], hipJ: [123, 37] },
+  pickup: { w: 242, h: 97, sc: 0.751, hipP: [103, 38], hipJ: [143, 38] },
+  policija: { w: 240, h: 89, sc: 0.602, hipP: [91, 46], hipJ: [130, 46] },
+  terenac: { w: 241, h: 108, sc: 0.622, hipP: [93, 48], hipJ: [132, 48] },
+  zeleni_trkaci: { w: 230, h: 75, sc: 0.612, hipP: [102, 39], hipJ: [122, 39] },
+  hitna: { w: 234, h: 113, sc: 0.781, hipP: [119, 69], hipJ: [164, 69] },
+  bijeli_sportski: { w: 228, h: 71, sc: 0.615, hipP: [90, 31], hipJ: [105, 31] },
+  narancasti_super: { w: 232, h: 68, sc: 0.571, hipP: [102, 29], hipJ: [122, 29] },
+  plavi_super: { w: 224, h: 63, sc: 0.653, hipP: [100, 31], hipJ: [120, 31] }
+};
+function pixUcitaj(id) {
+  const P = PIX[id]; if (!P) return Promise.resolve(false);
+  if (!P.p) P.p = Promise.all(['van', 'unutra', 'staklo'].map(k => new Promise(res => {
+    const im = new Image(); im.onload = () => res(true); im.onerror = () => { console.warn('auto: nema slike', im.src); res(false); };
+    (P.img || (P.img = {}))[k] = im; im.src = `vozila/auto-${id}-${k}.png?v=${(P.v && P.v[k]) || 1}`;
+  }))).then(r => { P.gotovo = true; return (P.ok = r.every(Boolean)); });
+  return P.p;
 }
-const polInside = () => mk(93, 32, P => {
-  for (const w of POL_WIN) P.T(w, '#262a31'); P.R(29, 5 + PY, 3, 6, '#3c414b'); P.R(46, 4 + PY, 3, 7, '#3c414b'); P.R(56, 8 + PY, 6, 3, '#1b1e23');
-}, { ol: false, shade: false });
-const polGlass = () => mk(93, 32, P => {
-  for (const w of POL_WIN) P.T(w, '#9fb6cf'); P.R(33, 2 + PY, 11, 1, '#dbe8f5'); P.R(46, 2 + PY, 6, 1, '#dbe8f5'); P.L(40, 10 + PY, 43, 5 + PY, '#ffffff'); P.L(55, 10 + PY, 58, 6 + PY, '#ffffff');
-}, { ol: false, shade: false });
-// auti crtani kodom (ne pikselnom kartom); daju isti opis vozila kao autoVeh
-const AUTI_KOD = {
-  policija: () => ({ ax: 46, G: 31, hipP: [32, 23], hipJ: [50, 23], ride: 'between', arm: 'fwd', span: [0, 93], glassA: .5, tile: [101, 42],
-    clip: () => spr('poli', polInside),
-    build: f => ({ back: spr('poliH' + KD, () => HIB.kaoHibrid(polInside)), front: spr('polH' + (f % 4) + 'h' + KD, () => HIB.kaoHibrid(() => polSprite(f % 4))), glass: spr('polgH' + KD, () => HIB.kaoHibrid(polGlass)) }) })
-};
-/* Auti iz ormara, prema autoričinim crtežima. Svaki je pikselna karta: malo slovo je boja tijela (pal), veliko slovo staklo (gl), točka prazno.
-   Sivi auto ima vlastiti dugi poklopac motora s rešetkom, da ne nosi oblik ijedne marke. Bijeli kupe ostaje zadani auto. */
-const AUTI = {
-  zuti: { w: 87, h: 31, pal: '#eaeb00 #feff00 #d6d700 #e51419 #f9282d #d7191d #222323 #08080a #161916 #0f0f0e #c3c3c3 #35363b #464646 #505050 #a76656', gl: '#ebebeb #c3c3c3 #d7d7d7',
-    px: [
-      '...aaaaa.............aaaaaaaaaaaaaaaaaaaaaaa',
-      '...abbbbaa.....aaaaaabbbbbbbbbbbbbbbbbbbbbbbaaa',
-      '...abbbbbaaaaaabbbbbbccccccccccccccccccccccbbbbaaa',
-      '...abbbbaaaabbbccccccAAAAAAAAcAAAAAAAAAAAAAccccbbbaa',
-      '....aaaaaaabcccBCCCCCCCCCCCCCcAAAAAAAAAAAAAAAAAcccbbaa',
-      '.....aaaabdcBBBBBBCCCCCCCCCCCcCAAAACCCCCAAAAAAAAAAccbbaa',
-      '......aabddcBBBBBBBBBCCCCCCCCcCCCCCCCCCCCCCCCCCCCAAAccbbaa',
-      '.....abddddccccccBBBBBBBBBBBBcCCCCCCCBBBBBBBBCCCCCCCBBcbbbaa',
-      '....adeeddbbbbbbbccccccBBBBBBcBBBBBBBBBBBBBBBBBBBBBBBBBccbbbaa',
-      '...adeeefbbbbbbbbbbbbbbcccccccccccccBBBBBBBBBBBBBBBBBBBcaccbbbaa',
-      '..adeeddbbbbbbbbbbbbbbbbbbbbbcabbbbbcccccccccccBBBBBBBBccaacbbbbaa',
-      '..addddbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbccccccccccccaccbbbbaaaaa',
-      '..adbbbbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbcccccbbbbbbbbbbbaaaaa',
-      '..abbbbbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbbbbbbbbbbbbbbaaaa',
-      '..aabbbbbbbbbbbbbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbbbbbbbbbbbbbbbbbba',
-      '.gdaabbbbaahhhhhbbbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbbbaaiiijjiibbbbkk.aa',
-      '.gdaaabbaahghhhhhhbbbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbbaajjghhhhhghbbkkkk..a',
-      '.hdaaaaaahghhhhhhhhhbbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbbaajghhhhhhhhghbbkkkklg',
-      'hhdaaaaahghhhmmmmmgjhbbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbaajghhhmmmmmhhhhbbkkkllg',
-      'hghhjaaahhhhmnhnhnmijhbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacbaighhhmnhnhnmhhhhgllllllh',
-      'hglgghahghhmhnmmmnhmihbbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacaajghhmhnmmmnhmhhhgllllllh',
-      'hgllghaihhmnnmnnnmnnmihbbbbbcabbbbbbbbbbbbbbbbbbbbbbbbbbbbacajghhmnnmnnnmnnmhhglloollh',
-      'hgggghaihhmhmnnnnnmhmhhbbbbbcabbbbbbbbbbbbbbbbbbbbbbaaaaaaacajlhhmhmnnnnnmhmhhhllggih',
-      '.hhgghh.hhmnmnnnnnmnmhhbbbbbcabbbbbbbbbbbbbbbaaaaaaaaaaaaaacajlhhmnmnnnnnmnmhhhgllllh',
-      '...hh...hhmhmnnnnnmhmhhbbbbbbcabbbbbbbbaaaaaaaaaaaaaaaaaaacaajlhhmhmnnnnnmhmhhhgllllh',
-      '........hhmnnmnnnmnnmhhbbbbbbcabbbaaaaaaaaaaaaaaaaaaaaaaaaaaajjhhmnnmnnnmnnmhhhglllllh',
-      '.........himhnmmmnhmih.hlllllllllllllllllllllllllllllllllllllh..hhmhnmmmnhmhh.hgglllllh',
-      '.........hhimnhnhnmihi.ghghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhil..hhhmnhnhnmhhh..hgghhhhh',
-      '..........hiimmmmmiih...ggggggggggggggggggggggggggggggggggggggg..hhhmmmmmhhh....hh',
-      '...........hhhhhhhii..............................................hhhhhhhhh',
-      '.............ihhhh..................................................hhhhh'] },
-  plavi: { w: 84, h: 27, pal: '#afc2cd #748ca2 #a7b7c7 #46566c #54677a #87474f #58101b #6a8298 #f0ff6a #08080a #3c4c62 #d2ff4c #636363 #4f4f4f #ffb960 #ffa54c #5c7189', gl: '#deecec #cad8d8 #afc2cd',
-    px: [
-      '.......................abbbbbaaaaaaaaaaaaa',
-      '.....................aabbbbbbbbbbbbbbbbbbbaaa',
-      '...................aabbAAbAAAAAAAAAAAAAAABbbbaaa',
-      '.................aabbABBAbBBBBBBBBAAAAAAAAAAAbbbaa',
-      '...............aabbCCCCBBbBBBBBBBBBBBBBBBBBBBBBBbbaa',
-      '.............aabbCCCCCCCCbBBBBBBBBBBBBBBBBBBBBBBBBbbaa',
-      '...........aaabbCCCCCCCCCbCCCCCCCCCCCCCCCCCCCCCCCCCCbbaa',
-      '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaccccbbaa',
-      '...baaaaaaaaaaaaaaaaaaaacaaaaaaabbbbbbbbbbbbbbbbbbdeeeaabbaaaaaaa',
-      '..ffebbbbaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaabddddcaaabbbbbbaaaaaaaaa',
-      '..gfeebbbbbbbbaaaaaaaaacaaadddaaaaaaaaaaaaaaaaaaaaabbbacaaaaaaaaabbbbbbbbbaaaaa',
-      '..ggdbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaabbbbbba',
-      '.dddbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbaaaaaaaaaaaaaaaaaaaaaaabaa',
-      '.eddddbbbbbbbeedddddehhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbaaaiia',
-      '.eeeedddddddeddjjjjdddkaddddddddddddddddddddddbbbbbbbbhbbbbbbbbbbbbeedddddbbaabbalia',
-      'deeeeeeeeeeedjjjjjjjjdkdadddddddddddddddddddddddddddddkddddddddebeedddjjjjddbbabbbba',
-      'ddeeeeeeeeedjjjmmmmjjjdkaeeeedddddddddddddddddddddddddkdddddddddeeddjjjjjjjjdbbabbba',
-      'ddeeedeeeeddjjmnnnnmjjdkdeeeeeeeeeedddddddddddddddddddkdddddddddeedjjjmmmmjjjdbabboa',
-      'ddddeeeeeedjjmnmnnmnmjjdkeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeedddeeddjjmnnnnmjjdbbbpoa',
-      '.ddddddeeddjjmnnmmnnmjjdkeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeedddeddjjmnmnnmnmjjbbbpoa',
-      '.ddddddddddjjmnnmmnnmjjddkeqbqbbqbbqbbbbbbbbbbbbbbbbbbdbebeddeedddjjmnnmmnnmjjebbbe',
-      '..dddddddddjjmnmnnmnmjj.ddkdddqddqddddeeeeeeeeeeeeeeeeedddddddddd.jjmnnmmnnmjjeebbe',
-      '............jjmnnnnmjj....dddddddddddddddddddddddddddddddddddddd..jjmnmnnmnmjjeeee',
-      '............jjjmmmmjjj.............................................jjmnnnnmjj.dd',
-      '.............jjjjjjjj..............................................jjjmmmmjjj',
-      '...............jjjj.................................................jjjjjjjj',
-      '......................................................................jjjj'] },
-  sivi: { w: 92, h: 36, pal: '#7f7f7f #b8b8b8 #8d8d8c #9b9b9b #cccccc #fdf5e4 #d3a081 #7e412f #08080a #1b1b1b #2c2824 #454545 #6f6f71', gl: '#eaeef2',
-    px: [
-      '...............................aaaaaaaaaaaaaaaaaa',
-      '...........................aaaabbbbbbbbbbbbbbbbbbaaa',
-      '........................aaabbbbbbbbbbbbbbbbbbbbbbbbbaa',
-      '......................aabbbaaaaaaaaaabbbaaaaaaaaaaaabba',
-      '....................aabbbaaAAAAAAAAAAabaAAAAAAAAAAAAaabb',
-      '..................aabbbaaAAAAAAAAAAAAabaAAAAAAAAAAAAaAaab',
-      '.................abbbaaAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAab',
-      '................abbaaAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAab',
-      '...............abbaAAAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAAab',
-      '..............abbaAAAAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAAAab',
-      '.............abbaAAAAAAAAAAAAAAAAAAAAabaAAAAAAAAAAAAaAAAAAAAaaaaaaaaaaaaaaaaaaaaaaaaa',
-      '............abbbbcccccccccAAAAAAAAAAAabbdddddddddddddddddddddbeeeeeeeeeeeeeeeeeeeeeebaa',
-      '...........abbbbbbbbbbbbbbcccccccccccbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba',
-      '..........abbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbeeeeeeeeeeeeeeeeeeebbdddddddddddeeeddaaddddbbba',
-      '.........abbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbaaabbbeeeeeeeeeeeeeebbbbbbbbbeeeeddddaffabbbbaeaa',
-      '........abbbbbbdddddbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeedddbbbbbaffadbbbaeaa',
-      '.......abbbbbddeeeeeddbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbedbbbbbbbbbbaabbddaaeaa',
-      '......abbbbddeeeeeeeeeddbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbaaeaa',
-      '.....abbbbdbbbbbbbbbbeeedbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaeaa',
-      '....aabbbdbbbbaaaaabbbbbbdbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaeab',
-      '...fggabdbbbaa.....aabbbbbdbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbabbbdbbbbbbbaa.....aabaaaaaaa',
-      '...hggadbbaa..iiiii..aabbbdbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbabbdbbbbbbaa..iiiii..aeeeeeee',
-      '...hhgddba..iiiiiiiii..abbbdbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbabbdbbbbba..iiiiiiiii..aaaaaa',
-      '..ahhhdbba.iiidddddiii.abbbdbbbbbbbbbbdbbbbbbbbbbbbbbbbbebbbbbabdbbbbbba.iijdddddiii.abbba',
-      '.aakdddba.iijdllllldjii.abbbdbbbbbbbbbdbbbbbbbbbbbbbbbbbeebbbbabdbbbbba.iiidllllldjii.abbba',
-      'adddddbba.iidlmmmmmldii.abbbdbbbbbbbbbdbbbbbbbbbbbbbbbbeeeebbbadbbbbbba.iidlmmmmmldii.abbda',
-      'aaaaddaa.iidlmlmmmlmldii.abbdbbbbbbbbbdbbbbbbbbbbbbbbbbbeeeebbadbbbbba.iidlmlmmmlmldii.adaaa',
-      'maaaaada.iidlmmmdmmmldii.abbdbbbbbbbbbdbbbbbbbbbbbbbbbebeeeeebadbbbbba.iidlmmmdmmmldii.aaaaa',
-      '..aaaaa..iidlmmlmdmmldii.abdbbbbbbbbbbdbbbbbbbbbbbbbbbbbeeeeebaabbbbba.iidlmmlmdmmldii...aa',
-      '....aa...iidlmmmlmmmldii.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbba..iidlmmmlmmmldii',
-      '.........iidlmlmmmlmldii..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...iidlmlmmmlmldii',
-      '..........iidlmmmmmldii.................................................iidlmmmmmldii',
-      '..........iiidllllldiii.................................................iiidllllldiii',
-      '...........iiidddddiii...................................................iiidddddiii',
-      '............iiiiiiiii.....................................................iiiiiiiii',
-      '..............iiiii.........................................................iiiii'] },
-  crveni: { w: 87, h: 27, pal: '#c9333b #a72129 #7c2224 #e4878f #c4232f #b6222c #a12b31 #5d5c5f #08080a #111010 #4a4544 #72706c #73413f #848381', gl: '#848381 #979796 #dfdfde',
-    px: [
-      '..............................aaaaaaaaaaaaaa',
-      '.......................aaaaaaaAAAAAAAAAAAAAAaaa',
-      '..................aaaaaAAAAAAAAAAAAAAAAAAAAAAAAaa',
-      '...............baaAAAAAAAAAAAAAAAAABBBBBBBBBBBBAAaa',
-      '............bbbaBBCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBAAaa',
-      '..........bbbbBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBaa',
-      '........bbbbbbbbbbBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBcbbbBBBa',
-      '......bbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccbbbbaaaaaaaaaaaaaaaaaa',
-      '....bbababaaaaaaaaadaaaaaaaaaaaeeeeebeeeeeefffbbcccccbaaaaabaabaabbbbbbaaaaaa',
-      '..bbbbaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddaaaaaaaaabbbbaa',
-      '.bgbaaaaaaaaaaaaaadaaaaddaddddddaaaaaahhhaaaaaaaaaaaaaaaaaaaaaaadddddddaaaaaaaaaa',
-      'bbbaaaaaaabbcccccbbdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccbbaaaaaaa',
-      'baaaaaaaabcciiiiiccbdabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaababaabbcciiiiiccbbaaaaaaa',
-      'bbaaaaaabcjihhhhhiicabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbababbciihhhhhiicbbbaaaaba',
-      'baaaaaabcjhhihihihhicbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbcihhihihihhicbbaaaabba',
-      'bkbaaaabjhhiihihijhhiabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbcihhiihihiihhicbbaabbba',
-      'blkbaabcjhiimhihiiihicagbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbcihiimhihiiihicbbfabcia',
-      'bbbbbbcihiimmhnhiiiihibaabbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbcihiimmhnhiiiihicbbbcilc',
-      '.bbbbbcihhhhhhhhhhhhhibbaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbabbbcihhhhhhhhhhhhhicbbbcikc',
-      '.cbbbccihimmnhnhniiihicbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaabbbccihimmnhnhniiihicbbbcikc',
-      '..bbcccihhhmhhhhhhhhhiccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccihhhhhhhhhhhhhicbbbbcic',
-      '.......ihiimmhnhiiiihicccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccc.ihiimmhnhiiiihiicbbbcc',
-      '........ihiimhihiiihi..ccccccccccccccccccccccccccccccccccccccc...ihiimhihiiihi..cccc',
-      '........ihhiihihiihhi............................................ihhiihihiihhi',
-      '.........ihhihihihhi..............................................ihhihihihhi',
-      '..........iihhhhhii................................................iihhhhhii',
-      '............iiiii....................................................iiiii'] },
-  crni: { w: 85, h: 27, pal: '#050b19 #414c5f #5f677e #161613 #232c39 #5e1b25 #a46b70 #595b66 #121b24 #4f5159 #a3a6af #777984 #08080a #b3ada3 #838290', gl: '#d2d2d5 #a3a6af #777984',
-    px: [
-      '.................................aaaaaaaaaaaaaaaaa',
-      '............................aaaaabbbbbccccccccccccaa',
-      '........................aaaabbbbbaaaaaaaaaaaaaaaaaaca',
-      '.....................aaabbbaaaaaAAAaAAAAAAAAAAAAAAAaca',
-      '...................aabbbbaaAAAAABBBaAAAAAAAAAAAAAAAAaca',
-      '.................aabbbbaaCAABBBBBBAaBBBBBBBBBBBBBBAAAaca',
-      '...............aabbaaaaCaCCCCCCCCCCaCCCCCCCCCCCCCCCCCAacaaaaaaaaaaaaaaaaaaaa',
-      '.............aaaaaaaaadCaCCCCCCCCCCaCCCCCCCCCCCCCCCCCCCeecccccccccccccccccceee',
-      '...........aaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
-      '..........aaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaacccccccccccccccccccccccc',
-      '..aaaaaaaaaaaaaccccccccccccccceeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      'fggaaaaaaaabbbbbbbbbbbbbbbbbbbhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      '.ffaaaaaaaaaaaaaaaaaaaaaaaaaaaaahaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      '..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaahaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaij',
-      '.haaaaaaaaaaaaahhhhhhhhhhhhkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccammmmmaaaaajjkk',
-      '.hhlllllllllllllllhhhhkkkkkkkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaccccccclmmmmmmmmmjjjkkkk',
-      '..hllllllllllllllllkkkkkkkkkkkkkklaaaaaacccccccccccccccccccccccccclmmmnnnnnmmmaakkkkk',
-      '...hlllllllllllllllllllllllkkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalammncccccnmmaackkkk',
-      '...hhhhhhhhhhhhhhllllllllllkkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaallmmncooooocnmaajkkkk',
-      '...hhhhhhhhhhhhhhhhhhhhhhlllkkkklaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakllmmncoocoocnma.ajkk',
-      '....hhhhhhhhhhhhhhhhhhhhhhhllkkllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkllmmncooococnmm',
-      '.............mmncocooocnmm.hhhhhlllllllllllllllllllllllllllllllll.mmncoocoocnmm',
-      '.............mmncooooocnmm......hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..mmncooooocnmm',
-      '..............mmncccccnmm..........................................mmncccccnmm',
-      '..............mmmnnnnnmmm..........................................mdmnnnnnmmm',
-      '...............mmmmmmmmm............................................mmmmmmmmm',
-      '.................mmmmd................................................mmmmm'] },
-};
-/* hub: glavčine [x0, x1, y0, y1] koje se vrte (šara se ponavlja sym puta u krugu, mirno = indeksi koji stoje, npr. iza poklopca kotača);
-   hipP i hipJ: gdje sjede hodočasnik (straga) i Isus (vozi); in: boja unutrašnjosti iza stakla; glassA: prozirnost stakla */
-const AUTI_X = {
-  zuti: { hub: [[10, 20, 18, 28], [65, 75, 18, 28]], sym: 8, hipP: [23, 20], hipJ: [39, 20] },
-  plavi: { hub: [[13, 20, 16, 23], [68, 75, 17, 24]], sym: 4, hipP: [30, 18], hipJ: [43, 17] },
-  sivi: { hub: [[11, 21, 23, 33], [72, 82, 23, 33]], sym: 4, hipP: [28, 21], hipJ: [45, 21] },
-  crveni: { hub: [[8, 20, 13, 25], [65, 77, 13, 25]], sym: 4, hipP: [26, 17], hipJ: [40, 16] },
-  crni: { hub: [[15, 23, 16, 24], [68, 76, 16, 24]], sym: 4, mirno: [0], hipP: [30, 18], hipJ: [46, 17] }
-};
-const autoPal = A => A.pal.split(' ');
-function autoSprite(id, f) {
-  const A = AUTI[id], X = AUTI_X[id], pal = autoPal(A), at = (x, y) => (A.px[y] || '')[x] || '.';
-  return cutBlack(mk(A.w, A.h, P => {
-    A.px.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') P.X(x, y, ch >= 'a' ? pal[ch.charCodeAt(0) - 97] : '#000'); }));
-    // kotači: glavčina se okrene oko svog središta, guma i blatobran ostaju kako su nacrtani
-    const a = f * 2 * Math.PI / (X.sym * 4), c = Math.cos(a), s = Math.sin(a);
-    if (f) X.hub.forEach(([x0, x1, y0, y1], i) => {
-      if (X.mirno && X.mirno.includes(i)) return;
-      const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2, r = (x1 - x0 + 1) / 2;
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-        const dx = x + .5 - cx, dy = y + .5 - cy; if (dx * dx + dy * dy > r * r) continue;
-        const ch = at(Math.floor(cx + dx * c + dy * s), Math.floor(cy - dx * s + dy * c));
-        if (ch >= 'a') P.X(x, y, pal[ch.charCodeAt(0) - 97]);
-      }
-    });
-  }, { shade: false, sel: true }));
+pixUcitaj('kupe');
+// jedan sloj auta na pv piksela ekrana po pikselu auta (2 piksela ruba oko slike); k: sličica (red u slici)
+function pixSloj(P, im, pv, k = 0) {
+  const W = P.w + 4, Hh = P.h + 4, n = Math.max(1, Math.ceil(pv - 1e-6));
+  const a = document.createElement('canvas'); a.width = W * n; a.height = Hh * n;
+  const ag = a.getContext('2d'); ag.imageSmoothingEnabled = false; ag.drawImage(im, 0, k * P.h, P.w, P.h, 2 * n, 2 * n, P.w * n, P.h * n);
+  const c = document.createElement('canvas'); c.width = Math.round(W * pv); c.height = Math.round(Hh * pv);
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = n !== pv; g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, c.width, c.height);
+  return { c, ox: 2, oy: 2, z: c.width / W };
 }
-// iza stakla: tamna unutrašnjost s naslonima sjedala; ispred putnika: staklo s odsjajima iz crteža
-// unutrašnjost je ujedno i obris stakla: putnici se režu po njoj, pa se vide samo kroz prozore
-const autoInside = id => mk(AUTI[id].w, AUTI[id].h, P => {
-  const A = AUTI[id], X = AUTI_X[id], gl = new Set();
-  A.px.forEach((r, y) => [...r].forEach((ch, x) => { if (ch >= 'A' && ch <= 'Z') { P.X(x, y, '#8d96a2'); gl.add(x + ',' + y); } }));
-  for (const [hx, hy] of [X.hipP, X.hipJ]) for (let y = hy - 16; y < hy; y++) for (let x = hx - 7; x < hx - 4; x++) if (gl.has(x + ',' + y)) P.X(x, y, '#5d6672');
-}, { ol: false, shade: false });
-const autoGlass = id => mk(AUTI[id].w, AUTI[id].h, P => {
-  const A = AUTI[id], gl = A.gl.split(' ');
-  A.px.forEach((r, y) => [...r].forEach((ch, x) => { if (ch >= 'A' && ch <= 'Z') P.X(x, y, gl[ch.charCodeAt(0) - 65]); }));
-}, { ol: false, shade: false });
-// opis vozila za odabrani auto; nepoznat ili prazan izbor daje bijeli kupe
+// Isus vozi naprijed, hodočasnik sjedi iza; glave se same smjeste u prozore (uKabinu), s malo mjesta iznad glave
+function pixVeh(id) {
+  const P = PIX[id], pv = () => KD * P.sc;
+  const maska = () => spr('pM' + id, () => { const c = document.createElement('canvas'); c.width = P.w + 4; c.height = P.h + 4; c.getContext('2d').drawImage(P.img.unutra, 2, 2); return { c, ox: 2, oy: 2 }; });
+  return spr('pV' + id + KD, () => HIB.uKabinu({ ax: Math.round(P.w / 2), G: P.h - 1, hipP: P.hipP, hipJ: P.hipJ, ride: 'between', arm: 'fwd', span: [0, P.w], sc: P.sc, glassA: 1,
+    tile: [Math.ceil(P.w * P.sc + 16), Math.ceil(P.h * P.sc + 8)], clip: maska,
+    build: f => ({ back: spr('pB' + id + KD, () => pixSloj(P, P.img.unutra, pv())), front: spr('pF' + id + KD + (f % 4), () => pixSloj(P, P.img.van, pv(), f % 4)),
+      glass: spr('pG' + id + KD, () => pixSloj(P, P.img.staklo, pv())) }) }, { crop: 1, max: LIK_AUTO / P.sc, staklo: 1, pomak: 8 }));
+}
+// opis vozila za odabrani auto; nepoznat ili prazan izbor (i stari auti koji su izbačeni) daje bijeli kupe
 function autoVeh(id) {
-  if (AUTI_KOD[id]) return spr('av' + id, AUTI_KOD[id]);
-  if (!AUTI[id]) return HIB.auto();
-  return spr('av' + id, () => {
-    const A = AUTI[id], X = AUTI_X[id];
-    return { ax: Math.round(A.w / 2), G: A.h - 1, hipP: X.hipP, hipJ: X.hipJ, ride: 'between', arm: 'fwd', span: [0, A.w], glassA: X.glassA || .45, clip: () => spr('ai' + id, () => autoInside(id)), tile: [A.w + 8, Math.max(40, A.h + 6)],
-      build: f => ({ back: spr('aiH' + id + KD, () => HIB.izPiksela(autoInside(id), true)), front: spr('afH' + id + (f % 4) + 'h' + KD, () => HIB.izPiksela(HIB.bezObrisa(() => autoSprite(id, f % 4)))), glass: spr('agH' + id + KD, () => HIB.izPiksela(autoGlass(id), true)) }) };
-  });
+  const k = PIX[id] ? id : 'kupe';
+  if (PIX[k].ok) return pixVeh(k);
+  pixUcitaj(k); return HIB.auto();
 }
 // vlastiti sportski motor
 function motoSprite(f) {
@@ -4629,7 +4438,7 @@ const API = {
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
   // ormar: vozila (auto, moto, heli, avion, avionBoja) i chibi lik { spol, odabir } u o.chibi
-  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); },
+  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); if (o && o.auto) pixUcitaj(o.auto); },
   likovi: () => LIKOVI,
   // složeni list chibi lika (8×4 sličice, red 0 sprijeda) za sličice u profilu i ormaru
   likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
@@ -4650,8 +4459,11 @@ const API = {
   },
   // cijeli grad iz igre u pikselima (za odabir izreza znamenitosti)
   gradPiksel(n) { const t = SCN[n]; if (!t) return null; const s = mk(t[0], t[1], t[2], { pad: [2, 12, 2, 0], ol: false }); return { c: s.c, ox: s.ox, oy: s.oy, w: t[0], h: t[1] }; },
-  // sličica auta iz ormara (id iz AUTI ili 'kupe'), f = sličica vrtnje kotača
+  // sličica auta iz ormara (id iz PIX ili 'kupe'), f = sličica vrtnje kotača
   auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V), !!V.clip); },
+  // slike auta iz PixelLaba (vozila/): obećanje koje se ispuni kad su učitane (za ormar, da sličica ne pokaže zamjenski auto)
+  autoUcitaj: id => pixUcitaj(id),
+  autoGotov: id => !PIX[id] || !!PIX[id].gotovo,
   // sličica motora iz ormara (id iz MOTORI ili 'sportski'), f = sličica vrtnje kotača
   moto(id, riders = false, z = 1, f = 0) { const V = motoVeh(id), [w, h] = V.tile || TILE.moto; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'moto', f, w, h, riders, V), false); },
   // sličica helikoptera iz ormara (id iz HELI ili 'civilni'), f = sličica vrtnje rotora
