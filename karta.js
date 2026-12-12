@@ -1411,5 +1411,5 @@ async function otvori(o = {}) {
   } catch (e) { const k = M.querySelector('.kmount'); if (k) k.innerHTML = '<p class="ref">Karta se nije učitala. Pokušaj ponovno malo kasnije.</p>'; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const M = document.getElementById('karta'); if (M && !M.hidden) zatvori(); } });
-window.Karta = { otvori, zatvori, mount, podaci, reljef };
+window.Karta = { otvori, zatvori, mount, podaci, reljef, pripremi: () => Promise.all([podaci(), reljef()]) };
 }

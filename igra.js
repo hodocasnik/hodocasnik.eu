@@ -851,6 +851,20 @@ async function boot() {
   if (won.length) lateToast(won);
   profil();
 }
+/* Na sporim mobitelima kraj dana (karta, slavlje sa zajedničkim vatricama, album) zna zapeti dok se slike učitaju.
+   Zato ih igra tiho učita i dekodira u pozadini dok igrač odgovara: posao po posao, samo kad je preglednik besposlen,
+   s predahom između. Uz uštedu podataka (Save-Data) unaprijed ide samo karta, ostalo kad zatreba. */
+(function pozadina() {
+  if (preview) return;
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 400);
+  const stedi = !!(navigator.connection && navigator.connection.saveData);
+  const poslovi = [() => window.Karta && Karta.pripremi && Karta.pripremi(), () => window.Album && Album.pripremi && Album.pripremi(stedi)];
+  if (!stedi) poslovi.push(() => window.Slavlje && Slavlje.pripremi && Slavlje.pripremi());
+  let i = 0;
+  const dalje = () => { if (i >= poslovi.length) return; const p = poslovi[i++]; idle(() => { Promise.resolve().then(p).catch(() => { }).then(() => setTimeout(dalje, 800)); }); };
+  const kreni = () => setTimeout(dalje, 4000);
+  if (document.readyState === 'complete') kreni(); else addEventListener('load', kreni, { once: true });
+})();
 /* Samo za pregled izgleda (#dan-…), bez pitanja i odgovora. U igri je nema. */
 if (preview) window.HOD = { get faza() { return S.phase; }, get i() { return S.i; }, get km() { return S.km; }, get izvor() { return SRC; } };
 boot().catch(pokazi);
