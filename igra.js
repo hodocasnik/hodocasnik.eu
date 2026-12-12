@@ -44,7 +44,14 @@ const SKEY = 'hodocasnik2:' + dKey + (preview ? ':pregled' : '');
    SCN.onFrame) odmah stoji na pravom kilometru, pa ne kreće iz Rima i ne skače kad stignu podaci. */
 { const sv = store.get(SKEY); if (sv && sv.km > 0) SCN.reset(Math.min(GOAL, sv.km)); }
 /* Ekran za učitavanje (index.html) nestaje tek kad je igra iscrtana u konačnom stanju. */
-const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); }));
+const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); pripremiKartu(); }));
+// kad je igra spremna, karta puta (podaci i slike) tiho se skida u pozadini, da se na kraju dana otvori odmah
+let kartaPr = false;
+function pripremiKartu() {
+  if (kartaPr || !window.Karta || !Karta.pripremi) return; kartaPr = true;
+  const kreni = () => Karta.pripremi();
+  setTimeout(() => window.requestIdleCallback ? requestIdleCallback(kreni, { timeout: 4000 }) : kreni(), 2500);
+}
 /* Oznaka igre iz stare inačice: dan započet njome poslužitelj nastavlja tamo gdje je igrač stao. */
 const staraIgra = () => { const v = store.get('hodocasnik2:igra:' + dKey); return typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : null; };
 
@@ -701,7 +708,7 @@ async function onNext() {
    Rani hodočasnik i Bdjenje; za dnevni put ga računa poslužitelj (po Zagrebu), a ovdje je samo za prikaz do sljedećeg usklađivanja. */
 function kraj() {
   S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); cekaKartu = true; rezGotov = false; render();
-  otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => {
+  otvoriKartu({ zatvori: 'Nastavi ▶', naZatvori: () => {
     const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); }
     // slavlje kao na Duolingu: vatrica, zajedničke vatrice s prijateljima, pa dio slagalice za album (jednom dnevno);
     // karta današnjih hodočasnika i dnevnik puta krenu tek kad slavlje završi, da se ne odvrte iza njega

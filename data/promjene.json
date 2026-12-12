@@ -1,5 +1,12 @@
 [
   {
+    "id": "karta-pixellab",
+    "d": "2026-12-12",
+    "tip": "dionica",
+    "naslov": "Nova karta puta",
+    "opis": "Karta na kraju dana prenaslikana je u stilu novih gradova: more, obale, šume, sela i planine oslikani su oštro i s puno sitnih detalja, a noću je karta posebno naslikana, pod mjesečinom. Svaki grad sada stoji na karti kao mali žeton, po slici grada koji vidiš na putu, a uz Asiz je i La Verna. Morem plove stari jedrenjaci, kao Pavlov brod, a kad stigneš u novi grad, iz njega uzlete golubice. Noću gradovi svijetle na karti kao svjetla, s upaljenim prozorima. Gumb Ponovi sada je gore, a dolje su Preskoči na kraj i Nastavi. Karta se skida dok igraš, pa se na kraju dana otvori odmah."
+  },
+  {
     "id": "vatrica-duolingo",
     "d": "2026-12-08",
     "tip": "dionica",
