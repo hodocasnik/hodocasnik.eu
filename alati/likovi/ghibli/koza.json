@@ -1,0 +1,13 @@
+{
+  "tonovi": {
+    "vrlo svijetla": "#f8dcc0",
+    "svijetla": "#f3cfa8",
+    "svijetlo smeđa": "#e2aa7c",
+    "preplanula": "#cf9466"
+  },
+  "referenca": {
+    "hodocasnik": "#fdc191",
+    "hodocasnica": "#fac79f"
+  },
+  "pravilo": "pikseli kože: topla nijansa (R>=G>=B, crveno-narančasto), zasićenost >= 0.25, svjetlina >= 0.5; svaki kanal se množi s ton/referenca"
+}
