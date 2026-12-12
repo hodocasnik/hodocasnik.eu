@@ -14,6 +14,8 @@ likovi/ormar-ghibli/ormar.json nalazi se uspoređivanjem slika sprijeda (iste su
 Upotreba: python3 alati/likovi/ghibli/put_pakiraj.py [--isus MAPA] [--dodatno MAPA]
   --isus    mapa s izvozom animacija Isusa, Gospe i golubice (isus_hod_v3_N.png, isus_disanje_N.png,
             gospa_disanjePM_N.png, gospa_veo_v3_N.png, golubica_N.png, isus_GA_east/south.png, gospa_GA_east/south.png)
+  --gospa-poze mapa animations/ iz izvoza lika Gospa Ghibli A (ruka_na_rame_v3_A, pokazuje_v3_A): dodaje Gospi poze
+            'rame' i 'pok' (bez --isus ostale Gospine sličice uzimaju se iz postojećeg gospa.png)
   --dodatno mapa s novijim izvozom paperdolla (PixelLab outfit ZIP raspakiran: <lik>/items/<utor>-<ime>-<id>/animations/...)
             za predmete kojima u likovi/ormar-ghibli fale sličice hoda ili vožnje
 """
@@ -28,7 +30,9 @@ OUT = os.path.join(REPO, 'likovi', 'put')
 args = sys.argv[1:]
 def arg(k):
     return args[args.index(k) + 1] if k in args and args.index(k) + 1 < len(args) else None
-ISUS_DIR = arg('--isus'); DODATNO = arg('--dodatno')
+ISUS_DIR = arg('--isus'); DODATNO = arg('--dodatno'); GOSPA_POZE = arg('--gospa-poze')
+# Gospine poze uz hodočasnika (PixelLab, v3, istok): ruka na rame (bez sličica 1 i 6, gdje trepne) i pokazuje prema Isusu
+GOSPA_ANIM = {'rame': ('ruka_na_rame_v3_A', [0, 2, 3, 4, 5, 7, 8]), 'pok': ('pokazuje_v3_A', list(range(9)))}
 
 ANIM = {'hod': ('hod-udesno', 9), 'voz': ('voznja-sjedi-ruke-naprijed', 9)}   # bočne animacije (east)
 # jahanje na magarcu i pedaliranje na tandemu (faza 3): svaka se dijeli na bliži dio (mag, ped) i daljnju nogu (magi, pedi)
@@ -309,6 +313,20 @@ def main():
         staro = json.load(open(os.path.join(OUT, 'put.json'), encoding='utf-8'))
         for ime in ('isus', 'gospa', 'golubica'):
             if ime in staro: put[ime] = staro[ime]
+    if GOSPA_POZE and 'gospa' in put:
+        # postojeće Gospine sličice natrag u 256-prostor, pa zajedno s novim pozama u novi gospa.png
+        e = put['gospa']; img = ucitaj(os.path.join(OUT, e['d'])); pk = Pakir(); okv = {}
+        def stara(i):
+            sx, sw, sh, dx, dy = e['f'][i]; c = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+            if sw: c.alpha_composite(img.crop((sx, 0, sx + sw, sh)), (dx, dy))
+            return c
+        for k, lst in e['a'].items():
+            if k not in GOSPA_ANIM: okv[k] = [pk.dodaj(stara(i)) for i in lst]
+        for k, (mapa, sl) in GOSPA_ANIM.items():
+            okv[k] = [pk.dodaj(ucitaj(os.path.join(GOSPA_POZE, mapa, 'east', f'frame_{i:03d}.png'))) for i in sl]
+        meta = pk.spremi(os.path.join(OUT, 'gospa.png'))
+        put['gospa'] = {'d': 'gospa.png', 'f': meta, 'a': okv}
+        print('== gospa: poze', {k: len(v) for k, v in okv.items()})
     json.dump(put, open(os.path.join(OUT, 'put.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('put.json', os.path.getsize(os.path.join(OUT, 'put.json')), 'B;', sum(os.path.getsize(f) for f in glob.glob(os.path.join(OUT, '**', '*.png'), recursive=True)) // 1024, 'KB slika')
 

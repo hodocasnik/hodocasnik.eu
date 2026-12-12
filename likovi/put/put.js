@@ -6,7 +6,7 @@
    scena.js od ovoga traži okvir (GhibliPut.okvir) u istom obliku kao od starog slagača; dok lik nije složen, vraća
    null i scena crta starog chibija. */
 (() => {
-  const BAZA = 'likovi/put/', V = '2';
+  const BAZA = 'likovi/put/', V = '3';
   const CW = 160, CH = 224, X0 = 48, FEET = 220, SRED = 128;
   const RED = ['stap_iza', 'ruksak_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola'];
   let META = null, METAP = null;
@@ -159,10 +159,13 @@
         else if (k === 'you') col = A.sp[tik(A.sp.length, 360)];   // okrenut igraču, polako diše
       } else if (who === 'g') {
         if (k === 's') col = A.st[0];
-        else if (k === 'su' || k === 'su2') col = A.dis[0];   // uz hodočasnika: mirna, okrenuta igraču (poze „ruka na rame” i „pokazuje” dolaze iz PixelLaba)
+        else if ((k === 'rame' || k === 'pok') && A[k]) col = A[k][Math.max(0, Math.min(A[k].length - 1, Math.floor(ph)))];   // poze iz PixelLaba: ph je sličica
+        else if (k === 'su' || k === 'su2') col = A.dis[0];   // bez poza: mirna, okrenuta igraču
       }
       return col === null || col === undefined ? null : okv(who, L, col);
     },
+    /* Gospine poze uz hodočasnika: koliko sličica ima „ruka na rame” i „pokazuje” (null dok Gospa nije učitana) */
+    gospaPoze() { const L = LIST.g; return L && L.anim.rame && L.anim.pok ? { rame: L.anim.rame.length, pok: L.anim.pok.length } : null; },
     golubica(ph) { const L = LIST.d; if (!L) return null; const col = L.anim.let[Math.floor(ph) % L.anim.let.length]; return { c: L.c, sx: col * CW, sy: 0, W: CW, H: CH }; },
     list: who => LIST[who] || null
   };
