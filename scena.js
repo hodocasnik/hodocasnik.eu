@@ -118,12 +118,20 @@ const KOSA = ['#8a4526', '#5e2c17', '#b0633a'];
    Dok se likovi ne slože, ili ako se ne učitaju, crtaju se stari mali likovi (pilgrim, jesus, gospa ispod). */
 const LIK_R = .84;   // piksel lika u pikselima scene: hodočasnik i Isus su oko 1,5 puta veći nego prije
 // WS: širina staroga malog lika (24 px); veličine likova u vozilima (rs) zadane su u odnosu na nju
-const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, sidra: null, ceka: null, bez: false, r: .5, up: 0, dx: 0, k: 1 };
+const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, sidra: null, ceka: null, bez: false, r: .5, up: 0, dx: 0, gdx: 0, k: 1 };
 const likP = Z => Math.max(1, Math.round(Z * LIK_R));
 /* pomaci zbog većeg lika kad hoda: oblačići (up), razmak do Isusa (dx), sjene i svjetlo (k) */
 function likMjere(Z) {
   const r = likP(Z) / Z;
-  LIK.r = r; LIK.up = Math.max(0, Math.round(80 * r) - 27); LIK.dx = Math.max(0, Math.round(34 * r) - 16);
+  LIK.r = r;
+  if (window.GhibliPut) {
+    // Ghibli lik (likovi/put): oko 173 px visok i 60–110 px širok, crta se s pola piksela po pikselu lika
+    const g = likP(Z) * GhibliPut.kP / Z;
+    LIK.up = Math.max(0, Math.round(160 * g) - 27); LIK.dx = Math.max(0, Math.round(104 * g) - 16); LIK.gdx = Math.round(60 * g);
+    LIK.k = Math.max(1, 4.2 * g);
+    return;
+  }
+  LIK.up = Math.max(0, Math.round(80 * r) - 27); LIK.dx = Math.max(0, Math.round(34 * r) - 16); LIK.gdx = LIK.dx;
   LIK.k = Math.max(1, 2 * r);
 }
 const likOn = () => !!(LIK.list.p && LIK.list.p.c);
@@ -134,8 +142,12 @@ const mahanje = () => Math.floor(performance.now() / 220) % 2;   // dvije sliči
 const LIK_OKV = { s: [0, 3], su: [1, 3], sd: [2, 3], sf: [3, 3], sup: [4, 3], sfh: [5, 3], su2: [6, 3], sup2: [7, 3], fu: [4, 0], fu2: [5, 0] };
 const LIK_SID = { p: [7, 26, 7, 21], j: [8, 28, 8, 21], g: [8, 28, 8, 21] };                 // stari likovi: noge x, y i kuk x, y
 function likOkvir(who, k, col = 0) {
+  if (LIK.bez) return null;
+  // novi likovi iz PixelLaba (likovi/put/put.js): hodočasnik iz ormara, Isus i Gospa; dok nisu složeni, stari chibi
+  if (window.GhibliPut) { const G = GhibliPut.okvir(who, k, S ? S.ph : 0); if (G) return G; }
+  if (k === 'you') k = 's';
   const L = LIK.list[who], sh = L && L.c, sid = LIK.sidra;
-  if (LIK.bez || !sh || !sid) return null;
+  if (!sh || !sid) return null;
   const W = LIK.W, H = LIK.H;
   const [cx, row] = k === 'hod' ? [col, 1] : LIK_OKV[k], sd = sid[L.spol][k === 'sfh' ? 'sf' : k];
   const kuk = sd[2] === 'kuk', o = LIK_SID[who];
@@ -145,9 +157,10 @@ const hodOkvir = (pomak = 0) => (Math.floor((S ? S.ph : 0) * 2) + pomak) % 8;   
 /* lik u pikselima ekrana: P piksela ekrana po pikselu lika; sidro (noge ili kuk starog lika) prolazi kroz trenutnu
    transformaciju platna. Veliki lik ima P = likP(KD), a mali na vozilu P = piksel vozila (kao stari likovi). */
 function drawHi(g, s, x, y, P, flip) {
+  if (s.kP) P *= s.kP;   // Ghibli lik: pola chibijeva mjerila (visok kao stari lik), smije biti razlomljeno
   const m = g.getTransform(), lx = Math.round(x) + s.mx + .5, ly = Math.round(y) + s.my + 1;
   const ax = m.a * lx + m.c * ly + m.e, ay = m.b * lx + m.d * ly + m.f, dy = Math.round(ay - (s.ay + 1) * P);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = P < 1 || (P < 2 && P % 1 !== 0); if (g.imageSmoothingEnabled) g.imageSmoothingQuality = 'high';
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = s.kP ? P < 1 : P < 1 || (P < 2 && P % 1 !== 0); if (g.imageSmoothingEnabled) g.imageSmoothingQuality = 'high';
   if (flip) { g.translate(Math.round(ax + (s.ax + .5) * P), 0); g.scale(-1, 1); g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, 0, dy, s.W * P, s.H * P); }
   else g.drawImage(s.sh, s.sx, s.sy, s.W, s.H, Math.round(ax - (s.ax + .5) * P), dy, s.W * P, s.H * P);
   g.restore();
@@ -179,6 +192,7 @@ function likSlozi(who, lik) {
   }).catch(() => {});
 }
 const LIKOVI = window.Slagac ? window.Slagac.ucitaj('likovi/', '5') : Promise.reject(new Error('nema slagac.js'));
+if (window.GhibliPut) { GhibliPut.promjena(() => { THUMBS = THUMBS.filter(x => x.c.isConnected || Date.now() - x.born < 4000); THUMBS.forEach(plocica); }); GhibliPut.ucitajGotove(); }
 LIKOVI.then(sl => {
   const st = sl.m.stilovi.A;
   LIK.sl = sl; LIK.W = st.W; LIK.H = st.H; LIK.sidra = st.sidra;
@@ -251,7 +265,7 @@ function pilgrim(f = 0, seat = false, arm = 'down', helmet = false, O = ODJ, hod
   }, { tex: 'cloth' }));
 }
 function jesus(f = 0, seat = false, arm = 'down') {
-  const ch = likOkvir('j', seat ? 'sf' : (S && S.walking) || arm === 'back' ? 'hod' : 's', hodOkvir(4));
+  const ch = likOkvir('j', seat ? 'sf' : (S && S.walking) || arm === 'back' ? 'hod' : arm === 'you' ? 'you' : 's', hodOkvir(4));
   if (ch) return ch;
   return spr(`j${f}${seat}${arm}`, () => mk(18, 29, P => {
     P.O(8, 8, 7, 7, GOLD); P.Oarc(8, 8, 7, 7, '#fff0a6', -2.7, -1.2); P.Oarc(8, 8, 7, 7, '#d9a32e', .2, 1.5);
@@ -5236,7 +5250,7 @@ function render(now, dt) {
     const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;
     shadowAt(PX, 12 * LIK.k); draw(pilgrim(walkJ ? wf : 0, false, mm === 'yay' ? 'up' : 'down', false, ODJ, walkJ), PX - 7 + shk, FEET - 26 + jump);
     if (gp) {
-      const gx = PX - 12 - LIK.dx - (gp.t > GOSPA.pokazuje ? Math.round(Math.min(1, (gp.t - GOSPA.pokazuje) / .3) * 5) : 0);
+      const gx = PX - 12 - LIK.gdx - (gp.t > GOSPA.pokazuje ? Math.round(Math.min(1, (gp.t - GOSPA.pokazuje) / .3) * 5) : 0);
       ctx.save(); ctx.fillStyle = '#fff4c8';
       ctx.globalAlpha = gp.a * .22; { const g = LIK.k; ctx.fillRect(gx - 14 * g, FEET - 40 * g, 28 * g, 40 * g + 2); }
       ctx.globalAlpha = gp.a * .3; { const g = LIK.k; ctx.fillRect(gx - 10 * g, FEET - 48 * g, 20 * g, 48 * g + 2); }
@@ -5347,7 +5361,7 @@ function tileCanvas(w, h, z = 3) { const dpr = window.devicePixelRatio || 1, Z =
 function paintVehicle(g, v, f, w, h, riders, V = VEH[v]) {
   g.clearRect(0, 0, w, h);
   if (V && V.sc && V.sc !== 1) { g.translate(w / 2, h - 2); g.scale(V.sc, V.sc); g.translate(-w / 2, -(h - 2)); }
-  const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
+  const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, s.kP ? Z / 3 : Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
   if (v === 'walk') { put(pilgrim(riders ? f : 0), 4, h - 28); put(jesus(riders ? (f + 2) % 4 : 0, false, riders ? 'you' : 'down'), 20, h - 30); return; }
   const L = V.build(f, true, riders && v === 'jet'), ox = Math.round(w / 2 - (V.span[0] + V.span[1]) / 2), oy = h - V.G - 2;
   const rid = faza => {
@@ -5381,7 +5395,7 @@ const API = {
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
   // ormar: vozila (auto, moto, heli, avion, avionBoja) i chibi lik { spol, odabir } u o.chibi
-  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); },
+  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); if (o && o.gh && window.GhibliPut) GhibliPut.odjeni(o.lik === 'z' ? 'z' : 'm', o.gh); },
   likovi: () => LIKOVI,
   // složeni list chibi lika (8×4 sličice, red 0 sprijeda) za sličice u profilu i ormaru
   likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
