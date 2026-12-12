@@ -1,5 +1,12 @@
 [
   {
+    "id": "novi-auti",
+    "d": "2026-12-13",
+    "tip": "dionica",
+    "naslov": "14 novih auta u ormaru i skriveni auti",
+    "opis": "Stari crtani auti su otišli, a u ormaru te čeka 14 novih, oštrih i punih detalja: od malog zelenog auta i retro hatchbacka, preko kombija, SUV-a, pick-upa, terenca, policije i hitne pomoći, do sportskih kupea i dva superauta. Osvajaš ih točnim odgovorima iz prve, jedan za drugim. Svaki ima svoje boje. Isus vozi, a ti sjediš iza njega, u svom izgledu iz ormara. Šest auta je skriveno: ne vide se u ormaru dok ne upišeš kod koji ih otključava. Početni bijeli kupe ostaje kakav jest."
+  },
+  {
     "id": "gospa-poze-slicice-karta",
     "d": "2026-12-12",
     "tip": "dionica",

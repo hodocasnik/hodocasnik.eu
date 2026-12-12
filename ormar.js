@@ -49,14 +49,29 @@ const PREDMETI = [
   { m: 'skin', v: 'm05_svecenik', n: 'Svećenik', put: 'izprve', p: 50, poseban: 1 },
   { m: 'skin', v: 'z10_izvidjacica', n: 'Izviđačica', put: 'munja', p: 10, poseban: 1 },
   { m: 'skin', v: 'z11_kod1', n: 'Posebna hodočasnica', put: 'kod', p: 1, poseban: 1, skriven: 1 },
-  // auti: točni odgovori iz prve (oko 5 na dan); bijeli kupe je početni
-  { m: 'auto', v: 'kupe', n: 'Kupe' },
-  { m: 'auto', v: 'zuti', n: 'Hatchback', put: 'izprve', p: 5 },
-  { m: 'auto', v: 'plavi', n: 'Sedan', put: 'izprve', p: 15 },
-  { m: 'auto', v: 'sivi', n: 'Oldtimer', put: 'izprve', p: 30 },
-  { m: 'auto', v: 'crveni', n: 'GT', put: 'izprve', p: 50 },
-  { m: 'auto', v: 'policija', n: 'Policija', put: 'izprve', p: 80, stalna: 1 },
-  { m: 'auto', v: 'crni', n: 'Limuzina', put: 'izprve', p: 120 },
+  // auti iz PixelLaba (PR #60) umjesto starih crtanih: točni odgovori iz prve (oko 5 na dan), od lakših prema težima; bijeli kupe je početni
+  { m: 'auto', v: 'kupe', n: 'Bijeli kupe' },
+  { m: 'auto', v: 'mali_krov', n: 'Mali zeleni auto', put: 'izprve', p: 5, stalna: 1 },
+  { m: 'auto', v: 'retro', n: 'Crveni retro hatchback', put: 'izprve', p: 10, stalna: 1 },
+  { m: 'auto', v: 'kombi', n: 'Obiteljski kombi', put: 'izprve', p: 15, stalna: 1 },
+  { m: 'auto', v: 'srebrni_kupe', n: 'Srebrni kupe', put: 'izprve', p: 25, stalna: 1 },
+  { m: 'auto', v: 'suv_kupe', n: 'Sivi SUV kupe', put: 'izprve', p: 35, stalna: 1 },
+  { m: 'auto', v: 'suv', n: 'Tamnosivi SUV', put: 'izprve', p: 50, stalna: 1 },
+  { m: 'auto', v: 'pickup', n: 'Narančasti pick-up', put: 'izprve', p: 65, stalna: 1 },
+  { m: 'auto', v: 'policija', n: 'Policijski auto', put: 'izprve', p: 80, stalna: 1 },
+  { m: 'auto', v: 'terenac', n: 'Crni terenac', put: 'izprve', p: 100, stalna: 1 },
+  { m: 'auto', v: 'zeleni_trkaci', n: 'Zeleni trkaći kupe', put: 'izprve', p: 120, stalna: 1 },
+  { m: 'auto', v: 'hitna', n: 'Hitna pomoć', put: 'izprve', p: 150, stalna: 1 },
+  { m: 'auto', v: 'bijeli_sportski', n: 'Bijeli sportski kupe', put: 'izprve', p: 180, stalna: 1 },
+  { m: 'auto', v: 'narancasti_super', n: 'Narančasti superauto', put: 'izprve', p: 220, stalna: 1 },
+  { m: 'auto', v: 'plavi_super', n: 'Plavi superauto', put: 'izprve', p: 260, stalna: 1 },
+  // skriveni auti: ne vide se dok igrač ne upiše kod (kodovi su samo na poslužitelju, igra.ormar_kodovi)
+  { m: 'auto', v: 'crni_hatch', n: 'Crni sportski hatchback', put: 'kod', p: 1, skriven: 1, stalna: 1 },
+  { m: 'auto', v: 'rozi_mali', n: 'Rozi mali auto', put: 'kod', p: 1, skriven: 1, stalna: 1 },
+  { m: 'auto', v: 'crni_karavan', n: 'Crni karavan', put: 'kod', p: 1, skriven: 1, stalna: 1 },
+  { m: 'auto', v: 'crni_mali', n: 'Crni mali auto', put: 'kod', p: 1, skriven: 1, stalna: 1 },
+  { m: 'auto', v: 'bijeli_gradski', n: 'Bijeli gradski auto', put: 'kod', p: 1, skriven: 1, stalna: 1 },
+  { m: 'auto', v: 'crveni_hatch', n: 'Crveni hatchback', put: 'kod', p: 1, skriven: 1, stalna: 1 },
   // motori: munjeviti odgovori (bonus ×1,3, oko 1 na dan); plavi sportski je početni
   { m: 'moto', v: 'sportski', n: 'Sportski' },
   { m: 'moto', v: 'kros', n: 'Krosaš', put: 'munja', p: 1 },
@@ -582,11 +597,16 @@ function crtajVozila(el) {
   h += stalna ? `<p class="osub">${esc(x.n)} ima stalne boje.</p>` : kruzici('Boja', osn, POSEBNE_B.some(p => p.k === boja) ? '' : boja, 'vb', plus);
   if (!stalna && posebne) h += `<div class="oposebne">${POSEBNE_B.map(p => { const ok = TEST || (p.put === 'kod' ? O.kodovi.includes('boja:' + p.k) : (ST[p.put] || 0) >= p.p); return `<button type="button" class="oposb${ok ? '' : ' lock'}" data-vb="${p.k}" aria-pressed="${boja === p.k}"${ok ? '' : ' aria-disabled="true"'}><i style="--c:${p.c}"></i><b>${p.n}</b><small>${ok ? 'otključana' : esc(p.o)}</small></button>`; }).join('')}</div>`;
   h += napredakHTML(vrsta);
-  h += `<ul class="ogrid2 o2">${PREDMETI.filter(y => y.m === vrsta).map(y => plocica({ id: y.id, n: y.n, on: nos[vrsta] === y.v && !proba, lok: !dostupan(y, ST), uvjet: y.put ? PUT[y.put].k(y.p) : '', nov: otkljucan(y, ST) && y.put && !O.vidjeno.includes(y.id), cls: 'ovoz' })).join('')}</ul>`;
+  h += `<ul class="ogrid2 o2">${PREDMETI.filter(y => y.m === vrsta && vidljiv(y)).map(y => plocica({ id: y.id, n: y.n, on: nos[vrsta] === y.v && !proba, lok: !dostupan(y, ST), uvjet: y.put ? PUT[y.put].k(y.p) : '', nov: otkljucan(y, ST) && y.put && !O.vidjeno.includes(y.id), cls: 'ovoz' })).join('')}</ul>`;
   h += `<form class="okod" id="ormKod"><label for="ormKodU">Imaš kod?</label><div><input id="ormKodU" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="upiši kod"><button class="btn" type="submit">Upiši</button></div></form>`;
   el.innerHTML = h;
   el.querySelectorAll('.ovrb').forEach(b => b.querySelector('.ovri').appendChild(voziloSlika(b.dataset.vr, POCETNO[b.dataset.vr], 'izvorna', 0, 'ovrik')));
   el.querySelectorAll('.otile2[data-id]').forEach(b => { const y = byId[b.dataset.id]; b.querySelector('.ofr').appendChild(voziloSlika(y.m, y.v, y.stalna ? 'izvorna' : boja, 0)); });
+  // auti iz PixelLaba (#60) crtaju se iz slika: kad se učitaju, kartica se nacrta ponovno (jednom, i kad slika ne stigne)
+  if (vrsta === 'auto' && SCN && SCN.autoGotov) {
+    const cekaj = PREDMETI.filter(y => y.m === 'auto' && vidljiv(y) && !SCN.autoGotov(y.v)).map(y => SCN.autoUcitaj(y.v));
+    if (cekaj.length) Promise.all(cekaj).then(() => { if (kartica === 'voz' && vrsta === 'auto' && box && !box.hidden && el.isConnected) { crtajVozila(el); slika(); } });
+  }
   el.onclick = e => {
     const vr = e.target.closest('[data-vr]'), t = e.target.closest('.otile2[data-id]'), vb = e.target.closest('[data-vb]');
     if (e.target.closest('#ormPos')) { posebne = !posebne; crtajVozila(el); const nb = $('#ormPos'); if (nb) nb.focus(); return; }
