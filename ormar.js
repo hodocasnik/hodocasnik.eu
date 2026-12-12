@@ -48,12 +48,28 @@ const PREDMETI = [
   { m: 'skin', v: 'm05_svecenik', n: 'Svećenik', put: 'izprve', p: 50 },
   // auto kojim Isus vozi na dionici „Auto”; bijeli kupe je početni
   { m: 'auto', v: 'kupe', n: 'Bijeli kupe' },
-  { m: 'auto', v: 'zuti', n: 'Žuti hatchback', put: 'dani', p: 5 },
-  { m: 'auto', v: 'plavi', n: 'Sivoplavi kupe', put: 'niz', p: 10 },
-  { m: 'auto', v: 'sivi', n: 'Sivi oldtimer', put: 'izprve', p: 25 },
-  { m: 'auto', v: 'crveni', n: 'Crveni GT', put: 'munja', p: 25 },
-  { m: 'auto', v: 'crni', n: 'Crna limuzina', put: 'dani', p: 70 },
+  // auti iz PixelLaba (prosinac 2026.) umjesto starih crtanih; osvajaju se igrom, od lakših prema težima
+  { m: 'auto', v: 'mali_krov', n: 'Mali zeleni auto', put: 'dani', p: 3 },
+  { m: 'auto', v: 'retro', n: 'Crveni retro hatchback', put: 'niz', p: 5 },
+  { m: 'auto', v: 'kombi', n: 'Obiteljski kombi', put: 'dani', p: 7 },
+  { m: 'auto', v: 'srebrni_kupe', n: 'Srebrni kupe', put: 'niz', p: 10 },
+  { m: 'auto', v: 'suv_kupe', n: 'Sivi SUV kupe', put: 'izprve', p: 15 },
+  { m: 'auto', v: 'suv', n: 'Tamnosivi SUV', put: 'dani', p: 14 },
+  { m: 'auto', v: 'pickup', n: 'Narančasti pick-up', put: 'munja', p: 15 },
   { m: 'auto', v: 'policija', n: 'Policijski auto', put: 'niz', p: 21 },
+  { m: 'auto', v: 'terenac', n: 'Crni terenac', put: 'dani', p: 30 },
+  { m: 'auto', v: 'zeleni_trkaci', n: 'Zeleni trkaći kupe', put: 'munja', p: 30 },
+  { m: 'auto', v: 'hitna', n: 'Hitna pomoć', put: 'dani', p: 40 },
+  { m: 'auto', v: 'bijeli_sportski', n: 'Bijeli sportski kupe', put: 'izprve', p: 40 },
+  { m: 'auto', v: 'narancasti_super', n: 'Narančasti superauto', put: 'dani', p: 70 },
+  { m: 'auto', v: 'plavi_super', n: 'Plavi superauto', put: 'izprve', p: 100 },
+  // skriveni auti: ne vide se dok igrač ne upiše kod; kodovi su samo na poslužitelju (igra.ormar_kodovi), ne u ovom javnom kodu
+  { m: 'auto', v: 'crni_hatch', n: 'Crni sportski hatchback', kod: true },
+  { m: 'auto', v: 'rozi_mali', n: 'Rozi mali auto', kod: true },
+  { m: 'auto', v: 'crni_karavan', n: 'Crni karavan', kod: true },
+  { m: 'auto', v: 'crni_mali', n: 'Crni mali auto', kod: true },
+  { m: 'auto', v: 'bijeli_gradski', n: 'Bijeli gradski auto', kod: true },
+  { m: 'auto', v: 'crveni_hatch', n: 'Crveni hatchback', kod: true },
   // motor kojim Isus vozi na dionici „Motor”; plavi sportski je početni
   { m: 'moto', v: 'sportski', n: 'Plavi sportski' },
   { m: 'moto', v: 'kros', n: 'Žuti krosaš', put: 'dani', p: 4 },
@@ -136,7 +152,8 @@ function brojac() {
 }
 /* otkljucan = stvarno osvojeno igrom; dostupan = smije se odabrati (u testnoj fazi sve) */
 const otkljucan = (x, st) => !x.put || (st[x.put] || 0) >= x.p;
-const dostupan = (x, st) => TEST || otkljucan(x, st);
+// skriveni predmet (kod) je dostupan samo kad je njegov kod upisan, i u testnoj fazi
+const dostupan = (x, st, o = O) => x.kod ? !!(o && Array.isArray(o.kodovi) && o.kodovi.includes(x.id)) : TEST || otkljucan(x, st);
 
 /* ===== STANJE ORMARA ===== */
 function ucitaj() {
@@ -152,6 +169,7 @@ function ucitaj() {
   }
   if (o.lik && !LIKOVI[o.lik]) o.lik = 'm';
   o.vidjeno = Array.isArray(o.vidjeno) ? o.vidjeno : [];
+  o.kodovi = Array.isArray(o.kodovi) ? o.kodovi.filter(id => byId[id] && byId[id].kod) : [];
   o.najavljeno = Array.isArray(o.najavljeno) ? o.najavljeno : null;
   return o;
 }
@@ -163,7 +181,7 @@ const skinLik = id => SL && SL.komplet(id);
 const chibiOd = (o, k) => o.nosiLik[k].chibi || skinLik(POCETNI_SKIN[k]) || null;
 function obuceno(st, o) {
   const n = { lik: likOd(o) }, nosi = o.nosiLik[n.lik];
-  ['auto', 'moto', 'heli', 'avion'].forEach(id => { const x = byId[id + ':' + nosi[id]]; n[id] = x && dostupan(x, st) ? x.v : POCETNO[id]; });
+  ['auto', 'moto', 'heli', 'avion'].forEach(id => { const x = byId[id + ':' + nosi[id]]; n[id] = x && dostupan(x, st, o) ? x.v : POCETNO[id]; });
   n.avionBoja = BOJE.some(([k]) => k === nosi.avionBoja) ? nosi.avionBoja : POCETNO.avionBoja;
   const ch = chibiOd(o, n.lik);
   if (ch) n.chibi = ch;
@@ -289,10 +307,10 @@ function statHTML() {
 }
 function gridHTML() {
   const nos = obuceno(ST, O), sk = O.nosiLik[likOd(O)].skin;
-  return PREDMETI.filter(x => x.m === mjesto).map(x => {
+  return PREDMETI.filter(x => x.m === mjesto && (!x.kod || dostupan(x, ST))).map(x => {
     const ok = dostupan(x, ST), on = x.m === 'skin' ? sk === x.v : nos[x.m] === x.v, nov = otkljucan(x, ST) && x.put && !O.vidjeno.includes(x.id);
     const voz = x.m !== 'skin', uvjet = x.put ? PUT[x.put].u(x.p) : '';
-    const sub = on ? (voz ? 'Na putu' : 'Nosiš') : !x.put ? (voz ? 'Odaberi' : 'Početni lik') : otkljucan(x, ST) ? (voz ? 'Odaberi' : 'Obuci') : TEST ? `Test · inače: ${uvjet}` : `Zaključano: ${uvjet}`;
+    const sub = on ? (voz ? 'Na putu' : 'Nosiš') : x.kod ? 'Skriveni · Odaberi' : !x.put ? (voz ? 'Odaberi' : 'Početni lik') : otkljucan(x, ST) ? (voz ? 'Odaberi' : 'Obuci') : TEST ? `Test · inače: ${uvjet}` : `Zaključano: ${uvjet}`;
     return `<li><button type="button" class="otile${on ? ' on' : ''}${ok ? '' : ' lock'}" data-id="${x.id}" aria-pressed="${on}">
       <span class="ofr" data-lik="${x.id}"></span><b>${esc(x.n)}</b><small>${esc(sub)}</small>${nov ? '<span class="onew">Novo</span>' : ''}</button></li>`;
   }).join('');
@@ -342,6 +360,9 @@ function crtajPlocu() {
     <ul class="ogrid" id="ormGrid" role="tabpanel"></ul>
     <div class="odijelovi" id="ormDio" role="tabpanel" hidden></div>
     <div class="oboje" id="ormBoje" role="group" aria-label="Boja aviona" hidden></div>
+    <form class="okod" id="ormKod" autocomplete="off"><label for="ormKodU">Imaš kod?</label>
+      <input id="ormKodU" type="text" inputmode="text" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Upiši kod">
+      <button class="btn line" type="submit">Otključaj</button></form>
     <h3 class="oh3">Putovi</h3>
     <div class="oputovi">${putHTML()}</div>
     <p class="ref">Ormar se računa iz tvojih dnevnih putova. ${window.Profil && Profil.prijavljen ? 'Spremljen je uz tvoj profil hodočasnika, pa ga ključem vraćaš i na drugom uređaju.' : 'Bez profila hodočasnika putovi su vezani samo uz ovaj preglednik: ako obrišeš njegove podatke ili prijeđeš na drugi uređaj, ormar kreće ispočetka.'} Otključani skin otključa i svoje dijelove za karticu Odjeća. Svaki lik pamti svoj izgled, auto, motor, helikopter i avion. Isus i Gospa se ne presvlače: mijenja se samo tvoj lik, a auto, motor, helikopter i avion uvijek vodi Isus.</p></div>`;
@@ -354,7 +375,29 @@ function crtajPlocu() {
     box.querySelectorAll('.olikovi [data-lik]').forEach(t => t.setAttribute('aria-pressed', t === b));
     crtajMjesto(); slika(); poruka(`Na put kreće: ${LIKOVI[O.lik]}. Izgled je zapamćen za svaki lik posebno.`);
   };
+  box.querySelector('#ormKod').onsubmit = e => { e.preventDefault(); upisiKod(); };
   box.querySelector('.otabs').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mjesto = b.dataset.m; proba = null; box.querySelectorAll('.otabs .otab').forEach(t => t.setAttribute('aria-selected', t === b)); crtajMjesto(); slika(); };
+}
+/* Kod iz ormara: poslužitelj (ormar_kod) kaže koji skriveni predmet kod otključava. Kodovi nisu u ovom javnom kodu. */
+let kodRadi = false;
+async function upisiKod() {
+  const u = $('#ormKodU'), kod = u ? u.value.trim() : '';
+  if (!kod || kodRadi) return;
+  if (!window.Veza) { poruka('Kod se sad ne može provjeriti. Pokušaj ponovno kad budeš na mreži.'); return; }
+  kodRadi = true; poruka('Provjeravam kod…');
+  try {
+    const r = await Veza.rpc('ormar_kod', { p: { kod } }), x = r && byId[r.predmet];
+    if (!x || !x.kod) { poruka('Taj kod ne postoji.'); return; }
+    const bio = O.kodovi.includes(x.id);
+    if (!bio) O.kodovi.push(x.id);
+    O.nosiLik[likOd(O)][x.m] = x.v; proba = null; spremi(); primijeni();
+    mjesto = x.m; box.querySelectorAll('.otabs .otab').forEach(t => t.setAttribute('aria-selected', t.dataset.m === mjesto));
+    if (u) u.value = '';
+    crtajMjesto(); slika();
+    poruka(bio ? rod(`Taj kod si već [upisao|upisala]. Na put idete autom: ${x.n}.`) : `Otključan je skriveni auto: ${x.n}. Isus vozi.`);
+    const nb = $(`#ormGrid [data-id="${x.id}"]`); if (nb) nb.focus();
+  } catch (e) { poruka(e && e.message || 'Kod se sad ne može provjeriti. Pokušaj ponovno.'); }
+  finally { kodRadi = false; }
 }
 /* obuci skin: skin određuje i lik (hodočasnik ili hodočasnica) */
 function obuciSkin(x) {
@@ -369,6 +412,11 @@ function crtajMjesto() {
   g.innerHTML = gridHTML();
   const nos = obuceno(ST, O);
   g.querySelectorAll('[data-lik]').forEach(el => el.appendChild(slicica(byId[el.dataset.lik], nos)));
+  // auti iz PixelLaba crtaju se iz slika: kad se učitaju, sličice se nacrtaju ponovno
+  if (mjesto === 'auto' && SCN && SCN.autoGotov) {
+    const cekaj = PREDMETI.filter(x => x.m === 'auto' && (!x.kod || dostupan(x, ST)) && !SCN.autoGotov(x.v)).map(x => SCN.autoUcitaj(x.v));
+    if (cekaj.length) Promise.all(cekaj).then(() => { if (mjesto === 'auto' && box && !box.hidden && $('#ormGrid')) { crtajMjesto(); slika(); } });
+  }
   crtajBoje(nos);
   g.onclick = e => {
     const b = e.target.closest('[data-id]'); if (!b) return;

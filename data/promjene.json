@@ -1,5 +1,26 @@
 [
   {
+    "id": "novi-auti",
+    "d": "2026-12-12",
+    "tip": "dionica",
+    "naslov": "Novi auti u ormaru",
+    "opis": "Stari auti su otišli, a u ormaru te čeka 14 novih, oštrih i punih detalja: od malog zelenog auta i retro hatchbacka, preko kombija, SUV-a, pick-upa, terenca, policije i hitne pomoći, do sportskih kupea i dva superauta. Osvajaš ih danima na putu, nizom dana, točnim odgovorima iz prve i munjevitim odgovorima. Isus vozi, ti sjediš uz njega, a kotači se vrte."
+  },
+  {
+    "id": "skriveni-auti",
+    "d": "2026-12-12",
+    "tip": "dionica",
+    "naslov": "Skriveni auti i kodovi",
+    "opis": "U ormaru sad možeš upisati kod. Neki kodovi otključavaju skrivene aute, koji se u ormaru ne vide dok ih ne otključaš. Isus i u njima vozi, a ti sjediš iza."
+  },
+  {
+    "id": "auto-ultra",
+    "d": "2026-12-12",
+    "tip": "dionica",
+    "naslov": "Novi bijeli kupe",
+    "opis": "Početni auto je sada novi bijeli kupe, oštar i pun detalja. Isus vozi naprijed, ti sjediš iza njega, a kroz svijetla stakla vide vam se glave. Kotači se vrte dok vozite."
+  },
+  {
     "id": "vatrica-duolingo",
     "d": "2026-12-08",
     "tip": "dionica",
