@@ -141,10 +141,10 @@ const mahanje = () => Math.floor(performance.now() / 220) % 2;   // dvije sliči
 // red 0: sprijeda (mahanje u stupcima 4 i 5); red 3: bočne poze iz slagača
 const LIK_OKV = { s: [0, 3], su: [1, 3], sd: [2, 3], sf: [3, 3], sup: [4, 3], sfh: [5, 3], su2: [6, 3], sup2: [7, 3], fu: [4, 0], fu2: [5, 0] };
 const LIK_SID = { p: [7, 26, 7, 21], j: [8, 28, 8, 21], g: [8, 28, 8, 21] };                 // stari likovi: noge x, y i kuk x, y
-function likOkvir(who, k, col = 0) {
+function likOkvir(who, k, col = 0, i) {
   if (LIK.bez) return null;
   // novi likovi iz PixelLaba (likovi/put/put.js): hodočasnik iz ormara, Isus i Gospa; dok nisu složeni, stari chibi
-  if (window.GhibliPut) { const G = GhibliPut.okvir(who, k, S ? S.ph : 0); if (G) return G; }
+  if (window.GhibliPut) { const G = GhibliPut.okvir(who, k, i ?? (S ? S.ph : 0)); if (G) return G; }
   if (k === 'you') k = 's';
   const L = LIK.list[who], sh = L && L.c, sid = LIK.sidra;
   if (!sh || !sid) return null;
@@ -167,6 +167,9 @@ function drawHi(g, s, x, y, P, flip) {
 }
 /* sličice vozila s likovima (popis vožnji, rezultat, ormar): crtaju se ponovo kad se lik složi ili presvuče */
 let THUMBS = [];
+let LIK_KARTA = null;   // list Ghibli lika za kartu (API.likKarta)
+let OSV = 0;
+const osvjeziSlicice = () => { clearTimeout(OSV); OSV = setTimeout(() => { THUMBS = THUMBS.filter(x => x.c.isConnected || Date.now() - x.born < 4000); THUMBS.forEach(plocica); }, 50); };
 function plocica(t) {
   const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(t.z * dpr)), c = t.c;
   c.width = t.w * Z; c.height = t.h * Z;
@@ -178,7 +181,7 @@ function plocica(t) {
 function plocicaNova(w, h, z, riders, paint, zatvoreno = false) {   // zatvoreno: likovi su u kabini, glave ne izlaze iz sličice
   const t = { c: document.createElement('canvas'), w, h, z, riders, paint, zatvoreno, born: Date.now() };
   plocica(t);
-  if (riders) { THUMBS.push(t); if (THUMBS.length > 160) THUMBS = THUMBS.filter(x => x.c.isConnected).slice(-80); }
+  THUMBS.push(t); if (THUMBS.length > 160) THUMBS = THUMBS.filter(x => x.c.isConnected).slice(-80);   // ponovo se crta kad se lik složi ili se učitaju slike vozila
   return t.c;
 }
 function likSlozi(who, lik) {
@@ -291,9 +294,19 @@ function jesus(f = 0, seat = false, arm = 'down') {
 /* Gospa: plavi plašt preko glave i leđa, bijeli veo i haljina, aureola sa zvjezdicama.
    Javlja se nakon svakog krivog odgovora: stavi ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Ne govori ništa. */
 const MAN = '#2f63b8', MANd = '#1f437f', MANl = '#5c8fd8', VEO = '#f6f3ec';
-function gospa(poza = 'mir') {
+/* Gospine poze iz PixelLaba (faza 4): t sekundi od dolaska. Ruka se polako digne prema hodočasnikovu ramenu i ostane;
+   zatim se spusti i Gospa pokaže prema Isusu; na kraju spusti ruku i stoji. Vraća [poza, sličica] za GhibliPut.okvir. */
+function gospaSlicica(t) {
+  const P = window.GhibliPut && GhibliPut.gospaPoze(), G = GOSPA; if (!P) return null;
+  if (t < G.rame) return ['s', 0];
+  if (t < G.pokazuje) return ['rame', (t - G.rame) / .11];
+  if (t < G.mir) { const d = t - G.pokazuje, nazad = .3; return d < nazad ? ['rame', (P.rame - 1) * (1 - d / nazad)] : ['pok', (d - nazad) / .1]; }
+  const d = t - G.mir, i = (P.pok - 1) - d / .08; return i >= 0 ? ['pok', i] : ['s', 0];
+}
+function gospa(poza = 'mir', t = null) {
   // ruka na rame (ruka naprijed), pa pokazuje prema Isusu (ruka više)
-  const ch = likOkvir('g', poza === 'pokazuje' ? 'su2' : poza === 'rame' ? 'su' : 's');
+  const gs = t !== null && gospaSlicica(t);
+  const ch = gs ? likOkvir('g', gs[0], 0, gs[1]) : likOkvir('g', poza === 'pokazuje' ? 'su2' : poza === 'rame' ? 'su' : 's');
   if (ch) return ch;
   return spr(`g${poza}`, () => mk(18, 29, P => {
     P.O(8, 8, 7, 7, GOLD); P.Oarc(8, 8, 7, 7, '#fff0a6', -2.7, -1.2); P.Oarc(8, 8, 7, 7, '#d9a32e', .2, 1.5);
@@ -2066,7 +2079,7 @@ function plvSlika(ime, tko) {
   const n = ime + '_' + tko; let o = PLVS[n]; if (o) return o;
   o = PLVS[n] = { ok: false, c: null, k: '' };
   const im = new Image(); im.decoding = 'async';
-  im.onload = () => { o.im = im; o.ok = true; };
+  im.onload = () => { o.im = im; o.ok = true; osvjeziSlicice(); };
   im.onerror = () => { o.err = true; };
   im.src = 'vozila/' + n + '.webp?v=' + VOZ_V;
   return o;
@@ -2108,50 +2121,57 @@ function plvIsusSam(V) {
   o = PLVS[n] = { ok: true, im: c, c: null, k: '' }; return o;
 }
 // igračev lik u naslikanom vozilu: sličica b animacije a iz likovi/put (GhibliPut.jahac), u mjerilu jah.s, po želji odrezan prozorom
-function plvJahac(V, a, b, ex, ey, pv) {
+function plvJahac(V, a, b, ex, ey, pv, g = ctx) {
   const F = window.GhibliPut && GhibliPut.jahac(a, b), J = V.jah; if (!F) return false;
   const k = pv * J.s, x = Math.round(ex + (J.o[0] + F.x0 * J.s) * pv), y = Math.round(ey + J.o[1] * pv);
-  ctx.save();
-  if (J.okno && a === 'voz') { ctx.beginPath(); J.okno.forEach(([px, py], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, ex + px * pv, ey + py * pv)); ctx.closePath(); ctx.clip(); }
-  ctx.imageSmoothingEnabled = k < 1; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(F.c, F.sx, F.sy, F.W, F.H, x, y, Math.round(F.W * k), Math.round(F.H * k));
-  ctx.restore(); return true;
+  g.save();
+  if (J.okno && a === 'voz') { g.beginPath(); J.okno.forEach(([px, py], i) => (i ? g.lineTo : g.moveTo).call(g, ex + px * pv, ey + py * pv)); g.closePath(); g.clip(); }
+  g.imageSmoothingEnabled = k < 1; g.imageSmoothingQuality = 'high';
+  g.drawImage(F.c, F.sx, F.sy, F.W, F.H, x, y, Math.round(F.W * k), Math.round(F.H * k));
+  g.restore(); return true;
 }
-function drawVehiclePL(V, x, f, o) {
+// naslikano vozilo (s Isusom i hodočasnikom) u kontekst g: ex, ey gornji lijevi kut slike, pv piksela po pikselu slike.
+// vrti: kotači i rotor se vrte (kut, f). Vraća false dok slike nisu spremne.
+function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
   // hodočasnik iz ormara (kad je složen) umjesto naslikanog dječaka; na motoru ispod je prazan motor, a Isus ide preko
   const J = o.p && V.jah && window.GhibliPut && GhibliPut.jahac(V.jah.a, V.jah.b) && (!V.jah.dalje || (GhibliPut.jahac(V.jah.a + 'i', V.jah.b) && plvIsusSam(V)));
   const tko = o.p ? (J ? (V.jah.dalje ? 'prazno' : 'isus') : 'oba') : o.j ? 'isus' : 'prazno';
-  const T = vozT(V, x, o.alt || 0), pv = T.pv, ex = T.ex, ey = T.ey, c = plvPlatno(V, tko, pv);
-  if (!c) return null;
-  const a = o.alpha ?? 1, vrti = !!(o.moving || (S.step && S.step.k === 'varr')), kut = S.ph * .48, sloj = n => plvPlatno(V, n, pv);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a;
+  const c = plvPlatno(V, tko, pv);
+  if (!c) return false;
+  const a = o.alpha ?? 1, sloj = n => plvPlatno(V, n, pv);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = a;
   if (V.zbice) {
     const d = !vrti && sloj('zbice');
-    if (d) ctx.drawImage(d, ex, ey);
+    if (d) g.drawImage(d, ex, ey);
     else for (const [cx, cy, r0, r1, k0] of V.zbice) {   // osam žbica, vrte se ispod slike (disk kočnice i obruč ih pokriju)
-      ctx.save(); ctx.translate(ex + cx * pv, ey + cy * pv); ctx.scale(pv, pv); ctx.rotate(k0 + kut);
-      for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.fillStyle = '#0c0d13'; ctx.fillRect(r0, -2.8, r1 - r0, 5.6); ctx.fillStyle = '#2a2c34'; ctx.fillRect(r0, -1.3, r1 - r0, 2.6); }
-      ctx.restore();
+      g.save(); g.translate(ex + cx * pv, ey + cy * pv); g.scale(pv, pv); g.rotate(k0 + kut);
+      for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.fillStyle = '#0c0d13'; g.fillRect(r0, -2.8, r1 - r0, 5.6); g.fillStyle = '#2a2c34'; g.fillRect(r0, -1.3, r1 - r0, 2.6); }
+      g.restore();
     }
   }
   if (V.rotor) {
     const d = sloj('rotor');
     if (d) {
       const mx = ex + V.rotor * pv, k = vrti ? [1, .7, .16, .7][f % 4] : 1;   // lopatice gledane s boka: u letu se skupljaju i šire
-      if (vrti) { ctx.globalAlpha = a * .22; ctx.drawImage(d, ex, ey); ctx.globalAlpha = a; }
-      ctx.drawImage(d, 0, 0, d.width, d.height, Math.round(mx - (mx - ex) * k), ey, Math.round(d.width * k), d.height);
+      if (vrti) { g.globalAlpha = a * .22; g.drawImage(d, ex, ey); g.globalAlpha = a; }
+      g.drawImage(d, 0, 0, d.width, d.height, Math.round(mx - (mx - ex) * k), ey, Math.round(d.width * k), d.height);
     }
   }
-  if (J && V.jah.dalje) plvJahac(V, V.jah.a + 'i', V.jah.b, ex, ey, pv);   // daljnja noga iza motora
-  ctx.drawImage(c, ex, ey);
-  if (J) { plvJahac(V, V.jah.a, V.jah.b, ex, ey, pv); if (V.jah.dalje) { const d = plvPlatno(V, 'isussam', pv); if (d) ctx.drawImage(d, ex, ey); } }
-  if (V.dod && V.dod.includes('trap') && (o.alt || 0) < 6) { const d = sloj('trap'); if (d) ctx.drawImage(d, ex, ey); }
+  if (J && V.jah.dalje) plvJahac(V, V.jah.a + 'i', V.jah.b, ex, ey, pv, g);   // daljnja noga iza motora
+  g.drawImage(c, ex, ey);
+  if (J) { plvJahac(V, V.jah.a, V.jah.b, ex, ey, pv, g); if (V.jah.dalje) { const d = plvPlatno(V, 'isussam', pv); if (d) g.drawImage(d, ex, ey); } }
+  if (V.dod && V.dod.includes('trap') && (o.alt || 0) < 6) { const d = sloj('trap'); if (d) g.drawImage(d, ex, ey); }
   if (V.kot && vrti) for (const [cx, cy, r] of V.kot) {   // naplatak: krug iz iste slike, zakrenut
     const X = ex + cx * pv, Y = ey + cy * pv;
-    ctx.save(); ctx.beginPath(); ctx.arc(X, Y, r * pv, 0, Math.PI * 2); ctx.clip(); ctx.translate(X, Y); ctx.rotate(kut); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(c, -cx * pv, -cy * pv); ctx.restore();
+    g.save(); g.beginPath(); g.arc(X, Y, r * pv, 0, Math.PI * 2); g.clip(); g.translate(X, Y); g.rotate(kut); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(c, -cx * pv, -cy * pv); g.restore();
   }
-  ctx.restore(); ctx.globalAlpha = 1;
+  g.restore(); g.globalAlpha = 1;
+  return true;
+}
+function drawVehiclePL(V, x, f, o) {
+  const T = vozT(V, x, o.alt || 0), vrti = !!(o.moving || (S.step && S.step.k === 'varr'));
+  if (!plvCrtaj(ctx, V, T.ex, T.ey, T.pv, o, f, vrti, S.ph * .48)) return null;
   return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: [T.sx(V.glavaJ[0]), T.sy(V.glavaJ[1]) + 18], jStand: null };
 }
 if (!STARA_VOZ) setTimeout(() => Object.values(PLV).forEach(P => plvSlojevi(P).forEach(t => plvSlika(P.ime, t))), 1500);   // učitaj unaprijed, nakon prvog prikaza
@@ -2170,7 +2190,7 @@ const VZG = {
   bike: { ime: 'tandem', ax: 100, span: [7, 255], hipP: [86, 148], glava: [175, 24], isusNaVozilu: true }
 };
 const VZ_GEO = {};
-function vzUcitaj() { if (VZ_L || STARA_VOZ || !window.Vozila) return; VZ_L = Vozila.ucitaj('vozila/').then(v => { VZ = v; }).catch(() => {}); }
+function vzUcitaj() { if (VZ_L || STARA_VOZ || !window.Vozila) return; VZ_L = Vozila.ucitaj('vozila/').then(v => { VZ = v; osvjeziSlicice(); }).catch(() => {}); }
 if (!STARA_VOZ) setTimeout(vzUcitaj, 1500);
 function vzVozilo(v) {
   const G = VZG[v]; if (!G || STARA_VOZ || !VZ || !window.GhibliPut) return null;
@@ -2181,17 +2201,17 @@ function vzVozilo(v) {
   return VZ_GEO[k] || (VZ_GEO[k] = Object.assign({ vz: true, pl: true, sc, w: e.sirina, h: e.visina, G: e.tlo, ms: e.ms, kadrova: e.kadrova, jx: G.jx || 0,
     rs: (LIK.W / LIK.WS) / vel }, G));
 }
-function drawVehicleVZ(V, v, x, o) {
-  const T = vozT(V, x, o.alt || 0), pv = T.pv, ex = T.ex, ey = T.ey, sp = GhibliPut.spol() === 'z' ? 'z' : 'm', jah = sp === 'z' ? 'cura' : 'decko';
-  const e = VZ.m.vozila[V.ime], kad = o.moving ? Math.floor(performance.now() / e.ms) % e.kadrova : 0;
+// magarac ili tandem u kontekst g: ex, ey gornji lijevi kut platna vozila, pv piksela po pikselu platna, kad kadar (0–23)
+function vzCrtaj(g, V, v, ex, ey, pv, o, kad) {
+  const sp = GhibliPut.spol() === 'z' ? 'z' : 'm', jah = sp === 'z' ? 'cura' : 'decko';
+  const e = VZ.m.vozila[V.ime]; kad = ((kad % e.kadrova) + e.kadrova) % e.kadrova;
   const [b, ox, oy] = GhibliPut.vozila62()[V.ime][sp][kad], ani = v === 'donkey' ? 'mag' : 'ped', obuca = GhibliPut.obuca62();
-  const a = o.alpha ?? 1;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = pv < 1; ctx.imageSmoothingQuality = 'high';
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = o.alpha ?? 1; g.imageSmoothingEnabled = pv < 1; g.imageSmoothingQuality = 'high';
   const jahac = dio => {   // dio: '' bliži dio, 'i' daljnja noga
     const F = GhibliPut.jahac(ani + dio, b); if (!F) return;
-    ctx.drawImage(F.c, F.sx, F.sy, F.W, F.H, Math.round(ex + (ox + F.x0) * pv), Math.round(ey + oy * pv), Math.round(F.W * pv), Math.round(F.H * pv));
+    g.drawImage(F.c, F.sx, F.sy, F.W, F.H, Math.round(ex + (ox + F.x0) * pv), Math.round(ey + oy * pv), Math.round(F.W * pv), Math.round(F.H * pv));
   };
-  const sloj = ime => VZ._jedan(ctx, V.ime, jah, ime, kad, ex, ey, pv);
+  const sloj = ime => VZ._jedan(g, V.ime, jah, ime, kad, ex, ey, pv);
   const stremen = ime => { if (!sloj(ime + ':' + obuca)) sloj(ime + ':bos'); };
   for (const sl of e.slojevi) {
     if (sl === 'sjena') continue;   // sjenu crta scena (kao kod ostalih vozila)
@@ -2203,7 +2223,11 @@ function drawVehicleVZ(V, v, x, o) {
     if (sl === 'prasina' && !o.moving) continue;
     sloj(sl);
   }
-  ctx.restore(); ctx.globalAlpha = 1;
+  g.restore(); g.globalAlpha = 1;
+}
+function drawVehicleVZ(V, v, x, o) {
+  const T = vozT(V, x, o.alt || 0);
+  vzCrtaj(ctx, V, v, T.ex, T.ey, T.pv, o, o.moving ? Math.floor(performance.now() / V.ms) : 0);
   const glava = [T.sx(V.glava[0]), T.sy(V.glava[1])];
   return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: [glava[0] - 1, glava[1] + 22], glava, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null };
 }
@@ -5339,11 +5363,13 @@ function render(now, dt) {
     const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;
     shadowAt(PX, 12 * LIK.k); draw(pilgrim(walkJ ? wf : 0, false, mm === 'yay' ? 'up' : 'down', false, ODJ, walkJ), PX - 7 + shk, FEET - 26 + jump);
     if (gp) {
-      const gx = PX - 12 - LIK.gdx - (gp.t > GOSPA.pokazuje ? Math.round(Math.min(1, (gp.t - GOSPA.pokazuje) / .3) * 5) : 0);
+      // dok pokazuje prema Isusu, Gospa se malo odmakne, da se ispružena ruka vidi pred hodočasnikom (40 piksela lika)
+      const gk = LIK.k / 4.2, gx0 = PX - 12 - LIK.gdx, nove = window.GhibliPut && GhibliPut.gospaPoze();
+      const gx = gp.t > GOSPA.pokazuje ? Math.max(nove ? Math.min(gx0, Math.round(50 * gk) + 2) : -99, gx0 - Math.round(Math.min(1, (gp.t - GOSPA.pokazuje) / .3) * (nove ? 40 * gk : 5))) : gx0;   // ne izlazi iz kadra
       ctx.save(); ctx.fillStyle = '#fff4c8';
       ctx.globalAlpha = gp.a * .22; { const g = LIK.k; ctx.fillRect(gx - 14 * g, FEET - 40 * g, 28 * g, 40 * g + 2); }
       ctx.globalAlpha = gp.a * .3; { const g = LIK.k; ctx.fillRect(gx - 10 * g, FEET - 48 * g, 20 * g, 48 * g + 2); }
-      ctx.globalAlpha = gp.a; shadowAt(gx, 12 * LIK.k); draw(gospa(gp.p), gx - 8, FEET - 28); ctx.restore();
+      ctx.globalAlpha = gp.a; shadowAt(gx, 12 * LIK.k); draw(gospa(gp.p, gp.t), gx - 8, FEET - 28); ctx.restore();
       if (gp.t < GOSPA.ulaz) sparkles(gx, FEET - 16, gp.t / GOSPA.ulaz); else if (gp.t > GOSPA.izlaz) sparkles(gx, FEET - 16, Math.min(1, (gp.t - GOSPA.izlaz) / (GOSPA.kraj - GOSPA.izlaz)));
     }
     if (S.jIn || st === 'jin') { shadowAt(S.jxs, 14 * LIK.k); const js = jesus(S.walking ? (wf + 2) % 4 : 0, false, walkJ || (gp && gp.p === 'pokazuje') ? 'you' : 'down'); if (S.jFlip && st === 'jout') drawFlip(js, S.jxs - 8, FEET - 28); else draw(js, S.jxs - 8, FEET - 28); anchor = [S.jxs + 1, FEET - 30 - (likOn() ? LIK.up : 0)]; }
@@ -5447,8 +5473,29 @@ function placeLabels() {
 /* ===== JAVNO SUČELJE ZA IGRU ===== */
 let CONF = [];
 function tileCanvas(w, h, z = 3) { const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(z * dpr)), c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; c.style.width = (w * Z / dpr) + 'px'; const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false; return [c, g]; }
-function paintVehicle(g, v, f, w, h, riders, V = VEH[v]) {
+/* Sličice novih vozila (faza 4): naslikano vozilo iz PixelLaba (auto, motor, helikopter, avion) ili magarac i tandem iz #62,
+   s igračevim likom iz ormara, smanjeno da stane u istu pločicu kao staro vozilo (w × h, tlo na dnu). id: model iz ormara
+   (sličice u ormaru); bez njega vozilo koje igrač vozi. f > 0: kadar vožnje (karta). Vraća false dok slike, vozilo ili
+   lik nisu spremni: tada se crta staro vozilo, a pločica se ponovo nacrta kad se učitaju (osvjeziSlicice). */
+function plvSpreman(v, id) {
+  const P = PLV[v]; if (STARA_VOZ || !P) return null;
+  if (id !== undefined ? id !== P.id[1] : ODJ[P.id[0]] && ODJ[P.id[0]] !== P.id[1]) return null;
+  return plvSlojevi(P).every(t => plvSlika(P.ime, t).ok) ? P : null;
+}
+function slicicaNova(g, v, f, w, h, riders, id) {
+  let P = plvSpreman(v, id), vz = false;
+  if (!P && id === undefined && VZG[v] && VZ && !STARA_VOZ && window.GhibliPut && GhibliPut.vozila62() && GhibliPut.spol() && (!riders || GhibliPut.jahac(v === 'donkey' ? 'mag' : 'ped', 0))) {
+    const e = VZ.velicina(VZG[v].ime); P = Object.assign({ w: e.sirina, h: e.visina, G: e.tlo }, VZG[v]); vz = true;
+  }
+  if (!P) return false;
+  const T = g.getTransform(), Z = T.a, k = Math.min((w - 2) / P.w, (h - 2) / P.h), pv = Z * k;
+  const ex = Math.round(T.e + (w - P.w * k) / 2 * Z), ey = Math.round(T.f + (h - 1 - (P.G + 1) * k) * Z), o = { p: riders, j: riders };
+  if (vz) { vzCrtaj(g, P, v, ex, ey, pv, Object.assign(o, { moving: f > 0 }), f * 6); return true; }
+  return plvCrtaj(g, P, ex, ey, pv, o, f, f > 0, f * .8);
+}
+function paintVehicle(g, v, f, w, h, riders, V = VEH[v], id) {
   g.clearRect(0, 0, w, h);
+  if (v !== 'walk' && slicicaNova(g, v, f, w, h, riders, id)) return;
   if (V && V.sc && V.sc !== 1) { g.translate(w / 2, h - 2); g.scale(V.sc, V.sc); g.translate(-w / 2, -(h - 2)); }
   const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, s.kP ? Z / 3 : Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
   if (v === 'walk') { put(pilgrim(riders ? f : 0), 4, h - 28); put(jesus(riders ? (f + 2) % 4 : 0, false, riders ? 'you' : 'down'), 20, h - 30); return; }
@@ -5492,7 +5539,25 @@ const API = {
   lik(o, f = 0, seat = false, arm = 'down', helmet = false) { return pilgrim(f, seat, arm, helmet, Object.assign({}, o || {})).c; },
   // karta puta: igračev složeni lik i sidra stopala (k: mjerilo prema starom malom liku); null dok se lik ne složi
   // r: piksel lika u pikselima scene (isti omjer lika i vozila kao u igri)
-  likKarta() { const L = LIK.list.p; return L && L.c && LIK.sidra ? { sh: L.c, W: LIK.W, H: LIK.H, sid: LIK.sidra[L.spol] || LIK.sidra.m, k: LIK.WS / LIK.W, r: LIK_R } : null; },
+  likKarta() {
+    // Ghibli lik iz ormara (faza 4): list u obliku starog (red 0 sprijeda, stupci 4 i 5; red 1 hod udesno, red 2 ulijevo),
+    // sličice 160 × 224, noge u (80, 220); k: piksel lika u pikselima scene, kao na putu
+    const G = window.GhibliPut && GhibliPut.list('p');
+    if (G && G.anim.hod && G.anim.sp) {
+      if (!LIK_KARTA || LIK_KARTA.izvor !== G) {
+        const W = 160, H = 224, c = document.createElement('canvas'); c.width = W * 8; c.height = H * 3; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+        const sp = G.anim.sp[0]; [4, 5].forEach(col => g.drawImage(G.c, sp * W, 0, W, H, col * W, 0, W, H));
+        for (let i = 0; i < 8; i++) {
+          const k = G.anim.hod[Math.floor(i * G.anim.hod.length / 8)];
+          g.drawImage(G.c, k * W, 0, W, H, i * W, H, W, H);
+          g.save(); g.translate((i + 1) * W, 0); g.scale(-1, 1); g.drawImage(G.c, k * W, 0, W, H, 0, 2 * H, W, H); g.restore();
+        }
+        LIK_KARTA = { izvor: G, v: { sh: c, W, H, sid: { hod: [80, 220], fu: [80, 220] }, k: LIK_R * GhibliPut.kP } };
+      }
+      return LIK_KARTA.v;
+    }
+    const L = LIK.list.p; return L && L.c && LIK.sidra ? { sh: L.c, W: LIK.W, H: LIK.H, sid: LIK.sidra[L.spol] || LIK.sidra.m, k: LIK.WS / LIK.W, r: LIK_R } : null;
+  },
   // f: sličica (kotači, pedale, rotor, elisa, noge magarca)
   thumb(v, riders = false, z = 1, f = 0) { const [w, h] = ((v === 'car' || v === 'moto' || v === 'heli') && VEH[v].tile) || TILE[v]; return plocicaNova(w, h, z, riders, g => paintVehicle(g, v, f, w, h, riders), !!(VEH[v] && VEH[v].clip)); },
   // karta puta: znamenitost postaje iz njezine scene (isti crtež kao u igri), izrezana (r: x, y, w, h u pikselima scene,
@@ -5506,13 +5571,13 @@ const API = {
   // cijeli grad iz igre u pikselima (za odabir izreza znamenitosti)
   gradPiksel(n) { const t = SCN[n]; if (!t) return null; const s = mk(t[0], t[1], t[2], { pad: [2, 12, 2, 0], ol: false }); return { c: s.c, ox: s.ox, oy: s.oy, w: t[0], h: t[1] }; },
   // sličica auta iz ormara (id iz AUTI ili 'kupe'), f = sličica vrtnje kotača
-  auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V), !!V.clip); },
+  auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V, id), !!V.clip); },
   // sličica motora iz ormara (id iz MOTORI ili 'sportski'), f = sličica vrtnje kotača
-  moto(id, riders = false, z = 1, f = 0) { const V = motoVeh(id), [w, h] = V.tile || TILE.moto; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'moto', f, w, h, riders, V), false); },
+  moto(id, riders = false, z = 1, f = 0) { const V = motoVeh(id), [w, h] = V.tile || TILE.moto; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'moto', f, w, h, riders, V, id), false); },
   // sličica helikoptera iz ormara (id iz HELI ili 'civilni'), f = sličica vrtnje rotora
-  heli(id, riders = false, z = 1, f = 0) { const V = heliVeh(id), [w, h] = V.tile || TILE.heli; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'heli', f, w, h, riders, V), !!V.clip); },
+  heli(id, riders = false, z = 1, f = 0) { const V = heliVeh(id), [w, h] = V.tile || TILE.heli; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'heli', f, w, h, riders, V, id), !!V.clip); },
   // sličica aviona iz ormara (id iz AVM ili 'mlaznjak', boja iz AV_BOJE), f = sličica elise i plamena
-  avion(id, boja, riders = false, z = 1, f = 0) { const V = avionVeh(id, boja), [w, h] = TILE.jet; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'jet', f, w, h, riders, V), !!V.clip); },
+  avion(id, boja, riders = false, z = 1, f = 0) { const V = avionVeh(id, boja), [w, h] = TILE.jet; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'jet', f, w, h, riders, V, id), !!V.clip); },
   avionBoje: AV_BOJE,
   zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01)
 };

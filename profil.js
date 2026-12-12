@@ -178,7 +178,13 @@ function avatar(iz, w) {
     c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
   } catch (e) { c.width = c.height = 1; }
   c.className = 'olik'; c.style.width = w + 'px'; c.setAttribute('aria-hidden', 'true');
-  const S = window.Scena;
+  const S = window.Scena, O = window.Ormar, gh = iz && iz.gh && Array.isArray(iz.gh.i) && iz.gh.i.length ? iz.gh : null;
+  // Ghibli lik iz ormara (faza 4), kao na putu; stari chibi samo za izgled spremljen prije novog ormara
+  if (gh && O && O.ghibli && O.ghSlika) { O.ghibli().then(() => {
+    const src = O.ghSlika(iz.lik === 'z' ? 'z' : 'm', gh); if (!src) return;
+    c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0);
+    c.className = 'olik ochibi oghibli'; c.style.width = ''; c.dataset.gh = '1';
+  }).catch(() => { }); return c; }
   if (S && S.likList && S.likovi) S.likovi().then(sl => {
     const lik = iz && iz.chibi && iz.chibi.odabir ? iz.chibi : sl.komplet(POCETNI_SKIN[iz && iz.lik === 'z' ? 'z' : 'm']);
     return lik && sl.slozi('A', lik);
@@ -194,6 +200,13 @@ function nacrtajAvatare(el) {
   el.querySelectorAll('.pav[data-iz]').forEach(s => { let iz = {}; try { iz = JSON.parse(s.dataset.iz); } catch (e) { } s.replaceChildren(avatar(iz, s.classList.contains('golem') ? 110 : s.classList.contains('velik') ? 44 : 24)); });
   // u junaku profila Isus stoji uz hodočasnika, kao u igri
   const isus = el.querySelector('.pf-isus'), S = window.Scena;
+  // Ghibli Isus sprijeda (likovi/put), u istom izrezu kao hodočasnik iz ormara, pa su iste visine
+  const GJ = window.GhibliPut && GhibliPut.list('j');
+  if (isus && GJ && GJ.anim.spr) {
+    const c = document.createElement('canvas'), x0 = 70 - 48, y0 = 36; c.width = 120; c.height = 184; c.className = 'olik ochibi oghibli';
+    c.getContext('2d').drawImage(GJ.c, GJ.anim.spr[0] * 160 + x0, y0, 120, 184, 0, 0, 120, 184);
+    isus.replaceChildren(c); return;
+  }
   if (isus && S && S.likovi) S.likovi().then(sl => sl.slozi('A', sl.komplet('isus'))).then(sh => {
     if (!sh || !isus.isConnected) return;
     const c = document.createElement('canvas'); c.width = 64; c.height = 96; c.className = 'olik ochibi';
