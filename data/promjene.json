@@ -70,6 +70,13 @@
     "opis": "Auto, motor, helikopter i avion su novi i puni detalja. U autu ti i Isus sjedite iza prozora, na motoru jašete zajedno i držiš se za Isusa, a u helikopteru Isus drži palicu. U vožnji se vrte kotači i lopatice helikoptera, a avion u letu uvuče kotače."
   },
   {
+    "id": "ormar-pixellab",
+    "d": "2026-12-12",
+    "tip": "dionica",
+    "naslov": "Novi ormar: likovi iz PixelLaba i kružići boja",
+    "opis": "Hodočasnik i hodočasnica dobili su nov, topao izgled, a ormar je jednostavniji: tri kartice (Likovi, Odjeća, Vozila) i uvijek samo sljedeća nagrada koju osvajaš. Likove osvajaš danima na putu, aute točnim odgovorima iz prve, motore munjevitim odgovorima, helikoptere danima zaredom, a avione mlažnjacima. Boje biraš kružićima: osam tonova kože, boje kose i odjeće te boje vozila. Zaključani lik ili vozilo možeš isprobati dodirom."
+  },
+  {
     "id": "vatrica-duolingo",
     "d": "2026-12-08",
     "tip": "dionica",
