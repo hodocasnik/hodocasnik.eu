@@ -44,7 +44,23 @@ const SKEY = 'hodocasnik2:' + dKey + (preview ? ':pregled' : '');
    SCN.onFrame) odmah stoji na pravom kilometru, pa ne kreće iz Rima i ne skače kad stignu podaci. */
 { const sv = store.get(SKEY); if (sv && sv.km > 0) SCN.reset(Math.min(GOAL, sv.km)); }
 /* Ekran za učitavanje (index.html) nestaje tek kad je igra iscrtana u konačnom stanju. */
-const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); }));
+const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); kasnije(); }));
+/* Skripte koje trebaju tek kasnije (popis window.KASNIJE u index.html: album, slavlje na kraju dana, karta puta) ne čekaju se
+   na otvaranju, nego se učitaju čim je igra spremna. Tko ih treba (karta na kraju dana), pričeka ih s kasnijeGotovo().
+   Na sporom mobitelu igra se tako prije otvori. Ako se koja ne učita, igra radi i bez nje, kao i prije. */
+let KASNIJE_P = null;
+function kasnije() {
+  if (KASNIJE_P) return KASNIJE_P;
+  const L = Array.isArray(window.KASNIJE) ? window.KASNIJE : [];
+  const jedna = src => new Promise(res => { const sk = document.createElement('script'); sk.src = src; sk.async = false; sk.onload = sk.onerror = () => res(); document.body.appendChild(sk); });
+  KASNIJE_P = Promise.all(L.map(jedna)).then(() => {
+    // album na stranici s rezultatom (ako je već nacrtana bez njega) i priprema karte u pozadini
+    if (window.Album && S && S.phase === 'end' && $('#albumKraj') && !$('#albumKraj').childElementCount) Album.kraj($('#albumKraj'), S.mode === 'daily' && !preview, dKey);
+    if (window.Karta && Karta.pripremi) Karta.pripremi();
+  });
+  return KASNIJE_P;
+}
+const kasnijeGotovo = () => Promise.race([kasnije(), new Promise(r => setTimeout(r, 15000))]);
 /* Oznaka igre iz stare inačice: dan započet njome poslužitelj nastavlja tamo gdje je igrač stao. */
 const staraIgra = () => { const v = store.get('hodocasnik2:igra:' + dKey); return typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : null; };
 
@@ -135,7 +151,8 @@ function vehList(el) {
 }
 const vehHTML = () => '<ol class="veh"></ol>';
 /* karta puta: današnje dionice redom, svaka s vozilom kojim je prijeđena */
-function otvoriKartu(o = {}) {
+async function otvoriKartu(o = {}) {
+  if (!window.Karta) await kasnijeGotovo();
   if (!window.Karta) { if (o.naZatvori) o.naZatvori(); return; }
   Karta.otvori(Object.assign({ prije: 0, sada: S.km, dionice: S.res.filter(r => r && r.v && r.km > 0).map(r => ({ v: r.v, km: r.km })) }, o));
 }
@@ -854,4 +871,6 @@ async function boot() {
 /* Samo za pregled izgleda (#dan-…), bez pitanja i odgovora. U igri je nema. */
 if (preview) window.HOD = { get faza() { return S.phase; }, get i() { return S.i; }, get km() { return S.km; }, get izvor() { return SRC; } };
 boot().catch(pokazi);
+if ('serviceWorker' in navigator && !preview && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
 }
