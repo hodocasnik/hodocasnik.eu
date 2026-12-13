@@ -119,7 +119,10 @@ const KOSA = ['#8a4526', '#5e2c17', '#b0633a'];
 const LIK_R = .84;   // piksel lika u pikselima scene: hodočasnik i Isus su oko 1,5 puta veći nego prije
 // WS: širina staroga malog lika (24 px); veličine likova u vozilima (rs) zadane su u odnosu na nju
 const LIK = { sl: null, list: {}, W: 64, H: 96, WS: 24, sidra: null, ceka: null, bez: false, r: .5, up: 0, dx: 0, gdx: 0, k: 1 };
-const likP = Z => Math.max(1, Math.round(Z * LIK_R));
+/* KD0: mjerilo scene bez zuma vožnje. Dok je kamera udaljena (vožnja), lik i vozilo se smanje u istom omjeru kao krajolik,
+   pa piksel lika tada smije biti i necijeli broj (inače bi zaokruživanje ostavilo likove i vozila iste veličine). */
+let KD0 = 0;
+const likP = Z => KD0 && Z === KD && KD0 !== KD ? Math.max(.5, Math.round(KD0 * LIK_R) * KD / KD0) : Math.max(1, Math.round(Z * LIK_R));
 /* pomaci zbog većeg lika kad hoda: oblačići (up), razmak do Isusa (dx), sjene i svjetlo (k) */
 function likMjere(Z) {
   const r = likP(Z) / Z;
@@ -292,19 +295,19 @@ function jesus(f = 0, seat = false, arm = 'down') {
   }, { pad: [3, 0, 0, 0], tex: 'cloth' }));
 }
 /* Gospa: plavi plašt preko glave i leđa, bijeli veo i haljina, aureola sa zvjezdicama.
-   Javlja se nakon svakog krivog odgovora: stavi ruku na rame i pokaže prema Isusu (usp. Iv 2,5). Ne govori ništa. */
+   Javlja se nakon svakog krivog odgovora: stavi ruku na rame, spusti je i nasmiješi se. Ne govori ništa. */
 const MAN = '#2f63b8', MANd = '#1f437f', MANl = '#5c8fd8', VEO = '#f6f3ec';
-/* Gospine poze iz PixelLaba (faza 4): t sekundi od dolaska. Ruka se polako digne prema hodočasnikovu ramenu i ostane;
-   zatim se spusti i Gospa pokaže prema Isusu; na kraju spusti ruku i stoji. Vraća [poza, sličica] za GhibliPut.okvir. */
+/* Gospine poze iz PixelLaba: t sekundi od dolaska. Ruka se polako digne prema hodočasnikovu ramenu i ostane; zatim je spusti,
+   okrene se igraču sa sklopljenim rukama i smiješi se (mirno diše) dok ne ode. Vraća [poza, sličica] za GhibliPut.okvir. */
 function gospaSlicica(t) {
   const P = window.GhibliPut && GhibliPut.gospaPoze(), G = GOSPA; if (!P) return null;
   if (t < G.rame) return ['s', 0];
-  if (t < G.pokazuje) return ['rame', (t - G.rame) / .11];
-  if (t < G.mir) { const d = t - G.pokazuje, nazad = .3; return d < nazad ? ['rame', (P.rame - 1) * (1 - d / nazad)] : ['pok', (d - nazad) / .1]; }
-  const d = t - G.mir, i = (P.pok - 1) - d / .08; return i >= 0 ? ['pok', i] : ['s', 0];
+  if (t < G.spusti) return ['rame', (t - G.rame) / .11];
+  if (t < G.smijeh) return ['rame', (P.rame - 1) * (1 - (t - G.spusti) / (G.smijeh - G.spusti))];   // spušta ruku
+  return ['dis', (t - G.smijeh) / .2];   // sprijeda, sklopljene ruke, smiješak
 }
 function gospa(poza = 'mir', t = null) {
-  // ruka na rame (ruka naprijed), pa pokazuje prema Isusu (ruka više)
+  // ruka na rame (ruka naprijed), spušta je, pa sprijeda sa smiješkom
   const gs = t !== null && gospaSlicica(t);
   const ch = gs ? likOkvir('g', gs[0], 0, gs[1]) : likOkvir('g', poza === 'pokazuje' ? 'su2' : poza === 'rame' ? 'su' : 's');
   if (ch) return ch;
@@ -1621,9 +1624,10 @@ function motoFit(id, V) {
 }
 /* visina leta helikoptera i aviona: puno više nego prije, ali letjelica ne ide pod pitanje na vrhu ekrana */
 function visina(v, k = 1) {
-  const V = vozD(v), want = (v === 'jet' ? (Wi < 300 ? 130 : 180) : (Wi < 300 ? 112 : 150)) * k;
-  const gore = Math.min(OKV.gore || 0, Hs * .45) / SC, vrh = (V ? V.G * (V.sc || 1) : 56) + 10;
-  return Math.max((v === 'jet' ? 72 : 58) * k, Math.min(want, VG + TOPR - gore - vrh));
+  // za vrijeme vožnje kartica s pitanjem je zatvorena, pa letjelica smije gotovo do gornje trake (oko 64 px ekrana)
+  const V = vozD(v), sm = V && V.pl && v === S.veh && S.vmj < 1 ? S.vmj : 1, gore = Math.min(64, Hs * .12) / SC, vrh = (V ? V.G * (V.sc || 1) * sm : 56) + 10, mx = VG + TOPR - gore - vrh;
+  const want = mx * .9 * k;
+  return Math.max((v === 'jet' ? 72 : 58) * k, Math.min(want, mx));
 }
 const HELI_POPRAVI = ['dvorotorni', 'pjescani', 'sivi'];
 const heliProzori = id => spr('mHp' + id, () => { const H = HELI[id]; return mk(H.w, H.h, P => H.win.forEach(w => P.T(w, '#fff')), { pad: H.pad, ol: false, shade: false }); });
@@ -1871,11 +1875,11 @@ const STARA_VOZ = /[?&]stara-vozila/.test(location.search);
 const VOZ_V = 1, PLV_TKO = ['prazno', 'isus', 'oba'];
 const PLV = {
   car: { ime: 'auto', id: ['auto', 'kupe'], vel: .9, w: 235, h: 84, G: 81, ax: 117, span: [2, 232], hipP: [75, 37], hipJ: [107, 40], glavaJ: [108, 8], rs: 1.2,
-    kot: [[50, 63.5, 14.5], [191, 63.5, 14.5]],
+    kot: [[49.25, 63, 13.6], [192, 62.75, 13.6]],   // središta izmjerena po simetriji naplatka; guma (r 14–18) se ne vrti
     jah: { a: 'voz', b: 4, s: .215, o: [47.3, -.7], okno: [[57, 14], [62, 11], [67, 9], [83, 9], [84, 25], [55, 25], [54, 21]] } },
-  moto: { ime: 'motor', id: ['moto', 'sportski'], vel: .4, w: 290, h: 276, G: 273, ax: 145, span: [2, 288], hipP: [75, 151], hipJ: [123, 163], glavaJ: [150, 24], rs: 6.8,
+  moto: { ime: 'motor', id: ['moto', 'sportski'], vel: .34, w: 290, h: 276, G: 273, ax: 145, span: [2, 288], hipP: [75, 151], hipJ: [123, 163], glavaJ: [150, 24], rs: 6.8,
     dod: ['zbice'], zbice: [[48.7, 231.5, 10, 31.5, .09], [244.3, 231.5, 16, 30, .17]],
-    jah: { a: 'mag', b: 0, s: 1.04, o: [-71.5, -34.7], dalje: true } },
+    jah: { a: 'mag', b: 0, s: 1.04, o: [-64, -24], dalje: true } },
   heli: { ime: 'helikopter', id: ['heli', 'civilni'], vel: .58, w: 445, h: 163, G: 160, ax: 267, mid: 267, span: [2, 442], hipP: [275, 101], hipJ: [313, 106], glavaJ: [316, 69], rs: 1.6, fly: true,
     dod: ['rotor'], rotor: 267.5,
     jah: { a: 'voz', b: 4, s: .26, o: [241.8, 52], okno: [[259, 63], [286, 63], [288, 65], [288, 84], [286, 86], [259, 86], [257, 84], [257, 65]] } },
@@ -1901,7 +1905,7 @@ function plvVozilo(v) {
   const odabir = ODJ[P.id[0]]; if (odabir && odabir !== P.id[1]) return null;
   if (S && S.veh === v && S.plNe) return null;   // vožnja je počela sa starim vozilom (slike još nisu bile učitane): ne mijenja se usred vožnje
   if (!plvSlojevi(P).every(t => plvSlika(P.ime, t).ok)) return null;
-  const sc = P.vel * likP(KD) / KD, k = v + sc;
+  const sc = P.vel * likP(KD) / KD * VZK, k = v + sc;
   return PLV_GEO[k] || (PLV_GEO[k] = Object.assign({}, P, { pl: true, sc }));
 }
 // mjere vozila koje se crta: naslikano ako je spremno, inače staro iz VEH
@@ -2010,9 +2014,24 @@ function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
   return true;
 }
 function drawVehiclePL(V, x, f, o) {
-  const T = vozT(V, x, o.alt || 0), vrti = !!(o.moving || (S.step && S.step.k === 'varr'));
-  if (!plvCrtaj(ctx, V, T.ex, T.ey, T.pv, o, f, vrti, S.ph * .48)) return null;
-  return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: [T.sx(V.glavaJ[0]), T.sy(V.glavaJ[1]) + 18], jStand: null };
+  const T = vozT(V, x, o.alt || 0), vrti = !!(o.moving || (S.step && S.step.k === 'varr')), m = S.vm || 1;
+  if (m > .999) {
+    if (!plvCrtaj(ctx, V, T.ex, T.ey, T.pv, o, f, vrti, S.ph * .48)) return null;
+    return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: [T.sx(V.glavaJ[0]), T.sy(V.glavaJ[1]) + 18], jStand: null };
+  }
+  // smanjeno vozilo (široki ekran): nacrta se u punoj veličini na pomoćno platno, pa umanji oko točke na kojoj stoji
+  // (stupac ax, red tla), glatko, bez skokova po cijelim pikselima
+  const mx = Math.ceil(V.w * T.pv * .25), my = Math.ceil(V.h * T.pv * .35), W = Math.ceil(V.w * T.pv) + 2 * mx, H = Math.ceil(V.h * T.pv) + 2 * my;
+  const c = VMC || (VMC = document.createElement('canvas')); if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  if (!plvCrtaj(g, V, mx, my, T.pv, Object.assign({}, o, { alpha: 1 }), f, vrti, S.ph * .48)) return null;
+  const ax = T.ex + (V.ax + .5) * T.pv, ay = T.ey + (V.G + 1) * T.pv;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = o.alpha ?? 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(c, 0, 0, W, H, ax + (T.ex - mx - ax) * m, ay + (T.ey - my - ay) * m, W * m, H * m);
+  ctx.restore();
+  const tocka = (lx, ly) => [(ax + (T.ex + lx * T.pv - ax) * m) / KD, (ay + (T.ey + ly * T.pv - ay) * m) / KD - TOPR];
+  const hj = tocka(V.glavaJ[0], V.glavaJ[1]); hj[1] += 18 * m;
+  return { hp: tocka(V.hipP[0], V.hipP[1]), hj, jStand: null };
 }
 if (!STARA_VOZ) setTimeout(() => Object.values(PLV).forEach(P => plvSlojevi(P).forEach(t => plvSlika(P.ime, t))), 1500);   // učitaj unaprijed, nakon prvog prikaza
 
@@ -4047,6 +4066,22 @@ let Wi = 360, SC = 3, KD = 3, PX = 108, JX = 124, lastLay = '';
    uređaja. Hodočasnik s glavom (AKT0) i cesta s natpisima (AKT1) uvijek su u slobodnom prostoru, pa kad se na mobitelu
    otvori tipkovnica i ekran postane niži, scena se umanji (zoom out) i sve ostane vidljivo. */
 const ZG = 1.5, AKT0 = 60, AKT1 = 160, OKV = { gore: 200, dolje: 100 };   // AKT0: vrh glave, oblačića i letjelica na mobitelu; AKT1: ispod prvog reda natpisa
+/* Zoom out tijekom vožnje (Prinz, 13. 12.): kamera se udalji dok vozi auto ili motor, a još više za helikopter i avion, pa oni
+   lete puno više. Mjerilo ostaje u cijelim pikselima uređaja (oštro), zato je stvarni zoom najbliži cijeli korak. */
+const ZOOMV = { car: .8, moto: .8, heli: .5, jet: .45 };
+let ZVOZ = 1;
+/* Na računalu s mjerilom 3 (npr. 1280 ili 1366 px širine, bez retine) kamera može dalje samo do mjerila 2, pa bi helikopter i
+   avion ostali veći nego na mobitelu. Tada se samo letjelica (s Isusom i hodočasnikom u njoj) dodatno smanji do željenog
+   omjera. Dolazi izvan ekrana i nestaje prije nego što se vrati, pa se promjena ne vidi. */
+let VZK = 1;
+/* Široki ekran (računalo, tablet ili mobitel položeno): kamera se ne udaljava, jer bi se slika pri promjeni mjerila
+   trznula (hodočasnik na računalu ne stoji na istom mjestu pri oba mjerila). Umjesto toga slika ostaje ista, likovi uđu u
+   vozilo u punoj veličini, a onda se samo vozilo glatko smanji (helikopter i avion dok se dižu) i pred izlazak opet naraste
+   (Prinz, 13. 12.). VMJ: koliko se vozilo smanji. */
+const VMJ = { car: .72, moto: .72, heli: .5, jet: .45 };
+const siroko = () => stage.clientWidth > Hs;
+const glatko = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+let VMC = null;   // pomoćno platno za smanjeno vozilo
 let OY = 0, OYd = 0, Hs = 360, TOPR = 0, HB = H, PZ = 1.5;   // PZ: koliko su veće zgrade, crkve i drveća (oko 1,5, u cijelim pikselima uređaja)   // TOPR: redaka neba iznad trake; HB: redak do kojeg seže zemlja ispod trake
 function layout() {
   const W = stage.clientWidth, dpr = window.devicePixelRatio || 1; Hs = Math.max(160, stage.clientHeight || innerHeight);
@@ -4055,6 +4090,8 @@ function layout() {
   // uski ekran: 5/3, a visok mobitel ili tablet (uspravno, bez tipkovnice) korak veće, da hodočasnik nije sitan
   let want = W >= 1700 ? 4 : W >= 1000 ? 3 : W >= 600 ? (Hs >= W * 1.2 ? 3 : 2) : Hs >= W * 1.6 ? 2 : 5 / 3; want = Math.min(want, stane);
   KD = Math.max(2, Math.round(want * dpr)); if (KD / dpr > stane) KD = Math.max(2, Math.floor(stane * dpr));
+  KD0 = KD;
+  if (ZVOZ < 1 && KD > 2) KD = Math.max(2, Math.min(KD - 1, Math.round(KD * ZVOZ)));   // vožnja: barem jedan cijeli korak dalje
   const SC0 = SC, OY0 = OY, PX0 = PX;
   SC = KD / dpr; likMjere(KD); Wi = Math.ceil(W / SC); PZ = Math.round(KD * ZG) / KD;
   // cesta stoji odmah iznad polja za odgovor (malo zemlje ispod ceste, kao u igrici po uzoru), a sve nebo iznad ostaje za
@@ -5039,11 +5076,30 @@ function next() {
   S.step = S.steps.shift() || null; S.t0 = performance.now();
   if (!S.step) { finish(); return; }
   const k = S.step.k, t = S.tier; S.step.c0 = S.cam; S.step.km0 = S.km;
-  if (k === 'varr') { S.plNe = false; S.plNe = !(plvVozilo(t.v) || vzVozilo(t.v)); const V = vozD(t.v); S.veh = t.v; S.v0 = -Math.max(90, (V.span[1] - V.ax) * (V.pl ? V.sc : 1) + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - (V.jx - V.ax) * (V.pl ? V.sc : 1) : PX + 12; S.alpha = 1; S.rid = false; }
+  if ((k === 'jout' || k === 'varr') && ZVOZ === 1 && ZOOMV[t.v] && !siroko()) zumVozila(t.v);   // kamera se udalji prije dolaska vozila (uski ekran)
+  if (k === 'varr') { S.vmj = siroko() && VMJ[t.v] ? VMJ[t.v] : 1; S.vm = 1; }   // široki ekran: smanjuje se samo vozilo
+  if (k === 'vfade' && ZVOZ !== 1) { ZVOZ = 1; layout(); }   // i vrati kad vozilo nestaje
+  if (k === 'varr') { S.plNe = false; S.plNe = !(plvVozilo(t.v) || vzVozilo(t.v)); const V = vozD(t.v); S.veh = t.v; S.v0 = -Math.max(90, (V.span[1] - V.ax) * (V.pl ? V.sc : 1) + 6); S.vx = S.v0; S.stop = t.v === 'donkey' ? JX - (V.jx - V.ax) * (V.pl ? V.sc : 1) : PX + 12; S.alpha = 1; S.rid = false;
+    if (t.v !== 'donkey') {   // cijelo vozilo stane na ekran (na mobitelu je auto prije bio odrezan lijevo)
+      const k1 = V.pl ? V.sc : 1, lo = (V.ax - V.span[0]) * k1 + 3, hi = Wi - (V.span[1] - V.ax) * k1 - 3;
+      S.stop = lo <= hi ? Math.max(lo, Math.min(hi, S.stop)) : (lo + hi) / 2;
+    } }
   if (k === 'unboard') { S.rid = false; S.hop = 1; }
   if (k === 'vfade') S.jIn = true;
 }
+/* udalji kameru za vozilo v; ako cijelo vozilo i dalje ne stane na ekran (uski mobitel), udalji još za korak */
+function zumVozila(v) {
+  VZK = 1; ZVOZ = ZOOMV[v]; layout();
+  for (let i = 0; i < 3; i++) {
+    const V = vozD(v), k1 = V && V.pl ? V.sc : 1;
+    if (!V || !V.span || (V.span[1] - V.span[0]) * k1 + 8 <= Wi || KD <= 2) break;
+    ZVOZ *= .8; layout();
+  }
+  const dobiveno = KD / KD0; if (dobiveno > ZOOMV[v] + .02) VZK = ZOOMV[v] / dobiveno;
+}
 function finish() {
+  VZK = 1; S.vmj = 1; S.vm = 1;
+  if (ZVOZ !== 1) { ZVOZ = 1; layout(); }
   const before = S.prevKm, passed = ST.filter(s => s.km > before && s.km <= S.km + .01).pop();
   S.prevKm = S.km; if (passed) showBanner(passed);
   const r = S.resolve; S.resolve = null; if (r) r({ passed, km: S.km });
@@ -5063,9 +5119,13 @@ function tick(now) {
       const e = s.cilj ? 1 - (1 - p) ** 4 * (1 + 4 * p) : ease(p); S.km = s.km0 + s.dkm * e; S.cam = xKm(S.km); S.ph += (s.k === 'walk' ? .12 : S.veh === 'donkey' ? .1 : .4) * (s.cilj ? Math.max(.15, Math.min(1.2, 20 * p * (1 - p) ** 3)) : 1);
       if (S.veh === 'heli' && s.k === 'ride') S.alt = HIB.visina('heli') * Math.min(1, p / .18, (1 - p) / .18) ** .7;
       if (S.veh === 'jet' && s.k === 'ride') S.alt = HIB.visina('jet') * Math.max(0, Math.min(1, (p - .06) / .3, (1 - p) / .26)) ** .9;
+      if (s.k === 'ride' && S.vmj < 1) {   // vozilo se smanji odmah nakon ulaska i naraste prije izlaska (letjelice zajedno s visinom)
+        const r = Math.min(.3, .7 / Math.max(.7, s.d)), u = S.veh === 'heli' ? Math.min(1, p / .18, (1 - p) / .18) : S.veh === 'jet' ? Math.max(0, Math.min(1, (p - .06) / .3, (1 - p) / .26)) : Math.min(1, p / r, (1 - p) / r);
+        S.vm = 1 - (1 - S.vmj) * glatko(u);
+      }
       S.walking = s.k === 'walk'; if (s.k === 'ride') S.rid = true;
     }
-    if (s.k === 'unboard') { S.hop = 1 - p; S.alt = 0; }
+    if (s.k === 'unboard') { S.hop = 1 - p; S.alt = 0; S.vm = 1; }
     if (s.k === 'vfade') { S.alpha = 1 - p; S.spark = p; S.jxs = JX; }
     if (p >= 1) {
       if (s.k === 'board') { S.rid = true; S.hop = null; }
@@ -5147,14 +5207,14 @@ function skok(who, x, y, h) {
 function drawPos(v) { const V = vozD(v), T = vozT(V, S.vx, 0); return { hp: [T.sx(V.hipP[0]), T.sy(V.hipP[1])], hj: V.hipJ ? [T.sx(V.hipJ[0]), T.sy(V.hipJ[1])] : null, jStand: v === 'donkey' ? [Math.round(T.sx(V.jx)), FEET] : null }; }
 /* Gospa nakon krivog odgovora: dolazi u svjetlu, stavi ruku na rame, pokaže prema Isusu i ode. Traje oko 7,6 s,
    da je igrač stigne vidjeti i kad se scena tek pomiče u vidik (igra.js). Vremena su u sekundama od dolaska. */
-const GOSPA = { ulaz: .8, rame: 1.0, pokazuje: 3.4, mir: 6.0, izlaz: 6.8, kraj: 7.6 };
+const GOSPA = { ulaz: .8, rame: 1.0, spusti: 2.9, smijeh: 3.45, izlaz: 5.9, kraj: 6.7 };
 function gospaFaza(now) {
   if (!S.gospa || S.veh || S.step) return null;
   const t = (now - S.gospa) / 1000, G = GOSPA;
   if (t < 0) return null;
   if (t > G.kraj) { S.gospa = null; return null; }
   const a = t < G.ulaz ? t / G.ulaz : t > G.izlaz ? Math.max(0, 1 - (t - G.izlaz) / (G.kraj - G.izlaz)) : 1;
-  return { t, a: Math.round(a * 5) / 5, p: t < G.rame ? 'mir' : t < G.pokazuje ? 'rame' : t < G.mir ? 'pokazuje' : 'mir' };
+  return { t, a: Math.round(a * 5) / 5, p: t < G.rame ? 'mir' : t < G.smijeh ? 'rame' : 'mir' };
 }
 function sparkles(x, y, t) { for (let i = 0; i < 8; i++) { const a = i * .8 + t * 2, rr = 8 + t * 26, X = Math.round(x + Math.cos(a) * rr), Y = Math.round(y + Math.sin(a) * rr * .6), k = t < .5 ? 2 : 1; ctx.fillStyle = t < .7 ? '#f7d36a' : '#fff3c0'; ctx.fillRect(X - k, Y, k * 2 + 1, 1); ctx.fillRect(X, Y - k, 1, k * 2 + 1); } }
 const SLAV = { t0: 0, p: [], g: [] }, LATICE = ['#ffffff', '#fff3c4', '#f7c8d6', '#e2402c', '#f2c14e', '#f4f1ea', '#ffd9e4'];
@@ -5188,7 +5248,7 @@ function render(now, dt) {
     const v = S.veh, inside = st === 'ride' || (S.rid && st !== 'unboard' && st !== 'vfade'), jOn = !(st === 'unboard' || st === 'vfade');
     const moving = st === 'ride' || (st === 'varr' && (v === 'donkey' || v === 'heli'));
     const fr = v === 'donkey' ? (moving ? Math.floor(S.ph * 1.6) % 4 : 0) : (moving || st === 'varr' ? Math.floor(S.ph) % 4 : 0);
-    { const V = vozD(v), q = V.sc || 1, c = S.vx + ((V.span[0] + V.span[1]) / 2 - V.ax) * q; shadowAt(v === 'heli' ? S.vx + ((V.mid ?? V.ax) - V.ax) * q : c, (V.span[1] - V.span[0]) * q * (v === 'heli' ? .45 : .7), S.alt); }
+    { const V = vozD(v), q = (V.sc || 1) * (V.pl ? S.vm || 1 : 1), c = S.vx + ((V.span[0] + V.span[1]) / 2 - V.ax) * q; shadowAt(v === 'heli' ? S.vx + ((V.mid ?? V.ax) - V.ax) * q : c, (V.span[1] - V.span[0]) * q * (v === 'heli' ? .45 : .7), S.alt); }
     const seat = drawVehicle(v, S.vx, fr, { alt: S.alt, alpha: S.alpha, moving, j: jOn, p: inside, wave: st === 'ride', walkF: moving ? Math.floor(S.ph * 1.6) % 4 : 0 });
     const hp0 = drawPos(v);
     if (st === 'varr') draw(pilgrim(0), PX - 7, FEET - 26);
@@ -5206,9 +5266,7 @@ function render(now, dt) {
     const mm = (S.mood && now < S.moodUntil) ? S.mood : S.moodBase, shk = mm === 'no' ? Math.round(Math.sin(now / 35) * 1.4) : 0, jump = mm === 'yay' ? -Math.round(Math.abs(Math.sin(now / 130)) * 5) : 0;
     shadowAt(PX, 12 * LIK.k); draw(pilgrim(walkJ ? wf : 0, false, mm === 'yay' ? 'up' : 'down', false, ODJ, walkJ), PX - 7 + shk, FEET - 26 + jump);
     if (gp) {
-      // dok pokazuje prema Isusu, Gospa se malo odmakne, da se ispružena ruka vidi pred hodočasnikom (40 piksela lika)
-      const gk = LIK.k / 4.2, gx0 = PX - 12 - LIK.gdx, nove = window.GhibliPut && GhibliPut.gospaPoze();
-      const gx = gp.t > GOSPA.pokazuje ? Math.max(nove ? Math.min(gx0, Math.round(50 * gk) + 2) : -99, gx0 - Math.round(Math.min(1, (gp.t - GOSPA.pokazuje) / .3) * (nove ? 40 * gk : 5))) : gx0;   // ne izlazi iz kadra
+      const gx = PX - 12 - LIK.gdx;   // Gospa stoji iza hodočasnika
       ctx.save(); ctx.fillStyle = '#fff4c8';
       ctx.globalAlpha = gp.a * .22; { const g = LIK.k; ctx.fillRect(gx - 14 * g, FEET - 40 * g, 28 * g, 40 * g + 2); }
       ctx.globalAlpha = gp.a * .3; { const g = LIK.k; ctx.fillRect(gx - 10 * g, FEET - 48 * g, 20 * g, 48 * g + 2); }
@@ -5223,7 +5281,7 @@ function render(now, dt) {
     const pt = (x, y, s, c, k = 1) => { for (const ch of s) { const gl = (GL[ch] || GL[' ']).split('|'); gl.forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(x + xx * k, y + yy * k, k, k, c))); x += (gl[0].length + 1) * k; } };
     const bubble = (x, y, w, h) => { R(x, y, w, h, OUT); R(x + 1, y + 1, w - 2, h - 2, '#ffffff'); R(x + w - 4, y + h, 3, 2, OUT); R(x + w - 3, y + h - 1, 1, 2, '#ffffff'); };
     const drop = (x, y) => { R(x - 1, y - 1, 4, 5, OUT); R(x, y, 2, 3, '#7fc4f0'); R(x, y, 1, 1, '#e6f6ff'); };
-    if (gp && gp.t > GOSPA.rame - .1 && gp.t < GOSPA.pokazuje + .8) { bubble(hx - 22, hy - 22, 14, 14); ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'].forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(hx - 19 + xx, hy - 18 + yy, 1, 1, '#e0533a'))); }
+    if (gp && gp.t > GOSPA.rame - .1 && gp.t < GOSPA.izlaz) { bubble(hx - 22, hy - 22, 14, 14); ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'].forEach((r, yy) => [...r].forEach((v, xx) => v === '#' && R(hx - 19 + xx, hy - 18 + yy, 1, 1, '#e0533a'))); }
     else if (m === 'think') { const b = Math.floor(now / 500) % 2; R(hx - 5, hy - 2, 4, 4, OUT); R(hx - 4, hy - 1, 2, 2, '#ffffff'); bubble(hx - 27, hy - 22 - b, 20, 14); pt(hx - 24, hy - 20 - b, '?', '#c0392f', 2); pt(hx - 16, hy - 20 - b, '?', OUT, 2); }
     if (m === 'hurry') { const d = Math.floor(now / 110) % 7, bl = Math.floor(now / 250) % 2; bubble(hx - 20, hy - 22, 10, 14); if (bl) pt(hx - 16, hy - 20, '!', '#c0392f', 2); drop(hx - 4, hy + 2 + d); drop(hx + 13, hy + 5 + ((d + 3) % 7)); }
     if (m === 'no') { bubble(hx - 22, hy - 22, 14, 14); for (let k = 0; k < 5; k++) { R(hx - 20 + 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); R(hx - 12 - 2 * k, hy - 20 + 2 * k, 2, 2, '#c0392f'); } }
@@ -5428,7 +5486,9 @@ const API = {
   // sličica aviona iz ormara (id iz AVM ili 'mlaznjak', boja iz AV_BOJE), f = sličica elise i plamena
   avion(id, boja, riders = false, z = 1, f = 0) { const V = avionVeh(id, boja), [w, h] = TILE.jet; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'jet', f, w, h, riders, V, id), !!V.clip); },
   avionBoje: AV_BOJE,
-  zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01)
+  zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01),
+  // naslikana slika mjesta na kojem je igrač (za profil): ista slika koju igra pokazuje na tom km
+  pozadina(km) { const p = POZ.filter(x => x.km <= (km || 0) + .01).pop() || POZ[0]; return { src: 'pozadina/' + p.n + '.webp?v=' + POZ_V, y0: p.y0 || POZ_Y0, h: POZ_H }; }
 };
 buildItems();
 buildRek();
