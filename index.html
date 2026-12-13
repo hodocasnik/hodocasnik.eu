@@ -32,7 +32,7 @@ h1{font:800 38px/1.05 var(--nas);margin:0;color:#ffe9b0;text-shadow:3px 3px 0 #0
 .km b{font:800 clamp(28px,4vw,38px)/1 Nunito,system-ui,sans-serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .km b span{font-size:.5em;color:var(--soft)}
 .km small{font-size:14px;color:var(--soft)}
-@media(max-width:600px){.card h2.px{font-size:24px}.cd{font-size:58px}.stamp b{font-size:25px}#sub{font-size:14px}}
+@media(max-width:600px){.card h2.px{font-size:24px}.cd{font-size:58px}.stamp b{font-size:clamp(19px,6.4vw,25px)}#sub{font-size:14px}}
 /* mobitel: naslov i tri gumba u prvom redu, podnaslov ispod, a kilometri i vatrica u trećem redu */
 @media(max-width:600px){
   .top{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);grid-template-areas:"h p o w" "s s s s" "k k v v";gap:2px 8px;align-items:center}
@@ -67,9 +67,9 @@ h1{font:800 38px/1.05 var(--nas);margin:0;color:#ffe9b0;text-shadow:3px 3px 0 #0
 .banner.on{opacity:1}
 .bub{position:absolute;background:#fff;color:var(--ink);border:3px solid var(--ink);padding:4px 10px 5px;font:800 16px/1.15 Nunito,system-ui,sans-serif;white-space:nowrap;transform:translate(-14px,calc(-100% - 10px));box-shadow:3px 3px 0 rgba(0,0,0,.3);pointer-events:none;display:none}
 .bub::after{content:"";position:absolute;left:10px;bottom:-12px;width:9px;height:9px;background:#fff;border:3px solid var(--ink);border-top:0;border-left:0;transform:skewX(-30deg)}
-.stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fff8e6;color:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.4);padding:8px 16px 10px;text-align:center;pointer-events:none;opacity:0;max-width:calc(100% - 24px)}
+.stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fff8e6;color:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.4);padding:8px 16px 10px;text-align:center;pointer-events:none;opacity:0;box-sizing:border-box;width:max-content;max-width:calc(100% - 24px)}
 .stamp.on{animation:stamp 1.7s steps(1) forwards}
-.stamp b{display:block;font:800 30px/1.05 var(--nas);color:#a12a22;white-space:nowrap}
+.stamp b{display:block;font:800 30px/1.05 var(--nas);color:#a12a22;white-space:normal;text-wrap:balance}
 .stamp span{display:block;font:800 16px/1.3 Nunito,system-ui,sans-serif;margin-top:4px;white-space:nowrap}
 .toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fff8e6;color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.35);padding:5px 12px 6px;font:800 15px/1.3 Nunito,system-ui,sans-serif;width:max-content;max-width:min(420px,calc(100% - 20px));text-align:center;opacity:0;transition:opacity .3s steps(3);pointer-events:none}
 .toast.on{opacity:1}
@@ -596,6 +596,19 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .qpre b{color:var(--gold)}.qpre .skip{margin:0 0 0 10px;min-height:30px;padding:0 4px;color:var(--krem);font-size:14px;text-shadow:1px 1px 0 #000}
 .qhint .skip{margin:0;min-height:30px;padding:0 4px;color:var(--krem);font-size:14px;text-shadow:1px 1px 0 #000}
 .qhint .boost{font-size:12px;padding:2px 6px;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.qbroj{font:800 12px/1 Nunito,system-ui,sans-serif;color:var(--krem);text-shadow:1px 1px 0 #000;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qbroj:empty{display:none}
+.qbroj.puno{color:#ffb4a8}
+.qdno .btn .bi{display:none}
+/* dodirna površina barem 44 px, a izgled ostaje isti */
+.menub::before,.qhint .skip::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+.qhint .skip{position:relative}
+@media(max-width:360px){
+  .mjesto .drz{display:none}
+  .qdno .btn .bt{display:none}
+  .qdno .btn .bi{display:inline;font-size:20px;line-height:1}
+  .qdno .btn{padding:0 16px}
+}
 /* rezultat pitanja */
 .fbploca .fbtop{margin:4px 0 6px}
 .fbploca .hit{margin:0}
@@ -1465,13 +1478,13 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 <script src="vozila/vozila.js?v=1"></script>
 <script src="scena.js?v=46"></script>
 <script src="ormar.js?v=18"></script>
-<script src="prvi.js?v=1"></script>
+<script src="prvi.js?v=2"></script>
 <script src="postignuca.js?v=1"></script>
 <script src="profil.js?v=9"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
 <script>window.KASNIJE = ['album.js?v=4', 'slavlje.js?v=7', 'karta.js?v=11'];</script>
-<script src="igra.js?v=24"></script>
+<script src="igra.js?v=25"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>
