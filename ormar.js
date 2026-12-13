@@ -192,7 +192,7 @@ const GH_P = fetch('likovi/ghibli/ormar_ghibli.json?v=' + GH_V).then(r => r.json
 GH_P.catch(() => {});
 /* sličice predmeta za ormar: cijeli predmet nacrtan sam za sebe (alati/likovi/ghibli/ikone_pakiraj.py); bez njih ostaje sloj s lika */
 let IK = null;
-const IK_V = 2;   // povećati kad se ponovno složi likovi/ghibli/ikone.json
+const IK_V = 3;   // povećati kad se ponovno složi likovi/ghibli/ikone.json
 const IK_P = fetch('likovi/ghibli/ikone.json?v=' + IK_V).then(r => r.json()).then(async d => {
   for (const S of Object.values(d.spol)) S.img = await ucitajSliku(S.atlas + '?v=' + d.v);
   IK = d.spol; return IK;

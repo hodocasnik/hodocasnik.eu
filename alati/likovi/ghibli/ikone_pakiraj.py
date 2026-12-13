@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sličice predmeta za ormar: cijeli predmet nacrtan sam za sebe (PixelLab, 64x64), a ne sloj kako stoji na liku.
 
-Ulaz:  alati/likovi/ghibli/ikone/<spol>_<id>.png   (64x64, prozirna pozadina; spol m ili z, id iz ormar_ghibli.json)
+Ulaz:  alati/likovi/ghibli/ikone/<spol>_<id>.png   (do 64x64, prozirna pozadina; spol m ili z, id iz ormar_ghibli.json)
 Izlaz: likovi/ghibli/ikone_m.png, likovi/ghibli/ikone_z.png   (atlasi, svaka sličica obrezana na svoj sadržaj)
        likovi/ghibli/ikone.json   {"v": N, "spol": {"m": {"atlas": ..., "i": {"<id>": [x, y, w, h]}}, ...}}
 
