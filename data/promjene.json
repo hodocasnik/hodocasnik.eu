@@ -3,8 +3,8 @@
     "id": "uvod-ravno-u-pitanje",
     "d": "2026-12-13",
     "tip": "putokaz",
-    "naslov": "Nakon uvoda odmah prvo pitanje",
-    "opis": "Gumb „Kreni na put” na kraju uvoda sada odmah otvara prvo pitanje dana, bez još jednog ekrana s istim gumbom."
+    "naslov": "Kraći uvod, odmah prvo pitanje",
+    "opis": "Uvod sada ima 3 koraka umjesto 7: izbor lika, pravila s vozilima te vatrice i Ormar. Gumb „Kreni na put” na kraju odmah otvara prvo pitanje dana, bez još jednog ekrana s istim gumbom."
   },
   {
     "id": "sitni-popravci-unos",
