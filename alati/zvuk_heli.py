@@ -35,7 +35,8 @@ T2 = DODIR2 + UNBOARD + 2.15
 NAGRADA = 1.3           # igra.js: konfeti prije vožnje
 D_RIDE = 1.8 + 150 / 60  # obična vožnja helikopterom (scena.js TIERS: heli, d [1.8, 60], 150 km)
 PRETOP = .12
-GAIN_DB = float(os.environ.get('HELI_GAIN', '9'))   # dB u limiter: glasno i gusto, a udarci se još čuju
+DRIVE = float(os.environ.get('HELI_DRIVE', '2.4'))   # koliko jako ide u zasićenje
+GAIN_DB = float(os.environ.get('HELI_GAIN', '12'))  # dB u limiter: gromoglasno i gusto, a udarci se još čuju
 
 
 def vod(d):
@@ -68,7 +69,7 @@ def dolazak():
     K.power = K.k([(0, .7), (2.4, .65), (3.4, .9), (3.75, 1.0), (3.85, .5), (POLET, .5), (POLET + .07, 1.15), (4.9, 1.05), (5.5, .95), (E, .95)])
     K.tf = K.k([(0, .95), (3.4, .97), (3.85, .88), (POLET, .88), (POLET + .3, 1.0), (5.4, .97), (E, .97)], glad=.12)
     K.thump = [(DODIR1, 1.0)]
-    K.dyn = K.k([(0, 1), (DODIR1, 1), (DODIR1 + .08, .62), (POLET, .62), (POLET + .1, 1), (E, 1)], glad=.03)
+    K.dyn = K.k([(0, 1), (DODIR1, 1), (DODIR1 + .08, .78), (POLET, .78), (POLET + .1, 1), (E, 1)], glad=.03)
     K.alt = K.k([(0, 1), (2.4, 1), (DODIR1, 0), (POLET, 0), (5.1, 1), (E, 1)], glad=.15)
     return K
 
@@ -86,7 +87,7 @@ def slijetanje():
     K.rpm = np.where(t < 2.85, 1.0, .42 + .58 * np.exp(-np.maximum(t - 2.85, 0) / 1.3))
     K.rpm = uniform_filter1d(K.rpm, 60, mode='nearest')
     K.thump = [(DODIR2, 1.0)]
-    K.dyn = K.k([(0, 1), (DODIR2, 1), (DODIR2 + .08, .62), (E, .62)], glad=.03) * K.rpm ** 1.5
+    K.dyn = K.k([(0, 1), (DODIR2, 1), (DODIR2 + .08, .78), (E, .78)], glad=.03) * K.rpm ** 1.5
     K.alt = K.k([(0, 1), (.9, 1), (DODIR2, 0), (E, 0)], glad=.15)
     return K
 
@@ -150,8 +151,8 @@ def sintetiziraj(K, seed, ref=None):
     # tijelo udarca: duboki "WHOMP" (prigušeni tonovi koji malo padnu), srednji "slap" koji se čuje i na mobitelu
     tau = np.arange(int(.16 * fs)) / fs
     f_b = 92 + 55 * np.exp(-tau / .012)
-    k_body = (np.exp(-tau / .017) * np.sin(2 * np.pi * np.cumsum(f_b) / fs) + .65 * np.exp(-tau / .007) * np.sin(2 * np.pi * 390 * tau + .5)
-              + .35 * np.exp(-tau / .004) * np.sin(2 * np.pi * 870 * tau + 1.2) + .18 * np.exp(-tau / .0025) * np.sin(2 * np.pi * 1750 * tau + 2))
+    k_body = (np.exp(-tau / .026) * np.sin(2 * np.pi * np.cumsum(f_b) / fs) + .95 * np.exp(-tau / .013) * np.sin(2 * np.pi * 390 * tau + .5)
+              + .6 * np.exp(-tau / .005) * np.sin(2 * np.pi * 870 * tau + 1.2) + .18 * np.exp(-tau / .0025) * np.sin(2 * np.pi * 1750 * tau + 2))
     body = ss.fftconvolve(vlak(tev, a_thick, N), k_body)[:N]
     # šum udarca (zrak koji lopatica sječe): brzi napad, kratki rep
     env_k = (1 - np.exp(-tau / .0015)) * np.exp(-tau / .016)
@@ -162,8 +163,9 @@ def sintetiziraj(K, seed, ref=None):
     m = ((1 + np.cos(2 * np.pi * phi)) / 2) ** 3
     whoosh = bp(rng.standard_normal(N), 120, 2600) * (.25 + .75 * m) * (.35 + .65 * LOAD) * RPM ** 2 / 3
 
-    rot = .9 * thick + .9 * body + 1.0 * crack + .5 * chop + .18 * whoosh
-    rot = rot + pk(rot, 680, 1.2, .35)
+    rot = .6 * thick + 1.25 * body + 1.15 * crack + .55 * chop + .35 * whoosh
+    # prsa (oko 180 Hz) i srednji dio: tutnjava koja se čuje i na malom zvučniku mobitela
+    rot = rot + pk(rot, 180, 1.0, .5) + pk(rot, 680, 1.2, .6) + pk(rot, 1400, 1.5, .3)
 
     # repni rotor: zujanje
     pht = np.cumsum(FT * RPM * DOP) / fs
@@ -180,23 +182,24 @@ def sintetiziraj(K, seed, ref=None):
     wash = (bp(rng.standard_normal(N), 450, 7000) * .9 + lp(rng.standard_normal(N), 220) * .7) * GR * gust(0) * (.75 + .25 * m) / 3
     wind = bp(rng.standard_normal(N), 200, 1500) * SPD ** 2 * gust(1) / 3
 
-    mix = rot + .45 * tail + .045 * gear + .025 * whine + .5 * roar + .45 * wash + .3 * wind
+    mix = rot + .45 * tail + .045 * gear + .025 * whine + .9 * roar + .45 * wash + .45 * wind
     # dodir s tlom: tup udarac skija i kratki zveket
     for tp, a in K.thump:
         n0 = int(tp * fs); L = min(int(.3 * fs), N - n0); tt = np.arange(L) / fs
         mix[n0:n0 + L] += a * (1.1 * np.sin(2 * np.pi * 52 * tt) * np.exp(-tt / .06)
                                + .4 * bp(rng.standard_normal(L), 90, 900) * np.exp(-tt / .015)
                                + .12 * sum(np.sin(2 * np.pi * f * tt + p) * np.exp(-tt / d) for f, p, d in ((910, 0, .09), (1437, 1, .07), (2213, 2, .05))))
+    mix = hp(mix, 55)   # ispod 55 Hz mobitel ionako ne svira, a troši mjesto do vrha (prije zasićenja, da ne pravi vrhove)
     if ref is None: ref = float(np.percentile(np.abs(mix[int(6 * fs):]), 99.7))   # isto mjerilo za oba dijela (iz leta)
-    mix = mix / ref
-    mix = np.tanh(1.5 * mix) / np.tanh(1.5)
-    mix = limiter(hp(mix, 30), GAIN_DB)
+    mix = mix / ref * DRIVE
+    mix = np.tanh(2.2 * mix) / np.tanh(2.2)   # zasićenje: hrapavije, deblje i glasnije
+    mix = limiter(mix, GAIN_DB)
     # tek nakon limitera: ler na tlu tiši od leta, gašenje, pa udaljenost (inače bi ih limiter izravnao)
     mix *= up(K.dyn)
 
     # udaljenost: tiše i tamnije izdaleka (zrak guta visoke), jeka jača
     fc = np.clip(18000 * (R0 / R) ** .9, 700, 18000)
-    gain = (R0 / R) ** .4
+    gain = (R0 / R) ** .3
     if np.any(R > R0 + .5):
         cuts = [700, 1600, 3500, 8000, 18000]
         bank = [lp(mix, c, 4) for c in cuts[:-1]] + [mix]
@@ -246,7 +249,7 @@ KA, KB = dolazak(), slijetanje()
 A, ref, evA = sintetiziraj(KA, 71)
 B, _, evB = sintetiziraj(KB, 72, ref)
 peak = max(np.max(np.abs(A)), np.max(np.abs(B)))
-A, B = limiter_st(A, 2.5), limiter_st(B, 2.5)
+A, B = limiter_st(A, 3.5), limiter_st(B, 3.5)
 assert np.all(np.isfinite(A)) and np.all(np.isfinite(B))
 spremi('heli-dolazak', A, fi=.02, fo=.05)
 spremi('heli-slijetanje', B, fi=0, fo=.3)

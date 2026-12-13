@@ -25,7 +25,7 @@
     car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=2', kocenje: 'zvuk/auto-kocenje.mp3?v=2', kvacilo: .45, stop: 1.45, glas: .8 },
     moto: { ubrzanje: 'zvuk/motor-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 },
     // helikopter: oznake iz alati/zvuk_heli.py; fb je takt udaraca lopatica, faza1 i faza2 udarac u letu u svakom dijelu
-    heli: { dolazak: 'zvuk/heli-dolazak.mp3?v=1', slijetanje: 'zvuk/heli-slijetanje.mp3?v=1', let: true, varr: 1.4,
+    heli: { dolazak: 'zvuk/heli-dolazak.mp3?v=2', slijetanje: 'zvuk/heli-slijetanje.mp3?v=2', let: true, varr: 1.4,
       dodir1: 3.8, polet: 4.25, dodir2: 2.4, fb: 10.7666015625, faza1: 6.04087, faza2: 0.27897, glas: 1 }
   };
   const PRETAPANJE = .04, NAJKRACA = 1.2;   // s; kraća vožnja (npr. smanjeno kretanje) ide bez zvuka
