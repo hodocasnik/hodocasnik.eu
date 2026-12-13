@@ -731,10 +731,11 @@ async function celebrate(r, old) {
   SCN.stamp(`<b>${RAR[r.v]}</b><span>${NAME[r.v]} +${r.km} km${r.x > 1 ? ` ⚡×${XL(r.x)}` : ''}</span>`, 1700);
   $('#stamp').classList.toggle('hot', hot);
   SCN.mood('yay', 1250); SCN.confetti(hot ? 70 : 40);
+  // zvuk vozila (zvuk.js) ide u ritmu vožnje, od ulaska do izlaska; avion se pali već s nagradom; iduće pitanje ga stiša
+  const zv = !rush && window.Zvuk ? Zvuk.voznja(r.v) : null; if (zv) zv('nagrada', 1.3);
   for (let t = 0; t < 1300 && !rush; t += 100) await wait(100);
-  // zvuk vozila (zvuk.js) ide u ritmu vožnje, od ulaska do izlaska; iduće pitanje ga stiša
-  const ride = SCN.ride(r.v, r.km, T[r.v].say, !rush && window.Zvuk ? Zvuk.voznja(r.v) : null); if (rush) SCN.hurry(5);
-  const res = await ride;
+  const ride = SCN.ride(r.v, r.km, T[r.v].say, rush ? null : zv); if (rush) SCN.hurry(5);
+  const res = await ride; if (zv) zv(null);   // i kad vožnje nije bilo (npr. već na cilju)
   // tek nakon vožnje stiže kutijica s odgovorom, vozilom i kilometrima; scena se pomakne gore da se hodočasnik vidi iznad nje
   if (res && res.passed) r.prosao = { n: res.passed.n, t: res.passed.t };
   if (S.phase === 'fb' && S.res[S.i] === r) { kutija = true; render(); }
