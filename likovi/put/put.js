@@ -167,6 +167,7 @@
       } else if (who === 'g') {
         if (k === 's') col = A.st[0];
         else if ((k === 'rame' || k === 'pok') && A[k]) col = A[k][Math.max(0, Math.min(A[k].length - 1, Math.floor(ph)))];   // poze iz PixelLaba: ph je sličica
+        else if (k === 'dis' && A.dis) col = A.dis[Math.floor(ph) % A.dis.length];   // okrenuta igraču, ruke sklopljene, smiješi se i diše
         else if (k === 'su' || k === 'su2') col = A.dis[0];   // bez poza: mirna, okrenuta igraču
       }
       return col === null || col === undefined ? null : okv(who, L, col);

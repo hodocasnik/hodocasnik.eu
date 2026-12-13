@@ -370,6 +370,10 @@ details p{font-size:15px;margin:6px 0}
 .pf-vrh>div,.pf-vrh .pf-ime{flex:1 1 auto;min-width:0}
 .pf-junak{position:relative;height:250px;overflow:hidden;background:linear-gradient(180deg,#2a2350 0 20%,#3b2f63 20% 38%,#6a3f74 38% 50%,#b9587a 50% 58%,#f08a5d 58% 64%,#f2b134 64% 67%,var(--pff) 67% 74%,var(--pfh) 74% 80%,var(--pfg) 80% 100%)}
 .pf-tlo{position:absolute;left:0;right:0;bottom:20px;height:34px;background:#b9a98a;border-top:3px solid rgba(0,0,0,.22)}
+.pf-sv{display:inline-grid;place-items:center;width:20px;height:20px;color:#8f8a7d;margin-right:2px}.pf-sv.on{color:#f2c14e;filter:drop-shadow(0 0 3px rgba(242,193,78,.7))}
+.pf-junak.poz{background:var(--poz) 50% 100%/cover no-repeat,linear-gradient(180deg,var(--t-nebo) 0 64%,#6883a7 64% 80%,var(--pfg) 80% 100%);image-rendering:pixelated}
+.pf-junak.poz .pf-tlo{display:none}
+.pf-junak.poz .pav.golem,.pf-junak.poz .pf-isus{bottom:14px}
 .pf-tlo::after{content:"";position:absolute;left:0;right:0;top:14px;height:4px;background:repeating-linear-gradient(90deg,#f7efdc 0 14px,transparent 14px 30px);opacity:.75}
 .pf-traka{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;z-index:2}
 .pf-ik{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--krem);border:2px solid var(--crta);border-radius:4px;cursor:pointer;padding:0}
@@ -646,6 +650,14 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .kutija{position:absolute;left:10px;right:10px;margin:0 auto;max-width:560px;bottom:max(10px,env(safe-area-inset-bottom));box-sizing:border-box;pointer-events:auto;
   padding:12px 16px 0;max-height:calc(100% - var(--hud,50px) - 20px);overflow:auto;overscroll-behavior:contain}
 .kutija.in{animation:stize .42s steps(6) both}
+#card .ploca.zatvara{animation:kZatvori .34s cubic-bezier(.5,0,.9,.4) both;transform-origin:50% 0}
+#card .qdno.zatvara{animation:kDolje .34s cubic-bezier(.5,0,.9,.4) both}
+#card .ploca.otvara{animation:kOtvori .38s cubic-bezier(.2,.7,.3,1) both;transform-origin:50% 0}
+#card .qdno.otvara{animation:kGore .38s cubic-bezier(.2,.7,.3,1) both}
+@keyframes kZatvori{to{transform:translateY(-14px) scaleY(.2);opacity:0}}
+@keyframes kOtvori{from{transform:translateY(-14px) scaleY(.2);opacity:0}}
+@keyframes kDolje{to{transform:translateY(110%);opacity:0}}
+@keyframes kGore{from{transform:translateY(110%);opacity:0}}
 @keyframes stize{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
 .kmeta{display:flex;justify-content:space-between;gap:10px;font:800 13px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--blijed)}
 .kutija h2.px{margin:4px 0 10px;font-size:24px}
@@ -764,7 +776,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .nisko .qdno .secs{min-width:46px;font-size:19px}
 .nisko .qhint .skip{min-height:26px;font-size:13px}
 .nisko .igra .banner{display:none}
-.nisko .igra .toast{top:4px;font-size:13px;padding:4px 10px}
+.nisko .igra .toast{top:calc(var(--nebo,120px) - 34px);left:auto;right:8px;transform:none;font-size:13px;padding:4px 10px}   /* tipkovnica otvorena: obavijest desno iznad scene, ne preko gornje trake */
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stamp.on{opacity:1}}
 /* ===== UČITAVANJE =====
    Dok igra ne učita današnji put i tvoj napredak, preko svega stoji tamni ekran s hodočasnikom.
@@ -1025,6 +1037,13 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
 .pv-link{min-height:44px;background:none;border:0;color:var(--t-hrda);font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
 .pv-scena{position:relative;flex:none;height:150px;overflow:hidden;border-radius:14px;border:2px solid var(--t-rub);background:linear-gradient(var(--t-nebo) 0 62%,#6883a7 62% 74%,#cbb38c 74% 92%,var(--t-tlo) 92%)}
 .pv-scena::after{content:"";position:absolute;left:0;right:0;top:83%;height:3px;background:repeating-linear-gradient(90deg,#fff4dc 0 20px,transparent 20px 40px)}
+.pv-scena[data-poz]{height:clamp(150px,23vh,196px);background:#8fbfe0 var(--poz) 50% 100%/cover no-repeat;image-rendering:pixelated}
+.pv-scena[data-poz]::after{content:none}
+.pv-scena[data-poz] .pv-lik{bottom:6px}.pv-scena[data-poz] .pv-vozi{bottom:4px}
+.pv-vozi.stoji{left:50%;animation:none;transform:translateX(-58%)}
+.pv-dolazi{position:absolute;left:calc(90% - 172px);bottom:3px;z-index:2;width:128px;height:128px;transition:opacity .25s}
+.pv-dolazi.odlazi{opacity:0}
+.pv-vatre.ziva>span{animation:none}
 .pv-lik{image-rendering:pixelated}
 .pv-lik.pv-gh{image-rendering:auto;width:70px!important;height:129px!important}
 .pv-sred.pv-gh{left:calc(50% - 35px)}
@@ -1466,7 +1485,7 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
     <section><h3>2 · Odgovaranje</h3><p>Za svaku kategoriju imaš 33 sekunde. Upiši jedan točan odgovor. Ako pogriješiš, pokušaj ponovno koliko god puta želiš dok vrijeme ne istekne. Male tipfelere i padeže opraštamo.</p></section>
     <section><h3>3 · Rjeđi odgovor, brže vozilo</h3><p>Računa se prvi točan odgovor. Što je rjeđi, to brže vozilo dolazi po tebe. Za upravljačem je uvijek Isus.</p><ol class="veh" id="howVeh"></ol><p class="ref" id="howNote"></p></section>
     <section><h3>4 · Brzina se isplati</h3><p>Točan odgovor do 7 sekundi vrijedi ×1,3, do 16 sekundi ×1,15, a nakon 26 sekundi ×0,9. Vrijeme teče od početka pitanja, zajedno s pogrešnim pokušajima.</p></section>
-    <section><h3>5 · Krivi odgovor</h3><p>Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5). Dok vrijeme teče, pokušaj ponovno. Ako vrijeme istekne, za tu kategoriju nema kilometara.</p></section>
+    <section><h3>5 · Krivi odgovor</h3><p>Gospa ti stavi ruku na rame i nasmiješi se. Dok vrijeme teče, pokušaj ponovno. Ako vrijeme istekne, za tu kategoriju nema kilometara.</p></section>
     <section><h3>6 · Odgovor koji igra ne zna</h3><p>Upišeš li točan odgovor koji igra još nije znala, provjerit ćemo ga. Kad ga dodamo, dobivaš +100 km i zlatni helikopter u Ormaru.</p></section>
     <section><h3>7 · Kraj dana</h3><p>Na kraju dana vidiš svoj put na karti i sve točne odgovore. U vježbi su kategorije nasumične i možeš igrati koliko želiš.</p></section>
     <section><h3>8 · Ormar</h3><p>Igrom otključavaš likove, odjeću i vozila: aute, motore, helikoptere i avione. Ništa se ne prodaje. Ormar je u izborniku ☰ gore lijevo.</p></section>
@@ -1480,17 +1499,17 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 <script src="veza.js?v=2"></script>
 <script src="vatrica.js?v=9"></script>
 <script src="likovi/slagac.js?v=3"></script>
-<script src="likovi/put/put.js?v=6"></script>
+<script src="likovi/put/put.js?v=7"></script>
 <script src="vozila/vozila.js?v=1"></script>
-<script src="scena.js?v=47"></script>
+<script src="scena.js?v=51"></script>
 <script src="ormar.js?v=23"></script>
-<script src="prvi.js?v=5"></script>
+<script src="prvi.js?v=7"></script>
 <script src="postignuca.js?v=1"></script>
-<script src="profil.js?v=9"></script>
+<script src="profil.js?v=11"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
-<script>window.KASNIJE = ['album.js?v=4', 'slavlje.js?v=7', 'karta.js?v=11'];</script>
-<script src="igra.js?v=25"></script>
+<script>window.KASNIJE = ['album.js?v=4', 'slavlje.js?v=7', 'karta.js?v=12'];</script>
+<script src="igra.js?v=26"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

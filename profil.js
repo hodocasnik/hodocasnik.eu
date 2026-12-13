@@ -245,7 +245,9 @@ function junakHTML(iz, km, tudji) {
   const lijevo = tudji ? `<button class="pf-ik" type="button" data-a="natrag" aria-label="Natrag na moj profil">${STRELICA}</button>`
     : `<button class="pf-ik" id="pX" type="button" aria-label="Zatvori profil">${KRIZIC}</button>`;
   const desno = tudji ? '<span class="pf-ik prazno" aria-hidden="true"></span>' : '<button class="btn gold mali" type="button" data-a="ormar">Ormar</button>';
-  return `<div class="pf-junak" style="${boje}"><div class="pf-traka">${lijevo}<span class="pf-zona">${esc(z.n)}${z.d ? ` · ${esc(z.d)}` : ''}</span>${desno}</div>
+  const P0 = window.Scena && Scena.pozadina ? Scena.pozadina(km || 0) : null;   // naslikana slika mjesta gdje je igrač
+  const poz = P0 ? `;--poz:url('${P0.src}')` : '';
+  return `<div class="pf-junak${P0 ? ' poz' : ''}" style="${boje}${poz}"><div class="pf-traka">${lijevo}<span class="pf-zona">${esc(z.n)}${z.d ? ` · ${esc(z.d)}` : ''}</span>${desno}</div>
     <div class="pf-tlo" aria-hidden="true"></div><span class="pav golem" data-iz="${esc(JSON.stringify(iz || {}))}"></span><span class="pf-isus" aria-hidden="true"></span></div>`;
 }
 function zastaveHTML(km) {
@@ -253,9 +255,16 @@ function zastaveHTML(km) {
   return `<div class="pf-stat"><div class="pf-zast">${pok.map(x => `<span class="zast zast-${x.k}" title="${esc(x.n)}"></span>`).join('')}${vise > 0 ? `<b>+${vise}</b>` : ''}${pok.length < 3 && z.vidjene.length < z.ukupno ? '<span class="zast zast-nema" title="Sljedeća zemlja"></span>' : ''}</div>
     <span>${z.vidjene.length} od ${z.ukupno} ${jd(z.ukupno, 'zemlje', 'zemlje', 'zemalja')}</span></div>`;
 }
+/* Sveci iz albuma (na svom profilu, umjesto zemalja): aureola s križem za svakog skupljenog sveca, siva za sljedećeg */
+const AUR = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="4" width="2" height="10" fill="currentColor"/><rect x="5" y="7" width="8" height="2" fill="currentColor"/></svg>';
+function sveciHTML() {
+  const A = window.Album && Album.stanje ? Album.stanje() : null, n = A ? A.sveci : 0, uk = window.Album && Album.SV ? Album.SV.length : 10;
+  const lit = Math.min(3, n), ik = Array.from({ length: lit + (n < uk && lit < 3 ? 1 : 0) || 1 }, (_, i) => `<span class="pf-sv${i < lit ? ' on' : ''}">${AUR}</span>`).join('');
+  return `<div class="pf-stat"><div class="pf-zast">${ik}${n > 3 ? `<b>+${n - 3}</b>` : ''}</div><span>${n} od ${uk} svetaca</span></div>`;
+}
 function imeHTML(o) {
   return `<div class="pf-pad"><h2 class="pf-ime" id="pT">${esc(o.ime)}</h2><p class="pf-pod">${esc(o.pod)}</p>
-    <div class="pf-stats">${zastaveHTML(o.km)}${o.stat.map(([n, t]) => `<div class="pf-stat"><b>${PG().broj(n)}</b><span>${t}</span></div>`).join('')}</div>
+    <div class="pf-stats">${o.sveci ? sveciHTML() : zastaveHTML(o.km)}${o.stat.map(([n, t]) => `<div class="pf-stat"><b>${PG().broj(n)}</b><span>${t}</span></div>`).join('')}</div>
     ${o.gumbi ? `<div class="pf-gumbi">${o.gumbi}</div>` : ''}</div>`;
 }
 /* Tjedni graf: km po danu. Na tuđem profilu prijateljeva linija je puna, a tvoja isprekidana. */
@@ -329,7 +338,7 @@ function mojProfilHTML() {
   const pod = (P ? `Kod ${P.kod || '…'} · ` : '') + (b.s.prvi ? `na putu od ${datum(b.s.prvi)}` : 'put tek počinje');
   const stat = P ? [[MOJ ? MOJ.pratim : 0, 'Pratiš'], [MOJ ? MOJ.prate_me : 0, 'Prate te']] : [[b.s.dani, jd(b.s.dani, 'vatrica', 'vatrice', 'vatrica')], [b.s.najdulji.n, 'najdulji niz']];
   const gumbi = P ? '<button class="btn gold" type="button" data-a="dijeli">Pozovi prijatelje</button><button class="btn line" type="button" data-a="dodaj">Dodaj prijatelja</button>' : '';
-  return junakHTML(iz, b.km) + imeHTML({ ime: P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]'), pod, km: b.s.najdalje.km, stat, gumbi })
+  return junakHTML(iz, b.km) + imeHTML({ ime: P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]'), pod, km: b.s.najdalje.km, stat, gumbi, sveci: true })
     + `<div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${pozivHTML()}</div>`
     + grafHTML(b.t) + pregledHTML(b.s, b.tit) + rekordiHTML(b.s) + nagradePregledHTML(b.nag)
     + `<div class="pf-pad pf-dno">${P ? prijateljiHTML() : bezProfilaHTML()}</div>`;

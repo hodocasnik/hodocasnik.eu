@@ -196,6 +196,7 @@ function renderCard() {
     $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } brojZnakova(); };
     $('#f').parentNode.onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
     $('#skip').onclick = () => submit('', true);
+    if (ulazKartice) { ulazKartice = false; if (!reduce) C.querySelectorAll('.ploca, .qdno').forEach(x => x.classList.add('otvara')); }
     $('#ans').focus({ preventScroll: true }); return;
   }
   if (S.phase === 'fb') {
@@ -625,8 +626,8 @@ function wrongTry(text, msg) {
   if (text && tries.length === 1) { const j = joke('krivo'); if (j) $('#jk').innerHTML = jokeHTML(j); }
   inp.value = ''; inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus();
   SCN.mood('no', 900);
-  // Gospa pomaže nakon svakog krivog odgovora: ruka na rame, pa pokaže prema Isusu (usp. Iv 2,5)
-  if (SCN.gospa && SCN.gospa(450)) { setTimeout(() => SCN.toast('Gospa te ohrabruje i pokazuje prema Isusu (usp. Iv 2,5).', 6000), 500); }
+  // Gospa pomaže nakon svakog krivog odgovora: ruka na rame, pa spusti ruku i nasmiješi se
+  if (SCN.gospa && SCN.gospa(450)) { setTimeout(() => SCN.toast('Gospa te ohrabruje.', 5000), 500); }
 }
 /* ===== MISLIŠ NA X? =====
    Kao u Dokle?: za unos s tipfelerom ili u padežu (Tmoa, u Bariju) sudac predloži jedan odgovor i igra pita „Misliš na X?”.
@@ -705,6 +706,10 @@ async function submit(text, skip, ovako) {
     : roadJoke(old, S.km) || once('v:' + r.v, HUM && HUM.vozilo && HUM.vozilo[r.v] && HUM.vozilo[r.v][0]) || (r.x > 1.2 ? joke('brzo') : '');
   S.phase = 'fb'; kutija = !r.v; save();
   const a = document.activeElement; if (a && a.blur) a.blur();
+  if (r.v && !reduce) {   // točno: kartica s pitanjem i traka za odgovor se zatvore, a vožnja kreće iza njih; nova kartica se vrati s idućim pitanjem
+    zatvoriKarticu().then(() => { if (S.phase === 'fb' && S.res[S.i] === r && !kutija) render(); });
+    rideP = celebrate(r, old); return;
+  }
   render();
   if (!r.v) { SCN.mood(timeout ? 'sleep' : null); if (!timeout) SCN.mood('no', 700); rideP = null;
     // kad vrijeme istekne usred pisanja, Enter koji je igrač već pritiskao ne smije preskočiti odgovor
@@ -712,6 +717,14 @@ async function submit(text, skip, ovako) {
     return;
   }
   rideP = celebrate(r, old);
+}
+/* Kartica se zatvori prema gore, traka za odgovor prema dolje; kad stigne iduće pitanje, kartica se opet otvori (ulazKartice). */
+let ulazKartice = false;
+function zatvoriKarticu() {
+  const el = [...document.querySelectorAll('#card .ploca, #card .qdno')];
+  el.forEach(x => x.classList.add('zatvara'));
+  ulazKartice = true;
+  return wait(el.length ? 340 : 0);
 }
 async function celebrate(r, old) {
   const hot = ['moto', 'heli', 'jet'].includes(r.v);

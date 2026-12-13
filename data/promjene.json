@@ -1,5 +1,12 @@
 [
   {
+    "id": "uvod-profil-naslikano",
+    "d": "2026-12-13",
+    "tip": "staza",
+    "naslov": "Naslikani uvod, profil sa svecima i mirnija vožnja",
+    "opis": "Uvod ima naslikane slike iz igre, tvoj lik doskakuće do Isusa, a auto krene tek kad stisneš Dalje. Na profilu je slika mjesta do kojeg si stigao i broj svetaca iz albuma. Kod vožnje se na mobitelu kamera udalji, a na računalu se vozilo smanji čim sjedneš u njega. Helikopter i avion lete puno više. Gospa ti nakon krivog odgovora stavi ruku na rame i nasmiješi se. Put na karti je glatka crta, a karta ide sporije."
+  },
+  {
     "id": "ormar-slicice-predmeta",
     "d": "2026-12-13",
     "tip": "kamen",
