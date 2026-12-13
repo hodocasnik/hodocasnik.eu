@@ -44,7 +44,22 @@ const SKEY = 'hodocasnik2:' + dKey + (preview ? ':pregled' : '');
    SCN.onFrame) odmah stoji na pravom kilometru, pa ne kreće iz Rima i ne skače kad stignu podaci. */
 { const sv = store.get(SKEY); if (sv && sv.km > 0) SCN.reset(Math.min(GOAL, sv.km)); }
 /* Ekran za učitavanje (index.html) nestaje tek kad je igra iscrtana u konačnom stanju. */
-const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); }));
+const pokazi = () => requestAnimationFrame(() => requestAnimationFrame(() => { const u = $('#ucitavanje'); if (u) u.classList.add('gotovo'); kasnije(); }));
+/* Skripte koje trebaju tek kasnije (popis window.KASNIJE u index.html: album, slavlje na kraju dana, karta puta) ne čekaju se
+   na otvaranju, nego se učitaju čim je igra spremna. Tko ih treba (karta na kraju dana), pričeka ih s kasnijeGotovo().
+   Na sporom mobitelu igra se tako prije otvori. Ako se koja ne učita, igra radi i bez nje, kao i prije. */
+let KASNIJE_P = null;
+function kasnije() {
+  if (KASNIJE_P) return KASNIJE_P;
+  const L = Array.isArray(window.KASNIJE) ? window.KASNIJE : [];
+  const jedna = src => new Promise(res => { const sk = document.createElement('script'); sk.src = src; sk.async = false; sk.onload = sk.onerror = () => res(); document.body.appendChild(sk); });
+  KASNIJE_P = Promise.all(L.map(jedna)).then(() => {
+    // album na stranici s rezultatom (ako je već nacrtana bez njega) i priprema karte u pozadini
+    if (window.Album && S && S.phase === 'end' && $('#albumKraj') && !$('#albumKraj').childElementCount) Album.kraj($('#albumKraj'), S.mode === 'daily' && !preview, dKey);
+  });
+  return KASNIJE_P;
+}
+const kasnijeGotovo = () => Promise.race([kasnije(), new Promise(r => setTimeout(r, 15000))]);
 /* Oznaka igre iz stare inačice: dan započet njome poslužitelj nastavlja tamo gdje je igrač stao. */
 const staraIgra = () => { const v = store.get('hodocasnik2:igra:' + dKey); return typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : null; };
 
@@ -52,7 +67,9 @@ let CATS = [], byId = {}, HUM = null, USED = new Set(['walk', 'bike', 'moto', 'h
 let S = { mode: 'daily', phase: 'start', cats: [], i: 0, res: [], km: 0 };
 let timer = null, tStart = 0, tries = [], tryS = [], hurried = false, rideP = null, fbJoke = '', rush = false;
 let kutija = false;   // rezultat pitanja: kutijica s odgovorom stiže tek nakon vožnje (kao u Dokle?)
-let seen = new Set();                 // šale i vozila koji su se danas već pojavili
+const SALE_KEY = 'hodocasnik2:sale:' + dKey;   // šale dnevnog puta koje su se danas već pojavile, i nakon osvježavanja stranice
+let seen = new Set(store.get(SALE_KEY) || []);  // šale i vozila koji su se danas već pojavili
+try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('hodocasnik2:sale:') && k !== SALE_KEY) localStorage.removeItem(k); } } catch (e) { }
 
 const stationAt = km => SCN.stationAt(km) || ST[0];
 const nextSt = km => SCN.nextStation(km);
@@ -65,7 +82,11 @@ const bags = {};
 function joke(kind, ok) {
   const L = (HUM && HUM[kind]) || [], key = kind + (ok ? '+' : '');
   if (!bags[key]) bags[key] = M.shuffle(ok ? L.filter(ok) : L, M.rng(M.seedOf(dKey + key)));
-  while (bags[key].length) { const j = bags[key].pop(); if (!seen.has(j)) { seen.add(j); return j; } }
+  while (bags[key].length) {
+    const j = bags[key].pop(); if (seen.has(j)) continue;
+    seen.add(j); if (S.mode === 'daily') store.set(SALE_KEY, [...(store.get(SALE_KEY) || []), j].slice(-60));
+    return j;
+  }
   return '';
 }
 const once = (id, text) => { if (!text || seen.has(id)) return ''; seen.add(id); return text; };
@@ -90,7 +111,8 @@ SCN.onFrame = (km, z) => {
   if (k === shownKm) return; shownKm = k;
   $('#kmNow').innerHTML = `${k}<span class="od"> / ${GOAL}</span> km`;
   const nx = nextSt(km), at = stationAt(km);
-  $('#mjesto').textContent = `${at.n} · ${(z || SCN.zoneAt(km)).n}`;
+  const zn = (z || SCN.zoneAt(km)).n, preko = SCN.zoneAt(at.km).n !== zn;   // iza postaje, a već u drugoj zemlji: „Kotor → Albanija”
+  $('#mjesto').innerHTML = `${esc(at.n)}<span class="drz">${preko ? ' → ' : ' · '}${esc(zn)}</span>`;
   $('#kmNext').innerHTML = nx ? `Sljedeća postaja: ${esc(nx.n)}, još ${Math.round(nx.km - km)} km` : 'Cilj: Jeruzalem!';
   $('#fill').style.width = `${Math.min(100, km / GOAL * 100)}%`;
 };
@@ -135,7 +157,8 @@ function vehList(el) {
 }
 const vehHTML = () => '<ol class="veh"></ol>';
 /* karta puta: današnje dionice redom, svaka s vozilom kojim je prijeđena */
-function otvoriKartu(o = {}) {
+async function otvoriKartu(o = {}) {
+  if (!window.Karta) await kasnijeGotovo();
   if (!window.Karta) { if (o.naZatvori) o.naZatvori(); return; }
   Karta.otvori(Object.assign({ prije: 0, sada: S.km, dionice: S.res.filter(r => r && r.v && r.km > 0).map(r => ({ v: r.v, km: r.km })) }, o));
 }
@@ -166,11 +189,11 @@ function renderCard() {
   if (S.phase === 'q') {
     C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
     + `<div class="dno qdno">
-    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
+    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit" aria-label="Odgovori"><span class="bt">Odgovori</span><span class="bi" aria-hidden="true">➤</span></button></form>
     <p class="qpre" id="pre" role="status" aria-live="assertive"></p>
-    <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span></div></div>`;
+    <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span><span class="qbroj" id="qbroj" aria-live="polite"></span></div></div>`;
     $('#f').onsubmit = e => { e.preventDefault(); submit($('#ans').value); };
-    $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } };
+    $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } brojZnakova(); };
     $('#f').parentNode.onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
     $('#skip').onclick = () => submit('', true);
     $('#ans').focus({ preventScroll: true }); return;
@@ -295,7 +318,7 @@ function renderKraj(C) {
   C.innerHTML = `<div class="rez" id="rez" tabindex="-1"><div class="rezc">
     <p class="rezt">${S.mode === 'daily' ? `Hodočasnik · dan #${dayNo}` : 'Hodočasnik · vježba'}</p>
     <p class="rezkm">${S.km}<span> / ${GOAL} km</span></p>
-    <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli do ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
+    <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli ${SCN.zoneAt(at.km).n !== z.n ? 'iza' : 'do'} ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
     <p class="arrive"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
     ${naPosluzitelju ? `<h3 class="rezh">Današnji hodočasnici</h3>
     <div class="hstat" id="hStat"><div class="hk-karta" id="hKarta"></div><p class="hn" id="hN" role="status">Brojim današnje hodočasnike…</p><div id="hOstalo"></div></div>` : ''}
@@ -624,6 +647,19 @@ function pitaj(u, d) {
   document.querySelectorAll('#pre button').forEach(b => { b.onpointerdown = b.onmousedown = ev => ev.preventDefault(); });
   const inp = $('#ans'); if (inp) inp.focus({ preventScroll: true });
 }
+/* Polje prima najviše 80 znakova: od 60 nadalje vidi se koliko je ostalo, da se duga rečenica ne odreže bez znanja. */
+function brojZnakova() {
+  const inp = $('#ans'), el = $('#qbroj'); if (!inp || !el) return;
+  const n = inp.value.length, max = +inp.maxLength || 80;
+  el.textContent = n >= max - 20 ? `${n}/${max}` : '';
+  el.title = n >= max ? 'Više znakova ne stane u polje.' : '';
+  el.classList.toggle('puno', n >= max);
+}
+/* Poruka uz polje koja ne troši pokušaj (npr. unos bez ijednog slova). */
+function napomena(msg) {
+  const err = $('#err'), inp = $('#ans'); if (err) err.textContent = msg;
+  if (inp) { inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus(); }
+}
 function posaljiOvako() { const inp = $('#ans'); if (inp) submit(inp.value, false, true); }
 /* Scena je uvijek preko cijelog ekrana, pa se Gospa vidi i dok igrač piše odgovor (tipkovnica samo umanji scenu). */
 async function submit(text, skip, ovako) {
@@ -631,6 +667,7 @@ async function submit(text, skip, ovako) {
   const moja = S, id = S.cats[S.i], clean = skip ? '' : text.trim().replace(/\s+/g, ' ').slice(0, 80);
   if (!skip) {
     if (!clean) return;
+    if (!/[\p{L}\p{N}]/u.test(clean)) { napomena('Odgovor treba imati barem jedno slovo.'); return; }
     if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry('', 'Taj je odgovor već bio. Probaj nešto drugo.'); return; }
     if (!ovako && (pit && pit.u === clean || dvo === clean) && performance.now() - pitanoU < PROCITAJ) return;
   }
@@ -701,7 +738,7 @@ async function onNext() {
    Rani hodočasnik i Bdjenje; za dnevni put ga računa poslužitelj (po Zagrebu), a ovdje je samo za prikaz do sljedećeg usklađivanja. */
 function kraj() {
   S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); cekaKartu = true; rezGotov = false; render();
-  otvoriKartu({ zatvori: 'Rezultat ▶', naZatvori: () => {
+  otvoriKartu({ zatvori: 'Nastavi ▶', naZatvori: () => {
     const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); }
     // slavlje kao na Duolingu: vatrica, zajedničke vatrice s prijateljima, pa dio slagalice za album (jednom dnevno);
     // karta današnjih hodočasnika i dnevnik puta krenu tek kad slavlje završi, da se ne odvrte iza njega
@@ -851,7 +888,24 @@ async function boot() {
   if (won.length) lateToast(won);
   profil();
 }
+/* Na sporim mobitelima kraj dana (karta, slavlje sa zajedničkim vatricama, album) zna zapeti dok se slike učitaju.
+   Zato ih igra tiho učita i dekodira u pozadini dok igrač odgovara: posao po posao, samo kad je preglednik besposlen,
+   s predahom između. Uz uštedu podataka (Save-Data) unaprijed ide samo karta, ostalo kad zatreba. */
+(function pozadina() {
+  if (preview) return;
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 400);
+  const stedi = !!(navigator.connection && navigator.connection.saveData);
+  const poslovi = [() => window.Karta && Karta.pripremi && Karta.pripremi(), () => window.Album && Album.pripremi && Album.pripremi(stedi)];
+  if (!stedi) poslovi.push(() => window.Slavlje && Slavlje.pripremi && Slavlje.pripremi());
+  let i = 0;
+  const dalje = () => { if (i >= poslovi.length) return; const p = poslovi[i++]; idle(() => { Promise.resolve().then(p).catch(() => { }).then(() => setTimeout(dalje, 800)); }); };
+  // karta, album i slavlje učitavaju se tek kad je igra spremna (KASNIJE), pa priprema čeka njih, a onda još 4 s
+  const kreni = () => kasnije().then(() => setTimeout(dalje, 4000));
+  if (document.readyState === 'complete') kreni(); else addEventListener('load', kreni, { once: true });
+})();
 /* Samo za pregled izgleda (#dan-…), bez pitanja i odgovora. U igri je nema. */
 if (preview) window.HOD = { get faza() { return S.phase; }, get i() { return S.i; }, get km() { return S.km; }, get izvor() { return SRC; } };
 boot().catch(pokazi);
+if ('serviceWorker' in navigator && !preview && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
 }

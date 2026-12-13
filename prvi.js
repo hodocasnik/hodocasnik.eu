@@ -52,7 +52,7 @@ function sadrzaj(k) {
         <button type="button" class="pv-lb" data-izbor="m" aria-pressed="${lik === 'm'}">${L('m', 'sprijeda', 'pv-hod')}<b>Hodočasnik</b></button>
         <button type="button" class="pv-lb" data-izbor="z" aria-pressed="${lik === 'z'}">${L('z', 'sprijeda', 'pv-hod')}<b>Hodočasnica</b></button></div>`,
       scena: L('isus', 'desno', 'pv-desno pv-ulaz-d', true),
-      h: 'Tko kreće na put?', p: 'Izaberi lika. Izgled poslije mijenjaš u Ormaru.', gumb: rod('Ovo sam ja', 'Ovo sam ja') };
+      h: 'Tko kreće na put?', p: 'Odaberi lik. Izgled poslije mijenjaš u Ormaru.', gumb: rod('Ovo sam ja', 'Ovo sam ja') };
     case 2: return {
       karta: `<div class="pv-meta"><span class="pv-chip">Apostoli · 1 od 8</span><span>33 s</span></div>
         <p class="pv-q">Navedi jednog od dvanaestorice apostola.</p>

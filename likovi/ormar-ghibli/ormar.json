@@ -1,0 +1,1791 @@
+{
+ "verzija": 1,
+ "stil": "Ghibli chibi, PixelLab",
+ "platno": {
+  "sirina": 256,
+  "visina": 256
+ },
+ "smjerovi": {
+  "south": "sprijeda (ormar)",
+  "east": "bočno, lik ide udesno",
+  "west": "east zrcaljeno vodoravno"
+ },
+ "redoslijed_crtanja": [
+  "stap_iza",
+  "baza",
+  "donji",
+  "obuca",
+  "gornji",
+  "pojas",
+  "ruksak",
+  "u_ruci",
+  "ogrtac",
+  "kosa",
+  "brada",
+  "pokrivalo",
+  "aureola"
+ ],
+ "pravila": {
+  "brada": "brade i brkovi su vlastiti utor (brada), crtaju se odmah iza kose",
+  "skriva_kosu": "pokrivala s skriva_kosu=true (veo, marame, kukuljice) potpuno skrivaju kosu",
+  "kosa_pod_kapom": "uz ostala pokrivala režu se pikseli kose iznad obrisa pokrivala u svakom stupcu",
+  "stapovi": "dugi štapovi (stap=iza) crtaju se iza tijela, kratki štapovi za hodanje (stap=sprijeda) ispred; PixelLab ih u pokretu crta u komadima, pa se crta cijeli štap s bočne slike pomaknut za pokretom ruke",
+  "vožnja": "u vožnji se predmeti iz ruku ne crtaju; dijelovi ruksaka ispred tijela se brišu; petlja vožnje počinje od okvira 2 (0-1 je sjedanje)",
+  "rublje": "gdje se kroz odjeću u pokretu vidi bijelo donje rublje baze, popuni se bojom okolne odjeće",
+  "zalutali_pikseli": "dijelovi predmeta koji ne dodiruju tijelo brišu se (osim predmeta u rukama)"
+ },
+ "koza": {
+  "tonovi": {
+   "vrlo svijetla": "#f8dcc0",
+   "svijetla": "#f3cfa8",
+   "svijetlo smeđa": "#e2aa7c",
+   "preplanula": "#cf9466"
+  },
+  "referenca": {
+   "hodocasnik": "#fdc191",
+   "hodocasnica": "#fac79f"
+  },
+  "pravilo": "pikseli kože: topla nijansa (R>=G>=B, crveno-narančasto), zasićenost >= 0.25, svjetlina >= 0.5; svaki kanal se množi s ton/referenca"
+ },
+ "oci": {
+  "pravilo": "na bazi su zelenkasti samo pikseli šarenice; mijenja im se nijansa, svjetlina ostaje",
+  "boje": {
+   "plave": "hue 216°",
+   "smeđe": "hue 30°",
+   "sive": "hue 216°, niska zasićenost",
+   "zelene": "izvorne"
+  }
+ },
+ "likovi": {
+  "hodocasnik": {
+   "ime": "Hodočasnik",
+   "pixellab_id": "c11b55fe-a604-47b4-8f1a-637641bff688",
+   "baza": {
+    "mapa": "hodocasnik/baza",
+    "animacije": {
+     "hod-udesno": {
+      "ime": "hod udesno",
+      "okviri": 9,
+      "petlja_od": 0
+     },
+     "voznja-sjedi-ruke-naprijed": {
+      "ime": "vožnja (sjedi, ruke naprijed)",
+      "okviri": 9,
+      "petlja_od": 2
+     },
+     "pedaliranje-12-b-bez-predmeta": {
+      "ime": "pedaliranje 12 B (bez predmeta)",
+      "okviri": 12,
+      "petlja_od": 2
+     },
+     "jahanje-4-b-sake": {
+      "ime": "jahanje 4 B (šake)",
+      "okviri": 4,
+      "petlja_od": 2
+     },
+     "jahanje-12-magarac": {
+      "ime": "jahanje 12 (magarac)",
+      "okviri": 6,
+      "petlja_od": 2
+     },
+     "pedaliranje-12-vozila": {
+      "ime": "pedaliranje 12 (vozila)",
+      "okviri": 12,
+      "petlja_od": 2
+     },
+     "jahanje-12-b-noge-vise": {
+      "ime": "jahanje 12 B (noge vise)",
+      "okviri": 12,
+      "petlja_od": 2
+     },
+     "jahanje-4-noge-vise": {
+      "ime": "jahanje 4 (noge vise)",
+      "okviri": 4,
+      "petlja_od": 2
+     },
+     "pedaliranje-12-c-sake": {
+      "ime": "pedaliranje 12 C (šake)",
+      "okviri": 12,
+      "petlja_od": 2
+     }
+    }
+   },
+   "predmeti": [
+    {
+     "id": "ca036a52:bottoms",
+     "utor": "donji",
+     "ime": "beige cargo trousers",
+     "opis": "beige cargo trousers",
+     "mapa": "hodocasnik/predmeti/donji-beige-cargo-trousers-ca036a52",
+     "animacije": [
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta"
+     ]
+    },
+    {
+     "id": "ca036a52:shoes",
+     "utor": "obuca",
+     "ime": "sturdy brown hiking boots",
+     "opis": "sturdy brown hiking boots",
+     "mapa": "hodocasnik/predmeti/obuca-sturdy-brown-hiking-boots-ca036a52",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ca036a52:top",
+     "utor": "gornji",
+     "ime": "soft sage-green linen shirt",
+     "opis": "soft sage-green linen shirt",
+     "mapa": "hodocasnik/predmeti/gornji-soft-sage-green-linen-shirt-ca036a52",
+     "animacije": [
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta"
+     ]
+    },
+    {
+     "id": "ca036a52:waist",
+     "utor": "pojas",
+     "ime": "brown leather belt and strap",
+     "opis": "brown leather belt and strap",
+     "mapa": "hodocasnik/predmeti/pojas-brown-leather-belt-and-strap-ca036a52",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ca036a52:back",
+     "utor": "ruksak",
+     "ime": "small canvas backpack",
+     "opis": "small canvas backpack",
+     "mapa": "hodocasnik/predmeti/ruksak-small-canvas-backpack-ca036a52",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ca036a52:hair",
+     "utor": "kosa",
+     "ime": "short tousled chestnut-brown hair",
+     "opis": "short tousled chestnut-brown hair",
+     "mapa": "hodocasnik/predmeti/kosa-short-tousled-chestnut-brown-hair-ca036a52",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ca036a52:held",
+     "utor": "u_ruci",
+     "ime": "simple wooden pilgrim staff",
+     "opis": "simple wooden pilgrim staff",
+     "mapa": "hodocasnik/predmeti/u_ruci-simple-wooden-pilgrim-staff-ca036a52",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "c2df92ef",
+     "utor": "kosa",
+     "ime": "kratka crna kosa s razdjeljkom",
+     "opis": "short neat black hair with a soft side part and a few loose strands, warm highlights",
+     "mapa": "hodocasnik/predmeti/kosa-kratka-crna-kosa-s-razdjeljkom-c2df92ef",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "34cff5ec",
+     "utor": "pokrivalo",
+     "ime": "slamnati hodočasnički šešir s jakovljevom školjkom",
+     "opis": "a wide-brimmed woven straw pilgrim hat with a brown band and a small white scallop shell on the band",
+     "mapa": "hodocasnik/predmeti/pokrivalo-slamnati-hodocasnicki-sesir-s-jakovljevom-skoljkom-34cff5ec",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "reze_kosu": true
+    },
+    {
+     "id": "8f73e60f",
+     "utor": "kosa",
+     "ime": "short tousled chestnut-blonde hair",
+     "opis": "short tousled chestnut-blonde hair",
+     "mapa": "hodocasnik/predmeti/kosa-short-tousled-chestnut-blonde-hair-8f73e60f",
+     "animacije": []
+    },
+    {
+     "id": "8e7dc273",
+     "utor": "gornji",
+     "ime": "tamnoplava lanena košulja",
+     "opis": "a navy-blue linen button-up shirt with rolled-up sleeves, open collar, worn over a plain white tee",
+     "mapa": "hodocasnik/predmeti/gornji-tamnoplava-lanena-kosulja-8e7dc273",
+     "animacije": []
+    },
+    {
+     "id": "53dabc10",
+     "utor": "gornji",
+     "ime": "crvena kockasta flanelska košulja",
+     "opis": "a red and dark-navy plaid flannel shirt with rolled-up sleeves, open collar, worn over a plain white tee",
+     "mapa": "hodocasnik/predmeti/gornji-crvena-kockasta-flanelska-kosulja-53dabc10",
+     "animacije": []
+    },
+    {
+     "id": "ddbc0dcd",
+     "utor": "brada",
+     "ime": "puna brada",
+     "opis": "a full dark-brown beard and moustache on the chin, jaw and upper lip only; the top of the head stays completely bald with no hair at all",
+     "mapa": "hodocasnik/predmeti/brada-puna-brada-ddbc0dcd",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "c5a21d0f",
+     "utor": "kosa",
+     "ime": "kovrčava kosa",
+     "opis": "short dark-brown curly hair with soft tight curls all over the head",
+     "mapa": "hodocasnik/predmeti/kosa-kovrcava-kosa-c5a21d0f",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "8efac3ac",
+     "utor": "kosa",
+     "ime": "tonzura",
+     "opis": "a Franciscan monk tonsure: a ring of short brown hair around the sides and back of the head, with the top of the head shaved bald",
+     "mapa": "hodocasnik/predmeti/kosa-tonzura-8efac3ac",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "81d92bc6",
+     "utor": "gornji",
+     "ime": "majica",
+     "opis": "a plain short-sleeve cotton t-shirt in royal blue",
+     "mapa": "hodocasnik/predmeti/gornji-majica-81d92bc6",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "97e44ea4",
+     "utor": "gornji",
+     "ime": "hudica",
+     "opis": "a cosy forest-green hoodie with a front pouch pocket and the hood down",
+     "mapa": "hodocasnik/predmeti/gornji-hudica-97e44ea4",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "05ed64b5",
+     "utor": "gornji",
+     "ime": "jakna",
+     "opis": "an orange and slate-grey two-tone outdoor rain jacket with a front zip and a small collar",
+     "mapa": "hodocasnik/predmeti/gornji-jakna-05ed64b5",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "757549bf",
+     "utor": "gornji",
+     "ime": "halja",
+     "opis": "a long brown Franciscan monk's habit robe reaching the ankles, with wide sleeves",
+     "mapa": "hodocasnik/predmeti/gornji-halja-757549bf",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "9d365da5",
+     "utor": "gornji",
+     "ime": "mantija s kolarinom",
+     "opis": "a long black priest's cassock reaching the ankles, with a row of small black buttons down the front and a white Roman clerical collar",
+     "mapa": "hodocasnik/predmeti/gornji-mantija-s-kolarinom-9d365da5",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "efff30cf",
+     "utor": "gornji",
+     "ime": "tunika",
+     "opis": "a medieval knee-length green wool tunic with simple stitching at the collar and hem",
+     "mapa": "hodocasnik/predmeti/gornji-tunika-efff30cf",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "185eb35c",
+     "utor": "gornji",
+     "ime": "krzneni prsluk",
+     "opis": "a sleeveless brown sheepskin fur vest with shaggy cream fur trim, worn over a plain white long-sleeve linen shirt",
+     "mapa": "hodocasnik/predmeti/gornji-krzneni-prsluk-185eb35c",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ba37954f",
+     "utor": "donji",
+     "ime": "traperice",
+     "opis": "mid-blue denim jeans, straight cut, with slightly rolled-up hems",
+     "mapa": "hodocasnik/predmeti/donji-traperice-ba37954f",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "c8074a06",
+     "utor": "obuca",
+     "ime": "tenisice",
+     "opis": "red and white canvas sneakers with white laces and white rubber soles",
+     "mapa": "hodocasnik/predmeti/obuca-tenisice-c8074a06",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ab7a7e74",
+     "utor": "brada",
+     "ime": "kratka brada",
+     "opis": "a short neat dark-brown beard and moustache, trimmed close along the jaw, chin and upper lip only; the top of the head stays completely bald with no hair at all",
+     "mapa": "hodocasnik/predmeti/brada-kratka-brada-ab7a7e74",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "96b39745",
+     "utor": "obuca",
+     "ime": "sandale",
+     "opis": "simple brown leather pilgrim sandals with crossed straps, toes visible",
+     "mapa": "hodocasnik/predmeti/obuca-sandale-96b39745",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "4784e3d3",
+     "utor": "ogrtac",
+     "ime": "pelerina sa školjkom",
+     "opis": "a short brown wool pilgrim's shoulder cape (pelerine) covering the shoulders, with a white scallop shell badge pinned on the front",
+     "mapa": "hodocasnik/predmeti/ogrtac-pelerina-sa-skoljkom-4784e3d3",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "63db1ff3",
+     "utor": "gornji",
+     "ime": "košulja s vezenim prslukom (nošnja)",
+     "opis": "a Croatian folk costume top: a white long-sleeve linen shirt with a red embroidered vest decorated with gold and black traditional patterns",
+     "mapa": "hodocasnik/predmeti/gornji-kosulja-s-vezenim-prslukom-nosnja-63db1ff3",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "4af71f13",
+     "utor": "brada",
+     "ime": "brkovi",
+     "opis": "a thick dark-brown moustache on the upper lip only, no beard; the top of the head stays completely bald with no hair at all",
+     "mapa": "hodocasnik/predmeti/brada-brkovi-4af71f13",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "89b9fe25",
+     "utor": "pojas",
+     "ime": "franjevački pojas (uže)",
+     "opis": "a Franciscan white rope cord belt tied around the waist, with three knots hanging down on one side",
+     "mapa": "hodocasnik/predmeti/pojas-franjevacki-pojas-uze-89b9fe25",
+     "animacije": [
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta"
+     ]
+    },
+    {
+     "id": "a27911a3",
+     "utor": "obuca",
+     "ime": "cipele",
+     "opis": "polished black leather lace-up dress shoes",
+     "mapa": "hodocasnik/predmeti/obuca-cipele-a27911a3",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "330ecccf",
+     "utor": "ruksak",
+     "ime": "veliki ruksak",
+     "opis": "a big green hiking backpack with a rolled blue sleeping mat strapped on top and side pockets",
+     "mapa": "hodocasnik/predmeti/ruksak-veliki-ruksak-330ecccf",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "65709261",
+     "utor": "kosa",
+     "ime": "tonzura (light grey)",
+     "opis": "a Franciscan monk tonsure: a ring of short light grey hair around the sides and back of the head, with the top of the head shaved bald",
+     "mapa": "hodocasnik/predmeti/kosa-tonzura-light-grey-65709261",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "a6b7575f",
+     "utor": "pokrivalo",
+     "ime": "šilterica",
+     "opis": "a red baseball cap with a curved darker-red visor, worn facing forward",
+     "mapa": "hodocasnik/predmeti/pokrivalo-silterica-a6b7575f",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "reze_kosu": true
+    },
+    {
+     "id": "ba546db2",
+     "utor": "donji",
+     "ime": "hlače",
+     "opis": "plain olive-green cotton work trousers, straight cut, reaching the ankles",
+     "mapa": "hodocasnik/predmeti/donji-hlace-ba546db2",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "15e03901",
+     "utor": "brada",
+     "ime": "brkovi (white)",
+     "opis": "a thick white moustache on the upper lip only, no beard; the top of the head stays completely bald with no hair at all",
+     "mapa": "hodocasnik/predmeti/brada-brkovi-white-15e03901",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "1e247b1b",
+     "utor": "gornji",
+     "ime": "košulja i prsluk",
+     "opis": "a plain white long-sleeve button-up shirt worn under a buttoned brown wool waistcoat vest",
+     "mapa": "hodocasnik/predmeti/gornji-kosulja-i-prsluk-1e247b1b",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "6dfa8f34",
+     "utor": "pokrivalo",
+     "ime": "kukuljica",
+     "opis": "a medieval red wool hood (chaperon) with a short shoulder cape, covering the head and leaving the face open",
+     "mapa": "hodocasnik/predmeti/pokrivalo-kukuljica-6dfa8f34",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "skriva_kosu": true
+    },
+    {
+     "id": "be074efc",
+     "utor": "donji",
+     "ime": "široke gaće (nošnja)",
+     "opis": "Croatian folk costume trousers: very wide white linen pantaloons (široke gaće) reaching mid-calf, gathered loosely",
+     "mapa": "hodocasnik/predmeti/donji-siroke-gace-nosnja-be074efc",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "f68ac46f",
+     "utor": "pokrivalo",
+     "ime": "lička kapa",
+     "opis": "a traditional Lika cap (lička kapa): a small flat round red cap with a black fringe and black tassels hanging at the back",
+     "mapa": "hodocasnik/predmeti/pokrivalo-licka-kapa-f68ac46f",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-b-bez-predmeta",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "reze_kosu": true
+    },
+    {
+     "id": "a2f18a93",
+     "utor": "ruksak",
+     "ime": "torba sa školjkom",
+     "opis": "a medieval brown leather pilgrim's shoulder bag (scrip) on a long strap across the body, with a white scallop shell sewn on the flap",
+     "mapa": "hodocasnik/predmeti/ruksak-torba-sa-skoljkom-a2f18a93",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "649d531d",
+     "utor": "pokrivalo",
+     "ime": "kačket",
+     "opis": "a brown tweed flat cap (newsboy cap) with a short brim, worn by an old man",
+     "mapa": "hodocasnik/predmeti/pokrivalo-kacket-649d531d",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "reze_kosu": true
+    },
+    {
+     "id": "61f85961",
+     "utor": "donji",
+     "ime": "tajice (srednjovjekovne)",
+     "opis": "medieval brown wool hose (tight leggings) reaching the ankles",
+     "mapa": "hodocasnik/predmeti/donji-tajice-srednjovjekovne-61f85961",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "5a64732b",
+     "utor": "u_ruci",
+     "ime": "krunica",
+     "opis": "a wooden rosary with brown beads and a small wooden cross, held hanging from one hand",
+     "mapa": "hodocasnik/predmeti/u_ruci-krunica-5a64732b",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "c8fa3b02",
+     "utor": "gornji",
+     "ime": "halja (teal)",
+     "opis": "a long teal Franciscan monk's habit robe reaching the ankles, with wide sleeves",
+     "mapa": "hodocasnik/predmeti/gornji-halja-teal-c8fa3b02",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "25fcd212",
+     "utor": "gornji",
+     "ime": "tunika (olive)",
+     "opis": "a medieval knee-length olive wool tunic with simple stitching at the collar and hem",
+     "mapa": "hodocasnik/predmeti/gornji-tunika-olive-25fcd212",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "3151a5a6",
+     "utor": "donji",
+     "ime": "hlače (dark grey)",
+     "opis": "plain dark grey cotton work trousers, straight cut, reaching the ankles",
+     "mapa": "hodocasnik/predmeti/donji-hlace-dark-grey-3151a5a6",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "851433c3",
+     "utor": "donji",
+     "ime": "hlače (brown)",
+     "opis": "plain brown cotton work trousers, straight cut, reaching the ankles",
+     "mapa": "hodocasnik/predmeti/donji-hlace-brown-851433c3",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "c26d4bdc",
+     "utor": "obuca",
+     "ime": "sturdy black hiking boots",
+     "opis": "sturdy black hiking boots",
+     "mapa": "hodocasnik/predmeti/obuca-sturdy-black-hiking-boots-c26d4bdc",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "5df48808",
+     "utor": "u_ruci",
+     "ime": "molitvenik",
+     "opis": "a small red leather-bound prayer book with a gold cross on the cover, held in one hand",
+     "mapa": "hodocasnik/predmeti/u_ruci-molitvenik-5df48808",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "d76cbe10",
+     "utor": "u_ruci",
+     "ime": "pastirski štap",
+     "opis": "a tall wooden shepherd's crook staff with a curved hook at the top, held upright in one hand, taller than the character",
+     "mapa": "hodocasnik/predmeti/u_ruci-pastirski-stap-d76cbe10",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "f7da4d56",
+     "utor": "u_ruci",
+     "ime": "štap s tikvicom",
+     "opis": "a tall wooden pilgrim staff of Saint James with a small dried gourd water flask tied near the top with a cord, held upright in one hand, taller than the character",
+     "mapa": "hodocasnik/predmeti/u_ruci-stap-s-tikvicom-f7da4d56",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "fae78d02",
+     "utor": "u_ruci",
+     "ime": "planinarski štap",
+     "opis": "a modern aluminium trekking pole with a black foam grip, wrist strap and small basket near the tip, held in one hand",
+     "mapa": "hodocasnik/predmeti/u_ruci-planinarski-stap-fae78d02",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "5d0f0ee3",
+     "utor": "u_ruci",
+     "ime": "štap za hodanje",
+     "opis": "a short wooden walking stick with a curved handle like a cane, held in one hand, reaching the ground",
+     "mapa": "hodocasnik/predmeti/u_ruci-stap-za-hodanje-5d0f0ee3",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "sprijeda"
+    },
+    {
+     "id": "a285b2af",
+     "utor": "aureola",
+     "ime": "aureola",
+     "opis": "a thin glowing golden halo ring floating just above the top of the head, nothing else",
+     "mapa": "hodocasnik/predmeti/aureola-aureola-a285b2af",
+     "animacije": [
+      "hod-udesno"
+     ]
+    },
+    {
+     "id": "b8108f4e",
+     "utor": "u_ruci",
+     "ime": "krunica (white)",
+     "opis": "a wooden rosary with white beads and a small wooden cross, held hanging from one hand",
+     "mapa": "hodocasnik/predmeti/u_ruci-krunica-white-b8108f4e",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    }
+   ]
+  },
+  "hodocasnica": {
+   "ime": "Hodočasnica",
+   "pixellab_id": "1118dd99-8db9-4801-aebe-bdcc01a80d0a",
+   "baza": {
+    "mapa": "hodocasnica/baza",
+    "animacije": {
+     "hod-udesno": {
+      "ime": "hod udesno",
+      "okviri": 9,
+      "petlja_od": 0
+     },
+     "voznja-sjedi-ruke-naprijed": {
+      "ime": "vožnja (sjedi, ruke naprijed)",
+      "okviri": 9,
+      "petlja_od": 2
+     },
+     "pedaliranje-12-c-sake": {
+      "ime": "pedaliranje 12 C (šake)",
+      "okviri": 12,
+      "petlja_od": 2
+     },
+     "jahanje-4-b-sake": {
+      "ime": "jahanje 4 B (šake)",
+      "okviri": 4,
+      "petlja_od": 2
+     },
+     "jahanje-12-magarac": {
+      "ime": "jahanje 12 (magarac)",
+      "okviri": 6,
+      "petlja_od": 2
+     },
+     "pedaliranje-12-vozila": {
+      "ime": "pedaliranje 12 (vozila)",
+      "okviri": 12,
+      "petlja_od": 2
+     }
+    }
+   },
+   "predmeti": [
+    {
+     "id": "08c2b4dd:bottoms",
+     "utor": "donji",
+     "ime": "wide olive-green linen trousers",
+     "opis": "wide olive-green linen trousers",
+     "mapa": "hodocasnica/predmeti/donji-wide-olive-green-linen-trousers-08c2b4dd",
+     "animacije": [
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake"
+     ]
+    },
+    {
+     "id": "08c2b4dd:shoes",
+     "utor": "obuca",
+     "ime": "brown leather ankle boots",
+     "opis": "brown leather ankle boots",
+     "mapa": "hodocasnica/predmeti/obuca-brown-leather-ankle-boots-08c2b4dd",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "08c2b4dd:top",
+     "utor": "gornji",
+     "ime": "cream blouse and mustard-yellow cardigan",
+     "opis": "cream blouse and mustard-yellow cardigan",
+     "mapa": "hodocasnica/predmeti/gornji-cream-blouse-and-mustard-yellow-cardigan-08c2b4dd",
+     "animacije": [
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake"
+     ]
+    },
+    {
+     "id": "08c2b4dd:back",
+     "utor": "ruksak",
+     "ime": "tan leather backpack",
+     "opis": "tan leather backpack",
+     "mapa": "hodocasnica/predmeti/ruksak-tan-leather-backpack-08c2b4dd",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "08c2b4dd:head",
+     "utor": "pokrivalo",
+     "ime": "wide-brimmed straw sun hat",
+     "opis": "wide-brimmed straw sun hat",
+     "mapa": "hodocasnica/predmeti/pokrivalo-wide-brimmed-straw-sun-hat-08c2b4dd",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "reze_kosu": true
+    },
+    {
+     "id": "08c2b4dd:held",
+     "utor": "u_ruci",
+     "ime": "wooden pilgrim staff",
+     "opis": "wooden pilgrim staff",
+     "mapa": "hodocasnica/predmeti/u_ruci-wooden-pilgrim-staff-08c2b4dd",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "4187994e",
+     "utor": "kosa",
+     "ime": "kratki valoviti bob sa šiškama",
+     "opis": "short wavy dark-brown bob haircut with soft bangs, chin length, warm highlights",
+     "mapa": "hodocasnica/predmeti/kosa-kratki-valoviti-bob-sa-siskama-4187994e",
+     "animacije": []
+    },
+    {
+     "id": "e2c6c7a5",
+     "utor": "gornji",
+     "ime": "traper jakna i bijela majica",
+     "opis": "a light-blue denim jacket with rolled sleeves over a plain white t-shirt",
+     "mapa": "hodocasnica/predmeti/gornji-traper-jakna-i-bijela-majica-e2c6c7a5",
+     "animacije": []
+    },
+    {
+     "id": "39211818",
+     "utor": "gornji",
+     "ime": "cream blouse and mustard-turquoise cardigan",
+     "opis": "cream blouse and mustard-turquoise cardigan",
+     "mapa": "hodocasnica/predmeti/gornji-cream-blouse-and-mustard-turquoise-cardigan-39211818",
+     "animacije": []
+    },
+    {
+     "id": "f7728d2e",
+     "utor": "kosa",
+     "ime": "duga riđa kosa s pletenicom (puna)",
+     "opis": "long wavy auburn hair with a natural middle parting and a full rounded crown of hair on top of the head, gathered into a loose side braid over one shoulder, soft warm highlights and a few loose strands at the face",
+     "mapa": "hodocasnica/predmeti/kosa-duga-rida-kosa-s-pletenicom-puna-f7728d2e",
+     "animacije": [
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake"
+     ]
+    },
+    {
+     "id": "7cea02bd",
+     "utor": "kosa",
+     "ime": "duga riđa kosa s pletenicom (puna) (blonde)",
+     "opis": "long wavy blonde hair with a natural middle parting and a full rounded crown of hair on top of the head, gathered into a loose side braid over one shoulder, soft warm highlights and a few loose strands at the face",
+     "mapa": "hodocasnica/predmeti/kosa-duga-rida-kosa-s-pletenicom-puna-blonde-7cea02bd",
+     "animacije": []
+    },
+    {
+     "id": "f6960622",
+     "utor": "kosa",
+     "ime": "duga riđa kosa s pletenicom (puna) (black)",
+     "opis": "long wavy black hair with a natural middle parting and a full rounded crown of hair on top of the head, gathered into a loose side braid over one shoulder, soft warm highlights and a few loose strands at the face",
+     "mapa": "hodocasnica/predmeti/kosa-duga-rida-kosa-s-pletenicom-puna-black-f6960622",
+     "animacije": []
+    },
+    {
+     "id": "2d2020e1",
+     "utor": "kosa",
+     "ime": "rep",
+     "opis": "long brown hair tied up in a high ponytail with a few loose strands at the face",
+     "mapa": "hodocasnica/predmeti/kosa-rep-2d2020e1",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "3b3dcb0f",
+     "utor": "kosa",
+     "ime": "kratka kosa",
+     "opis": "short dark-brown pixie haircut with soft side-swept bangs",
+     "mapa": "hodocasnica/predmeti/kosa-kratka-kosa-3b3dcb0f",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "729671c9",
+     "utor": "kosa",
+     "ime": "dvije pletenice",
+     "opis": "two long golden-blonde braids hanging over the front of the shoulders, with a middle parting and a full head of hair",
+     "mapa": "hodocasnica/predmeti/kosa-dvije-pletenice-729671c9",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "6656f4b0",
+     "utor": "kosa",
+     "ime": "duga raspuštena kosa",
+     "opis": "long straight loose dark-brown hair falling to the middle of the back, with a middle parting and a full head of hair",
+     "mapa": "hodocasnica/predmeti/kosa-duga-raspustena-kosa-6656f4b0",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "71743760",
+     "utor": "gornji",
+     "ime": "majica",
+     "opis": "a plain short-sleeve cotton t-shirt in sunny yellow",
+     "mapa": "hodocasnica/predmeti/gornji-majica-71743760",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "fb4eabc1",
+     "utor": "gornji",
+     "ime": "hudica",
+     "opis": "a cosy purple hoodie with a front pouch pocket and the hood down",
+     "mapa": "hodocasnica/predmeti/gornji-hudica-fb4eabc1",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "e3a31394",
+     "utor": "gornji",
+     "ime": "jakna",
+     "opis": "a teal and cream two-tone outdoor jacket with a front zip and a small collar",
+     "mapa": "hodocasnica/predmeti/gornji-jakna-e3a31394",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "7616a236",
+     "utor": "donji",
+     "ime": "traperice",
+     "opis": "light-blue denim jeans, straight cut, with slightly rolled-up hems",
+     "mapa": "hodocasnica/predmeti/donji-traperice-7616a236",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "97b426a0",
+     "utor": "obuca",
+     "ime": "tenisice",
+     "opis": "white canvas sneakers with yellow accents, white laces and white rubber soles",
+     "mapa": "hodocasnica/predmeti/obuca-tenisice-97b426a0",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "571c7621",
+     "utor": "gornji",
+     "ime": "duga haljina",
+     "opis": "a long medieval slate-grey wool dress reaching the ankles, with long sleeves and a simple round neckline",
+     "mapa": "hodocasnica/predmeti/gornji-duga-haljina-571c7621",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "3386cf8d",
+     "utor": "obuca",
+     "ime": "sandale",
+     "opis": "simple brown leather pilgrim sandals with crossed straps, toes visible",
+     "mapa": "hodocasnica/predmeti/obuca-sandale-3386cf8d",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "7e68a386",
+     "utor": "ogrtac",
+     "ime": "pelerina sa školjkom",
+     "opis": "a short brown wool pilgrim's shoulder cape (pelerine) covering the shoulders, with a white scallop shell badge pinned on the front",
+     "mapa": "hodocasnica/predmeti/ogrtac-pelerina-sa-skoljkom-7e68a386",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "42af57af",
+     "utor": "gornji",
+     "ime": "vezena bluza s prslukom (nošnja)",
+     "opis": "a Croatian folk costume top: a white linen blouse with puffed sleeves and fine embroidery, under a red embroidered bodice vest decorated with gold traditional patterns",
+     "mapa": "hodocasnica/predmeti/gornji-vezena-bluza-s-prslukom-nosnja-42af57af",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ceadcd83",
+     "utor": "gornji",
+     "ime": "redovnička halja s križem",
+     "opis": "a long black nun's habit reaching the ankles with long wide sleeves, a white collar band, and a small silver cross pendant on a cord at the chest",
+     "mapa": "hodocasnica/predmeti/gornji-redovnicka-halja-s-krizem-ceadcd83",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "155ebf11",
+     "utor": "pokrivalo",
+     "ime": "redovnički veo",
+     "opis": "a nun's black veil covering the whole head and falling over the shoulders and back, with a white band framing the forehead",
+     "mapa": "hodocasnica/predmeti/pokrivalo-redovnicki-veo-155ebf11",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "skriva_kosu": true
+    },
+    {
+     "id": "4232778f",
+     "utor": "obuca",
+     "ime": "cipele",
+     "opis": "simple black leather flat shoes with a small strap",
+     "mapa": "hodocasnica/predmeti/obuca-cipele-4232778f",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "7dda062d",
+     "utor": "donji",
+     "ime": "tajice",
+     "opis": "black athletic hiking leggings reaching the ankles",
+     "mapa": "hodocasnica/predmeti/donji-tajice-7dda062d",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "67327a46",
+     "utor": "ruksak",
+     "ime": "veliki ruksak",
+     "opis": "a big orange hiking backpack with a rolled purple sleeping mat strapped on top and side pockets",
+     "mapa": "hodocasnica/predmeti/ruksak-veliki-ruksak-67327a46",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "f39e1e30",
+     "utor": "kosa",
+     "ime": "kratka kosa (light grey)",
+     "opis": "short light grey pixie haircut with soft side-swept bangs",
+     "mapa": "hodocasnica/predmeti/kosa-kratka-kosa-light-grey-f39e1e30",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ccd1e538",
+     "utor": "kosa",
+     "ime": "kratka kosa (black)",
+     "opis": "short black pixie haircut with soft side-swept bangs",
+     "mapa": "hodocasnica/predmeti/kosa-kratka-kosa-black-ccd1e538",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "0ea074fe",
+     "utor": "kosa",
+     "ime": "duga raspuštena kosa (red)",
+     "opis": "long straight loose red hair falling to the middle of the back, with a middle parting and a full head of hair",
+     "mapa": "hodocasnica/predmeti/kosa-duga-raspustena-kosa-red-0ea074fe",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "ec0ca389",
+     "utor": "kosa",
+     "ime": "duga raspuštena kosa (black)",
+     "opis": "long straight loose black hair falling to the middle of the back, with a middle parting and a full head of hair",
+     "mapa": "hodocasnica/predmeti/kosa-duga-raspustena-kosa-black-ec0ca389",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "cf65a4f1",
+     "utor": "kosa",
+     "ime": "dvije pletenice (brown)",
+     "opis": "two long brown braids hanging over the front of the shoulders, with a middle parting and a full head of hair",
+     "mapa": "hodocasnica/predmeti/kosa-dvije-pletenice-brown-cf65a4f1",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "59a5e63f",
+     "utor": "kosa",
+     "ime": "dvije pletenice (black)",
+     "opis": "two long black braids hanging over the front of the shoulders, with a middle parting and a full head of hair",
+     "mapa": "hodocasnica/predmeti/kosa-dvije-pletenice-black-59a5e63f",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "142df2db",
+     "utor": "donji",
+     "ime": "suknja",
+     "opis": "a plain dark-grey wool A-line skirt reaching just below the knees",
+     "mapa": "hodocasnica/predmeti/donji-suknja-142df2db",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "9498ef8e",
+     "utor": "gornji",
+     "ime": "haljina do koljena",
+     "opis": "a simple brown linen peasant dress reaching the knees, with short puffed sleeves and a square neckline",
+     "mapa": "hodocasnica/predmeti/gornji-haljina-do-koljena-9498ef8e",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "9ebbb830",
+     "utor": "obuca",
+     "ime": "čizme i dokoljenke",
+     "opis": "brown leather lace-up ankle boots worn with thick cream wool knee-high socks",
+     "mapa": "hodocasnica/predmeti/obuca-cizme-i-dokoljenke-9ebbb830",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "d4f94f02",
+     "utor": "pokrivalo",
+     "ime": "zimska kapa",
+     "opis": "a knitted red winter beanie hat with a fold-up brim and a white pom-pom on top",
+     "mapa": "hodocasnica/predmeti/pokrivalo-zimska-kapa-d4f94f02",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "reze_kosu": true
+    },
+    {
+     "id": "d8658a92",
+     "utor": "pojas",
+     "ime": "pojas",
+     "opis": "a dark-brown leather belt with a simple brass buckle worn around the waist, with a small leather pouch hanging at the side",
+     "mapa": "hodocasnica/predmeti/pojas-pojas-d8658a92",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "d5185843",
+     "utor": "pokrivalo",
+     "ime": "marama",
+     "opis": "a navy-blue headscarf (babushka kerchief) covering the hair and tied under the chin",
+     "mapa": "hodocasnica/predmeti/pokrivalo-marama-d5185843",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "skriva_kosu": true
+    },
+    {
+     "id": "98be39a5",
+     "utor": "gornji",
+     "ime": "izviđačka košulja s maramom",
+     "opis": "a khaki scout uniform shirt with short sleeves, two chest pockets, and a red and yellow scout neckerchief knotted at the neck",
+     "mapa": "hodocasnica/predmeti/gornji-izvidacka-kosulja-s-maramom-98be39a5",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "b5913618",
+     "utor": "donji",
+     "ime": "kratke hlače",
+     "opis": "olive-green cotton cargo shorts reaching just above the knees, with side pockets",
+     "mapa": "hodocasnica/predmeti/donji-kratke-hlace-b5913618",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "7649a5bf",
+     "utor": "donji",
+     "ime": "suknja s obrubom (nošnja)",
+     "opis": "Croatian folk costume skirt: a long full white linen skirt reaching the ankles with a wide red embroidered border band at the hem",
+     "mapa": "hodocasnica/predmeti/donji-suknja-s-obrubom-nosnja-7649a5bf",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "3a428efe",
+     "utor": "pojas",
+     "ime": "duga pregača (nošnja)",
+     "opis": "a long red folk apron (pregača) tied at the waist, reaching the ankles, decorated with yellow embroidered stripes",
+     "mapa": "hodocasnica/predmeti/pojas-duga-pregaca-nosnja-3a428efe",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "adebc448",
+     "utor": "pokrivalo",
+     "ime": "kukuljica",
+     "opis": "a medieval dark-green wool hood with a short shoulder cape, covering the head and leaving the face open",
+     "mapa": "hodocasnica/predmeti/pokrivalo-kukuljica-adebc448",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "skriva_kosu": true
+    },
+    {
+     "id": "16a9a22b",
+     "utor": "pojas",
+     "ime": "kratka pregača",
+     "opis": "a short cream linen apron tied at the waist, reaching the knees, with a pale beige hem band",
+     "mapa": "hodocasnica/predmeti/pojas-kratka-pregaca-16a9a22b",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "1ba786a0",
+     "utor": "pokrivalo",
+     "ime": "marama s obrubom (nošnja)",
+     "opis": "a Croatian folk costume headscarf: a white linen kerchief covering the hair, tied at the back of the neck, with a red embroidered border along its edges",
+     "mapa": "hodocasnica/predmeti/pokrivalo-marama-s-obrubom-nosnja-1ba786a0",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ],
+     "skriva_kosu": true
+    },
+    {
+     "id": "2ee36bd0",
+     "utor": "u_ruci",
+     "ime": "krunica",
+     "opis": "a wooden rosary with brown beads and a small wooden cross, held hanging from one hand",
+     "mapa": "hodocasnica/predmeti/u_ruci-krunica-2ee36bd0",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "eb770991",
+     "utor": "u_ruci",
+     "ime": "molitvenik",
+     "opis": "a small red leather-bound prayer book with a gold cross on the cover, held in one hand",
+     "mapa": "hodocasnica/predmeti/u_ruci-molitvenik-eb770991",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "83570103",
+     "utor": "u_ruci",
+     "ime": "hodočasnički štap",
+     "opis": "a tall straight wooden pilgrim staff with a rounded top knob, held upright in one hand, taller than the character",
+     "mapa": "hodocasnica/predmeti/u_ruci-hodocasnicki-stap-83570103",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "d85a22fb",
+     "utor": "u_ruci",
+     "ime": "štap s tikvicom",
+     "opis": "a tall wooden pilgrim staff of Saint James with a small dried gourd water flask tied near the top with a cord, held upright in one hand, taller than the character",
+     "mapa": "hodocasnica/predmeti/u_ruci-stap-s-tikvicom-d85a22fb",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "401d355b",
+     "utor": "u_ruci",
+     "ime": "planinarski štap",
+     "opis": "a modern aluminium trekking pole with a black foam grip, wrist strap and small basket near the tip, held in one hand",
+     "mapa": "hodocasnica/predmeti/u_ruci-planinarski-stap-401d355b",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "8e9f8ad4",
+     "utor": "u_ruci",
+     "ime": "štap za hodanje",
+     "opis": "a short wooden walking stick with a curved handle like a cane, held in one hand, reaching the ground",
+     "mapa": "hodocasnica/predmeti/u_ruci-stap-za-hodanje-8e9f8ad4",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "sprijeda"
+    },
+    {
+     "id": "7c31de45",
+     "utor": "aureola",
+     "ime": "aureola",
+     "opis": "a thin glowing golden halo ring floating just above the top of the head, nothing else",
+     "mapa": "hodocasnica/predmeti/aureola-aureola-7c31de45",
+     "animacije": [
+      "hod-udesno"
+     ]
+    },
+    {
+     "id": "bca0099c",
+     "utor": "gornji",
+     "ime": "jakna (maroon)",
+     "opis": "a maroon and cream two-tone outdoor jacket with a front zip and a small collar",
+     "mapa": "hodocasnica/predmeti/gornji-jakna-maroon-bca0099c",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "aee97da8",
+     "utor": "gornji",
+     "ime": "duga haljina (blue)",
+     "opis": "a long medieval slate-blue wool dress reaching the ankles, with long sleeves and a simple round neckline",
+     "mapa": "hodocasnica/predmeti/gornji-duga-haljina-blue-aee97da8",
+     "animacije": [
+      "hod-udesno",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "6a50cec6",
+     "utor": "u_ruci",
+     "ime": "pastirski štap",
+     "opis": "a tall wooden shepherd's crook staff with a curved hook at the top, held upright in one hand, taller than the character",
+     "mapa": "hodocasnica/predmeti/u_ruci-pastirski-stap-6a50cec6",
+     "animacije": [
+      "hod-udesno"
+     ],
+     "stap": "iza"
+    },
+    {
+     "id": "d2d5dd1a",
+     "utor": "gornji",
+     "ime": "roza majica sa srcekima",
+     "opis": "a soft pastel pink short-sleeve cotton t-shirt with a pattern of small grey hearts all over it",
+     "mapa": "hodocasnica/predmeti/gornji-roza-majica-sa-srcekima-d2d5dd1a",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "021d5e1d",
+     "utor": "obuca",
+     "ime": "roze tenisice (campus stil)",
+     "opis": "pink suede retro low-top sneakers with a thick white rubber sole, white laces and a lighter pink toe and heel panel, no logos",
+     "mapa": "hodocasnica/predmeti/obuca-roze-tenisice-campus-stil-021d5e1d",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "2e6e80e9",
+     "utor": "kosa",
+     "ime": "kratka kosa (blonde)",
+     "opis": "short blonde pixie haircut with soft side-swept bangs",
+     "mapa": "hodocasnica/predmeti/kosa-kratka-kosa-blonde-2e6e80e9",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    },
+    {
+     "id": "1c540a6c",
+     "utor": "kosa",
+     "ime": "platinasta kosa do ramena",
+     "opis": "soft fluffy shoulder-length platinum blonde hair, almost white with a pale golden tint, with soft side-swept bangs, a full rounded crown of hair on top of the head and gently flipped ends resting on the shoulders",
+     "mapa": "hodocasnica/predmeti/kosa-platinasta-kosa-do-ramena-1c540a6c",
+     "animacije": [
+      "hod-udesno",
+      "jahanje-12-magarac",
+      "jahanje-4-b-sake",
+      "pedaliranje-12-c-sake",
+      "voznja-sjedi-ruke-naprijed"
+     ]
+    }
+   ]
+  }
+ },
+ "kompleti": [
+  {
+   "lik": "hodocasnik",
+   "ime": "Mladi hodočasnik",
+   "predmeti": [
+    "ca036a52:hair",
+    "81d92bc6",
+    "ba37954f",
+    "c8074a06",
+    "a6b7575f",
+    "ca036a52:back"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Planinar",
+   "predmeti": [
+    "ca036a52:hair",
+    "ab7a7e74",
+    "05ed64b5",
+    "ba546db2",
+    "ca036a52:shoes",
+    "330ecccf",
+    "fae78d02"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Jakovski hodočasnik",
+   "predmeti": [
+    "ca036a52:hair",
+    "ddbc0dcd",
+    "c8fa3b02",
+    "ca036a52:waist",
+    "96b39745",
+    "34cff5ec",
+    "4784e3d3",
+    "f7da4d56"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Franjevac",
+   "predmeti": [
+    "8efac3ac",
+    "ab7a7e74",
+    "757549bf",
+    "96b39745",
+    "b8108f4e"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Svećenik",
+   "predmeti": [
+    "c2df92ef",
+    "9d365da5",
+    "a27911a3",
+    "5df48808"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Djed",
+   "predmeti": [
+    "65709261",
+    "15e03901",
+    "1e247b1b",
+    "3151a5a6",
+    "a27911a3",
+    "649d531d",
+    "5d0f0ee3"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Student",
+   "predmeti": [
+    "c5a21d0f",
+    "97e44ea4",
+    "ba37954f",
+    "c8074a06",
+    "ca036a52:back"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Srednjovjekovni",
+   "predmeti": [
+    "ca036a52:hair",
+    "ddbc0dcd",
+    "efff30cf",
+    "ca036a52:waist",
+    "61f85961",
+    "ca036a52:shoes",
+    "6dfa8f34",
+    "a2f18a93",
+    "f7da4d56"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "Pastir",
+   "predmeti": [
+    "c5a21d0f",
+    "ddbc0dcd",
+    "25fcd212",
+    "185eb35c",
+    "ca036a52:waist",
+    "851433c3",
+    "96b39745",
+    "d76cbe10"
+   ]
+  },
+  {
+   "lik": "hodocasnik",
+   "ime": "U nošnji",
+   "predmeti": [
+    "c2df92ef",
+    "4af71f13",
+    "63db1ff3",
+    "be074efc",
+    "c26d4bdc",
+    "f68ac46f"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Mlada hodočasnica",
+   "predmeti": [
+    "2d2020e1",
+    "71743760",
+    "7616a236",
+    "97b426a0",
+    "08c2b4dd:back"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Planinarka",
+   "predmeti": [
+    "729671c9",
+    "e3a31394",
+    "7dda062d",
+    "08c2b4dd:shoes",
+    "d4f94f02",
+    "67327a46",
+    "401d355b"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Jakovska hodočasnica",
+   "predmeti": [
+    "6656f4b0",
+    "571c7621",
+    "d8658a92",
+    "3386cf8d",
+    "08c2b4dd:head",
+    "7e68a386",
+    "d85a22fb"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Časna sestra",
+   "predmeti": [
+    "ceadcd83",
+    "155ebf11",
+    "4232778f",
+    "2ee36bd0"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Baka",
+   "predmeti": [
+    "f39e1e30",
+    "bca0099c",
+    "142df2db",
+    "4232778f",
+    "d5185843"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Studentica",
+   "predmeti": [
+    "ec0ca389",
+    "fb4eabc1",
+    "7616a236",
+    "97b426a0",
+    "08c2b4dd:back"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Srednjovjekovna",
+   "predmeti": [
+    "0ea074fe",
+    "aee97da8",
+    "d8658a92",
+    "08c2b4dd:shoes",
+    "adebc448",
+    "83570103"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Pastirica",
+   "predmeti": [
+    "cf65a4f1",
+    "9498ef8e",
+    "16a9a22b",
+    "9ebbb830",
+    "6a50cec6"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "U nošnji",
+   "predmeti": [
+    "ccd1e538",
+    "42af57af",
+    "7649a5bf",
+    "3a428efe",
+    "4232778f",
+    "1ba786a0"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Izviđačica",
+   "predmeti": [
+    "59a5e63f",
+    "98be39a5",
+    "b5913618",
+    "9ebbb830",
+    "08c2b4dd:back"
+   ]
+  },
+  {
+   "lik": "hodocasnica",
+   "ime": "Tajni komplet 1",
+   "predmeti": [
+    "1c540a6c",
+    "d2d5dd1a",
+    "7616a236",
+    "021d5e1d"
+   ],
+   "oci": "plave",
+   "ime_iz_koda": true,
+   "kod_sha256": "cc967443070ab409a57a455dc8c2405a10b6ba96ca75f87bcf18ca368bb090a8"
+  }
+ ]
+}

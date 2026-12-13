@@ -2,9 +2,11 @@
    1. Vatrica: vesela vatrica (vatrica.js) spava pored jučerašnjeg broja, iskra je zapali, broj skoči, a današnji dan
       u tjednu dobije kvačicu (plamena traka se produlji).
    2. Zajedničke vatrice (s profilom i uzajamnim prijateljima): niz dana kad ste oboje prošli put (baza: igra.zajednicki_niz).
-      Gdje ste danas oboje prošli, vatrica se probudi i broj naraste; onima koji još nisu možeš poslati poziv.
+      U svakom redu stoje vaši hodočasnici (PixelLab, prema liku) sa zajedničkom vatricom između vas. Gdje ste danas
+      oboje prošli, mahnete, vatrica se upali iz iskre, skočite od veselja i broj naraste; tko još nije krenuo zijeva,
+      a vatrica spava siva. Onima koji još nisu možeš poslati poziv.
    3. Album svetaca: ako čeka dio slagalice, otvara se njegovo preuzimanje (album.js).
-   Pokazuje se jednom dnevno (hodocasnik2:slavlje). Sve se crta glatko (vektorski, u gustoći ekrana): nebo sa zvjezdicama,
+   Pokazuje se jednom dnevno (hodocasnik2:slavlje). Osim hodočasnika i vatrice u parovima, crta se glatko (vektorski, u gustoći ekrana): nebo sa zvjezdicama,
    brojke s prijelazom boje i obrisom, tjedan, značka, vatreni prsten (Vatrica.crtajPlamen), okrugle iskre, meke zrake i
    konfeti. CSS je u index.html (.sl…). */
 {
@@ -411,9 +413,61 @@ async function vatricaEkran(o) {
   E.zatvori();
 }
 
-/* ===== 2. ZAJEDNIČKE VATRICE ===== */
-const BOJE_AV = ['#546484', '#6a5a84', '#4f7a74', '#84605a', '#5a7a4f', '#7a6a4a', '#4f6a8a'];
-function glava(iz, mala) { const c = Profil.avatar(iz || {}, mala ? 44 : 52); const s = el('span', 'sl-g'); s.appendChild(c); return s; }
+/* ===== 2. ZAJEDNIČKE VATRICE =====
+   U svakom redu stoji mali par: ti lijevo, prijatelj desno (hodočasnik ili hodočasnica, prema liku), a između vas
+   zajednička vatrica. Likovi i vatrica su PixelLab trake (likovi/hodocasnici/, likovi/vatrica/). Kad ste oboje danas
+   prošli put, oba mahnu, vatrica se upali iz iskre, a vi skočite od veselja; inače prijatelj zijeva, a vatrica spava siva. */
+const HOD = { disanje: [8, 150, 1], mahanje: [13, 95], slavlje: [17, 85], cekanje: [13, 110] };   // [okvira, ms, petlja]
+const VKL = { spava: [8, 160, 1], pali: [17, 90], treperenje: [8, 110, 1] };
+const SLH = {};
+const slikaH = put => SLH[put] || (SLH[put] = new Promise(r => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => { }) : Promise.resolve()).then(() => r(i)); i.onerror = () => r(null); i.src = put + '?v=1'; }));
+/* tiho učitavanje u pozadini (igra.js): trake hodočasnika za Zajedničke vatrice, samo s profilom (bez njega toga ekrana nema) */
+const pripremi = async () => { if (!window.Profil || !Profil.prijavljen) return; for (const l of ['m', 'z']) for (const k in HOD) await slikaH(`likovi/hodocasnici/${l}_${k}.png`); };
+const likOd = iz => iz && iz.lik === 'z' ? 'z' : 'm';
+const PAROVI = new Set();
+let parRaf = 0;
+function noviPar(ja, ti, danas) {
+  const W = 420, H = 218, c = el('canvas'); c.width = W; c.height = H;
+  const sad = () => performance.now();
+  const P = { c, g: c.getContext('2d'), ja: { lik: ja, k: 'disanje', t0: sad() }, ti: { lik: ti, k: 'disanje', t0: sad() - 600 }, vat: { k: danas ? 'treperenje' : 'spava', t0: sad() }, danas, zijev: sad() + 2500 };
+  if (danas) P.vat.k = 'spava';   // upali se kasnije, kad vatrica tog reda dođe na red
+  for (const l of new Set([ja, ti])) for (const k in HOD) slikaH(`likovi/hodocasnici/${l}_${k}.png`);
+  for (const k in VKL) slikaH(`likovi/vatrica/${k}.png`);
+  P.igraj = (a, k) => { a.k = k; a.t0 = sad(); if (!parRaf) parRaf = requestAnimationFrame(crtajParove); };
+  P.mahni = () => { if (REDUCE) return; P.igraj(P.ja, 'mahanje'); P.igraj(P.ti, P.danas ? 'mahanje' : 'cekanje'); };
+  P.upali = () => {   // bez kretanja: vatrica odmah gori, bez skoka
+    if (REDUCE) { P.igraj(P.vat, 'treperenje'); return; }
+    P.igraj(P.vat, 'pali'); setTimeout(() => { P.igraj(P.ja, 'slavlje'); P.igraj(P.ti, 'slavlje'); }, 950);
+  };
+  PAROVI.add(P); if (!parRaf) parRaf = requestAnimationFrame(crtajParove);
+  return P;
+}
+function okvirTrake(g, im, f, n, fw, x, y, k, a = 1) { if (!im) return; g.save(); g.globalAlpha = a; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, Math.min(f, n - 1) * fw, 0, fw, fw, x, y, fw * k, fw * k); g.restore(); }
+async function crtajParove(now) {
+  parRaf = 0;
+  for (const P of PAROVI) {
+    if (!P.c.isConnected) { if (P.bio) PAROVI.delete(P); continue; }
+    P.bio = 1;
+    const { g, c } = P, Y = c.height - 26;
+    g.clearRect(0, 0, c.width, c.height);
+    const gr = g.createLinearGradient(0, Y - 20, 0, c.height); gr.addColorStop(0, '#3d5a3a'); gr.addColorStop(1, '#2a3d2a');
+    g.fillStyle = gr; g.fillRect(0, Y - 6, c.width, c.height); g.fillStyle = '#4f7346'; g.fillRect(0, Y - 8, c.width, 4);
+    g.fillStyle = 'rgba(10,8,20,.35)'; for (const [x, w] of [[105, 46], [315, 46], [210, 26]]) { g.beginPath(); g.ellipse(x, Y, w, 7, 0, 0, TAU); g.fill(); }
+    // prijatelj koji još nije krenuo s vremena na vrijeme zijevne
+    if (!P.danas && !REDUCE && now > P.zijev && P.ti.k === 'disanje') { P.igraj(P.ti, 'cekanje'); P.zijev = now + 5200; }
+    for (const [a, x] of [[P.ja, 105], [P.ti, 315]]) {
+      let [n, ms] = HOD[a.k], f = REDUCE ? 0 : Math.max(0, Math.floor((now - a.t0) / ms));
+      if (!HOD[a.k][2] && f >= n) { a.k = 'disanje'; a.t0 = now; [n, ms] = HOD.disanje; f = 0; }
+      if (HOD[a.k][2]) f %= n;
+      okvirTrake(g, await slikaH(`likovi/hodocasnici/${a.lik}_${a.k}.png`), f, n, 192, x - 96, Y - 186, 1);
+    }
+    { const v = P.vat; let [n, ms] = VKL[v.k], f = REDUCE ? 0 : Math.max(0, Math.floor((now - v.t0) / ms));
+      if (!VKL[v.k][2] && f >= n) { v.k = 'treperenje'; v.t0 = now; [n, ms] = VKL.treperenje; f = 0; }
+      if (VKL[v.k][2]) f %= n;
+      okvirTrake(g, await slikaH(`likovi/vatrica/${v.k}.png`), f, n, 128, 210 - 64 * .62, Y - 123 * .62, .62); }
+  }
+  if (PAROVI.size && !REDUCE) parRaf = requestAnimationFrame(crtajParove);
+}
 async function prijateljiEkran(Z) {
   const lista = Z.lista.slice().sort((a, b) => (b.zajedno.danas - a.zajedno.danas) || (b.zajedno.niz - a.zajedno.niz)).slice(0, 7);
   const E = ekran('sl-prij'), { sad, fx, host } = E;
@@ -425,41 +479,29 @@ async function prijateljiEkran(Z) {
     const pod = z.danas ? (z.niz === 1 ? 'Prva zajednička vatrica!' : `${z.niz} ${jd(z.niz, 'dan', 'dana', 'dana')} zajedno`)
       : z.niz ? `${x.zena ? 'Danas još nije krenula' : 'Danas još nije krenuo'} · niz čeka` : 'Zapalite prvu zajedničku vatricu';
     const li = el('li', 'sl-red' + (prvi ? ' sl-prvi' : '') + (z.danas ? ' sl-danas' : ''));
-    li.innerHTML = `<span class="sl-pil"></span><span class="sl-av"><span class="sl-krug${prvi ? ' par' : ''}"></span></span>
-      <span class="sl-ime"><b></b><small></small></span><span class="sl-niz"><span class="plamen ugasla sl-mpl"></span><span class="sl-n">${n0}</span></span>`;
+    li.innerHTML = `<span class="sl-pil"></span><span class="sl-av sl-par"></span>
+      <span class="sl-ime"><b></b><small></small></span><span class="sl-niz"><span class="sl-n">${n0}</span></span>`;
     li.querySelector('b').textContent = x.nadimak; li.querySelector('small').textContent = pod;
-    const k = li.querySelector('.sl-krug'); k.style.background = BOJE_AV[i % BOJE_AV.length];
-    if (prvi) k.append(glava(Z.ja.izgled, true), glava(x.izgled, true)); else k.appendChild(glava(x.izgled));
-    ol.appendChild(li); return { li, x, z };
+    const par = noviPar(likOd(Z.ja.izgled), likOd(x.izgled || (x.zena ? { lik: 'z' } : null)), !!z.danas);
+    li.querySelector('.sl-par').appendChild(par.c);
+    ol.appendChild(li); return { li, x, z, par };
   });
-  // vatreni prsten oko prvog para: pikselni prsten i plamenovi u gornjem luku (bez lica)
   const prviAv = redovi[0] && redovi[0].li.classList.contains('sl-prvi') && redovi[0].li.querySelector('.sl-av');
-  let prsten = 0;
-  if (prviAv) {
-    fx.crtaci.push((g, dt, t) => {
-      if (prsten <= 0) return; prsten = Math.min(1, prsten + dt * 2.5);
-      const [x, y] = centar(prviAv), R = 33, s = t / 1000;
-      svjetlo(g, '#e8731f', x, y - 5, 75, .4 * prsten);
-      for (let i = 0; i < 9; i++) { const u = i / 8, a = Math.PI * (1.04 + u * .92), vel = (12 + 9 * Math.sin(u * Math.PI)) * prsten;
-        Vatrica.crtajPlamen(g, x + Math.cos(a) * (R - 3), y + Math.sin(a) * (R - 3), vel, s, { rot: a + Math.PI / 2, faza: i * .77, A: 1.6, obris: .6 }); }
-      g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.lineWidth = 5 * prsten; g.strokeStyle = '#ff8a1c'; g.stroke();
-      g.lineWidth = 1.8 * prsten; g.strokeStyle = '#ffd86b'; g.beginPath(); g.arc(x, y, R - 1, 0, TAU); g.stroke(); g.restore();
-    });
-  }
-  // 1. naslov, 2. glave iskoče jedna ispod druge u sredini, 3. redovi se razviju
+  // 1. naslov, 2. parovi iskoče jedan ispod drugog u sredini i mahnu, 3. redovi se razviju
   const sredina = r => { const a = r.li.getBoundingClientRect(), b = r.li.querySelector('.sl-av').getBoundingClientRect(); return a.left + a.width / 2 - (b.left + b.width / 2); };
   redovi.forEach(r => { r.dx = sredina(r); r.li.querySelector('.sl-av').style.transform = `translateX(${r.dx}px) scale(${REDUCE ? 1 : 0})`; });
   sad.querySelector('.sl-nas').classList.remove('sakrij'); await cekaj(220); sad.querySelector('.sl-pod').classList.remove('sakrij');
-  for (const r of redovi) { animiraj(r.li.querySelector('.sl-av'), [{ transform: `translateX(${r.dx}px) scale(0)` }, { transform: `translateX(${r.dx}px) scale(1.18)`, offset: .65 }, { transform: `translateX(${r.dx}px) scale(1)` }], { duration: 360, easing: 'cubic-bezier(.3,.8,.4,1.3)' }); await cekaj(100); }
+  for (const r of redovi) { animiraj(r.li.querySelector('.sl-av'), [{ transform: `translateX(${r.dx}px) scale(0)` }, { transform: `translateX(${r.dx}px) scale(1.18)`, offset: .65 }, { transform: `translateX(${r.dx}px) scale(1)` }], { duration: 360, easing: 'cubic-bezier(.3,.8,.4,1.3)' }); r.par.mahni(); await cekaj(100); }
   await cekaj(240);
-  if (prviAv) { prsten = .01; const [x, y] = centar(prviAv); fx.prsten(x, y, { r0: 20, r1: 90, deb: 8, zivot: .5 }); fx.iskre(x, y, 20, { vmin: 140, vmax: 340, ay: 300 }); }
+  if (prviAv) { const [x, y] = centar(prviAv); fx.prsten(x, y, { r0: 20, r1: 90, deb: 8, zivot: .5 }); fx.iskre(x, y, 20, { vmin: 140, vmax: 340, ay: 300 }); }
   await cekaj(420);
   for (const r of redovi) { animiraj(r.li.querySelector('.sl-av'), [{ transform: `translateX(${r.dx}px) scale(1)` }, { transform: 'translateX(0) scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' }); r.li.classList.add('otvoren'); await cekaj(70); }
   await cekaj(500);
-  // 4. gdje ste danas oboje prošli put: vatrica se probudi (vatrica.js) i broj naraste
+  // 4. gdje ste danas oboje prošli put: vatrica se upali iz iskre, oba hodočasnika skoče od veselja i broj naraste
   for (const r of redovi) {
     if (!r.z.danas) continue;
-    r.li.querySelector('.sl-mpl').classList.remove('ugasla');
+    r.par.upali(); await cekaj(1000);
+    { const [x, y] = centar(r.li.querySelector('.sl-par')); fx.iskre(x, y + 4, 8, { vmin: 60, vmax: 160, ay: 260 }); }
     const n = r.li.querySelector('.sl-n');
     await animiraj(n, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-14px)', opacity: 0 }], { duration: 160 });
     n.textContent = r.z.niz; n.classList.add('gori');
@@ -502,5 +544,5 @@ async function pokreni(o = {}) {
     if (kamo && kamo.focus && document.contains(kamo)) kamo.focus({ preventScroll: true });
   } finally { tece = false; }
 }
-window.Slavlje = { pokreni, get otvoreno() { return tece; }, misli: () => MISLI.map(m => m.slice()), misaoDana };
+window.Slavlje = { pokreni, pripremi, get otvoreno() { return tece; }, misli: () => MISLI.map(m => m.slice()), misaoDana };
 }
