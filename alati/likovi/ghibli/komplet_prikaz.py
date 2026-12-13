@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageSequence
 
 R, G, OUT_PNG, OUT_GIF = sys.argv[1:5]
 sys.argv = [sys.argv[0], R, os.path.join("/tmp", "_komplet_sheet.png")]
-os.environ.setdefault("KOMPLETI_MAPA", os.path.join(os.path.dirname(__file__), "tajni_komplet_1.json"))
+# KOMPLETI_MAPA must point at a map holding the one outfit to present (first entry is used)
 import importlib.util
 spec = importlib.util.spec_from_file_location("ks", os.path.join(os.path.dirname(__file__), "kompleti_sheet.py"))
 
@@ -45,7 +45,7 @@ H = 150 + views[0].height + 60 + ah + 50
 sheet = Image.new("RGB", (W, H), BG)
 d = ImageDraw.Draw(sheet)
 d.text((40, 30), f"Komplet „{k['ime']}”", font=f_title, fill=INK)
-d.text((40, 84), "otključava se tajnim kodom  ·  platinasta kosa do ramena · plave oči · roza majica sa sivim srčekima · plave traperice · roze tenisice", font=f_sub, fill=MUTED)
+d.text((40, 84), ("otključava se tajnim kodom  ·  " if (k.get("kod") or k.get("kod_sha256")) else "") + k.get("opis", ""), font=f_sub, fill=MUTED)
 x = 40
 for v in views:
     sheet.paste(v, (x, 130), v); x += v.width + 20

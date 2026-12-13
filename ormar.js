@@ -49,6 +49,9 @@ const PREDMETI = [
   { m: 'skin', v: 'm05_svecenik', n: 'Svećenik', put: 'izprve', p: 50, poseban: 1 },
   { m: 'skin', v: 'z10_izvidjacica', n: 'Izviđačica', put: 'munja', p: 10, poseban: 1 },
   { m: 'skin', v: 'z11_kod1', n: 'Posebna hodočasnica', put: 'kod', p: 1, poseban: 1, skriven: 1 },
+  // tajni kompleti iz #61 (13. 12.): predmeti su samo u njima, a kod je samo na poslužitelju (igra.ormar_kodovi)
+  { m: 'skin', v: 'z12_kod2', n: 'Posebna hodočasnica II', put: 'kod', p: 1, poseban: 1, skriven: 1 },
+  { m: 'skin', v: 'z13_kod3', n: 'Posebna hodočasnica III', put: 'kod', p: 1, poseban: 1, skriven: 1 },
   // auti iz PixelLaba (PR #60) umjesto starih crtanih: točni odgovori iz prve (oko 5 na dan), od lakših prema težima; bijeli kupe je početni
   { m: 'auto', v: 'kupe', n: 'Bijeli kupe' },
   { m: 'auto', v: 'mali_krov', n: 'Mali zeleni auto', put: 'izprve', p: 5, stalna: 1 },
@@ -176,10 +179,11 @@ const vidljiv = x => !x.skriven || otkljucan(x, ST);
 /* ===== GHIBLI LIKOVI: slojevi iz PixelLaba ===== */
 let GH = null;   // ormar_ghibli.json s učitanim atlasima
 const ucitajSliku = src => new Promise((ok, ne) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ne; i.src = src; });
-const GH_P = fetch('likovi/ghibli/ormar_ghibli.json').then(r => r.json()).then(async d => {
+const GH_V = 2;   // povećati kad se promijene atlasi ili popis predmeta (alati/likovi/ghibli/ormar_dodaj.py)
+const GH_P = fetch('likovi/ghibli/ormar_ghibli.json?v=' + GH_V).then(r => r.json()).then(async d => {
   for (const sp of Object.keys(d.spol)) {
     const S = d.spol[sp];
-    S.img = await ucitajSliku(S.atlas);
+    S.img = await ucitajSliku(S.atlas + '?v=' + GH_V);
     S.P = Object.fromEntries(S.predmeti.map(p => [p.id, p]));
   }
   d.K = Object.fromEntries(d.kompleti.map(k => [k.id, k]));

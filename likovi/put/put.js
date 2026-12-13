@@ -6,7 +6,7 @@
    scena.js od ovoga traži okvir (GhibliPut.okvir) u istom obliku kao od starog slagača; dok lik nije složen, vraća
    null i scena crta starog chibija. */
 (() => {
-  const BAZA = 'likovi/put/', V = '3';
+  const BAZA = 'likovi/put/', V = '4';
   const CW = 160, CH = 224, X0 = 48, FEET = 220, SRED = 128;
   const RED = ['stap_iza', 'ruksak_iza', 'baza', 'donji', 'obuca', 'gornji', 'pojas', 'ruksak', 'u_ruci', 'ogrtac', 'kosa', 'brada', 'pokrivalo', 'aureola'];
   let META = null, METAP = null;

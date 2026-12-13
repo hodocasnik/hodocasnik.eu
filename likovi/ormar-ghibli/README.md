@@ -4,14 +4,16 @@ Novi ormar za Hodočasnika i Hodočasnicu. **Još nije u igri:** ova mapa je sam
 `ormar.js` i postojeći `likovi/ormar.json` se ne mijenjaju.
 
 - 2 baze (Hodočasnik i Hodočasnica): prozirni likovi u donjem rublju, platno 256×256
-- 119 predmeta kao zasebni prozirni slojevi (56 muških, 63 ženska)
-- 20 kompleta iz originalne igre i jedan tajni komplet koji se otključava kodom
+- 126 predmeta kao zasebni prozirni slojevi (56 muških, 70 ženskih)
+- 20 kompleta iz originalne igre i tri tajna kompleta koji se otključavaju kodom
 - 4 boje kože i boja očiju, rade se u kodu bez novih slika
 
 Pregled je u mapi `pregled/`:
 
 - `kompleti_sprijeda_bocno.png` prikazuje sve komplete sprijeda i bočno
-- `svi_kompleti_hod.gif` i `svi_kompleti_voznja.gif` prikazuju sve komplete u pokretu
+- `hod_*.png` i `voznja_*.png` prikazuju četiri okvira hoda i vožnje za svaki komplet
+- `svi_kompleti_hod.gif` i `svi_kompleti_voznja.gif` prikazuju 20 originalnih kompleta u pokretu
+- `tajni_komplet_N.png` i `.gif` prikazuju svaki tajni komplet na svih pet animacija
 - `predmeti_*.png` je katalog predmeta
 
 ## Mape
@@ -28,12 +30,12 @@ Animacije s brojem obučenih predmeta (okviri / Hodočasnik / Hodočasnica):
 
 | Mapa | Okviri | Hodočasnik | Hodočasnica |
 |---|---|---|---|
-| `hod-udesno` | 9 | 50 | 55 |
-| `voznja-sjedi-ruke-naprijed` (auto, motor, helikopter, jet) | 9 | 44 | 48 |
+| `hod-udesno` | 9 | 50 | 62 |
+| `voznja-sjedi-ruke-naprijed` (auto, motor, helikopter, jet) | 9 | 44 | 55 |
 | `pedaliranje-12-b-bez-predmeta` (tandem) | 12 | 16 | — |
-| `pedaliranje-12-c-sake` (tandem) | 12 | samo baza | 16 |
-| `jahanje-12-magarac` | 6 | 16 | 16 |
-| `jahanje-4-b-sake` | 4 | 16 | 16 |
+| `pedaliranje-12-c-sake` (tandem) | 12 | samo baza | 23 |
+| `jahanje-12-magarac` | 6 | 16 | 23 |
+| `jahanje-4-b-sake` | 4 | 16 | 23 |
 | `pedaliranje-12-vozila` | 12 | samo baza | samo baza |
 | `jahanje-12-b-noge-vise` | 12 | samo baza | — |
 | `jahanje-4-noge-vise` | 4 | samo baza | — |
@@ -62,16 +64,22 @@ Pravila koja igra mora primijeniti (zapisana su i u `ormar.json` pod `pravila`):
 5. **Rublje:** gdje se kroz odjeću u pokretu vidi bijelo rublje baze, popunjava se bojom okolne odjeće.
 6. **Boja kože:** pikseli kože baze množe se omjerom odabranog tona i referentnog tona (`koza` u `ormar.json`).
 7. **Boja očiju:** mijenja se samo nijansa piksela šarenice, a svjetlina ostaje.
+8. **Tjeme:** kad kosa pokriva tjeme, brišu se pikseli baze koji vire iznad gornjeg ruba kose.
+   Brade i tonzura ne pokrivaju tjeme, pa se kod njih baza ne dira.
+9. **Tirkizni pikseli:** PixelLab na rubu nekih predmeta ostavi nekoliko tirkiznih piksela.
+   Na kosi i na predmetima s `ocisti_tirkiz: true` oni se boje u tamni ton predmeta.
 
 Sva pravila su već napisana u Pythonu u `alati/likovi/ghibli/`.
 Ondje se nalazi i referenca od koje treba krenuti kad se ormar bude ugrađivao u `ormar.js`.
 
 ## Tajni kompleti
 
-Repo je javan, pa ime i kod tajnog kompleta nisu ovdje zapisani.
+Repo je javan, pa imena i kodovi tajnih kompleta nisu ovdje zapisani.
+U datotekama se zovu „Tajni komplet 1”, „Tajni komplet 2” i „Tajni komplet 3”.
 U `ormar.json` stoji samo `kod_sha256`, tj. SHA-256 upisanog koda (malim slovima, bez razmaka).
 Igra izračuna hash onoga što igrač upiše i usporedi ga s tim poljem.
-Ime kompleta je `ime_iz_koda`, što znači da ga igra prikazuje pod imenom koje je igrač upisao.
+Komplet ima `ime_iz_koda: true`, što znači da ga igra prikazuje pod imenom koje je igrač upisao.
+Hash kratke riječi lako se pogodi isprobavanjem, pa ovo nije prava zaštita koda.
 
 ## Ponovna izrada
 
@@ -85,4 +93,9 @@ Izvoz (`/mcp/characters/<id>/outfit`) se raspakira u `<izvor>/hodocasnik` i `<iz
 ```
 python3 alati/likovi/ghibli/izvoz_ormara.py <izvor> likovi/ormar-ghibli
 python3 alati/likovi/ghibli/kompleti_sheet.py <izvor> likovi/ormar-ghibli/pregled/kompleti_sprijeda_bocno.png
+python3 alati/likovi/ghibli/kompleti_anim.py <izvor> hod <mapa-za-rezultat> hodocasnica
 ```
+
+Pregled jednog tajnog kompleta radi se u dva koraka.
+Prvo se `kompleti_anim.py` pokrene po jednom za svaku animaciju, s `KOMPLETI_MAPA=alati/likovi/ghibli/tajni_komplet_N.json`.
+Zatim `komplet_prikaz.py` iz tih GIF-ova složi sliku i zajednički GIF.
