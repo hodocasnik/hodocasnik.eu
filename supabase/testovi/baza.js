@@ -29,6 +29,17 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     r = await a.rpc('pocni_kategoriju', { p_igra: put.igra, p_kategorija: K[1] }); t('druga kategorija ne može prije prve', r.status === 400, r);
     r = await a.odgovori(put.igra, K[0], 'bilo što'); t('odgovor prije početka je odbijen', r.status === 400, r);
 
+    console.log('\nStari dnevni put nema produžetak (revizija #7)');
+    {
+      const b = await new Igrac(st).prijavi(), bp = (await b.rpc('put_dana', { p_dan: danas })).d, B = bp.kategorije.map(x => x.id);
+      await b.rpc('pocni_kategoriju', { p_igra: bp.igra, p_kategorija: B[0] });
+      await db.query(`update igra.igre set dan = dan - 3 where id = $1`, [bp.igra]);
+      let x = await b.odgovori(bp.igra, B[0], 'bilo što'); t('unos u igri starog dana je odbijen', x.status === 400 && /Dan nije dostupan/.test(JSON.stringify(x)), x);
+      const c = await new Igrac(st).prijavi(), cp = (await c.rpc('put_dana', { p_dan: danas })).d;
+      await db.query(`update igra.igre set dan = dan - 3 where id = $1`, [cp.igra]);
+      x = await c.rpc('pocni_kategoriju', { p_igra: cp.igra, p_kategorija: cp.kategorije[0].id }); t('nova kategorija u igri starog dana ne može početi', x.status === 400 && /Dan nije dostupan/.test(JSON.stringify(x)), x);
+    }
+
     console.log('\nCijeli dan');
     let km = 0; const bon = s => s <= 7 ? 1.3 : s <= 16 ? 1.15 : s > 26 ? .9 : 1, KM = { walk: 12, donkey: 30, bike: 54, car: 84, moto: 120, heli: 150, jet: 220 }, VREME = [0, 10, 20, 30, 3];
     for (let i = 0; i < 8; i++) {

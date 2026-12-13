@@ -4,13 +4,12 @@
    odjednom; kad se jedan složi, otvori se sljedeći nasumični. Kao i ormar, sve se računa iz završenih dnevnih putova
    (hodocasnik2:GGGG-MM-DD, presuđuje ih poslužitelj, Veza.uskladi), pa se dio ne može dobiti dvaput ni unaprijed.
    U pregledniku se pamti samo koliko je dijelova preuzeto (animacija) i sjeme nasumičnog redoslijeda.
-   Sveci su chibi likovi iz istog generatora kao hodočasnik, Isus i Gospa (alati/likovi/sveci.py → likovi/sveci.png).
-   Sličice, dijelovi, iskre i poleđina crtaju se hibridno kao vozila i karta: piksel-crtež se dvaput poveća algoritmom
-   Scale2x, glatko razvuče i dobije tanki obris i odsjaje. Iza sveca je znamenitost njegove postaje iz same igre
-   (Scena.znamenitost); Padove nema u igri, pa je bazilika Il Santo nacrtana ovdje.
+   Sveci su PixelLab likovi u Ghibli-chibi stilu (kao Isus i Gospa): svaki stoji sam na svojoj sličici s gradom svoje postaje,
+   zlatnim okvirom i tankom aureolom. Sličica je 192×256 piksela (2 piksela po jedinici od 96×128). Složeni svetac se pozdravi
+   (kratki naklon) i onda diše. Slike su u likovi/album/: pozadine, sveci (mirno), disanje i pozdrav (trake okvira od 192 px),
+   okvir, poleđina, aureola i prazno (uzorak za prazan utor). Disanje i pozdrav učitavaju se tek kad zatrebaju.
    Karizme su opisane u albumu; u igri počinju djelovati kad ih poslužitelj nauči (KARIZME_RADE). */
 {
-const SCN = window.Scena;
 const KARIZME_RADE = false;
 const ALBUM_OD = '2026-12-08';   // dani prije ovoga ne donose dijelove
 const OTVORENIH = 3;               // od koliko svetaca odjednom dolaze dijelovi (10 = posve nasumično, prvi svetac tek za ~50 dana)
@@ -24,40 +23,41 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 const DPR = Math.min(3, window.devicePixelRatio || 1);
 const jd = (n, a, b, c) => { const m = n % 10, s = n % 100; return m === 1 && s !== 11 ? a : m >= 2 && m <= 4 && (s < 12 || s > 14) ? b : c; };
 
-/* ===== SVECI (redom puta) ===== zn: grad iz scene i izrez znamenitosti (x, y, w, h u pikselima scene) */
+/* ===== SVECI (redom puta) ===== lik: gdje je svetac na sličici (vrh i dno lika, sredina glave, visina aureole; pikseli sličice) */
 const SV = [
-  { id: 'petar', ime: 'Sv. Petar', gen: 'sv. Petra', postaja: 'Rim', zn: ['Rim', [30, -6, 130, 174]], kar: 'Stijena', opis: 'Pitanja iz teme <b>Crkva</b> donose 25 % više kilometara.',
+  { id: 'petar', ime: 'Sv. Petar', gen: 'sv. Petra', postaja: 'Rim', kar: 'Stijena', opis: 'Pitanja iz teme <b>Crkva</b> donose 25 % više kilometara.',
     zasto: 'Isus je Petra nazvao stijenom na kojoj gradi svoju Crkvu (usp. Mt 16,18).', zivot: 'Ribar iz Galileje i prvi papa. Pokopan je u Rimu, gdje danas stoji Bazilika sv. Petra.',
-    nebo: ['#8fb4d8', '#f3d9b0'], tlo: '#d8ccae' },
-  { id: 'franjo', ime: 'Sv. Franjo Asiški', gen: 'sv. Franje', postaja: 'Asiz', zn: ['Asiz', [100, 40, 100, 148]], kar: 'Brat magarac', opis: '<b>Hodanje</b> vrijedi kao <b>Magarac</b>: čest odgovor daje 30 km umjesto 12.',
+    lik: { top: 6, dno: 186, cx: 100, hy: 38 } },
+  { id: 'franjo', ime: 'Sv. Franjo Asiški', kratko: 'Sv. Franjo', gen: 'sv. Franje', postaja: 'Asiz', kar: 'Brat magarac', opis: '<b>Hodanje</b> vrijedi kao <b>Magarac</b>: čest odgovor daje 30 km umjesto 12.',
     zasto: 'Franjo je svoje tijelo od milja zvao „brat magarac”.', zivot: 'Siromašak iz Asiza. Propovijedao je pticama, a na La Verni primio Kristove rane.',
-    nebo: ['#9cc3dc', '#f1e2bd'], tlo: '#b9c98a' },
-  { id: 'klara', ime: 'Sv. Klara', gen: 'sv. Klare', postaja: 'Asiz', zn: ['Asiz', [292, 52, 92, 136]], kar: 'Monstranca', opis: 'Jednom dnevno, kad istekne vrijeme, dobiješ još <b>15 sekundi</b>.',
+    lik: { top: 8, dno: 183, cx: 98, hy: 38 } },
+  { id: 'klara', ime: 'Sv. Klara', gen: 'sv. Klare', postaja: 'Asiz', kar: 'Monstranca', opis: 'Jednom dnevno, kad istekne vrijeme, dobiješ još <b>15 sekundi</b>.',
     zasto: 'Prema predaji Klara je s Presvetim u ruci zaustavila napad na Asiz.', zivot: 'Franjina sljedbenica iz Asiza i utemeljiteljica klarisa.',
-    nebo: ['#b4c4e6', '#f6dccf'], tlo: '#b9c98a' },
-  { id: 'antun', ime: 'Sv. Antun Padovanski', gen: 'sv. Antuna', postaja: 'Padova', zn: null, kar: 'Nađeno', opis: 'Preskočeno pitanje ili pitanje kojem je isteklo vrijeme ipak donosi <b>12 km</b> (Hodanje).',
+    lik: { top: 5, dno: 186, cx: 98, hy: 34 } },
+  { id: 'antun', ime: 'Sv. Antun Padovanski', kratko: 'Sv. Antun', gen: 'sv. Antuna', postaja: 'Padova', kar: 'Nađeno', opis: 'Preskočeno pitanje ili pitanje kojem je isteklo vrijeme ipak donosi <b>12 km</b> (Hodanje).',
     zasto: 'Sveti Ante pomaže naći ono što je izgubljeno, pa ni izgubljeno pitanje nije sasvim izgubljeno.', zivot: 'Franjevac i veliki propovjednik. Grob mu je u Padovi, u bazilici koju zovu Il Santo.',
-    nebo: ['#a7c8e0', '#efe6c8'], tlo: '#d8ccae' },
-  { id: 'duje', ime: 'Sv. Duje', gen: 'sv. Duje', postaja: 'Split', zn: ['Split', [150, 8, 114, 178]], kar: 'Zvonik', zlatna: true, opis: 'Rijetki odgovori (<b>Motor, Helikopter i Mlažnjak</b>) donose 20 % više kilometara.',
+    lik: { top: 9, dno: 183, cx: 96, hy: 38 } },
+  { id: 'duje', ime: 'Sv. Duje', gen: 'sv. Duje', postaja: 'Split', kar: 'Zvonik', zlatna: true, opis: 'Rijetki odgovori (<b>Motor, Helikopter i Mlažnjak</b>) donose 20 % više kilometara.',
     zasto: 'Zvonik sv. Duje diže se iznad cijelog Splita, a najviše lete i najrjeđi odgovori. Zlatna sličica albuma.', zivot: 'Biskup Salone i mučenik. Dioklecijanov mauzolej danas je njegova katedrala u Splitu.',
-    nebo: ['#f2b85a', '#fde9b8'], tlo: '#e3d4ae' },
-  { id: 'vlaho', ime: 'Sv. Vlaho', gen: 'sv. Vlaha', postaja: 'Dubrovnik', zn: ['Dubrovnik', [236, 52, 96, 128]], kar: 'Svijeće', opis: 'Svako pitanje traje <b>4 sekunde dulje</b> (37 umjesto 33).',
+    lik: { top: 6, dno: 183, cx: 93, hy: 48 } },
+  { id: 'vlaho', ime: 'Sv. Vlaho', gen: 'sv. Vlaha', postaja: 'Dubrovnik', kar: 'Svijeće', opis: 'Svako pitanje traje <b>4 sekunde dulje</b> (37 umjesto 33).',
     zasto: 'Na blagdan sv. Vlaha grlo se blagoslivlja s dvije prekrižene svijeće.', zivot: 'Biskup i mučenik, zaštitnik Dubrovnika.',
-    nebo: ['#7fb0d6', '#d9ecf2'], tlo: '#ddd2b6' },
-  { id: 'nikola', ime: 'Sv. Nikola', gen: 'sv. Nikole', postaja: 'Mira', zn: ['Mira', [120, 64, 120, 112]], kar: 'Dar', opis: 'Prvi točan odgovor dana ide <b>vozilom više</b> (npr. Bicikl → Auto).',
+    lik: { top: 5, dno: 184, cx: 97, hy: 48 } },
+  { id: 'nikola', ime: 'Sv. Nikola', gen: 'sv. Nikole', postaja: 'Mira', kar: 'Dar', opis: 'Prvi točan odgovor dana ide <b>vozilom više</b> (npr. Bicikl → Auto).',
     zasto: 'Nikola je potajno darivao siromašne, a i danas donosi darove djeci.', zivot: 'Biskup Mire, zaštitnik djece i pomoraca.',
-    nebo: ['#8ec2d8', '#f4e4c0'], tlo: '#d8ccae' },
-  { id: 'pavao', ime: 'Sv. Pavao', gen: 'sv. Pavla', postaja: 'Pafos', zn: ['Pafos', [0, 60, 120, 100]], kar: 'Poslanice', opis: 'Pitanja iz teme <b>Biblija</b> donose 25 % više kilometara.',
+    lik: { top: 6, dno: 183, cx: 91, hy: 48 } },
+  { id: 'pavao', ime: 'Sv. Pavao', gen: 'sv. Pavla', postaja: 'Pafos', kar: 'Poslanice', opis: 'Pitanja iz teme <b>Biblija</b> donose 25 % više kilometara.',
     zasto: 'Pavlove poslanice velik su dio Novoga zavjeta.', zivot: 'Apostol naroda. Propovijedao je i na Cipru, u Pafosu (usp. Dj 13,6-12).',
-    nebo: ['#86bfd9', '#f6e7c4'], tlo: '#e0d3b0' },
-  { id: 'josip', ime: 'Sv. Josip', gen: 'sv. Josipa', postaja: 'Sveta Zemlja', zn: ['Jafa', [146, 112, 106, 68]], kar: 'Čuvar', opis: 'Jednom tjedno propušteni dan <b>ne gasi vatricu</b>.',
+    lik: { top: 10, dno: 183, cx: 98, hy: 38 } },
+  { id: 'josip', ime: 'Sv. Josip', gen: 'sv. Josipa', postaja: 'Sveta Zemlja', kar: 'Čuvar', opis: 'Jednom tjedno propušteni dan <b>ne gasi vatricu</b>.',
     zasto: 'Josip je čuvao Svetu obitelj, a zaštitnik je i hrvatskoga naroda.', zivot: 'Marijin zaručnik i Isusov hranitelj, tesar iz Nazareta.',
-    nebo: ['#6f86b8', '#f2c48e'], tlo: '#e0cfa4' },
-  { id: 'jelena', ime: 'Sv. Jelena Križarica', gen: 'sv. Jelene', postaja: 'Jeruzalem', zn: ['Jeruzalem', [236, 70, 130, 140]], kar: 'Pronalazak Križa', opis: 'Jednom dnevno, kad u pitanju dvaput promašiš, pokaže ti <b>prvo slovo</b> jednog odgovora.',
+    lik: { top: 12, dno: 184, cx: 99, hy: 38 } },
+  { id: 'jelena', ime: 'Sv. Jelena Križarica', kratko: 'Sv. Jelena', gen: 'sv. Jelene', postaja: 'Jeruzalem', kar: 'Pronalazak Križa', opis: 'Jednom dnevno, kad u pitanju dvaput promašiš, pokaže ti <b>prvo slovo</b> jednog odgovora.',
     zasto: 'Prema predaji Jelena je u Jeruzalemu tražila i pronašla Kristov križ.', zivot: 'Majka cara Konstantina. U Jeruzalemu je dala graditi crkve na svetim mjestima.',
-    nebo: ['#e59a6a', '#fbd7a0'], tlo: '#e3d1a6' }
+    lik: { top: 4, dno: 186, cx: 99, hy: 50 } }
 ];
-const N = 9, COLS = 3, ROWS = 3, CW = 96, CH = 128, CELLW = CW / COLS, CELLH = CH / ROWS, PAD = 11;
+/* sličica je 96×128 jedinica (umjetnina 192×256 px); slagalica pokriva prozor okvira od (PX0, PY0), dijelovi 28×36 */
+const N = 9, COLS = 3, ROWS = 3, CW = 96, CH = 128, PX0 = 6, PY0 = 7, CELLW = 28, CELLH = 36, PAD = 11;
 
 /* ===== STANJE: dijelovi iz završenih dnevnih putova ===== */
 const ut = k => Date.parse(k + 'T12:00:00Z');
@@ -112,21 +112,8 @@ const ceka = () => Math.max(0, IZ.length - A.vidjeno);
 const gotovi = () => SV.filter((_, i) => imaju(i).length >= N).length;
 const pun = () => A.vidjeno >= SV.length * N;
 
-/* ===== HIBRIDNI PIKSEL (kao HIB u scena.js) ===== */
+/* ===== POMOĆNO CRTANJE: platno, odsjaj i obris dijela ===== */
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-function scale2x(src) {
-  const w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data, c = cnv(w * 2, h * 2);
-  const g = c.getContext('2d'), out = g.createImageData(w * 2, h * 2), o = out.data, px = (x, y) => { x = Math.max(0, Math.min(w - 1, x)); y = Math.max(0, Math.min(h - 1, y)); return (y * w + x) * 4; };
-  const eq = (i, j) => d[i] === d[j] && d[i + 1] === d[j + 1] && d[i + 2] === d[j + 2] && d[i + 3] === d[j + 3];
-  const put = (x, y, i) => { const k = (y * w * 2 + x) * 4; o[k] = d[i]; o[k + 1] = d[i + 1]; o[k + 2] = d[i + 2]; o[k + 3] = d[i + 3]; };
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const E = px(x, y), B = px(x, y - 1), Dd = px(x - 1, y), F = px(x + 1, y), H = px(x, y + 1);
-    const ok = !eq(B, H) && !eq(Dd, F);
-    put(x * 2, y * 2, ok && eq(Dd, B) ? Dd : E); put(x * 2 + 1, y * 2, ok && eq(B, F) ? F : E);
-    put(x * 2, y * 2 + 1, ok && eq(Dd, H) ? Dd : E); put(x * 2 + 1, y * 2 + 1, ok && eq(H, F) ? F : E);
-  }
-  g.putImageData(out, 0, 0); return c;
-}
 function odsjaj(A0, D, a = .38) {   // cel-odsjaj gore desno
   const W = A0.width, Hh = A0.height, d = .7 * D, rim = cnv(W, Hh), rg = rim.getContext('2d');
   rg.drawImage(A0, 0, 0); rg.globalCompositeOperation = 'source-in'; rg.fillStyle = '#ffffff'; rg.fillRect(0, 0, W, Hh);
@@ -146,81 +133,109 @@ function dorada(A0, D) {   // odsjaj, blaga sjena dolje lijevo i tanki gladak ob
   og.globalCompositeOperation = 'source-over'; og.drawImage(A0, 0, 0);
   return out;
 }
-const uHibrid = (c, D, plain) => { const up = scale2x(scale2x(c)), A0 = cnv(c.width * D, c.height * D), g = A0.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(up, 0, 0, A0.width, A0.height); return plain ? A0 : dorada(A0, D); };
-/* mali piksel-crtač na cijelim pikselima, s rubom od 2 piksela za obris */
-function pix(w, h, fn) {
-  const c = cnv(w + 4, h + 4), g = c.getContext('2d'); g.translate(2, 2);
-  fn({
-    R(x, y, ww, hh, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(ww), Math.round(hh)); },
-    O(cx, cy, rx, ry, col, top) { ry = ry ?? rx; g.fillStyle = col; for (let y = -Math.ceil(ry); y <= Math.ceil(ry); y++) { if (top && y > 0) break; const t = 1 - (y * y) / (ry * ry); if (t < 0) continue; const ww = rx * Math.sqrt(t); g.fillRect(Math.round(cx - ww), Math.round(cy + y), Math.max(1, Math.round(ww * 2)), 1); } },
-    T(pts, col) {
-      const ys = pts.map(p => p[1]), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys)); g.fillStyle = col;
-      for (let y = y0; y <= y1; y++) { const yc = y + .5, xs = []; for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; if ((ay > yc) !== (by > yc)) xs.push(ax + (yc - ay) * (bx - ax) / (by - ay)); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) g.fillRect(Math.round(xs[i]), y, Math.round(xs[i + 1]) - Math.round(xs[i]), 1); }
-    }
-  });
-  return c;
-}
 
-/* ===== SLIKE ===== */
-let ATLAS = null, PRIPREMA = null;
-const ZN = {};
+/* ===== SLIKE (PixelLab, likovi/album/) ===== */
+const UCIT = {};
+function ucitaj1(put) {   // jedna slika; neuspjeh se ne pamti, pa se može pokušati opet
+  if (!UCIT[put]) {
+    UCIT[put] = new Promise((res, rej) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => { }) : Promise.resolve()).then(() => res(i)); i.onerror = () => rej(new Error('Album se nije učitao.')); i.src = 'likovi/album/' + put + '?v=1'; });
+    UCIT[put].catch(() => { delete UCIT[put]; });
+  }
+  return UCIT[put];
+}
+let IMG = null, PRIPREMA = null;
 function priprema() {
   if (PRIPREMA) return PRIPREMA;
   PRIPREMA = (async () => {
-    ATLAS = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Sveci se nisu učitali.')); i.src = 'likovi/sveci.png?v=1'; });
-    try { await document.fonts.load("800 30px 'Baloo 2'"); } catch (e) { }
+    const [okv, pol, aur, pra, ...ost] = await Promise.all(['okvir.png', 'poledjina.png', 'aureola.png', 'prazno.png',
+      ...SV.map(s => `pozadine/${s.id}.png`), ...SV.map(s => `sveci/${s.id}.png`)].map(ucitaj1));
+    IMG = { okv, pol, aur, pra, poz: ost.slice(0, SV.length), sv: ost.slice(SV.length) };
+    IMG.maska = maska(okv);
+    try { await document.fonts.load("700 20px Cinzel"); } catch (e) { }
   })();
   PRIPREMA.catch(() => { PRIPREMA = null; });
   return PRIPREMA;
 }
-function sprite(i, f = 0) { const c = cnv(68, 100); c.getContext('2d').drawImage(ATLAS, i * 64, f * 96, 64, 96, 2, 2, 64, 96); return c; }
-/* Il Santo u Padovi u pikselima scene (Padova nije postaja u igri) */
-function padova() {
-  return pix(112, 122, P => {
-    const BR = '#b9673f', BRl = '#d07e52', BRd = '#94502f', ST = '#ece0c4', STd = '#cdbd99', LD = '#8c97a7', LDl = '#aab4c2', LDd = '#6f7a8a';
-    for (const tx of [14, 98]) {
-      P.R(tx - 3, 20, 7, 96, '#cdb48c'); P.R(tx + 2, 20, 2, 96, '#a8916c'); P.R(tx - 4, 44, 9, 2, ST); P.R(tx - 4, 70, 9, 2, ST);
-      P.R(tx - 1, 26, 2, 7, '#4a3a30'); P.R(tx - 1, 52, 2, 7, '#4a3a30'); P.O(tx, 18, 4.5, 5, LD, true); P.R(tx, 6, 1, 8, LDd); P.O(tx + .5, 6, 1.4, 1.4, '#e8c547');
-    }
-    P.O(30, 56, 12, 12, LD, true); P.O(82, 56, 12, 12, LD, true); P.O(30, 54, 8, 8, LDl, true); P.O(82, 54, 8, 8, LDl, true);
-    P.O(56, 46, 15, 14, LD, true); P.T([[44, 38], [56, 14], [68, 38]], LDd); P.T([[50, 30], [56, 14], [58, 30]], LDl); P.O(56, 13, 1.6, 1.6, '#e8c547');
-    for (const x of [30, 82]) { P.R(x - 1, 40, 3, 5, ST); P.O(x + .5, 39, 2, 2, LD, true); }
-    P.T([[24, 64], [56, 40], [88, 64]], BR); P.T([[28, 64], [56, 44], [84, 64]], BRl); P.R(24, 64, 64, 54, BR); P.R(24, 64, 4, 54, BRd); P.R(84, 64, 4, 54, BRd);
-    for (let i = 0; i < 6; i++) { P.R(31 + i * 9, 68, 6, 9, '#5a3a30'); P.O(34 + i * 9, 68, 3, 2.5, '#5a3a30', true); P.R(30 + i * 9, 78, 8, 1, ST); }
-    P.R(24, 64, 64, 2, ST); P.R(24, 80, 64, 2, STd);
-    P.O(56, 54, 5, 5, ST); P.O(56, 54, 3, 3, '#6a3a34'); P.R(55, 51, 2, 7, ST); P.R(53, 53, 7, 2, ST);
-    for (const [x, w, h] of [[34, 10, 22], [51, 12, 28], [70, 10, 22]]) { P.R(x - 1, 118 - h - 1, w + 2, h + 1, ST); P.R(x, 118 - h + 3, w, h - 3, '#4a2e24'); P.O(x + w / 2, 118 - h + 4, w / 2, w / 2.2, '#4a2e24', true); }
-    for (const x of [44, 64]) P.R(x, 84, 2, 34, BRd);
-    P.R(0, 118, 112, 4, '#d8ccae'); P.R(0, 118, 112, 1, '#efe6d0');
+/* oblik sličice: sve osim prozirnih piksela izvan okvira (zaobljeni kutovi), da grad ne viri iza okvira */
+function maska(okv) {
+  const W = okv.width, H = okv.height, c = cnv(W, H), g = c.getContext('2d'); g.drawImage(okv, 0, 0);
+  const d = g.getImageData(0, 0, W, H), px = d.data, van = new Uint8Array(W * H), st = [];
+  for (let x = 0; x < W; x++) st.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
+  while (st.length) { const i = st.pop(); if (van[i] || px[i * 4 + 3] > 8) continue; van[i] = 1; const x = i % W, y = (i - x) / W;
+    if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (y > 0) st.push(i - W); if (y < H - 1) st.push(i + W); }
+  for (let i = 0; i < W * H; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 0; px[i * 4 + 3] = van[i] ? 0 : 255; }
+  g.putImageData(d, 0, 0); return c;
+}
+/* trake animacija (192×192 po okviru): disanje 8 okvira u krug, pozdrav 13 okvira jednom; učitavaju se kad zatrebaju */
+const TRAKA = { disanje: 150, pozdrav: 95 };
+const traka = (si, vrsta) => ucitaj1(`${vrsta}/${SV[si].id}.png`);
+
+/* Pikseli ostaju oštri: umjetnina (192×256) se cijelim brojem poveća bez zaglađivanja, pa glatko smanji na mjeru.
+   Jedno pomoćno platno služi svima, jer se crta jedno za drugim. */
+const POM = cnv(8, 8);
+function ostro(g, src, dw, dh, dx = 0, dy = 0) {
+  const k = Math.max(1, Math.ceil(dw / src.width - .01)), w = src.width * k, h = src.height * k;
+  if (k === 1) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, dx, dy, dw, dh); return; }
+  if (POM.width < w || POM.height < h) { POM.width = Math.max(POM.width, w); POM.height = Math.max(POM.height, h); }
+  const pg = POM.getContext('2d'); pg.clearRect(0, 0, w, h); pg.imageSmoothingEnabled = false; pg.drawImage(src, 0, 0, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(POM, 0, 0, w, h, dx, dy, dw, dh);
+}
+/* sličica u pikselima umjetnine (192×256): grad postaje, sjena, aureola i svetac. lik: [slika, x okvira u traci] */
+const SLIKE = new Map();
+function slika(si, lik) {
+  const kljuc = si + '|' + (lik ? lik[0].src + lik[1] : 'm');
+  if (SLIKE.has(kljuc)) return SLIKE.get(kljuc);
+  if (SLIKE.size > 120) SLIKE.clear();
+  const L = SV[si].lik, dy = 226 - L.dno, c = cnv(192, 256), g = c.getContext('2d'), hw = IMG.aur.width;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(IMG.poz[si], 0, 0);
+  g.fillStyle = 'rgba(20,14,30,.34)'; g.beginPath(); g.ellipse(L.cx, dy + L.dno - 1, 34, 4.5, 0, 0, Math.PI * 2); g.fill();
+  g.drawImage(IMG.aur, Math.round(L.cx - hw / 2), Math.round(dy + L.top + L.hy - hw / 2));
+  if (lik) g.drawImage(lik[0], lik[1], 0, 192, 192, 0, dy, 192, 192); else g.drawImage(IMG.sv[si], 0, dy);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(IMG.maska, 0, 0);
+  SLIKE.set(kljuc, c); return c;
+}
+function sOkvirom(si) {   // za rezanje dijelova: slika s okvirom, bez imena (ime je na gornjem sloju)
+  return pamti(`ko${si}`, () => { const c = cnv(192, 256), g = c.getContext('2d'); g.drawImage(slika(si), 0, 0); g.drawImage(IMG.okv, 0, 0); return c; });
+}
+const CACHE = new Map();
+const pamti = (k, fn) => { if (!CACHE.has(k)) { if (CACHE.size > 80) CACHE.clear(); CACHE.set(k, fn()); } return CACHE.get(k); };
+function slicica(si, U) {   // cijela sličica bez okvira na mjeri (okvir s imenom je poseban sloj, vidi ram)
+  return pamti(`k${si}|${U}`, () => { const c = cnv(CW * U, CH * U); ostro(c.getContext('2d'), slika(si), c.width, c.height); return c; });
+}
+function ram(si, U) {   // gornji sloj: zlatni okvir i ime na pločici (pločica je na 228–245 px umjetnine)
+  return pamti(`r${si}|${U}`, () => {
+    const c = cnv(CW * U, CH * U), g = c.getContext('2d'), s = SV[si], k = c.width / 192, ime = s.kratko || s.ime;
+    ostro(g, IMG.okv, c.width, c.height);
+    let fs = 12.6; g.font = `700 ${fs * k}px Cinzel, Georgia, serif`;
+    const max = 116 * k, w = g.measureText(ime).width; if (w > max) { fs *= max / w; g.font = `700 ${fs * k}px Cinzel, Georgia, serif`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,240,200,.45)'; g.fillText(ime, 96 * k, 237.2 * k);
+    g.fillStyle = '#3b2406'; g.fillText(ime, 96 * k, 236.5 * k);
+    return c;
   });
 }
-function znamenitost(si) {
-  const s = SV[si];
-  if (ZN[s.id] !== undefined) return ZN[s.id];
-  let z = null;
-  try {
-    if (!s.zn) z = { c: uHibrid(padova(), 4), D: 4, M: 2, w: 112, h: 122 };
-    else if (SCN && SCN.znamenitost) z = SCN.znamenitost(s.zn[0], s.zn[1], 4);
-  } catch (e) { z = null; }
-  return (ZN[s.id] = z);
+function silueta(si, U) {   // zaključana sličica: zvjezdana poleđina s križem
+  return pamti(`x${U}`, () => { const c = cnv(CW * U, CH * U); ostro(c.getContext('2d'), IMG.pol, c.width, c.height); return c; });
 }
 
-/* ===== SLAGALICA: oblici dijelova (jezičci su isti za sve igrače) ===== */
+/* ===== SLAGALICA: oblici dijelova (jezičci su isti za sve igrače) =====
+   Dijelovi pokrivaju prozor okvira (6–90 × 7–115 jedinica); okvir s imenom uvijek je navrhu. */
 const EDGES = SV.map((_, i) => {
   const r = rnd(7919 * (i + 3));
   return { h: [...Array(ROWS - 1)].map(() => [...Array(COLS)].map(() => r() < .5 ? 1 : -1)), v: [...Array(ROWS)].map(() => [...Array(COLS - 1)].map(() => r() < .5 ? 1 : -1)) };
 });
+const kut = k => [PX0 + (k % COLS) * CELLW, PY0 + Math.floor(k / COLS) * CELLH];
 const TAB = [[[-8, 0], [-6.6, 2.2], [-3.2, 4.0]], [[-6.2, 7.0], [-5.5, 10.2], [0, 10.2]], [[5.5, 10.2], [6.2, 7.0], [3.2, 4.0]], [[6.6, 2.2], [8, 0], [14, 0]]];
 function rubPut(p, A0, B, sOut, nx, ny) {   // rub A0 → B; normala prema van (nx, ny); sOut: 1 jezičac van, -1 utor, 0 ravno
   if (!sOut) { p.lineTo(B[0], B[1]); return; }
-  const L = Math.hypot(B[0] - A0[0], B[1] - A0[1]), dx = (B[0] - A0[0]) / L, dy = (B[1] - A0[1]) / L;
-  const T = (u, v) => [A0[0] + dx * (L / 2 + u) + nx * v * sOut, A0[1] + dy * (L / 2 + u) + ny * v * sOut];
+  const L = Math.hypot(B[0] - A0[0], B[1] - A0[1]), dx = (B[0] - A0[0]) / L, dy = (B[1] - A0[1]) / L, m = Math.min(1, L / 32);
+  const T = (u, v) => [A0[0] + dx * (L / 2 + u * m) + nx * v * m * sOut, A0[1] + dy * (L / 2 + u * m) + ny * v * m * sOut];
   p.lineTo(...T(-14, 0));
   for (const [a, b, c] of TAB) p.bezierCurveTo(...T(...a), ...T(...b), ...T(...c));
   p.lineTo(B[0], B[1]);
 }
 function dioPut(si, k, ox = 0, oy = 0) {
-  const c = k % COLS, r = Math.floor(k / COLS), E = EDGES[si], x0 = c * CELLW + ox, y0 = r * CELLH + oy, x1 = x0 + CELLW, y1 = y0 + CELLH;
+  const c = k % COLS, r = Math.floor(k / COLS), E = EDGES[si], [kx, ky] = kut(k), x0 = kx + ox, y0 = ky + oy, x1 = x0 + CELLW, y1 = y0 + CELLH;
   const top = r === 0 ? 0 : -E.h[r - 1][c], bot = r === ROWS - 1 ? 0 : E.h[r][c], lef = c === 0 ? 0 : -E.v[r][c - 1], rig = c === COLS - 1 ? 0 : E.v[r][c];
   const p = new Path2D(); p.moveTo(x0, y0);
   rubPut(p, [x0, y0], [x1, y0], top, 0, -1); rubPut(p, [x1, y0], [x1, y1], rig, 1, 0);
@@ -228,86 +243,35 @@ function dioPut(si, k, ox = 0, oy = 0) {
   p.closePath(); return p;
 }
 
-/* ===== SLIČICA SVECA (96×128 jedinica) ===== */
-const CACHE = new Map();
-const pamti = (k, fn) => { if (!CACHE.has(k)) { if (CACHE.size > 80) CACHE.clear(); CACHE.set(k, fn()); } return CACHE.get(k); };
-function svetacH(si, f, U) {   // lik iz generatora već ima pikselni obris: Scale2x, glatko povećanje i odsjaj, bez drugog obrisa
-  return pamti(`s${si}|${f}|${U}`, () => { const A0 = uHibrid(sprite(si, f), U, true); odsjaj(A0, U, .3); return A0; });
-}
-function slicica(si, U, f = 0) {
-  return pamti(`k${si}|${U}|${f}`, () => {
-    const s = SV[si], c = cnv(CW * U, CH * U), g = c.getContext('2d');
-    const gr = g.createLinearGradient(0, 0, 0, 108 * U); gr.addColorStop(0, s.nebo[0]); gr.addColorStop(1, s.nebo[1]);
-    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
-    g.globalAlpha = .07; g.fillStyle = '#fff'; for (let y = 0; y < 108; y += 6) g.fillRect(0, y * U, c.width, 3 * U); g.globalAlpha = 1;
-    const ob = pamti(`o${U}${s.zlatna ? 'z' : ''}`, () => uHibrid(pix(30, 11, P => { const b = s.zlatna ? '#fff3cf' : '#ffffff'; P.O(9, 7, 7, 4, b); P.O(17, 5, 7, 5, b); P.O(24, 7.5, 5.5, 3.5, b); P.R(3, 8, 26, 3, b); P.R(4, 10, 24, 1, '#dfe3ea'); }), U * .9));
-    const rr = rnd(31 * si + 5); g.globalAlpha = .9;
-    g.drawImage(ob, (2 + rr() * 14) * U, (6 + rr() * 10) * U); g.drawImage(ob, (56 + rr() * 12) * U, (2 + rr() * 6) * U, ob.width * .8, ob.height * .8); g.globalAlpha = 1;
-    const z = znamenitost(si);   // znamenitost postaje u daljini, s izmaglicom
-    if (z) {
-      const sc = Math.min(106 / z.w, 86 / z.h), k = sc * U / z.D, w = z.w * sc, x0 = 48 - w / 2, y0 = 108 - z.h * sc;
-      const t = cnv(c.width, c.height), tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
-      tg.drawImage(z.c, (x0 - z.M * sc) * U, (y0 - z.M * sc) * U, z.c.width * k, z.c.height * k);
-      tg.globalCompositeOperation = 'source-atop'; tg.globalAlpha = .2; tg.fillStyle = s.nebo[1]; tg.fillRect(0, 0, t.width, t.height);
-      g.drawImage(t, 0, 0);
-    }
-    g.fillStyle = s.tlo; g.fillRect(0, 106 * U, c.width, 22 * U);
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 106 * U, c.width, U);
-    g.fillStyle = 'rgba(60,40,30,.12)'; g.fillRect(0, 112 * U, c.width, 16 * U);
-    const rg = g.createRadialGradient(48 * U, 58 * U, 4 * U, 48 * U, 58 * U, 46 * U);   // svjetlo i zrake iza sveca
-    rg.addColorStop(0, 'rgba(255,240,190,.85)'); rg.addColorStop(.45, 'rgba(255,226,150,.35)'); rg.addColorStop(1, 'rgba(255,220,140,0)');
-    g.fillStyle = rg; g.fillRect(0, 0, c.width, c.height);
-    g.save(); g.translate(48 * U, 58 * U); g.fillStyle = 'rgba(255,236,170,.16)';
-    for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(-4 * U, -70 * U); g.lineTo(4 * U, -70 * U); g.closePath(); g.fill(); }
-    g.restore();
-    g.fillStyle = 'rgba(40,30,40,.28)'; g.beginPath(); g.ellipse(48 * U, 123.5 * U, 17 * U, 3 * U, 0, 0, Math.PI * 2); g.fill();
-    g.drawImage(svetacH(si, f, U), 14 * U, 28 * U);
-    return c;
-  });
-}
-function silueta(si, U) {   // zaključana sličica: tamna silueta s upitnikom
-  return pamti(`x${si}|${U}`, () => {
-    const c = cnv(CW * U, CH * U), g = c.getContext('2d');
-    const gr = g.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, '#2e3a62'); gr.addColorStop(1, '#1d2440'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
-    const s = uHibrid(sprite(si), U, true), t = cnv(s.width, s.height), tg = t.getContext('2d');
-    tg.drawImage(s, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#121833'; tg.fillRect(0, 0, t.width, t.height);
-    g.drawImage(t, 14 * U, 28 * U);
-    g.fillStyle = 'rgba(255,236,170,.75)'; g.font = `800 ${30 * U}px 'Baloo 2', Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 48 * U, 62 * U);
-    return c;
-  });
-}
-
 /* ===== DIJELOVI ===== */
-function dioPlatno(si, k, U) {   // izrez iz sličice s obrisom i odsjajima
-  const c = k % COLS, r = Math.floor(k / COLS), x0 = c * CELLW, y0 = r * CELLH;
+function dioPlatno(si, k, U) {   // izrez iz sličice s okvirom, s obrisom i odsjajem
+  const [x0, y0] = kut(k);
   const out = cnv((CELLW + PAD * 2) * U, (CELLH + PAD * 2) * U), g = out.getContext('2d');
   g.save(); g.scale(U, U); g.clip(dioPut(si, k, PAD - x0, PAD - y0)); g.setTransform(1, 0, 0, 1, 0, 0);
-  g.drawImage(slicica(si, U), (PAD - x0) * U, (PAD - y0) * U); g.restore();
+  ostro(g, sOkvirom(si), CW * U, CH * U, (PAD - x0) * U, (PAD - y0) * U); g.restore();
   return dorada(out, U * .9);
 }
-function poledjina(si, k, U) {   // tamnoplava poleđina s aureolom i križem
-  const c = k % COLS, r = Math.floor(k / COLS), x0 = c * CELLW, y0 = r * CELLH;
-  const out = cnv((CELLW + PAD * 2) * U, (CELLH + PAD * 2) * U), g = out.getContext('2d'), p = dioPut(si, k, PAD - x0, PAD - y0);
-  g.save(); g.scale(U, U);
-  const gr = g.createLinearGradient(0, PAD, 0, PAD + CELLH); gr.addColorStop(0, '#34477e'); gr.addColorStop(1, '#1f2a52');
-  g.fillStyle = gr; g.fill(p); g.clip(p);
-  g.lineWidth = 2.2; g.strokeStyle = SV[si].zlatna ? '#ffd35a' : '#e8c547'; g.stroke(p);
-  g.globalAlpha = .1; g.fillStyle = '#fff'; for (let y = 0; y < CELLH + PAD * 2; y += 4) g.fillRect(0, y, CELLW + PAD * 2, 1.5);
+function poledjina(si, k, U) {   // poleđina dijela: sredina zvjezdane poleđine s križem
+  const [x0, y0] = kut(k), W = CELLW + PAD * 2, H = CELLH + PAD * 2;
+  const out = cnv(W * U, H * U), g = out.getContext('2d'), p = dioPut(si, k, PAD - x0, PAD - y0), m = .44;
+  g.save(); g.scale(U, U); g.clip(p); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#0b1634'; g.fillRect(0, 0, out.width, out.height);
+  const w = CW * m * U, h = CH * m * U; ostro(g, IMG.pol, w, h, (W * U - w) / 2, (H * U - h) / 2);
   g.restore();
-  const em = uHibrid(pix(20, 22, P => { P.O(10, 9, 9, 9, '#f5d76e'); P.O(10, 9, 6.8, 6.8, '#2a3770'); P.R(9, 2, 3, 19, '#ffe9a8'); P.R(5, 7, 11, 3, '#ffe9a8'); P.R(11, 2, 1, 19, '#e0b84a'); P.R(5, 9, 11, 1, '#e0b84a'); }), U * .95);
-  g.drawImage(em, out.width / 2 - em.width / 2, out.height / 2 - em.height / 2);
+  g.save(); g.scale(U, U); g.lineWidth = 1.6; g.strokeStyle = SV[si].zlatna ? '#ffd35a' : '#e8b54a'; g.stroke(p); g.restore();
   return dorada(out, U * .9);
 }
-function prazniDijelovi(si, U, ima) {   // prazni utori
-  const c = cnv(CW * U, CH * U), g = c.getContext('2d'); g.scale(U, U);
-  for (let k = 0; k < N; k++) {
-    if (ima.includes(k)) continue;
-    const p = dioPut(si, k);
-    g.fillStyle = '#2a3560'; g.fill(p);
-    g.save(); g.clip(p); g.lineWidth = 3; g.strokeStyle = 'rgba(8,10,30,.45)'; g.translate(.8, .8); g.stroke(p); g.restore();
-    g.lineWidth = .9; g.strokeStyle = 'rgba(160,180,240,.35)'; g.stroke(p);
-    const cx = (k % COLS + .5) * CELLW, cy = (Math.floor(k / COLS) + .5) * CELLH;
-    g.fillStyle = 'rgba(232,197,71,.42)'; g.fillRect(cx - 1, cy - 6, 2, 12); g.fillRect(cx - 4, cy - 3, 8, 2);
+function prazniDijelovi(si, U, ima) {   // prazni utori: tamnoplavi zvjezdani uzorak s tankim zlatnim rubom
+  const c = cnv(CW * U, CH * U), g = c.getContext('2d'), tw = Math.max(8, Math.round(IMG.pra.width * U / 2));
+  const t = cnv(tw, tw); ostro(t.getContext('2d'), IMG.pra, tw, tw);
+  const uz = g.createPattern(t, 'repeat');
+  g.scale(U, U);
+  for (let q = 0; q < N; q++) {
+    if (ima.includes(q)) continue;
+    const p = dioPut(si, q);
+    g.save(); g.clip(p); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = uz; g.fillRect(0, 0, c.width, c.height); g.restore();
+    g.save(); g.clip(p); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,10,.5)'; g.translate(.8, .8); g.stroke(p); g.restore();
+    g.lineWidth = .9; g.strokeStyle = 'rgba(232,181,74,.62)'; g.stroke(p);
   }
   return c;
 }
@@ -317,32 +281,70 @@ function ikonaDijela() {
   const gr = g.createLinearGradient(0, 0, 0, 54); gr.addColorStop(0, '#ffd877'); gr.addColorStop(1, '#e0892e'); g.fillStyle = gr; g.fill(p);
   return dorada(c, U * 1.6);
 }
-const ISKRA = {};
-function iskra(U, boja = '#fff1b0') {   // zvjezdica s četiri kraka
-  const k = U + boja;
-  return ISKRA[k] || (ISKRA[k] = uHibrid(pix(9, 9, P => { P.T([[4.5, 0], [5.6, 3.4], [9, 4.5], [5.6, 5.6], [4.5, 9], [3.4, 5.6], [0, 4.5], [3.4, 3.4]], boja); P.R(4, 4, 1, 1, '#ffffff'); }), U, true));
-}
 const kopija = (src, w, h) => { const c = cnv(src.width, src.height); c.getContext('2d').drawImage(src, 0, 0); if (w) { c.style.width = w + 'px'; c.style.height = h + 'px'; } return c; };
+const DIO_W = CELLW + PAD * 2, DIO_H = CELLH + PAD * 2;   // dio s mjestom za jezičce, u jedinicama
 
-/* ===== OKVIR SVECA ===== */
+/* ===== PIKSELNI EFEKTI (PixelLab VFX, likovi/album/fx/) =====
+   Listovi okvira: okvir w×h, cols u retku, n okvira, ms po okviru, sidro (ax, ay) = točka na koju se efekt stavlja. */
+const FX = {
+  otkrivanje: { w: 147, h: 198, cols: 4, n: 12, ms: 62, ax: 72, ay: 82 },     // zlatni prasak sa zvjezdicama kad se dio otkrije
+  iskrice: { w: 232, h: 245, cols: 4, n: 12, ms: 83, ax: 111, ay: 128, petlja: 1 },   // iskrice oko dijela koji lebdi
+  odsjaj: { w: 93, h: 115, cols: 4, n: 16, ms: 83, ax: 0, ay: 0, petlja: 1 },   // odsjaj na poleđini koja čeka
+  utor: { w: 64, h: 80, cols: 4, n: 12, ms: 66, ax: 30, ay: 42 },             // dio sjedne u utor
+  zrake: { w: 408, h: 580, cols: 4, n: 12, ms: 83, ax: 201, ay: 290, petlja: 1 },  // zrake iza složenog sveca
+  vatromet: { w: 393, h: 215, cols: 4, n: 16, ms: 71, ax: 196, ay: 150 },     // zlatni vatromet iznad složenog sveca
+};
+const FXO = {};
+async function fxOkviri(ime) {   // list izrezan u zasebna platna, jednom
+  if (FXO[ime]) return FXO[ime];
+  const f = FX[ime], im = await ucitaj1(`fx/${ime}.png`);
+  return FXO[ime] = [...Array(f.n)].map((_, i) => { const c = cnv(f.w, f.h); c.getContext('2d').drawImage(im, (i % f.cols) * f.w, Math.floor(i / f.cols) * f.h, f.w, f.h, 0, 0, f.w, f.h); return c; });
+}
+/* efekt kao platno u roditelju: sidro na (x, y) u CSS pikselima roditelja, k = CSS piksela po pikselu efekta.
+   Jednokratni se sam makne kad završi; petlja traje dok je platno u stranici. opt.ispod: stavi ga ispred tog elementa (iza po slojevima). */
+function efekt(rod, ime, x, y, k, opt = {}) {
+  const f = FX[ime], c = cnv(f.w * k * DPR, f.h * k * DPR);
+  c.className = 'al-fx' + (opt.cls ? ' ' + opt.cls : '');
+  c.style.cssText = `left:${x - f.ax * k}px;top:${y - f.ay * k}px;width:${f.w * k}px;height:${f.h * k}px`;
+  if (opt.ispod) rod.insertBefore(c, opt.ispod); else rod.appendChild(c);
+  if (reduce && !f.petlja) { c.remove(); return c; }
+  fxOkviri(ime).then(O => {
+    const g = c.getContext('2d'), t0 = performance.now(); let zad = -1;
+    const korak = now => {
+      if (!c.isConnected) return;
+      let i = reduce ? Math.floor(f.n / 2) : Math.max(0, Math.floor((now - t0) / f.ms));   // okvir rAF-a zna biti malo prije t0
+      if (!f.petlja && i >= f.n) { c.remove(); return; }
+      i %= f.n;
+      if (i !== zad) { zad = i; g.clearRect(0, 0, c.width, c.height); ostro(g, O[i], c.width, c.height); }
+      if (!reduce) requestAnimationFrame(korak);
+    };
+    requestAnimationFrame(korak);
+  }).catch(() => c.remove());
+  return c;
+}
+function odsjajNa(mc, w) {   // odsjaj na maloj poleđini koja čeka (w: CSS širina dijela); dio je 100 px umjetnine
+  const k = w / 100; mc.style.position = 'relative';
+  efekt(mc, 'odsjaj', 17 * k, 4 * k, k);
+}
+
+/* ===== OKVIR SVECA: slojevi u .al-unutra (slika ili prazni utori i dijelovi, a navrhu okvir s imenom) ===== */
 function velicina(max = 2.45) { const vw = Math.min(innerWidth, 440); return Math.max(1.4, Math.min(max, (vw - 76) / CW)); }
 function okvir(si, u, opt = {}) {   // u: CSS piksela po jedinici sličice
-  const U = u * DPR, s = SV[si], ima = imaju(si);
+  const U = u * DPR, s = SV[si], ima = imaju(si), W = CW * u, H = CH * u;
   const o = el('div', 'al-okvir' + (s.zlatna ? ' zlatna' : '')), un = el('div', 'al-unutra');
-  un.style.width = CW * u + 'px'; un.style.height = CH * u + 'px'; o.appendChild(un);
-  if (ima.length >= N) un.appendChild(kopija(slicica(si, U), CW * u, CH * u));
-  else if (!ima.length && opt.silueta) un.appendChild(kopija(silueta(si, U), CW * u, CH * u));
-  else {
-    const pr = prazniDijelovi(si, U, ima); pr.style.cssText = `width:${CW * u}px;height:${CH * u}px`; pr.className = 'al-prazno'; un.appendChild(pr);
-    ima.forEach(k => un.appendChild(dioEl(si, k, u)));
-  }
-  o.appendChild(el('div', 'al-plocica', `<small>${esc(s.postaja)}</small>${esc(s.ime)}`));
+  un.style.width = W + 'px'; un.style.height = H + 'px'; o.appendChild(un);
+  const sloj = (c, cls) => { c.style.width = W + 'px'; c.style.height = H + 'px'; c.className = cls; un.appendChild(c); return c; };
+  if (!ima.length && opt.silueta) { sloj(kopija(silueta(si, U)), 'al-pol'); o.appendChild(el('span', 'al-zakl', 'Zaključano')); return o; }
+  if (ima.length >= N) sloj(kopija(slicica(si, U)), 'al-slika');
+  else { sloj(prazniDijelovi(si, U, ima), 'al-prazno'); ima.forEach(k => un.appendChild(dioEl(si, k, u))); }
+  sloj(kopija(ram(si, U)), 'al-ram');
   return o;
 }
+const ispodRama = (un, e) => un.insertBefore(e, un.querySelector('.al-ram'));
 function dioEl(si, k, u) {
-  const d = dioPlatno(si, k, u * DPR), c = k % COLS, r = Math.floor(k / COLS);
+  const d = dioPlatno(si, k, u * DPR), [x0, y0] = kut(k);
   d.className = 'al-dio'; d.dataset.k = k;
-  d.style.cssText = `left:${(c * CELLW - PAD) * u}px;top:${(r * CELLH - PAD) * u}px;width:${(CELLW + PAD * 2) * u}px;height:${(CELLH + PAD * 2) * u}px`;
+  d.style.cssText = `left:${(x0 - PAD) * u}px;top:${(y0 - PAD) * u}px;width:${DIO_W * u}px;height:${DIO_H * u}px`;
   return d;
 }
 
@@ -392,13 +394,13 @@ function ekranDio() {
     <h3>Novi dio slagalice!</h3>
     <div class="al-mini"><span class="al-mc"></span><div><b>Čiji je ovaj dio?</b><small>Preuzmi ga i otkrij kojem svecu pripada.</small></div></div>
     <p>Svaki završeni dnevni put donosi jedan dio nasumičnog sveca.${ostalo > 1 ? ` Čeka te ${ostalo} ${jd(ostalo, 'dio', 'dijela', 'dijelova')} za ${ostalo} ${jd(ostalo, 'dan', 'dana', 'dana')}.` : ''}</p>`);
-  p.querySelector('.al-mc').appendChild(kopija(poledjina(si, k, 1.5 * DPR), 54 * 1.5, 64.67 * 1.5));
+  const mc = p.querySelector('.al-mc'); mc.appendChild(kopija(poledjina(si, k, 1.5 * DPR), DIO_W * 1.5, DIO_H * 1.5)); odsjajNa(mc, DIO_W * 1.5);
   const b = el('button', 'al-btn', 'Preuzmi dio'); b.type = 'button'; b.onclick = preuzmi;
   const w = el('div', 'al-dno'); w.append(p, b);
   P.appendChild(w); b.focus({ preventScroll: true });
 }
 
-/* animacija: poleđina iskoči, zavrti se i otkrije dio, NOVO, dio uleti u svoj utor */
+/* animacija: poleđina iskoči, zavrti se i otkrije dio uz zlatni prasak, NOVO i iskrice, dio uleti u svoj utor i bljesne */
 async function preuzmi() {
   if (zauzet || !ceka()) return; zauzet = true;
   try { await animacija(); } finally { zauzet = false; }
@@ -440,26 +442,18 @@ async function animacija() {
   });
   prst.forEach(r => r.remove());
   sj.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'forwards' });
-  // 3) bljesak, NOVO i iskre; dio lebdi
-  const bl = el('div', 'al-bljesak'), bw = dw * 2.2; bl.style.cssText = `left:${cx - bw / 2}px;top:${cy - bw / 2}px;width:${bw}px;height:${bw}px`; P.appendChild(bl);
-  bl.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' }).finished.then(() => bl.remove());
-  const nvT = 'translateX(-50%) rotate(-7deg) skewX(-8deg)';
-  const nv = el('div', 'al-novo', 'NOVO!'); nv.style.left = cx + 'px'; nv.style.top = Math.max(4, cy - dh / 2 - 58) + 'px'; P.appendChild(nv);
-  nv.animate([{ transform: nvT + ' scale(0)' }, { transform: nvT + ' scale(1.25)', offset: .6 }, { transform: nvT + ' scale(1)' }], { duration: 420, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' });
-  const isk = [];
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * Math.PI * 2 + .3, rr = dw * (.62 + (i % 3) * .12), im = iskra(DPR * (1.4 + (i % 2) * .8), i % 3 ? '#fff1b0' : '#ffd36a');
-    const e = el('div', 'al-iskra'), c = kopija(im), sz = im.width / DPR; c.style.width = sz + 'px'; e.appendChild(c);
-    e.style.left = (cx + Math.cos(a) * rr - sz / 2) + 'px'; e.style.top = (cy + Math.sin(a) * rr * 1.1 - sz / 2) + 'px'; P.appendChild(e); isk.push(e);
-    e.animate([{ transform: 'scale(0) rotate(0deg)', opacity: 0 }, { transform: 'scale(1.2) rotate(45deg)', opacity: 1, offset: .4 }, { transform: 'scale(.4) rotate(90deg)', opacity: .2 }],
-      { duration: 900 + (i % 4) * 200, delay: i * 70, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
-  }
+  // 3) zlatni prasak (PixelLab), zvijezda NOVO, iskrice oko dijela; dio lebdi. Dio je 100 px umjetnine širok (dw CSS piksela).
+  efekt(P, 'otkrivanje', cx, cy, dw / 106, { cls: 'al-fx-vrh' });
+  const isk = efekt(P, 'iskrice', cx, cy, dw / 160, { ispod: leti, cls: 'al-fx-pod' });
+  const nvT = 'translateX(-50%) rotate(-8deg)';
+  const nv = el('div', 'al-novo', '<span>NOVO!</span>'); nv.style.left = (cx + dw * .42) + 'px'; nv.style.top = Math.max(4, cy - dh / 2 - 46) + 'px'; P.appendChild(nv);
+  nv.animate([{ transform: nvT + ' scale(0) rotate(-30deg)' }, { transform: nvT + ' scale(1.2) rotate(6deg)', offset: .6 }, { transform: nvT + ' scale(1)' }], { duration: 460, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' });
   const bob = leti.animate([{ transform: `translate(${cx - dw / 2}px,${cy - dh / 2}px)` }, { transform: `translate(${cx - dw / 2}px,${cy - dh / 2 - 8}px)` }], { duration: 800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
   const sjb = sj.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)', opacity: .7 }], { duration: 800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
   await wait(1400);
   // 4) okvir sveca dolazi odozdo, a dio leti u svoj utor
-  const zona = el('div', 'al-zona'), zr = el('div', 'al-zrake'), nasl = el('div', 'al-slava', '&nbsp;'); nasl.style.visibility = 'hidden';
-  zona.append(zr, nasl);
+  const zona = el('div', 'al-zona'), nasl = el('div', 'al-slava', '&nbsp;'); nasl.style.visibility = 'hidden';
+  zona.append(nasl);
   const ok = okvir(si, u); zona.appendChild(ok);
   const n0 = imaju(si).length;
   const napr = el('div', 'al-napr', `<span class="al-ik"></span><div class="al-traka svj"><i style="width:${n0 / N * 100}%"></i><span>${n0}/${N}</span></div>`);
@@ -472,13 +466,13 @@ async function animacija() {
   const ulaz = zona.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1,.4,1)' });
   zona.style.opacity = 1;
   nv.animate([{ opacity: 1 }, { opacity: 0, transform: nvT + ' scale(.6)' }], { duration: 260, fill: 'forwards' });
-  isk.forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }));
+  isk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => isk.remove());
   sjb.cancel(); sj.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
   await Promise.all([wait(380), ulaz.finished.catch(() => { })]);
   bob.cancel();
   const un = ok.querySelector('.al-unutra'), ur = un.getBoundingClientRect(), prr = P.getBoundingClientRect();
-  const c = k % COLS, r = Math.floor(k / COLS);
-  const tx = ur.left - prr.left + (c * CELLW - PAD) * u, ty = ur.top - prr.top + (r * CELLH - PAD) * u;
+  const c = k % COLS, [kx, ky] = kut(k), sx0 = (kx + CELLW / 2) * u, sy0 = (ky + CELLH / 2) * u;
+  const tx = ur.left - prr.left + (kx - PAD) * u, ty = ur.top - prr.top + (ky - PAD) * u;
   const sx = cx - dw / 2, sy = cy - dh / 2, mx = (sx + tx) / 2 + (c - 1) * 40, my = Math.min(sy, ty) - 40;
   leti.style.transformOrigin = '0 0';
   await leti.animate([
@@ -489,15 +483,9 @@ async function animacija() {
   A.vidjeno++; spremi(); tockica();
   const ima = imaju(si), staro = un.querySelector('.al-prazno'), novo = prazniDijelovi(si, u * DPR, ima);
   novo.style.cssText = staro.style.cssText; novo.className = 'al-prazno'; staro.replaceWith(novo);
-  const de = dioEl(si, k, u); un.appendChild(de); leti.remove();
+  const de = dioEl(si, k, u); ispodRama(un, de); leti.remove();
   de.animate([{ transform: 'scale(1.16)', filter: 'brightness(1.5)' }, { transform: 'scale(.97)', filter: 'brightness(1.1)', offset: .55 }, { transform: 'scale(1)', filter: 'none' }], { duration: 420, easing: 'ease-out' });
-  const pf = el('div', 'al-bljesak'), pw = CELLW * u * 2.4; pf.style.cssText = `left:${(c + .5) * CELLW * u - pw / 2}px;top:${(r + .5) * CELLH * u - pw / 2}px;width:${pw}px;height:${pw}px`; un.appendChild(pf);
-  pf.animate([{ transform: 'scale(.2)', opacity: .95 }, { transform: 'scale(1)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).finished.then(() => pf.remove());
-  for (let i = 0; i < 6; i++) {
-    const im = iskra(DPR * 1.3), e = el('div', 'al-iskra'), cc = kopija(im), sz = im.width / DPR; cc.style.width = sz + 'px'; e.appendChild(cc);
-    const a = i / 6 * Math.PI * 2, x = (c + .5) * CELLW * u, y = (r + .5) * CELLH * u; e.style.left = (x - sz / 2) + 'px'; e.style.top = (y - sz / 2) + 'px'; un.appendChild(e);
-    e.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: `translate(${Math.cos(a) * 46}px,${Math.sin(a) * 46}px) scale(1)`, opacity: 0 }], { duration: 640, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' }).finished.then(() => e.remove());
-  }
+  efekt(un, 'utor', sx0, sy0, u * .7);
   const n = ima.length, tr = napr.querySelector('i'), ts = napr.querySelector('span:last-child');
   requestAnimationFrame(() => { tr.style.width = n / N * 100 + '%'; ts.textContent = `${n}/${N}`; });
   vrh();
@@ -512,15 +500,19 @@ async function animacija() {
   red.style.visibility = 'visible'; red.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
   b2.focus({ preventScroll: true });
 }
-/* svetac je složen: šavovi nestanu, zrake, konfeti, svetac diše, karizma */
+/* svetac je složen: šavovi nestanu, zlatne zrake i vatromet (PixelLab), svetac se pokloni pa diše, karizma */
 async function slava(si, zona, ok, napr, msg, dalje, natpis) {
   const s = SV[si], un = ok.querySelector('.al-unutra'), u = parseFloat(un.style.width) / CW, U = u * DPR;
   const full = slicica(si, U), fc = kopija(full, CW * u, CH * u); fc.className = 'al-cijela';
-  un.appendChild(fc); await wait(30); fc.style.opacity = 1; zona.querySelector('.al-zrake').classList.add('on');
+  ispodRama(un, fc); await wait(30); fc.style.opacity = 1;
+  {   // zrake iza sličice i vatromet iznad nje; umjetnina sličice je 2 px po jedinici, efekti su u tim pikselima
+    const zr = zona.getBoundingClientRect(), r = un.getBoundingClientRect(), k = u / 2, x = r.left - zr.left + r.width / 2, y = r.top - zr.top + r.height / 2;
+    const z = efekt(zona, 'zrake', x, y, k, { ispod: ok, cls: 'al-fx-zrake' }); z.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
+    efekt(zona, 'vatromet', x, r.top - zr.top + 30 * k, Math.min(k, zr.width / 400), { cls: 'al-fx-vrh' });
+  }
   ok.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', offset: .35 }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)' });
-  konfeti();
   await wait(700);
-  disi(fc, si, U);
+  zivi(fc, si, true);
   const h = zona.querySelector('.al-slava'); h.textContent = `${s.ime} je u albumu!`; h.style.visibility = 'visible';
   h.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .7 }, { opacity: 1, transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'forwards' });
   napr.remove(); msg.remove();
@@ -535,28 +527,25 @@ function karizma(si, nad) {
   const s = SV[si];
   return el('div', 'al-karizma', `<div class="al-nad">${esc(nad)}</div><h3>${esc(s.kar)}</h3><p>${s.opis}</p><p class="z">${esc(s.zasto)}</p>${KARIZME_RADE ? '' : '<p class="al-uskoro">Karizme počinju djelovati na putu uskoro. Do tada ih skupljaš.</p>'}`);
 }
-function disi(c, si, U) {   // složeni svetac diše: dvije sličice iz generatora
+/* složeni svetac oživi: jednom se pozdravi (kratki naklon), pa diše u krug. Crta se samo slika; okvir s imenom je poseban sloj. */
+async function zivi(c, si, pozdrav) {
   if (reduce) return;
-  const a = slicica(si, U), b = slicica(si, U, 1); let f = 0;
-  const t = setInterval(() => { if (!c.isConnected) return clearInterval(t); f ^= 1; c.getContext('2d').drawImage(f ? b : a, 0, 0); }, 650);
-}
-function konfeti() {
-  if (reduce) return;
-  const c = cnv(innerWidth * DPR, innerHeight * DPR); c.className = 'al-konfeti'; box.appendChild(c);
-  const g = c.getContext('2d'), cols = ['#f2b134', '#e2573c', '#24a0a0', '#ffffff', '#b39ce0', '#5f8a3e', '#ffe08a'];
-  const P = [...Array(90)].map(() => ({ x: innerWidth * (.2 + Math.random() * .6), y: innerHeight * .35, vx: (Math.random() - .5) * 420, vy: -280 - Math.random() * 380, c: cols[Math.random() * cols.length | 0], s: 3 + Math.random() * 4, r: Math.random() * 6 }));
-  let t0 = performance.now();
-  const tick = now => {
-    const dt = Math.min(.04, (now - t0) / 1000); t0 = now; g.clearRect(0, 0, c.width, c.height); let ziv = 0;
-    for (const p of P) {
-      p.vy += 620 * dt; p.vx *= .99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 8; if (p.y < innerHeight + 20) ziv++;
-      g.save(); g.translate(p.x * DPR, p.y * DPR); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s * DPR / 2, -p.s * DPR / 3, p.s * DPR, p.s * DPR * .66); g.restore();
-    }
-    if (ziv && c.isConnected) requestAnimationFrame(tick); else c.remove();
+  let d, p = null;
+  try { d = await traka(si, 'disanje'); if (pozdrav) p = await traka(si, 'pozdrav'); } catch (e) { return; }
+  if (!c.isConnected || c.dataset.zivi) return;
+  c.dataset.zivi = 1;
+  const g = c.getContext('2d'), nd = Math.round(d.width / 192), red = [];
+  if (p) for (let f = 0; f < Math.round(p.width / 192); f++) red.push([p, f, TRAKA.pozdrav]);
+  let i = 0, j = 0;
+  const korak = () => {
+    if (!c.isConnected) return;
+    let im, f, ms;
+    if (i < red.length) [im, f, ms] = red[i++]; else { im = d; f = j; ms = TRAKA.disanje; j = (j + 1) % nd; }
+    g.clearRect(0, 0, c.width, c.height); ostro(g, slika(si, [im, f * 192]), c.width, c.height);
+    setTimeout(korak, ms);
   };
-  requestAnimationFrame(tick);
+  korak();
 }
-
 /* ===== ALBUM: deset sličica ===== */
 function album(otvori) {
   const P = poz(); P.innerHTML = ''; vrh();
@@ -590,7 +579,7 @@ function detalj(i) {
   const b = el('button', 'al-btn tamni', 'Zatvori'); b.type = 'button'; b.onclick = () => m.remove(); l.appendChild(b);
   m.appendChild(l); m.onclick = e => { if (e.target === m) m.remove(); };
   box.appendChild(m); b.focus({ preventScroll: true });
-  if (n >= N) { const c = ow.querySelector('.al-unutra canvas'); if (c) disi(c, i, u * DPR); }
+  if (n >= N) { const c = ow.querySelector('.al-slika'); if (c) zivi(c, i, true); }
 }
 
 /* ===== KRAJ DANA: ploča s novim dijelom ili koliko fali ===== */
@@ -608,7 +597,7 @@ async function kraj(el2, dnevni, dan) {
     el2.innerHTML = `<div class="owon al-kraj in"><span class="al-mc"></span><div class="al-kt"><b>Novi dio slagalice!</b>
       <small>Album svetaca · preuzmi ga i otkrij čiji je</small></div>
       <button class="btn gold" type="button" id="alKraj">Preuzmi dio</button></div>`;
-    el2.querySelector('.al-mc').appendChild(kopija(poledjina(si, k, 1.1 * DPR), 54 * 1.1, 64.67 * 1.1));
+    { const mc = el2.querySelector('.al-mc'); mc.appendChild(kopija(poledjina(si, k, 1.1 * DPR), DIO_W * 1.1, DIO_H * 1.1)); odsjajNa(mc, DIO_W * 1.1); }
   } else {
     el2.innerHTML = `<p class="note al-krajn"><span class="al-mc"></span><span>Album svetaca: ${gotovi()} od ${SV.length} svetaca, ${A.vidjeno} od ${SV.length * N} dijelova. Sljedeći dio dobivaš za sljedeći završeni put. <button class="skip" type="button" id="alKraj">Album</button></span></p>`;
     el2.querySelector('.al-mc').appendChild(kopija(ikonaDijela(), 30, 30));
@@ -618,5 +607,13 @@ async function kraj(el2, dnevni, dan) {
 
 window.addEventListener('storage', e => { if (e.key && e.key.startsWith('hodocasnik2:')) { osvjeziStanje(); tockica(); } });
 osvjeziStanje(); tockica();
-window.Album = { otvori, zatvori, kraj, osvjezi: () => { osvjeziStanje(); tockica(); }, SV, stanje: () => ({ dijelova: IZ.length, preuzeto: A.vidjeno, sveci: gotovi() }), KARIZME_RADE };
+/* tiho učitavanje u pozadini dok igrač igra (igra.js): slike albuma, efekti slagalice i trake sveca čiji dio dolazi sljedeći */
+async function pripremi(lagano) {
+  await priprema();
+  if (lagano) return;
+  for (const ime in FX) await fxOkviri(ime);
+  osvjeziStanje(); const nx = niz()[Math.min(A.vidjeno, SV.length * N - 1)];
+  if (nx) { await traka(nx[0], 'disanje'); await traka(nx[0], 'pozdrav'); }
+}
+window.Album = { otvori, zatvori, kraj, pripremi, osvjezi: () => { osvjeziStanje(); tockica(); }, SV, stanje: () => ({ dijelova: IZ.length, preuzeto: A.vidjeno, sveci: gotovi() }), KARIZME_RADE };
 }

@@ -1,0 +1,282 @@
+[
+ {
+  "lik": "hodocasnik",
+  "ime": "Mladi hodočasnik",
+  "sloj": [
+   "ca036a52:hair",
+   "81d92bc6",
+   "ba37954f",
+   "c8074a06",
+   "a6b7575f",
+   "ca036a52:back"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Planinar",
+  "sloj": [
+   "ca036a52:hair",
+   "ab7a7e74",
+   "05ed64b5",
+   "ba546db2",
+   "ca036a52:shoes",
+   "330ecccf",
+   "fae78d02"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Jakovski hodočasnik",
+  "sloj": [
+   "ca036a52:hair",
+   "ddbc0dcd",
+   "c8fa3b02",
+   "ca036a52:waist",
+   "96b39745",
+   "34cff5ec",
+   "4784e3d3",
+   "f7da4d56"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Franjevac",
+  "sloj": [
+   "8efac3ac",
+   "ab7a7e74",
+   "757549bf",
+   "96b39745",
+   "b8108f4e"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Svećenik",
+  "sloj": [
+   "c2df92ef",
+   "9d365da5",
+   "a27911a3",
+   "5df48808"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Djed",
+  "sloj": [
+   "65709261",
+   "15e03901",
+   "1e247b1b",
+   "3151a5a6",
+   "a27911a3",
+   "649d531d",
+   "5d0f0ee3"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Student",
+  "sloj": [
+   "c5a21d0f",
+   "97e44ea4",
+   "ba37954f",
+   "c8074a06",
+   "ca036a52:back"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Srednjovjekovni",
+  "sloj": [
+   "ca036a52:hair",
+   "ddbc0dcd",
+   "efff30cf",
+   "ca036a52:waist",
+   "61f85961",
+   "ca036a52:shoes",
+   "6dfa8f34",
+   "a2f18a93",
+   "f7da4d56"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "Pastir",
+  "sloj": [
+   "c5a21d0f",
+   "ddbc0dcd",
+   "25fcd212",
+   "185eb35c",
+   "ca036a52:waist",
+   "851433c3",
+   "96b39745",
+   "d76cbe10"
+  ]
+ },
+ {
+  "lik": "hodocasnik",
+  "ime": "U nošnji",
+  "sloj": [
+   "c2df92ef",
+   "4af71f13",
+   "63db1ff3",
+   "be074efc",
+   "c26d4bdc",
+   "f68ac46f"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Mlada hodočasnica",
+  "sloj": [
+   "2d2020e1",
+   "71743760",
+   "7616a236",
+   "97b426a0",
+   "08c2b4dd:back"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Planinarka",
+  "sloj": [
+   "729671c9",
+   "e3a31394",
+   "7dda062d",
+   "08c2b4dd:shoes",
+   "d4f94f02",
+   "67327a46",
+   "401d355b"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Jakovska hodočasnica",
+  "sloj": [
+   "6656f4b0",
+   "571c7621",
+   "d8658a92",
+   "3386cf8d",
+   "08c2b4dd:head",
+   "7e68a386",
+   "d85a22fb"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Časna sestra",
+  "sloj": [
+   "ceadcd83",
+   "155ebf11",
+   "4232778f",
+   "2ee36bd0"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Baka",
+  "sloj": [
+   "f39e1e30",
+   "bca0099c",
+   "142df2db",
+   "4232778f",
+   "d5185843"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Studentica",
+  "sloj": [
+   "ec0ca389",
+   "fb4eabc1",
+   "7616a236",
+   "97b426a0",
+   "08c2b4dd:back"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Srednjovjekovna",
+  "sloj": [
+   "0ea074fe",
+   "aee97da8",
+   "d8658a92",
+   "08c2b4dd:shoes",
+   "adebc448",
+   "83570103"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Pastirica",
+  "sloj": [
+   "cf65a4f1",
+   "9498ef8e",
+   "16a9a22b",
+   "9ebbb830",
+   "6a50cec6"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "U nošnji",
+  "sloj": [
+   "ccd1e538",
+   "42af57af",
+   "7649a5bf",
+   "3a428efe",
+   "4232778f",
+   "1ba786a0"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Izviđačica",
+  "sloj": [
+   "59a5e63f",
+   "98be39a5",
+   "b5913618",
+   "9ebbb830",
+   "08c2b4dd:back"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Tajni komplet 1",
+  "kod_sha256": "cc967443070ab409a57a455dc8c2405a10b6ba96ca75f87bcf18ca368bb090a8",
+  "oci": "plave",
+  "sloj": [
+   "1c540a6c",
+   "d2d5dd1a",
+   "7616a236",
+   "021d5e1d"
+  ],
+  "ime_iz_koda": true,
+  "opis": "platinasta kosa do ramena · plave oči · roza majica sa sivim srčekima · plave traperice · roze tenisice"
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Tajni komplet 2",
+  "kod_sha256": "e420eb81d1179e1d06fa9d50691b06a53b8ed79035f4d6c1d3028e9fc4e04487",
+  "ime_iz_koda": true,
+  "opis": "smeđa kovrčava kosa · smeđa duga majica na crtice · široke crne hlače · smeđe tenisice",
+  "sloj": [
+   "74da4163",
+   "cc0594af",
+   "fc12b9ca",
+   "ffaf637b"
+  ]
+ },
+ {
+  "lik": "hodocasnica",
+  "ime": "Tajni komplet 3",
+  "kod_sha256": "69db31976ead37b85cc42a49c95fd06eec99cfd9b7ff219a25c0f59cb4049343",
+  "ime_iz_koda": true,
+  "opis": "plavo-smeđe kovrče · žuto-narančasta majica · plave traperice · žute tenisice",
+  "sloj": [
+   "18aa1575",
+   "3139d10f",
+   "7616a236",
+   "7d4c940b"
+  ]
+ }
+]
