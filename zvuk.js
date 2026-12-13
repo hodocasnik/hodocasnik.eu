@@ -1,7 +1,8 @@
 /* Hodočasnik: zvukovi igre (Web Audio).
    Zasad auto i motor, i to u ritmu vožnje: od ulaska do izlaska. Oba su sintetizirana, nisu snimke:
    auto alati/zvuk_auto.py (redni šesterac), motor alati/zvuk_motor.py (trkaći četverocilindraš kao u MotoGP-u, 18 000 o/min;
-   Sportski motor iz ormara ima svoj zvuk u stilu H2: redni četverocilindraš s kompresorom, 14 000 o/min).
+   Sportski motor iz ormara ima svoj zvuk u stilu H2: redni četverocilindraš s kompresorom, 14 000 o/min;
+   Trkaći u stilu R1: redni četverocilindraš s križnom radilicom, 14 000 o/min).
    Motor ide istim redom kao auto, uz quickshifter (1., 2., duga 3.) i međugas 3 -> 2 -> 1 pri kočenju.
    Zvuk po vozilu iz ormara: DAT['moto:sportski'] ima prednost pred DAT.moto (vozilo iz Ormar.izgled()).
    Učitava se samo zvuk vozila koje se trenutno nosi.
@@ -19,7 +20,8 @@
   const DAT = {
     car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=2', kocenje: 'zvuk/auto-kocenje.mp3?v=2', kvacilo: .45, stop: 1.45, glas: .8 },
     moto: { ubrzanje: 'zvuk/motor-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 },
-    'moto:sportski': { ubrzanje: 'zvuk/motor-h2-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-h2-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 }
+    'moto:sportski': { ubrzanje: 'zvuk/motor-h2-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-h2-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 },
+    'moto:trkaci': { ubrzanje: 'zvuk/motor-r1-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-r1-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 }
   };
   const PRETAPANJE = .04, NAJKRACA = 1.2;   // s; kraća vožnja (npr. smanjeno kretanje) ide bez zvuka
   let ctx = null, izlaz = null, sad = null, red = 0;

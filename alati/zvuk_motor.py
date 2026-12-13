@@ -1,21 +1,24 @@
-"""Zvukovi motora za Hodočasnik, sintetizirani (nisu snimke). Dva modela:
+"""Zvukovi motora za Hodočasnik, sintetizirani (nisu snimke). Tri modela:
 
   motogp  trkaći motor u stilu MotoGP-a: četverocilindraš 1000 ccm s nejednakim paljenjem (270-180-90-180, hrapavi
           "big bang" zvuk), crvena granica 18 000 o/min, puno pucketanja
   h2      hipersportski motor u stilu Kawasakija H2: redni četverocilindraš s kompresorom, jednako paljenje (svakih 180°,
           glatko zavijanje), crvena granica 14 000 o/min, zvižduk kompresora koji raste s okretajima i gasom, a kad se
           gas pusti, kompresor "cvrkuće" (nekoliko brzih zviždaja koji padaju)
+  r1      superbike u stilu Yamahe R1: redni četverocilindraš s križnom radilicom (isti nejednaki razmak paljenja
+          270-180-90-180 kao MotoGP), crvena granica 14 000 o/min, dubok i hrapav, s jakim usisom (huk iz kutije zraka
+          na visokim okretajima) i umjerenim pucketanjem
 
-Oba imaju dva dijela koja zvuk.js slaže u ritmu vožnje motorom (kao auto, vidi zvuk_auto.py):
+Svi imaju dva dijela koja zvuk.js slaže u ritmu vožnje motorom (kao auto, vidi zvuk_auto.py):
   ubrzanje  ulazak (ler, jedan gas, kontrola starta koja drži okretaje), na 0,45 s kvačilo i start,
             pa quickshifter: 1. (do 1,00 s), 2. (do 1,65 s), 3. duga (u običnoj vožnji do oko 2,44 s),
             dalje 4., 5., 6. za dulje vožnje (bonus kilometri)
   kocenje   puni gas u 3., puštanje gasa, kočenje s automatskim međugasom 3 -> 2 -> 1,
             stop na 1,45 s, pa ler i jedan gas dok izlaze
-Datoteke: motor-ubrzanje.mp3 i motor-kocenje.mp3 (motogp), motor-h2-ubrzanje.mp3 i motor-h2-kocenje.mp3 (h2).
-Za probu i provjeru još: proba-u-igri(-h2).mp3 (obična vožnja motorom, 120 km) i krivulje(-h2).json.
+Datoteke: motor-ubrzanje.mp3 i motor-kocenje.mp3 (motogp), motor-h2-*.mp3 (h2), motor-r1-*.mp3 (r1).
+Za probu i provjeru još: proba-u-igri(-h2, -r1).mp3 (obična vožnja motorom, 120 km) i krivulje(-h2, -r1).json.
 
-    python3 alati/zvuk_motor.py izlaz/ [motogp|h2]      (numpy, scipy, ffmpeg; bez modela: motogp)
+    python3 alati/zvuk_motor.py izlaz/ [motogp|h2|r1]      (numpy, scipy, ffmpeg; bez modela: motogp)
 """
 import json, subprocess, sys, os
 import numpy as np
@@ -53,6 +56,17 @@ MODELI = {
         usis=((900, 1.4, .8), (1800, 2, .5), (3400, 2.5, .3)), usis_g=.6,
         # kompresor: kolo se vrti 9,2 × brže od radilice; zvižduk na kolu i harmonicima, viši ton pogona (20 ×)
         kompresor=dict(omjer=9.2, glas=.13, ton=20)),
+    'r1': dict(
+        ime='motor-r1', idle=1300.0, red=14000.0, seed=(71, 72),
+        vred={1: 158, 2: 198, 3: 232, 4: 262, 5: 285, 6: 305},
+        paljenje=[0, 270, 450, 540],             # križna radilica: isti nejednaki razmak kao MotoGP, ali niže okretaje
+        cyl_off=[.7, -.45, .3, -.8], imb=([1300, 6000, 14000], [.15, .08, .04]), sirina=(5.5, .32, 3.0),
+        gas=(9500, 5500), start=(8500, 200, 15, .6, .35), start_pad=1200, prva=7300, rez=.04, rez_pucanj=(.7, .35),
+        r6=13500, dolje=13000, kvacilo_rpm=3500, gas_izlaz=8500, kocenje_motorom=1900, misfire=.05,
+        pucketanje=((16, 1.0), (9, .75), (3, .4)), pucanj_dolje=.8, pucanj_gas=.45,
+        ispuh=((120, .9, 1.1), (300, 2, .9), (620, 2.5, .75), (1250, 3, .6), (2400, 3, .42), (4000, 2.5, .28)), lp=(2200, 9000),
+        # jak usis: kutija zraka huči na visokim okretajima
+        usis=((850, 1.3, 1.0), (1700, 2, .7), (3300, 2.5, .4)), usis_g=1.0, kompresor=None),
 }
 M = MODELI[MODEL]
 IDLE, RED = M['idle'], M['red']
