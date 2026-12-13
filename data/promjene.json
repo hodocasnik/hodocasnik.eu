@@ -1,5 +1,12 @@
 [
   {
+    "id": "ormar-slicice-predmeta",
+    "d": "2026-12-13",
+    "tip": "kamen",
+    "naslov": "Novi crteži predmeta u ormaru",
+    "opis": "Svaki predmet u ormaru sada je nacrtan cijeli, sam za sebe: šešir kao šešir, ruksak kao ruksak, majica raširena. Prije su se vidjeli samo dijelovi kako stoje na liku. Sličice su iste veličine u svakom kvadratu i primaju boju koju odabereš. Na liku predmeti izgledaju kao i dosad."
+  },
+  {
     "id": "ormar-raspored",
     "d": "2026-12-13",
     "tip": "kamen",
