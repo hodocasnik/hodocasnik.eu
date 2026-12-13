@@ -1,0 +1,140 @@
+{
+  "opis": "Zvučni efekti Hodočasnika koje je autorica odabrala na sluh. glasnoca_db je glasnoća u miksu u odnosu na glas (0 dB), prioritet P1 je najvažniji (plan „Hodočasnik — zvuk, povratak i glasovi”).",
+  "format": "mp3, mono, 44,1 kHz, 96 kbps, vrh do −1 dBTP, tišina na početku izrezana",
+  "imena": "zvuk/sfx/<id>_a.mp3; dodatne inačice istog zvuka dobivaju _b, _c",
+  "zvukovi": [
+    {
+      "id": "svetiste",
+      "datoteke": [
+        "zvuk/sfx/svetiste_a.mp3"
+      ],
+      "dogadjaj": "Svetište (Rim, Asiz, Split, Dubrovnik, Kotor)",
+      "gdje": "scena.js showBanner",
+      "glasnoca_db": -10,
+      "prioritet": "P2",
+      "trajanje_s": 2.51,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "distant church bells ringing briefly in a peaceful Mediterranean town. warm, reverent and gentle, clean, no drums"
+      }
+    },
+    {
+      "id": "kraj_karta",
+      "datoteke": [
+        "zvuk/sfx/kraj_karta_a.mp3"
+      ],
+      "dogadjaj": "Karta se otvara na kraju kviza",
+      "gdje": "igra.js kraj → otvoriKartu",
+      "glasnoca_db": -10,
+      "prioritet": "P2",
+      "trajanje_s": 0.91,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "old paper map unfolding with a soft magical whoosh. polished mobile game sound effect, warm and playful, clean, no voices"
+      }
+    },
+    {
+      "id": "vatrica_pali",
+      "datoteke": [
+        "zvuk/sfx/vatrica_pali_a.mp3"
+      ],
+      "dogadjaj": "Vatrica se pali",
+      "gdje": "slavlje.js",
+      "glasnoca_db": -10,
+      "prioritet": "P2",
+      "trajanje_s": 1.18,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "a small campfire bursts into flame with a soft whoosh, followed by a happy bouncy pop. polished mobile game sound effect, warm and playful, clean, no voices"
+      }
+    },
+    {
+      "id": "znacka",
+      "datoteke": [
+        "zvuk/sfx/znacka_a.mp3"
+      ],
+      "dogadjaj": "Značka cilja (3, 7, 14, 30 … dana)",
+      "gdje": "slavlje.js",
+      "glasnoca_db": -6,
+      "prioritet": "P1",
+      "trajanje_s": 1.57,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "badge turning to gold: shimmering golden sweep, short triumphant fanfare and confetti popper bursts. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "album_dio",
+      "datoteke": [
+        "zvuk/sfx/album_dio_a.mp3"
+      ],
+      "dogadjaj": "Dio slagalice sveca",
+      "gdje": "album.js",
+      "glasnoca_db": -12,
+      "prioritet": "P2",
+      "trajanje_s": 0.21,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "puzzle piece snapping into place with a satisfying click and a small sparkle. polished mobile game sound effect, warm and playful, clean, no voices"
+      }
+    },
+    {
+      "id": "album_svetac",
+      "datoteke": [
+        "zvuk/sfx/album_svetac_a.mp3"
+      ],
+      "dogadjaj": "Svetac složen (svih 9 dijelova)",
+      "gdje": "album.js",
+      "glasnoca_db": -8,
+      "prioritet": "P1",
+      "trajanje_s": 2.82,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "heavenly moment: warm wordless choir chord swelling with soft church bells and a golden shimmer. warm, reverent and gentle, clean, no drums"
+      }
+    },
+    {
+      "id": "ormar_novo",
+      "datoteke": [
+        "zvuk/sfx/ormar_novo_a.mp3"
+      ],
+      "dogadjaj": "Novo u ormaru",
+      "gdje": "ormar.js Ormar.kraj",
+      "glasnoca_db": -8,
+      "prioritet": "P1",
+      "trajanje_s": 0.99,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "unlock: a lock click followed by a bright sparkling reward chime, exciting. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "istrazivac",
+      "datoteke": [
+        "zvuk/sfx/istrazivac_a.mp3"
+      ],
+      "dogadjaj": "Nagrada Istraživač (+100 km, zlatni helikopter)",
+      "gdje": "igra.js lateToast",
+      "glasnoca_db": -8,
+      "prioritet": "P1",
+      "trajanje_s": 1.78,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "treasure discovered: magical chest opening, golden shimmer and a triumphant fanfare. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    }
+  ],
+  "u_izradi": [
+    "vozila (novi ormar)",
+    "glasovi Isusa i Gospe (nakon pregleda svećenika)",
+    "ostali zvukovi događaja iz plana (čekaju izbor na probi)"
+  ]
+}
