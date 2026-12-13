@@ -1,7 +1,8 @@
 """Zvuk auta za Hodočasnik: redni šesterac 3.2 (S54, crvena granica 8000 o/min), sintetiziran (nije snimka).
 
 Dva dijela koja zvuk.js slaže u ritmu vožnje:
-  auto-ubrzanje.mp3  ulazak (ler, gas), na 0,45 s kvačilo i start, pa brze brzine 1., 2., 3. (do 2,05 s), dalje 4., 5., 6. za dulje vožnje
+  auto-ubrzanje.mp3  ulazak (ler, gas), na 0,45 s kvačilo i start, pa brze brzine: 1. kratka, 2. duga, 3. kratka (u običnoj
+                     vožnji do 2,05 s), dalje 4., 5., 6. za dulje vožnje
   auto-kocenje.mp3   puni gas, puštanje gasa s pucketanjem, kočenje s međugasom 3 -> 2 i ABS-om, stop na 1,45 s, pa ler
 Za probu i provjeru još: proba-u-igri.mp3 (obična vožnja autom, 84 km) i krivulje.json.
 
@@ -23,6 +24,7 @@ VMAX3 = RED * vpr[3]
 # oznake u kojima zvuk.js usklađuje dijelove s vožnjom
 KVACILO = .45      # u auto-ubrzanje: start (početak koraka ride)
 STOP = 1.45        # u auto-kocenje: auto stoji (kraj koraka ride)
+R_KOC = 6900       # okretaji na početku kočenja
 
 
 class Krivulje:
@@ -59,22 +61,25 @@ def ubrzanje():
 
     pull(KVACILO + .06, .90, 3700, 1)
     m = K.seg(KVACILO, .75); K.v[m] = (K.rpm[int(.75 * CR)] * vpr[1]) * K.u(KVACILO, .75)[m] ** 1.3
-    a, r = shift(.90, 2); pull(a, 1.45, r, 2)
-    a, r = shift(1.45, 3); pull(a, 2.05, r, 3)
-    a, r = shift(2.05, 4); pull(a, 2.95, r, 4)
-    a, r = shift(2.95, 5); pull(a, 4.25, r, 5)
-    a, r = shift(4.25, 6); pull(a, K.T, r, 6, 7700)
+    # 2. je duga (0,65 s), a 3. kratka: u običnoj vožnji (kočenje na 2,05 s) čuje se 0,3 s i stigne do oko 6900 o/min;
+    # u duljoj vožnji 3. ide do 8000 istim tempom, pa 4., 5., 6.
+    a, r = shift(.90, 2); pull(a, 1.65, r, 2)
+    a, r = shift(1.65, 3); pull(a, 2.25, r, 3)
+    a, r = shift(2.25, 4); pull(a, 3.15, r, 4)
+    a, r = shift(3.15, 5); pull(a, 4.45, r, 5)
+    a, r = shift(4.45, 6); pull(a, K.T, r, 6, 7600)
     return K
 
 
 def kocenje():
     K = Krivulje(6.6); t = K.t
-    TB0 = .08; A = VMAX3 / (STOP - TB0)
-    m = K.seg(0, .04); K.rpm[m] = RED - 40 + 40 * K.u(0, .04)[m]; K.thr[m] = 1; K.gear[m] = 3
+    # počinje u 3. brzini na oko 6900 o/min, kao ubrzanje u trenutku kad u običnoj vožnji kreće kočenje
+    TB0 = .08; V0 = R_KOC * vpr[3]; A = V0 / (STOP - TB0)
+    m = K.seg(0, .04); K.rpm[m] = R_KOC + 40 * K.u(0, .04)[m]; K.thr[m] = 1; K.gear[m] = 3
     m = K.seg(.04, TB0); K.thr[m] = 1 - K.u(.04, TB0)[m]
-    K.v[:] = np.clip(VMAX3 - A * np.clip(t - TB0, 0, None), 0, None)
-    tv = lambda x: max(0., VMAX3 - A * max(0., x - TB0))
-    td1 = TB0 + (VMAX3 - 24) / A
+    K.v[:] = np.clip(V0 - A * np.clip(t - TB0, 0, None), 0, None)
+    tv = lambda x: max(0., V0 - A * max(0., x - TB0))
+    td1 = TB0 + (V0 - 20) / A
     m = K.seg(.04, td1); K.rpm[m] = K.v[m] / vpr[3]; K.gear[m] = 3
     # međugas 3 -> 2
     a, b = td1, td1 + .14
@@ -85,7 +90,7 @@ def kocenje():
     bump = np.where(t[m] < a + .03, 0, np.sin(np.pi / 2 * bl) ** 1.5)
     K.rpm[m] = base * (1 - bump) + (r_b * 1.06 + (r_b - r_b * 1.06) * np.clip((t[m] - a - .11) / .03, 0, 1)) * bump
     K.thr[m] = np.where((t[m] >= a + .03) & (t[m] < a + .11), .85, 0)
-    tcl = TB0 + (VMAX3 - 6) / A
+    tcl = TB0 + (V0 - 6) / A
     m = K.seg(b, tcl); K.rpm[m] = K.v[m] / vpr[2]; K.gear[m] = 2
     rc = tv(tcl) / vpr[2]
     m = K.seg(tcl, K.T); K.rpm[m] = IDLE + (rc - IDLE) * np.exp(-(t[m] - tcl) / .15) + 20 * np.sin(2 * np.pi * 1.7 * t[m]) * K.u(tcl, tcl + .4)[m]

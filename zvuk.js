@@ -12,7 +12,7 @@
   'use strict';
   const KLJUC = 'hodocasnik2:zvuk';
   const DAT = {
-    car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=1', kocenje: 'zvuk/auto-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 }
+    car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=2', kocenje: 'zvuk/auto-kocenje.mp3?v=2', kvacilo: .45, stop: 1.45, glas: .8 }
   };
   const PRETAPANJE = .04, NAJKRACA = 1.2;   // s; kraća vožnja (npr. smanjeno kretanje) ide bez zvuka
   let ctx = null, izlaz = null, sad = null, red = 0;
