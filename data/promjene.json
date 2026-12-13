@@ -1,5 +1,12 @@
 [
   {
+    "id": "uvod-ravno-u-pitanje",
+    "d": "2026-12-13",
+    "tip": "putokaz",
+    "naslov": "Nakon uvoda odmah prvo pitanje",
+    "opis": "Gumb „Kreni na put” na kraju uvoda sada odmah otvara prvo pitanje dana, bez još jednog ekrana s istim gumbom."
+  },
+  {
     "id": "sitni-popravci-unos",
     "d": "2026-12-13",
     "tip": "kamen",
