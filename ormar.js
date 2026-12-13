@@ -190,6 +190,13 @@ const GH_P = fetch('likovi/ghibli/ormar_ghibli.json?v=' + GH_V).then(r => r.json
   GH = d; return d;
 });
 GH_P.catch(() => {});
+/* sličice predmeta za ormar: cijeli predmet nacrtan sam za sebe (alati/likovi/ghibli/ikone_pakiraj.py); bez njih ostaje sloj s lika */
+let IK = null;
+const IK_V = 1;   // povećati kad se ponovno složi likovi/ghibli/ikone.json
+const IK_P = fetch('likovi/ghibli/ikone.json?v=' + IK_V).then(r => r.json()).then(async d => {
+  for (const S of Object.values(d.spol)) S.img = await ucitajSliku(S.atlas + '?v=' + d.v);
+  IK = d.spol; return IK;
+}).catch(() => null);
 const ghKomplet = id => GH && GH.K[id];
 const spOd = k => k === 'z' ? 'z' : 'm';
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -262,6 +269,14 @@ function glava(src, cls = '', y0 = 0, hh = 105) {
 }
 /* sam predmet, izrezan na svoj okvir */
 function predmetSlika(sp, id, boja) {
+  const ik = IK && IK[sp] && IK[sp].i[id];
+  if (ik) {
+    const [x, y, w, h] = ik, o = document.createElement('canvas'); o.width = w; o.height = h;
+    const g = o.getContext('2d', { willReadFrequently: !!boja }); g.imageSmoothingEnabled = false;
+    g.drawImage(IK[sp].img, x, y, w, h, 0, 0, w, h);
+    if (boja) oboji(g, w, h, boja);
+    o.className = 'olik opred oikona'; o.setAttribute('aria-hidden', 'true'); return o;
+  }
   const S = GH.spol[sp], p = S.P[id], [, , w, h] = p.r, c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; sloj(g, S, p.r, boja, null, sp);
   const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, p.r[4], p.r[5], w, h, 0, 0, w, h);
@@ -486,7 +501,7 @@ function razmjer(ul, K, H) {
    pa kapa ili rukavice nisu točkica, a haljina ne izlazi iz okvira. */
 function uklopi(ul, H, K) {
   ul.querySelectorAll('.ofr').forEach(f => { f.style.height = H + 'px'; });
-  ul.querySelectorAll('.ofr > canvas').forEach(c => { c.style.width = `min(100%, ${Math.round(c.width * Math.min(K, H / c.height))}px)`; c.style.height = 'auto'; });
+  ul.querySelectorAll('.ofr > canvas').forEach(c => { const k = c.classList.contains('oikona') ? 2 : K; c.style.width = `min(100%, ${Math.round(c.width * Math.min(k, H / c.height))}px)`; c.style.height = 'auto'; });
 }
 /* Kružići boja u jednakim redovima: do 9 boja u jednom redu kad stanu (najmanje 28 px), inače jednaki redovi (17 = 6+6+5 ili 9+8)
    s kružićima od najmanje 34 px. Najviše 44 px. */
@@ -743,7 +758,7 @@ function izborLika() {
 }
 
 /* ===== POKRETANJE: stari slagač za scenu i Ghibli slojevi za ormar ===== */
-const spreman = Promise.all([LIKOVI_P.then(sl => { SL = sl; primijeni(); return sl; }), GH_P]).then(([sl]) => {
+const spreman = Promise.all([LIKOVI_P.then(sl => { SL = sl; primijeni(); return sl; }), GH_P, IK_P]).then(([sl]) => {
   primijeni();   // s Ghibli slojevima zna se i izgled iz kompleta, pa ga scena dobije (lik na putu)
   if (!O.lik) { if (window.Prvi) Prvi.pokreni({ prvi: true }); else izborLika(); }
   return sl;
