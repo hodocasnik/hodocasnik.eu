@@ -46,6 +46,17 @@ FEET = 220
 def ucitaj(p):
     return p if isinstance(p, Image.Image) else Image.open(p).convert('RGBA')
 
+def ocisti_tirkiz(im):
+    """zalutali tirkizni pikseli (zelena i plava jače od crvene) → najtamniji česti ton predmeta (pravilo iz #61:
+    predmeti s ocisti_tirkiz=true i sva kosa)"""
+    a = np.array(im).astype(int); vid = a[..., 3] > 128
+    t = vid & (a[..., 1] > a[..., 0] + 25) & (a[..., 2] > a[..., 0] + 25)
+    if not t.any(): return im
+    ost = a[vid & ~t][:, :3]
+    if not len(ost): return im
+    sv = ost.sum(1); a[t, :3] = np.median(ost[sv <= np.percentile(sv, 15)], axis=0).astype(int)
+    return Image.fromarray(a.astype('uint8'), 'RGBA')
+
 def u_256(im):
     """slika bilo kojeg platna → 256×256 s istim poravnanjem (stopala 220, sredina 128)"""
     if im.size == (256, 256): return im
@@ -270,6 +281,8 @@ def main():
             if utor == 'brada':   # brada bez animacije jahanja ili pedaliranja ide za glavom
                 for k in JAHANJE[s]:
                     if k not in fs: fs[k] = prati_glavu(baza_im['st'][0], ucitaj(fs['st'][0]), baza_im[k])
+            if p.get('ocisti_tirkiz') or p['utor'] == 'kosa':
+                fs = {k: [ocisti_tirkiz(ucitaj(f)) for f in v] for k, v in fs.items()}
             pk = Pakir(); okv = {}; pk2 = Pakir(); okv2 = {}
             for k, lst in fs.items():
                 dalje = k in maske

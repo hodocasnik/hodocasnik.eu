@@ -11,6 +11,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import cv2
+import kompleti_anim_helpers as _h
 from PIL import Image, ImageDraw, ImageFont
 
 R, PREFIX, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -194,6 +195,11 @@ def frames_for(k):
             rot_top = np.nonzero(rgba(f"{R}/{char}/bare/rotations/east.png")[:, :, 3] > 0)[0].min()
             bobs = [int(np.nonzero(rgba(f"{bare}/frame_{i:03d}.png")[:, :, 3] > 0)[0].min() - rot_top) for i in range(n)]
             staffs[key] = staff_track(bridge_gaps(rgba(rotp)), raw, bobs)
+    # a hair covers the crown if it does so in any frame; then it is trimmed in every frame
+    full_hair = {}
+    for _, _, key, slot, d, _r in layers:
+        if slot == "hair":
+            full_hair[key] = max(_h.crown_cover(rgba(f"{bare}/frame_{i:03d}.png")[:, :, 3], rgba(f"{d}/frame_{i:03d}.png")) for i in range(n)) >= 0.6
     out = []
     for i in range(n):
         base = rgba(f"{bare}/frame_{i:03d}.png")
@@ -215,12 +221,15 @@ def frames_for(k):
             L = rgba(f"{d}/frame_{i:03d}.png")
             if slot == "hair":
                 L = clean_hair(L)
-            if slot == "hair" and head is not None:
-                if head[2][:8] in SKRIVA_KOSU:
+                if head is not None and head[2][:8] in SKRIVA_KOSU:
                     continue
+                im = Image.fromarray(_h.trim_crown(np.array(im), base[:, :, 3], L, full=full_hair.get(key)))
+            if slot == "hair" and head is not None:
                 L = clip_hair(L, hat)
             if slot not in ("hands", "held"):
                 L = drop_strays(L, body)
+            if key[:8] in _h.OCISTI_TIRKIZ:
+                L = _h.clean_teal(L)
             if RIDING and slot == "back":
                 L = keep_behind(L, base[:, :, 3] > 0)
             im.alpha_composite(Image.fromarray(L))
