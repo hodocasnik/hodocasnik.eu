@@ -1,5 +1,12 @@
 [
   {
+    "id": "boja-vozila-u-voznji",
+    "d": "2026-12-13",
+    "tip": "kamen",
+    "naslov": "Boja vozila iz ormara i na putu",
+    "opis": "Boja koju u ormaru odabereš za auto, motor, helikopter ili mlažnjak sada vrijedi i u vožnji, ne samo na sličici. Isus i hodočasnik ostaju u svojim bojama."
+  },
+  {
     "id": "sitni-popravci-unos",
     "d": "2026-12-13",
     "tip": "kamen",

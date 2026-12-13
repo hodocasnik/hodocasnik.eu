@@ -1907,8 +1907,38 @@ function plvVozilo(v) {
 // mjere vozila koje se crta: naslikano ako je spremno, inače staro iz VEH
 function vozD(v) { return plvVozilo(v) || vzVozilo(v) || VEH[v]; }
 // slika smanjena (ili povećana) na pv piksela zaslona po pikselu slike; povećanje najprije ide u cijelim pikselima, pa ostaje oštro
-function plvPlatno(V, tko, pv) {
-  const o = plvSlika(V.ime, tko); if (!o.ok) return null;
+/* Boja iz ormara vrijedi i u vožnji (Prinz, 13. 12.): karoserija prazne slike preboja se istim postupkom kao sličica u ormaru
+   (Ormar.prebojajVozilo), a u slojevima s Isusom i hodočasnikom mijenjaju se samo pikseli karoserije, pa likovi ostaju svojih boja. */
+const plvHex = V => { const k = (ODJ.boje || {})[V.id[0]]; return k && k !== 'izvorna' && window.Ormar && Ormar.hexBoje ? Ormar.hexBoje(k) : null; };
+function plvObojena(V, tko, hex) {
+  const o = plvSlika(V.ime, tko); if (!hex || !o.ok || !['prazno', 'isus', 'oba'].includes(tko)) return o;
+  const n = V.ime + '_' + tko + hex; let r = PLVS[n]; if (r) return r;
+  const p = plvSlika(V.ime, 'prazno'); if (!p.ok || !Ormar.prebojajVozilo) return o;
+  const W = V.w, H = V.h, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(o.im, 0, 0); const obojena = Ormar.prebojajVozilo(c, hex);
+  if (tko !== 'prazno') {
+    // likovi (Isus, naslikani hodočasnik) = pikseli bitno drukčiji od praznog vozila (zbroj razlika ≥ 45), bez tankih crta
+    // (prozor i okvir vrata koji su u toj slici malo drukčije naslikani): maska se suzi i proširi za 1 px, pa joj se doda
+    // rub od 1 px gdje se slike barem malo razlikuju. Unutar maske ostaje izvorni piksel, izvan nje prebojani.
+    const A = g.getImageData(0, 0, W, H).data; g.clearRect(0, 0, W, H); g.drawImage(p.im, 0, 0); const B = g.getImageData(0, 0, W, H).data;
+    const N = W * H, d = new Uint16Array(N);
+    for (let i = 0, j = 0; j < N; i += 4, j++) d[j] = Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) + Math.abs(A[i + 3] - B[i + 3]);
+    const sve = (M, x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H || !M[yy * W + xx]) return 0; } return 1; };
+    const neko = (M, x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H && M[yy * W + xx]) return 1; } return 0; };
+    const M = new Uint8Array(N), E = new Uint8Array(N), O = new Uint8Array(N), F = new Uint8Array(N);
+    for (let j = 0; j < N; j++) M[j] = d[j] >= 45;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M[y * W + x]) E[y * W + x] = sve(M, x, y);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) O[y * W + x] = neko(E, x, y);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = y * W + x; F[j] = O[j] || (d[j] >= 12 && neko(O, x, y)); }
+    const gc = obojena.getContext('2d'), R = gc.getImageData(0, 0, W, H);
+    for (let i = 0, j = 0; j < N; i += 4, j++) if (F[j]) { R.data[i] = A[i]; R.data[i + 1] = A[i + 1]; R.data[i + 2] = A[i + 2]; R.data[i + 3] = A[i + 3]; }
+    gc.putImageData(R, 0, 0);
+  }
+  r = PLVS[n] = { ok: true, im: obojena, c: null, k: '' }; return r;
+}
+function plvPlatno(V, tko, pv, hex = null) {
+  const o = plvObojena(V, tko, hex); if (!o.ok) return null;
   const k = pv.toFixed(4); if (o.k === k && o.c) return o.c;
   const W = Math.max(1, Math.round(V.w * pv)), H = Math.max(1, Math.round(V.h * pv)), platno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   let src = o.im, sw = V.w, sh = V.h;
@@ -1945,7 +1975,8 @@ function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
   // hodočasnik iz ormara (kad je složen) umjesto naslikanog dječaka; na motoru ispod je prazan motor, a Isus ide preko
   const J = o.p && V.jah && window.GhibliPut && GhibliPut.jahac(V.jah.a, V.jah.b) && (!V.jah.dalje || (GhibliPut.jahac(V.jah.a + 'i', V.jah.b) && plvIsusSam(V)));
   const tko = o.p ? (J ? (V.jah.dalje ? 'prazno' : 'isus') : 'oba') : o.j ? 'isus' : 'prazno';
-  const c = plvPlatno(V, tko, pv);
+  const hex = o.slicica ? null : plvHex(V);   // sličice ostaju izvorne: ormar ih sam preboja
+  const c = plvPlatno(V, tko, pv, hex);
   if (!c) return false;
   const a = o.alpha ?? 1, sloj = n => plvPlatno(V, n, pv);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = a;
@@ -5301,7 +5332,7 @@ function slicicaNova(g, v, f, w, h, riders, id) {
   }
   if (!P) return false;
   const T = g.getTransform(), Z = T.a, k = Math.min((w - 2) / P.w, (h - 2) / P.h), pv = Z * k;
-  const ex = Math.round(T.e + (w - P.w * k) / 2 * Z), ey = Math.round(T.f + (h - 1 - (P.G + 1) * k) * Z), o = { p: riders, j: riders };
+  const ex = Math.round(T.e + (w - P.w * k) / 2 * Z), ey = Math.round(T.f + (h - 1 - (P.G + 1) * k) * Z), o = { p: riders, j: riders, slicica: true };
   if (vz) { vzCrtaj(g, P, v, ex, ey, pv, Object.assign(o, { moving: f > 0 }), f * 6); return true; }
   return plvCrtaj(g, P, ex, ey, pv, o, f, f > 0, f * .8);
 }
