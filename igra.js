@@ -732,7 +732,8 @@ async function celebrate(r, old) {
   $('#stamp').classList.toggle('hot', hot);
   SCN.mood('yay', 1250); SCN.confetti(hot ? 70 : 40);
   for (let t = 0; t < 1300 && !rush; t += 100) await wait(100);
-  const ride = SCN.ride(r.v, r.km, T[r.v].say); if (rush) SCN.hurry(5);
+  // zvuk vozila (zvuk.js) kreće kad Isus sjedne za volan, a utihne kad krene iduće pitanje
+  const ride = SCN.ride(r.v, r.km, T[r.v].say, k => { if (k === 'board' && !rush && window.Zvuk) Zvuk.vozilo(r.v); }); if (rush) SCN.hurry(5);
   const res = await ride;
   // tek nakon vožnje stiže kutijica s odgovorom, vozilom i kilometrima; scena se pomakne gore da se hodočasnik vidi iznad nje
   if (res && res.passed) r.prosao = { n: res.passed.n, t: res.passed.t };
@@ -740,6 +741,7 @@ async function celebrate(r, old) {
   const nx = $('#nx'); if (nx && (document.activeElement === document.body || !document.activeElement)) nx.focus({ preventScroll: true });
 }
 async function onNext() {
+  if (window.Zvuk) Zvuk.stani();
   const b = $('#nx'); if (b) b.disabled = true;
   if (rideP) { rush = true; if (SCN.busy) SCN.hurry(5); await rideP; }
   rideP = null; rush = false;

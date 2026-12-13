@@ -5058,14 +5058,15 @@ function resetState(km = 0) {
 }
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, eout = t => 1 - (1 - t) ** 3;
 const speed = reduce ? .25 : 1;
-// vožnja: vozilo po ključu (walk, donkey, bike, car, moto, heli, jet) i stvarni kilometri (s bonusom)
-function go(v, km, say) {
+// vožnja: vozilo po ključu (walk, donkey, bike, car, moto, heli, jet) i stvarni kilometri (s bonusom);
+// korak(k) se zove na početku svakog koraka vožnje (jout, varr, board, ride, unboard, vfade) i s null na kraju (npr. za zvuk)
+function go(v, km, say, korak) {
   return new Promise(res => {
     if (S.step || S.km >= GOAL || km <= 0) { res({}); return; }
     S.gospa = null;
     // zadnji korak do Jeruzalema traje dulje i blago usporava do zaustavljanja (svečani dolazak, cilj)
     const t = TIERS.find(x => x.v === v) || TIERS[0], dkm = Math.min(km, GOAL - S.km), cilj = S.km + dkm >= GOAL - 1e-6, dur = (t.d[0] + dkm / t.d[1]) * (cilj ? 1.7 : 1) + (cilj ? 2.5 : 0);
-    S.tier = t; S.say = say || t.say; S.resolve = res;
+    S.tier = t; S.say = say || t.say; S.resolve = res; S.korak = typeof korak === 'function' ? korak : null;
     const st = [];
     if (t.v === 'walk') { if (!S.jIn) st.push({ k: 'jin', d: 1.1 }); st.push({ k: 'say', d: .5 }, { k: 'walk', d: dur, dkm, cilj }, { k: 'rest', d: .2 }); }
     else { if (S.jIn) st.push({ k: 'jout', d: .7 }); st.push({ k: 'varr', d: t.v === 'donkey' ? 1.6 : t.v === 'heli' ? 1.4 : 1.1 }, { k: 'board', d: .45 }, { k: 'ride', d: dur, dkm, cilj }, { k: 'unboard', d: .45 }, { k: 'vfade', d: .55 }); }
@@ -5074,6 +5075,7 @@ function go(v, km, say) {
 }
 function next() {
   S.step = S.steps.shift() || null; S.t0 = performance.now();
+  if (S.korak) { try { S.korak(S.step ? S.step.k : null); } catch (e) { } if (!S.step) S.korak = null; }
   if (!S.step) { finish(); return; }
   const k = S.step.k, t = S.tier; S.step.c0 = S.cam; S.step.km0 = S.km;
   if ((k === 'jout' || k === 'varr') && ZVOZ === 1 && ZOOMV[t.v] && !siroko()) zumVozila(t.v);   // kamera se udalji prije dolaska vozila (uski ekran)
@@ -5421,7 +5423,7 @@ const overlay = (id, html, ms, cls) => { const el = $(id); if (!el) return; el.i
 const API = {
   ST, TIERS, GOAL, ZONES, onFrame: null,
   get km() { return S.km; }, get busy() { return !!S.step; },
-  ride: (v, km, say) => go(v, km, say),
+  ride: (v, km, say, korak) => go(v, km, say, korak),
   reset: km => resetState(km || 0),
   // prostor koji igra zauzima gore (naslov i pitanje) i dolje (polje za odgovor), u CSS pikselima; scena se smjesti između
   okvir(o) { if (o.gore === OKV.gore && o.dolje === OKV.dolje) return; Object.assign(OKV, o); layout(); },
