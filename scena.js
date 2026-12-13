@@ -5059,7 +5059,7 @@ function resetState(km = 0) {
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, eout = t => 1 - (1 - t) ** 3;
 const speed = reduce ? .25 : 1;
 // vožnja: vozilo po ključu (walk, donkey, bike, car, moto, heli, jet) i stvarni kilometri (s bonusom);
-// korak(k) se zove na početku svakog koraka vožnje (jout, varr, board, ride, unboard, vfade) i s null na kraju (npr. za zvuk)
+// korak(k, trajanje u s, cilj) se zove na početku svakog koraka vožnje (jout, varr, board, ride, unboard, vfade) i s null na kraju (zvuk)
 function go(v, km, say, korak) {
   return new Promise(res => {
     if (S.step || S.km >= GOAL || km <= 0) { res({}); return; }
@@ -5075,7 +5075,7 @@ function go(v, km, say, korak) {
 }
 function next() {
   S.step = S.steps.shift() || null; S.t0 = performance.now();
-  if (S.korak) { try { S.korak(S.step ? S.step.k : null); } catch (e) { } if (!S.step) S.korak = null; }
+  if (S.korak) { try { S.korak(S.step ? S.step.k : null, S.step ? S.step.d : 0, !!(S.step && S.step.cilj)); } catch (e) { } if (!S.step) S.korak = null; }
   if (!S.step) { finish(); return; }
   const k = S.step.k, t = S.tier; S.step.c0 = S.cam; S.step.km0 = S.km;
   if ((k === 'jout' || k === 'varr') && ZVOZ === 1 && ZOOMV[t.v] && !siroko()) zumVozila(t.v);   // kamera se udalji prije dolaska vozila (uski ekran)
