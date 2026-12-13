@@ -1,7 +1,10 @@
 /* Hodočasnik: zvukovi igre (Web Audio).
    Zasad auto i motor, i to u ritmu vožnje: od ulaska do izlaska. Oba su sintetizirana, nisu snimke:
-   auto alati/zvuk_auto.py (redni šesterac), motor alati/zvuk_motor.py (trkaći četverocilindraš kao u MotoGP-u, 18 000 o/min).
+   auto alati/zvuk_auto.py (redni šesterac), motor alati/zvuk_motor.py (trkaći četverocilindraš kao u MotoGP-u, 18 000 o/min;
+   Sportski motor iz ormara ima svoj zvuk u stilu H2: redni četverocilindraš s kompresorom, 14 000 o/min).
    Motor ide istim redom kao auto, uz quickshifter (1., 2., duga 3.) i međugas 3 -> 2 -> 1 pri kočenju.
+   Zvuk po vozilu iz ormara: DAT['moto:sportski'] ima prednost pred DAT.moto (vozilo iz Ormar.izgled()).
+   Učitava se samo zvuk vozila koje se trenutno nosi.
      ulazak (board)   kreće zvuk/auto-ubrzanje.mp3: gas, a na oznaci `kvacilo` start s kvačilom točno kad auto krene
      vožnja (ride)    brzine 1., 2., 3. (dulje vožnje i 4., 5., 6.) dok auto ubrzava, pa zvuk/auto-kocenje.mp3 tako da
                       auto stane na oznaci `stop` u trenutku kad vožnja završi (kočenje ne kreće prije 45 % vožnje)
@@ -15,7 +18,8 @@
   const KLJUC = 'hodocasnik2:zvuk';
   const DAT = {
     car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=2', kocenje: 'zvuk/auto-kocenje.mp3?v=2', kvacilo: .45, stop: 1.45, glas: .8 },
-    moto: { ubrzanje: 'zvuk/motor-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 }
+    moto: { ubrzanje: 'zvuk/motor-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 },
+    'moto:sportski': { ubrzanje: 'zvuk/motor-h2-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-h2-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 }
   };
   const PRETAPANJE = .04, NAJKRACA = 1.2;   // s; kraća vožnja (npr. smanjeno kretanje) ide bez zvuka
   let ctx = null, izlaz = null, sad = null, red = 0;
@@ -39,7 +43,14 @@
       .then(b => (buf[url] = b), () => { uc[url] = null; return null; });
     return uc[url];
   }
-  const sve = () => Object.values(DAT).forEach(d => { ucitaj(d.ubrzanje); ucitaj(d.kocenje); });
+  // zvuk za vozilo v (car, moto) prema onome što se nosi iz ormara; bez svog zvuka vrijedi zvuk vrste
+  const ORM = { car: 'auto', moto: 'moto' };
+  function izbor(v) {
+    let k = null;
+    try { k = root.Ormar && ORM[v] ? root.Ormar.izgled()[ORM[v]] : null; } catch (e) { }
+    return (k && DAT[v + ':' + k]) || DAT[v] || null;
+  }
+  const sve = () => Object.keys(ORM).forEach(v => { const d = izbor(v); if (d) { ucitaj(d.ubrzanje); ucitaj(d.kocenje); } });
   function otkljucaj() {
     if (!ukljucen) return;
     const c = kontekst(); if (!c) return;
@@ -67,7 +78,7 @@
   }
 
   function voznja(v) {
-    const d = DAT[v]; if (!ukljucen || !d || !kontekst()) return null;
+    const d = izbor(v); if (!ukljucen || !d || !kontekst()) return null;
     ucitaj(d.ubrzanje); ucitaj(d.kocenje);
     let moj = 0, ubrz = null;
     return (k, trajanje, cilj) => {
