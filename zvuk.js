@@ -1,5 +1,7 @@
 /* Hodočasnik: zvukovi igre (Web Audio).
-   Zasad samo auto, i to u ritmu vožnje: od ulaska do izlaska (alati/zvuk_auto.py, sintetiziran redni šesterac, nije snimka).
+   Zasad auto i motor, i to u ritmu vožnje: od ulaska do izlaska. Oba su sintetizirana, nisu snimke:
+   auto alati/zvuk_auto.py (redni šesterac), motor alati/zvuk_motor.py (trkaći četverocilindraš kao u MotoGP-u, 18 000 o/min).
+   Motor ide istim redom kao auto, uz quickshifter (1., 2., duga 3.) i međugas 3 -> 2 -> 1 pri kočenju.
      ulazak (board)   kreće zvuk/auto-ubrzanje.mp3: gas, a na oznaci `kvacilo` start s kvačilom točno kad auto krene
      vožnja (ride)    brzine 1., 2., 3. (dulje vožnje i 4., 5., 6.) dok auto ubrzava, pa zvuk/auto-kocenje.mp3 tako da
                       auto stane na oznaci `stop` u trenutku kad vožnja završi (kočenje ne kreće prije 45 % vožnje)
@@ -12,7 +14,8 @@
   'use strict';
   const KLJUC = 'hodocasnik2:zvuk';
   const DAT = {
-    car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=2', kocenje: 'zvuk/auto-kocenje.mp3?v=2', kvacilo: .45, stop: 1.45, glas: .8 }
+    car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=2', kocenje: 'zvuk/auto-kocenje.mp3?v=2', kvacilo: .45, stop: 1.45, glas: .8 },
+    moto: { ubrzanje: 'zvuk/motor-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 }
   };
   const PRETAPANJE = .04, NAJKRACA = 1.2;   // s; kraća vožnja (npr. smanjeno kretanje) ide bez zvuka
   let ctx = null, izlaz = null, sad = null, red = 0;
