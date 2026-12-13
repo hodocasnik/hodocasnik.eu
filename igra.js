@@ -67,7 +67,9 @@ let CATS = [], byId = {}, HUM = null, USED = new Set(['walk', 'bike', 'moto', 'h
 let S = { mode: 'daily', phase: 'start', cats: [], i: 0, res: [], km: 0 };
 let timer = null, tStart = 0, tries = [], tryS = [], hurried = false, rideP = null, fbJoke = '', rush = false;
 let kutija = false;   // rezultat pitanja: kutijica s odgovorom stiže tek nakon vožnje (kao u Dokle?)
-let seen = new Set();                 // šale i vozila koji su se danas već pojavili
+const SALE_KEY = 'hodocasnik2:sale:' + dKey;   // šale dnevnog puta koje su se danas već pojavile, i nakon osvježavanja stranice
+let seen = new Set(store.get(SALE_KEY) || []);  // šale i vozila koji su se danas već pojavili
+try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('hodocasnik2:sale:') && k !== SALE_KEY) localStorage.removeItem(k); } } catch (e) { }
 
 const stationAt = km => SCN.stationAt(km) || ST[0];
 const nextSt = km => SCN.nextStation(km);
@@ -80,7 +82,11 @@ const bags = {};
 function joke(kind, ok) {
   const L = (HUM && HUM[kind]) || [], key = kind + (ok ? '+' : '');
   if (!bags[key]) bags[key] = M.shuffle(ok ? L.filter(ok) : L, M.rng(M.seedOf(dKey + key)));
-  while (bags[key].length) { const j = bags[key].pop(); if (!seen.has(j)) { seen.add(j); return j; } }
+  while (bags[key].length) {
+    const j = bags[key].pop(); if (seen.has(j)) continue;
+    seen.add(j); if (S.mode === 'daily') store.set(SALE_KEY, [...(store.get(SALE_KEY) || []), j].slice(-60));
+    return j;
+  }
   return '';
 }
 const once = (id, text) => { if (!text || seen.has(id)) return ''; seen.add(id); return text; };
@@ -105,7 +111,8 @@ SCN.onFrame = (km, z) => {
   if (k === shownKm) return; shownKm = k;
   $('#kmNow').innerHTML = `${k}<span class="od"> / ${GOAL}</span> km`;
   const nx = nextSt(km), at = stationAt(km);
-  $('#mjesto').textContent = `${at.n} · ${(z || SCN.zoneAt(km)).n}`;
+  const zn = (z || SCN.zoneAt(km)).n, preko = SCN.zoneAt(at.km).n !== zn;   // iza postaje, a već u drugoj zemlji: „Kotor → Albanija”
+  $('#mjesto').innerHTML = `${esc(at.n)}<span class="drz">${preko ? ' → ' : ' · '}${esc(zn)}</span>`;
   $('#kmNext').innerHTML = nx ? `Sljedeća postaja: ${esc(nx.n)}, još ${Math.round(nx.km - km)} km` : 'Cilj: Jeruzalem!';
   $('#fill').style.width = `${Math.min(100, km / GOAL * 100)}%`;
 };
@@ -182,11 +189,11 @@ function renderCard() {
   if (S.phase === 'q') {
     C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
     + `<div class="dno qdno">
-    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Odgovori</button></form>
+    <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit" aria-label="Odgovori"><span class="bt">Odgovori</span><span class="bi" aria-hidden="true">➤</span></button></form>
     <p class="qpre" id="pre" role="status" aria-live="assertive"></p>
-    <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span></div></div>`;
+    <div class="qhint"><button class="skip" id="skip" type="button">Ne znam, idem dalje</button><span class="boost" id="boost">⚡×1,3</span><span class="qbroj" id="qbroj" aria-live="polite"></span></div></div>`;
     $('#f').onsubmit = e => { e.preventDefault(); submit($('#ans').value); };
-    $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } };
+    $('#ans').oninput = () => { if (pit || dvo) { pit = null; dvo = ''; pre(''); } brojZnakova(); };
     $('#f').parentNode.onkeydown = e => { if (e.key === 'Escape' && pit) { e.preventDefault(); e.stopPropagation(); posaljiOvako(); } };
     $('#skip').onclick = () => submit('', true);
     $('#ans').focus({ preventScroll: true }); return;
@@ -311,7 +318,7 @@ function renderKraj(C) {
   C.innerHTML = `<div class="rez" id="rez" tabindex="-1"><div class="rezc">
     <p class="rezt">${S.mode === 'daily' ? `Hodočasnik · dan #${dayNo}` : 'Hodočasnik · vježba'}</p>
     <p class="rezkm">${S.km}<span> / ${GOAL} km</span></p>
-    <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli do ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
+    <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli ${SCN.zoneAt(at.km).n !== z.n ? 'iza' : 'do'} ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
     <p class="arrive"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
     ${naPosluzitelju ? `<h3 class="rezh">Današnji hodočasnici</h3>
     <div class="hstat" id="hStat"><div class="hk-karta" id="hKarta"></div><p class="hn" id="hN" role="status">Brojim današnje hodočasnike…</p><div id="hOstalo"></div></div>` : ''}
@@ -640,6 +647,19 @@ function pitaj(u, d) {
   document.querySelectorAll('#pre button').forEach(b => { b.onpointerdown = b.onmousedown = ev => ev.preventDefault(); });
   const inp = $('#ans'); if (inp) inp.focus({ preventScroll: true });
 }
+/* Polje prima najviše 80 znakova: od 60 nadalje vidi se koliko je ostalo, da se duga rečenica ne odreže bez znanja. */
+function brojZnakova() {
+  const inp = $('#ans'), el = $('#qbroj'); if (!inp || !el) return;
+  const n = inp.value.length, max = +inp.maxLength || 80;
+  el.textContent = n >= max - 20 ? `${n}/${max}` : '';
+  el.title = n >= max ? 'Više znakova ne stane u polje.' : '';
+  el.classList.toggle('puno', n >= max);
+}
+/* Poruka uz polje koja ne troši pokušaj (npr. unos bez ijednog slova). */
+function napomena(msg) {
+  const err = $('#err'), inp = $('#ans'); if (err) err.textContent = msg;
+  if (inp) { inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); inp.focus(); }
+}
 function posaljiOvako() { const inp = $('#ans'); if (inp) submit(inp.value, false, true); }
 /* Scena je uvijek preko cijelog ekrana, pa se Gospa vidi i dok igrač piše odgovor (tipkovnica samo umanji scenu). */
 async function submit(text, skip, ovako) {
@@ -647,6 +667,7 @@ async function submit(text, skip, ovako) {
   const moja = S, id = S.cats[S.i], clean = skip ? '' : text.trim().replace(/\s+/g, ' ').slice(0, 80);
   if (!skip) {
     if (!clean) return;
+    if (!/[\p{L}\p{N}]/u.test(clean)) { napomena('Odgovor treba imati barem jedno slovo.'); return; }
     if (tries.some(t => M.norm(t) === M.norm(clean))) { pit = null; pre(''); wrongTry('', 'Taj je odgovor već bio. Probaj nešto drugo.'); return; }
     if (!ovako && (pit && pit.u === clean || dvo === clean) && performance.now() - pitanoU < PROCITAJ) return;
   }

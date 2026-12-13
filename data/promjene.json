@@ -1,5 +1,12 @@
 [
   {
+    "id": "sitni-popravci-unos",
+    "d": "2026-12-13",
+    "tip": "kamen",
+    "naslov": "Sitni popravci uz odgovor i na uskom ekranu",
+    "opis": "Na uskim mobitelima polje za odgovor je šire, a gumb Odgovori postaje strelica. Od 60 znakova vidi se koliko ih je upisano, a najviše ih stane 80. Unos bez ijednog slova više ne troši pokušaj. Natpis rijetkosti odgovora više ne izlazi iz okvira. Iza postaje, kad već prijeđeš u drugu zemlju, gore piše npr. „Kotor → Albanija”. Šala se u istom danu ne ponavlja ni nakon osvježavanja stranice, a gumb izbornika i „Ne znam, idem dalje” lakše se pogađaju prstom."
+  },
+  {
     "id": "novi-auti",
     "d": "2026-12-13",
     "tip": "dionica",
