@@ -1,12 +1,20 @@
 /* Hodočasnik: zvukovi igre (Web Audio).
-   Zasad auto i motor, i to u ritmu vožnje: od ulaska do izlaska. Oba su sintetizirana, nisu snimke:
-   auto alati/zvuk_auto.py (redni šesterac), motor alati/zvuk_motor.py (trkaći četverocilindraš kao u MotoGP-u, 18 000 o/min).
+   Zasad auto, motor i helikopter, i to u ritmu vožnje. Svi su sintetizirani, nisu snimke:
+   auto alati/zvuk_auto.py (redni šesterac), motor alati/zvuk_motor.py (trkaći četverocilindraš kao u MotoGP-u, 18 000 o/min),
+   helikopter alati/zvuk_heli.py (težak dvokraki rotor, turbina).
    Motor ide istim redom kao auto, uz quickshifter (1., 2., duga 3.) i međugas 3 -> 2 -> 1 pri kočenju.
      ulazak (board)   kreće zvuk/auto-ubrzanje.mp3: gas, a na oznaci `kvacilo` start s kvačilom točno kad auto krene
      vožnja (ride)    brzine 1., 2., 3. (dulje vožnje i 4., 5., 6.) dok auto ubrzava, pa zvuk/auto-kocenje.mp3 tako da
                       auto stane na oznaci `stop` u trenutku kad vožnja završi (kočenje ne kreće prije 45 % vožnje)
      izlazak          ler dok izlaze, pa se stiša kad auto nestaje (vfade)
+   Helikopter kreće već s nagradom (konfeti) i prati svaki korak animacije (vidi letjelica niže):
+     nagrada          heli-dolazak.mp3 izdaleka, s lijeva: helikopter dolijeće
+     dolazak (varr)   spušta se pred hodočasnika (udarci lopatica najjači) i sleti na oznaci `dodir1` kad korak završi
+     ulazak (board)   rotor se vrti na tlu; na oznaci `polet` (početak vožnje) puna snaga i polijetanje, pa let
+     vožnja (ride)    heli-slijetanje.mp3 se pretopi u istom taktu rotora prije spuštanja, dodir s tlom (`dodir2`) na kraju vožnje
+     izlazak          rotor na tlu, a kad helikopter nestaje (vfade), turbina se gasi i zvuk se stiša
    Zvuk.voznja(v) vraća funkciju koju igra.js daje Sceni.ride (zove se na početku svakog koraka vožnje), ili null.
+   igra.js je zove i s ('nagrada', sekunde do dolaska vozila) čim krenu konfeti; auto i motor to ne trebaju.
    Zvuk.stani() stiša sve (iduće pitanje). Preglednik pušta zvuk tek nakon prvog dodira ili tipke, pa se tada i učitava.
    Gumb u izborniku (#zvukBtn) gasi i pali zvuk, a izbor se pamti na uređaju (hodocasnik2:zvuk).
    Na iPhoneu zvuk poštuje prekidač za tihi način. */
@@ -15,9 +23,13 @@
   const KLJUC = 'hodocasnik2:zvuk';
   const DAT = {
     car: { ubrzanje: 'zvuk/auto-ubrzanje.mp3?v=2', kocenje: 'zvuk/auto-kocenje.mp3?v=2', kvacilo: .45, stop: 1.45, glas: .8 },
-    moto: { ubrzanje: 'zvuk/motor-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 }
+    moto: { ubrzanje: 'zvuk/motor-ubrzanje.mp3?v=1', kocenje: 'zvuk/motor-kocenje.mp3?v=1', kvacilo: .45, stop: 1.45, glas: .8 },
+    // helikopter: oznake iz alati/zvuk_heli.py; fb je takt udaraca lopatica, faza1 i faza2 udarac u letu u svakom dijelu
+    heli: { dolazak: 'zvuk/heli-dolazak.mp3?v=1', slijetanje: 'zvuk/heli-slijetanje.mp3?v=1', let: true, varr: 1.4,
+      dodir1: 3.8, polet: 4.25, dodir2: 2.4, fb: 10.7666015625, faza1: 6.04087, faza2: 0.27897, glas: 1 }
   };
   const PRETAPANJE = .04, NAJKRACA = 1.2;   // s; kraća vožnja (npr. smanjeno kretanje) ide bez zvuka
+  const TOCNO = .05, PRETOP_LET = .12;      // helikopter: koliko smije kasniti za slikom; pretapanje dolaska u slijetanje
   let ctx = null, izlaz = null, sad = null, red = 0;
   const buf = {}, uc = {};
   let ukljucen = true;
@@ -39,7 +51,8 @@
       .then(b => (buf[url] = b), () => { uc[url] = null; return null; });
     return uc[url];
   }
-  const sve = () => Object.values(DAT).forEach(d => { ucitaj(d.ubrzanje); ucitaj(d.kocenje); });
+  const datoteke = d => [d.ubrzanje, d.kocenje, d.dolazak, d.slijetanje].filter(Boolean);
+  const sve = () => Object.values(DAT).forEach(d => datoteke(d).forEach(ucitaj));
   function otkljucaj() {
     if (!ukljucen) return;
     const c = kontekst(); if (!c) return;
@@ -66,9 +79,61 @@
     const t = ctx.currentTime; s.izvori.forEach(x => utisaj(x, t, fade));
   }
 
+  /* Helikopter: dio 1 (dolazak) svira od nagrade, a na početku svakog koraka (jout, varr, board, ride) se provjeri je li
+     na mjestu na kojem treba biti; ako kasni ili žuri više od TOCNO, pretopi se na pravo mjesto. Dio 2 (slijetanje) se pretopi malo prije nego što se helikopter počne spuštati (zadnjih 18 % vožnje),
+     tako da dodir s tlom u zvuku padne na kraj vožnje; pomak do pola udarca lopatice drži isti takt rotora. */
+  function letjelica(d) {
+    const P = 1 / d.fb;
+    let moj = -1, a = null, sidro = null;
+    const pocni = () => { stani(.1); moj = red; sad = { izvori: [] }; a = null; sidro = null; if (ctx.state === 'suspended') ctx.resume().catch(() => { }); };
+    // sidro: u trenutku sidro.t dio 1 treba biti na sidro.o (zvuk ide toliko ranije koliko kasne zvučnici)
+    function uskladi(t, o, fade) {
+      sidro = { t, o };
+      const s = sad, sid = sidro;
+      ucitaj(d.dolazak).then(b => {
+        if (!b || moj !== red || sad !== s || sidro !== sid) return;
+        const sada = ctx.currentTime; let o = sid.o + (sada - sid.t) + kasnjenje();
+        if (a) {
+          const x = a.o0 + (sada - a.t0);
+          if (Math.abs(x - o) < TOCNO) return;
+          utisaj(a, sada, fade);
+        }
+        const kad = sada + Math.max(0, -o), od = Math.max(0, o);
+        if (od > b.duration - .3) { a = null; return; }
+        a = izvor(b, kad, od, d.glas, a ? fade : .3); a.t0 = kad; a.o0 = od; s.izvori.push(a);
+      });
+    }
+    return (k, trajanje, cilj) => {
+      if (!ctx || (!ukljucen && k)) return;
+      const sada = ctx.currentTime;
+      if (k === 'nagrada') { pocni(); uskladi(sada, d.dodir1 - d.varr - trajanje, .2); return; }
+      if (moj !== red || !sad) {   // bez nagrade (ili nakon stišavanja): kreće tek s dolaskom
+        if (k !== 'jout' && k !== 'varr') return;
+        pocni();
+      }
+      if (k === 'jout') uskladi(sada, d.dodir1 - d.varr - trajanje, .2);
+      else if (k === 'varr') uskladi(sada, d.dodir1 - trajanje, .15);
+      else if (k === 'board') uskladi(sada, d.dodir1, .08);
+      else if (k === 'ride') {
+        if (trajanje < NAJKRACA) { stani(.15); return; }
+        uskladi(sada, d.polet, .08);
+        const vod = Math.min(d.dodir2 - .1, .18 * trajanje + .35), s = sad, T = sada + trajanje - vod - kasnjenje();
+        ucitaj(d.slijetanje).then(b => {
+          if (!b || moj !== red || sad !== s) return;
+          const kad = Math.max(ctx.currentTime, T); let o = d.dodir2 - vod + (kad - T);
+          if (a) { const f = ((a.o0 + kad - a.t0 - d.faza1) - (o - d.faza2)) / P; o += (f - Math.round(f)) * P; utisaj(a, kad, PRETOP_LET); }
+          a = null; sidro = null;   // dio 1 je gotov
+          s.izvori.push(izvor(b, kad, o, d.glas, PRETOP_LET));
+        });
+      } else if (k === 'vfade') { if (moj === red) stani(Math.max(.3, trajanje)); }
+      else if (k === null) { if (moj === red) stani(.15); }
+    };
+  }
+
   function voznja(v) {
     const d = DAT[v]; if (!ukljucen || !d || !kontekst()) return null;
-    ucitaj(d.ubrzanje); ucitaj(d.kocenje);
+    datoteke(d).forEach(ucitaj);
+    if (d.let) return letjelica(d);
     let moj = 0, ubrz = null;
     return (k, trajanje, cilj) => {
       if (k === 'board') {
