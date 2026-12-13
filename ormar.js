@@ -470,6 +470,36 @@ function crtajPlocu() {
   crtajSve();
 }
 function crtajSve() { avatari(); slika(); crtajKarticu(); }
+/* Sličice jedne mreže u istom mjerilu, pa je mali auto manji od kombija, a kapa manja od jakne. Mjera je sličica na granici
+   najširih 20 %: ona ispuni okvir, a nekoliko većih (pick-up, hitna) stane u okvir i ne smanji sve ostale.
+   K je najveće povećanje, H najveća visina u px.
+   Okvir slike je u svim pločicama mreže iste visine, pa imena i oznake stoje u istoj liniji. */
+function razmjer(ul, K, H) {
+  const sl = [...ul.querySelectorAll('.ofr > canvas')]; if (!sl.length) return;
+  const sw = sl.map(c => c.width).sort((a, b) => b - a), mw = sw[Math.floor(sl.length * 0.2)];
+  const mh = Math.max(...sl.map(c => c.height * Math.min(1, mw / c.width))), vh = Math.max(...sl.map(c => c.height));
+  const k = H ? Math.min(K, H / vh) : K;
+  sl.forEach(c => { c.style.width = `min(${(c.width / mw * 100).toFixed(2)}%, ${Math.round(c.width * k)}px)`; c.style.maxWidth = '100%'; c.style.height = 'auto'; });
+  ul.querySelectorAll('.ofr').forEach(f => { f.style.aspectRatio = `${mw} / ${mh.toFixed(1)}`; f.style.maxHeight = Math.round(vh * k) + 'px'; });
+}
+/* Odjeća: svaki predmet stane u isti okvir (H px visine, cijela širina pločice); mali predmeti se povećaju najviše K puta,
+   pa kapa ili rukavice nisu točkica, a haljina ne izlazi iz okvira. */
+function uklopi(ul, H, K) {
+  ul.querySelectorAll('.ofr').forEach(f => { f.style.height = H + 'px'; });
+  ul.querySelectorAll('.ofr > canvas').forEach(c => { c.style.width = `min(100%, ${Math.round(c.width * Math.min(K, H / c.height))}px)`; c.style.height = 'auto'; });
+}
+/* Kružići boja u jednakim redovima: do 9 boja u jednom redu kad stanu (najmanje 28 px), inače jednaki redovi (17 = 6+6+5 ili 9+8)
+   s kružićima od najmanje 34 px. Najviše 44 px. */
+function uravnotezi(root) {
+  if (!root) return;
+  root.querySelectorAll('.okrug').forEach(g => {
+    const n = g.children.length, W = g.clientWidth - 6; if (!n || W <= 0) return;
+    const min = n <= 9 ? 28 : 34, maxKol = Math.max(1, Math.floor((W + 6) / (min + 6))), redovi = Math.ceil(n / maxKol);
+    g.style.setProperty('--kol', Math.ceil(n / redovi));
+  });
+}
+let rsz = 0;
+addEventListener('resize', () => { cancelAnimationFrame(rsz); rsz = requestAnimationFrame(() => { if (box && !box.hidden) uravnotezi(box); }); });
 function avatari() {
   box.querySelectorAll('.oav').forEach(b => { const kk = b.dataset.lik; b.replaceChildren(glava(ghSlika(spOd(kk), ghOd(O, kk)), 'oavl', 2, 60)); });
 }
@@ -559,6 +589,8 @@ function crtajOdjecu(el) {
     if (utor === 'kosa' || utor === 'brada') { const ii = gh.i.filter(x => S.P[x] && S.P[x].m !== 'kosa' && S.P[x].m !== 'brada' && S.P[x].m !== 'glava'); fr2.appendChild(glava(ghSlika(s, { i: [...ii, +id], b: { [id]: (gh.b || {})[id] }, koza: gh.koza }), 'oglavas', 0, 105)); }
     else fr2.appendChild(predmetSlika(s, +id, (gh.b || {})[id]));
   });
+  el.querySelectorAll('.ogrid2').forEach(ul => { if (!ul.querySelector('.oglava')) uklopi(ul, 76, 1.5); });
+  uravnotezi(el);
   el.onclick = e => {
     const skb = e.target.closest('[data-sk]'), t = e.target.closest('.otile2[data-id]'), kz = e.target.closest('[data-koza]'), bj = e.target.closest('[data-boja]');
     const n = nosi(), g2 = JSON.parse(JSON.stringify(ghOd(O, likOd(O)))); let msg = '';
@@ -606,6 +638,8 @@ function crtajVozila(el) {
   el.innerHTML = h;
   el.querySelectorAll('.ovrb').forEach(b => b.querySelector('.ovri').appendChild(voziloSlika(b.dataset.vr, POCETNO[b.dataset.vr], 'izvorna', 0, 'ovrik')));
   el.querySelectorAll('.otile2[data-id]').forEach(b => { const y = byId[b.dataset.id]; b.querySelector('.ofr').appendChild(voziloSlika(y.m, y.v, y.stalna ? 'izvorna' : boja, 0)); });
+  el.querySelectorAll('.ogrid2').forEach(ul => razmjer(ul, vrsta === 'moto' ? 2 : 1.6));
+  uravnotezi(el);
   // auti iz PixelLaba (#60) crtaju se iz slika: kad se učitaju, kartica se nacrta ponovno (jednom, i kad slika ne stigne)
   if (vrsta === 'auto' && SCN && SCN.autoGotov) {
     const cekaj = PREDMETI.filter(y => y.m === 'auto' && vidljiv(y) && !SCN.autoGotov(y.v)).map(y => SCN.autoUcitaj(y.v));
