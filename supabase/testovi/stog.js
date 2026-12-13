@@ -44,13 +44,20 @@ async function baza(ime, { migracije = () => true, kategorija = 849 } = {}) {
     where exists (select 1 from igra.kategorije k where k.id = c.id)`, [JSON.stringify(R)]);
   await db.query(`insert into igra.sale (vrsta, tekst) values ('krivo', 'Probna šala za krivi odgovor.'), ('isteklo', 'Probna šala za isteklo.'), ('kraj', 'Probna šala za kraj.')`);
   await db.query(`update igra.postavke set vrijednost = to_jsonb((igra.danas() - 7)::text) where kljuc = 'pocetak'`);
-  for (const f of L.filter(f => f >= '20261207210131' && migracije(f))) await primijeni(f);
+  const bezZakljucavanja = ZAKLJUCAJ && !migracije(ZAKLJUCAJ);   // migracije koje grade na zaključavanju dolaze tek sa zakljucaj(db)
+  for (const f of L.filter(f => f >= '20261207210131' && migracije(f) && !(bezZakljucavanja && NAKON_ZAKLJUCAVANJA.includes(f)))) await primijeni(f);
   return db;
 }
 /* Migracija koja zaključava stari tijek. baza(…, { migracije: f => f !== ZAKLJUCAJ }) je stanje prije nje, a zakljucaj(db) je primijeni.
    Sve migracije prije nje (f < ZAKLJUCAJ) su produkcija prije revizije 8. 12. 2026. */
 const ZAKLJUCAJ = fs.readdirSync(path.join(KORIJEN, 'supabase/migrations')).find(f => f.endsWith('_zakljucaj_stari_tijek.sql'));
-const zakljucaj = db => db.query(fs.readFileSync(path.join(KORIJEN, 'supabase/migrations', ZAKLJUCAJ), 'utf8'));
+/* Migracije koje grade na zaključavanju (trebaju postavku preuzimanje_do i mijenjaju funkcije koje ono postavlja). U produkciji su
+   primijenjene poslije njega, pa ih baza(…) bez ZAKLJUCAJ preskače, a zakljucaj(db) ih primijeni odmah iza njega, istim redom.
+   Bez toga bi test prije zaključavanja vrtio funkciju koja u tom stanju nikad nije postojala, a zaključavanje bi je prepisalo starom. */
+const NAKON_ZAKLJUCAVANJA = fs.readdirSync(path.join(KORIJEN, 'supabase/migrations')).filter(f => f.endsWith('_preuzimanje_otporno.sql')).sort();
+const zakljucaj = async db => {
+  for (const f of [ZAKLJUCAJ, ...NAKON_ZAKLJUCAVANJA]) await db.query(fs.readFileSync(path.join(KORIJEN, 'supabase/migrations', f), 'utf8'));
+};
 
 /* Poziv javne funkcije kao PostgREST: uloga iz prijave ili ključa, imenovani argumenti, jedna transakcija. */
 const OBLIK = new WeakMap();
