@@ -679,6 +679,47 @@
 "skupina": "Krist i Biblija"
 },
 {
+"id": "q025-redovi-prije-1200",
+"k": "Redovi prije 1200.",
+"tema": "Crkva",
+"q": "Navedi red ili redovničku zajednicu osnovanu prije 1200. godine.",
+"a": [
+"Benediktinci|1|oko 529.|benedikt*",
+"Cisterciti|1|1098.|cisterc*",
+"Kartuzijanci|2|1084.|kartuz*",
+"Malteški red (ivanovci)|2|oko 1113.|maltes*;ivanovc*;hospitalc*",
+"Templari|2|1119., ukinuti 1312.|templar*",
+"Premonstratenzi|3|1120.|premonstr*;norbert*",
+"Kamaldoljani|3|oko 1012.|kamaldol*",
+"Klinijevci (Cluny)|3|910.|klinij*;cluny*",
+"Trinitarci|4|1198.|trinitar*",
+"Augustinski kanonici|4|11. st.|augustins* kanoni*;augustins*",
+"Bazilijanci|4|4. st.|bazilijan*",
+"Valombrozanci|5|oko 1036.|valombro*;vallombros*",
+"Teutonski viteški red|5|1190.|teutons*;njemack* red*",
+"Antonini|5|bolnički red sv. Antuna, oko 1095.|antonin*",
+"Gilbertinci|6|oko 1130., Engleska|gilbertin*",
+"Grandmontanci|6|oko 1076.|grandmont*",
+"Fontevraudski red|6|1101.|fontevr*",
+"Humilijati|7|12. st.|humilij*",
+"Red sv. Lazara|7|viteški red, oko 1120.|lazar*",
+"Kanonici Svetoga groba|7|1114.|svet* grob*;grob*"
+],
+"w": [
+"franjev*;kapucin*|Franjevci su osnovani 1209.",
+"dominikan*|Dominikanci su osnovani 1216.",
+"karmeli*|Karmelićani su pravilo dobili 1206.–1214.",
+"pavlin*|Pavlini su nastali u 13. stoljeću.",
+"isusov*|Isusovci su osnovani 1540.",
+"augustinc*|Augustinci (OSA) kao red nastali su 1244.",
+"salezijan*|Salezijance je u 19. stoljeću osnovao sv. Ivan Bosco (1815.–1888.).",
+"jezuit*|Isusovci (jezuiti) su osnovani 1540.",
+"klaris*|Klarise su nastale 1211. ili 1212., kad se sv. Klara posvetila Bogu."
+],
+"razine": 7,
+"skupina": "Crkva i sveci"
+},
+{
 "id": "q152-sveci-i-sakramenti",
 "k": "Sveci i sakramenti",
 "tema": "Liturgija",
