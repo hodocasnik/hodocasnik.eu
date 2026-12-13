@@ -20,10 +20,50 @@ function list(id) {
   }
   return listovi[id];
 }
+/* Ghibli likovi (kao u igri): hodočasnik i hodočasnica sprijeda iz ormara (Ormar.ghSlika), Isus iz likovi/put (GhibliPut).
+   Ako Ghibli likovi nisu dostupni, crta se stari lik iz slagača. */
+const GH_KOMPLET = { m: 'm01_mladi_hodocasnik', z: 'z01_mlada_hodocasnica' };
+function ghCrtaj(c, src, sx, sy, w, h) {
+  c.width = w; c.height = h; c.classList.add('pv-gh');
+  const g = c.getContext('2d'); g.clearRect(0, 0, w, h);
+  if (c.dataset.z) { g.save(); g.translate(w, 0); g.scale(-1, 1); }
+  g.drawImage(src, sx, sy, w, h, 0, 0, w, h);
+  if (c.dataset.z) g.restore();
+}
+function ghLik(c, sp) {
+  const P = window.GhibliPut;
+  if (c.dataset.ja && P && P.spol && P.spol() === sp) {   // svoj lik u sceni: bočno, kao na putu (lik je već složen)
+    const o = P.okvir('p', 's'); if (o) { ghCrtaj(c, o.sh, o.sx + o.ax - 50, o.sy + o.ay - 184, 100, 184); return true; }
+  }
+  if (!window.Ormar || !Ormar.ghibli || !Ormar.ghSlika) return false;
+  Ormar.ghibli().then(d => {
+    const iz = Ormar.izgled ? Ormar.izgled() : null, svoj = c.dataset.ja && iz && iz.lik === sp && iz.gh && iz.gh.i && iz.gh.i.length;
+    const k = (d.kompleti || []).find(x => x.id === GH_KOMPLET[sp]), gh = svoj ? iz.gh : k ? { i: k.i } : null;
+    const im = gh && Ormar.ghSlika(sp, gh); if (im) ghCrtaj(c, im, 0, 0, im.width, im.height);
+  }).catch(() => { });
+  return true;
+}
+function ghIsus(c) {
+  const P = window.GhibliPut; if (!P || !P.okvir) return false;
+  if (P.ucitajGotove) P.ucitajGotove();
+  let n = 0;
+  const t = () => {
+    if (!c.isConnected) return;
+    const o = P.okvir('j', c.dataset.p === 'sprijeda' ? 'you' : 's');
+    if (!o) { if (++n < 40) setTimeout(t, 150); return; }
+    ghCrtaj(c, o.sh, o.sx + o.ax - 50, o.sy + o.ay - 184, 100, 184);   // isti okvir kao lik iz ormara: 100 × 184, stopala na dnu
+  };
+  t(); return true;
+}
 /* <canvas data-lik="isus" data-p="desno" data-z="1"> se nacrta kad slagač složi lik; data-z="1" je zrcalno (gleda lijevo) */
 function nacrtaj(root) {
-  if (!SL) return;
   root.querySelectorAll('canvas[data-lik]').forEach(c => {
+    const k = c.dataset.lik;
+    if ((k === 'm' || k === 'z') && ghLik(c, k)) c.dataset.gh = '1';
+    else if (k === 'isus' && ghIsus(c)) c.dataset.gh = '1';
+  });
+  if (!SL) return;
+  root.querySelectorAll('canvas[data-lik]:not([data-gh])').forEach(c => {
     const id = ID[c.dataset.lik] || c.dataset.lik, [x, y] = POGLED[c.dataset.p] || POGLED.sprijeda;
     c.width = W; c.height = H;
     list(id).then(sh => {
@@ -37,7 +77,7 @@ function nacrtaj(root) {
     try { const c = window.Scena.thumb(s.dataset.vozilo, true, 2); c.className = 'pv-voz oauto'; c.style.width = ''; s.replaceWith(c); } catch (e) { }
   });
 }
-const L = (k, p, cls = '', zrcalo = false) => `<canvas class="pv-lik ${cls}" data-lik="${k}" data-p="${p}"${zrcalo ? ' data-z="1"' : ''} aria-hidden="true"></canvas>`;
+const L = (k, p, cls = '', zrcalo = false, ja = false) => `<canvas class="pv-lik ${cls}" data-lik="${k}" data-p="${p}"${zrcalo ? ' data-z="1"' : ''}${ja ? ' data-ja="1"' : ''} aria-hidden="true"></canvas>`;
 const plamen = () => { const p = document.querySelector('#vatraBtn .plamen'); return p ? p.outerHTML.replace(' ugasla', '').replace('class="plamen', 'class="plamen pv-plamen') : '<span class="pv-plamen"></span>'; };
 const rod = (m, z) => lik === 'z' ? z : m;
 
@@ -64,7 +104,7 @@ function sadrzaj(k) {
       karta: `<p class="pv-h2">Vatrice</p><div class="pv-vatre">${Array.from({ length: 7 }, (_, i) => `<span style="--d:${(0.3 + i * 0.35).toFixed(2)}s">${plamen()}</span>`).join('')}</div>
         <p class="pv-mali">Svaki završeni dan pali vatricu. Dani zaredom čine niz.</p>
         <div class="pv-prof"><span>Profil je dobrovoljan: samo nadimak, bez e-pošte.</span><button type="button" class="pv-link" data-a="profil">Napravi</button></div>`,
-      scena: L(ja, 'hod', 'pv-lijevo pv-hod') + L('isus', 'desno', 'pv-desno pv-hod', true),
+      scena: L(ja, 'hod', 'pv-lijevo pv-hod', false, true) + L('isus', 'desno', 'pv-desno pv-hod', true),
       h: rod('Spreman si za put', 'Spremna si za put'), p: 'Igrom otključavaš likove, odjeću i vozila u Ormaru (☰ gore lijevo), ništa se ne kupuje. S profilom niz ostaje spremljen. Pravila su pod »Kako se igra?«.', gumb: 'Kreni na put' };
   }
 }
