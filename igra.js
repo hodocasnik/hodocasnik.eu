@@ -111,12 +111,23 @@ function glasNatpis(lik, tekst) {
   glasN.L.push({ lik, tekst });
   const el = $('#glasNat'); if (el) el.innerHTML = glasHTML(glasN.kad);
   const j = $('#kutija .joke'); if (j) j.remove();   // Isus ili Gospa govore: šala te kutijice se ne pokazuje
-  const b = $('#glasDalje'); if (b) b.hidden = false;
+  glasGovori = true;
+  const b = $('#nx'); if (b && glasCeka) { b.disabled = true; b.classList.add('glas-ceka'); }
+}
+/* Glas se ne preskače: dok Isus ili Gospa govore, gumb Dalje čeka. glasCeka je obećanje do kraja glasova trenutka,
+   a glasGovori kaže da je glas stvarno krenuo (prije toga Dalje radi kao i inače). */
+let glasCeka = null, glasGovori = false;
+function glasPrati(p) {
+  glasCeka = p;
+  Promise.resolve(p).catch(() => { }).then(() => {
+    if (glasCeka !== p) return; glasCeka = null; glasGovori = false;
+    const b = $('#nx'); if (b) { b.disabled = false; b.classList.remove('glas-ceka'); if (document.activeElement === document.body || !document.activeElement) b.focus({ preventScroll: true }); }
+  });
 }
 const glasKutija = (r, old) => {
   if (!glasOK()) return;
   glasN = { kad: 'fb' + S.i, L: [] };
-  Glas.odgovor({ dan: dKey, r, old, km: S.km, i: S.i, N, res: S.res, cilj: GOAL, natpis: glasNatpis });
+  glasPrati(Glas.odgovor({ dan: dKey, r, old, km: S.km, i: S.i, N, res: S.res, cilj: GOAL, natpis: glasNatpis }));
 };
 
 /* ===== PRIKAZ ===== */
@@ -201,8 +212,7 @@ function renderCard() {
   }
   const c = byId[S.cats[S.i]], head = `<div class="meta"><span>Kategorija ${S.i + 1} od ${N}${S.phase === 'cd' ? '' : `<span class="chip">${esc(c.k)}</span>`}</span></div>`;
   if (S.phase === 'cd') {
-    C.innerHTML = PL('qban', `${head}<p class="cd" id="cd" aria-live="assertive"></p><div id="glasNat" class="glasnat" aria-live="polite">${glasHTML('cd')}</div><p class="ref">Vrijeme kreće kad se pojavi pitanje.</p><button class="skip" id="glasDalje" type="button"${glasN.kad === 'cd' && glasN.L.length ? '' : ' hidden'}>Preskoči ▸▸</button>`);
-    $('#glasDalje').onclick = () => { if (window.Glas) Glas.stani(); }; return;
+    C.innerHTML = PL('qban', `${head}<p class="cd" id="cd" aria-live="assertive"></p><div id="glasNat" class="glasnat" aria-live="polite">${glasHTML('cd')}</div><p class="ref">Vrijeme kreće kad se pojavi pitanje.</p>`); return;
   }
   if (S.phase === 'q') {
     C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><div id="glasNat" class="glasnat" aria-live="polite">${glasHTML('q' + S.i)}</div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
@@ -239,7 +249,7 @@ function renderCard() {
       ${r.tries && r.tries.length ? `<p class="you">${r.v ? 'Prije toga' : 'Pokušaji'}: ${r.tries.map(esc).join(', ')}</p>` : ''}
       ${r.v ? `<p class="ref">Izvor: ${esc(r.r)}${r.note ? ` · ${esc(r.note)}` : ''}</p>` : ''}
       <div id="glasNat" class="glasnat" aria-live="polite">${glasHTML('fb' + S.i)}</div>${glasN.kad === 'fb' + S.i && glasN.L.length ? '' : jokeHTML(fbJoke)}
-      <div class="gumbi"><button class="btn gold" id="nx" type="button">${zadnje ? 'Vidi svoj put' : 'Dalje'} ▶</button></div>
+      <div class="gumbi"><button class="btn gold${glasCeka && glasGovori ? ' glas-ceka' : ''}" id="nx" type="button"${glasCeka && glasGovori ? ' disabled' : ''}>${zadnje ? 'Vidi svoj put' : 'Dalje'} ▶</button></div>
     </div>`;
     if (r.v) C.querySelector('.kikona').append(thumb(r.v, 2));
     $('#nx').onclick = onNext;
@@ -571,8 +581,9 @@ async function begin() {
     const moja = S;
     glasN = { kad: 'cd', L: [] }; S.phase = 'cd'; render();
     await Glas.pocetak({ dan: dKey, natpis: glasNatpis }).catch(() => { });
+    glasGovori = false;
     if (S !== moja || S.phase !== 'cd') return;
-    glasN = { kad: '', L: [] }; const b = $('#glasDalje'); if (b) b.hidden = true;
+    glasN = { kad: '', L: [] };
   }
   if (S.i === 0 && !reduce) {
     S.phase = 'cd'; render();
@@ -639,7 +650,7 @@ function startTimer(proslo) {
   const tick = () => {
     const el = (performance.now() - tStart) / 1000, left = Math.max(0, SECS - el);
     if (!cekao && el >= 20 && S.mode === 'practice' && !tries.length && window.Glas && !preview) {   // Isus u vježbi, kad igrač dugo razmišlja
-      cekao = true; glasN = { kad: 'q' + S.i, L: [] }; Glas.cekanje({ dan: dKey, natpis: glasNatpis });
+      cekao = true; glasN = { kad: 'q' + S.i, L: [] }; glasPrati(Glas.cekanje({ dan: dKey, natpis: glasNatpis }));
     }
     const bar = $('#tbar'), sec = $('#secs'), bo = $('#boost');
     if (bar) { bar.firstElementChild.style.clipPath = `inset(0 ${(1 - Math.ceil(left) / SECS) * 100}% 0 0)`; bar.classList.toggle('low', left < 8); }
@@ -782,6 +793,7 @@ async function celebrate(r, old) {
   const nx = $('#nx'); if (nx && (document.activeElement === document.body || !document.activeElement)) nx.focus({ preventScroll: true });
 }
 async function onNext() {
+  if (glasCeka && glasGovori) return;   // glas Isusa ili Gospe se ne preskače
   if (window.Zvuk) Zvuk.stani();
   if (window.Glas) Glas.stani();
   const b = $('#nx'); if (b) b.disabled = true;

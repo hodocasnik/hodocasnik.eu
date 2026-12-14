@@ -8,6 +8,8 @@
      dopušta stupac Najviše (smije).
    - Rečenica dana: za svako mjesto i pobliže (vozilo, grad, svetište, niz) svaki dan jedna, ista za sve igrače, i ne ponavlja
      se dok se ne potroše sve s tog mjesta (recenicaDana, isto kao u probi „glasovi po danima”).
+   Glas se ne može preskočiti ni ugasiti (autoričina odluka): na početku nema preskakanja, gumb Dalje čeka da glas završi,
+   a gumb za zvuk gasi sve osim glasova. Prekida ga samo skrivena stranica ili novi glas.
    Uređaj pamti što je čuo (hodocasnik2:glas): dnevnik zadnjih 200 rečenica i vozila iz ormara kojima se već vozio.
    igra.js zove: Glas.ucitaj() kad je dan učitan, Glas.pocetak(o) kad igrač krene na put, Glas.odgovor(o) kad stigne kutijica,
    Glas.cekanje(o) u vježbi nakon 20 s bez odgovora i Glas.stani() kad ide dalje. o.natpis(lik, tekst) javlja rečenicu za natpis. */
@@ -144,25 +146,29 @@
     return (gospaPrva ? [G, I] : [I, G]).filter(Boolean);
   }
 
-  /* ===== IZVEDBA: natpis, Gospa u sceni i glas ===== */
-  let red = 0;
-  const cekaj = (ms, moj) => new Promise(res => { const t0 = Date.now(), f = () => (moj !== red || Date.now() - t0 >= ms ? res() : setTimeout(f, 100)); f(); });
+  /* ===== IZVEDBA: natpis, Gospa u sceni i glas =====
+     Glasovi idu redom: novi čeka da stari završi (ne prekida ga). Glas.stani() prekida sve, i one koji čekaju (gen). */
+  let gen = 0, tece = Promise.resolve();
+  const cekaj = (ms, g) => new Promise(res => { const t0 = Date.now(), f = () => (g !== gen || Date.now() - t0 >= ms ? res() : setTimeout(f, 100)); f(); });
   async function izvedi(L, o, danas, s) {
-    const moj = ++red;
     L.forEach(c => s.log.push({ d: danas, k: c.k, p: c.p || null, lik: MJ[c.k][0], id: c.x.id }));
     spremi(s);
-    if (!L.length) javi('Nitko ne govori.');
-    for (const c of L) {
-      if (moj !== red) return;
-      const lik = MJ[c.k][0];
-      javi(`▶ ${lik === 'isus' ? 'Isus' : 'Gospa'}: ${ime(c)} (${c.zasto}) · ${c.x.id}`);
-      if (o.natpis) try { o.natpis(lik, c.x.tekst, c.x.id); } catch (e) { }
-      if (lik === 'gospa' && root.Scena && root.Scena.gospa) try { root.Scena.gospa(0); } catch (e) { }
-      const cuo = root.Zvuk && root.Zvuk.govor ? await root.Zvuk.govor(c.x.datoteka + '?v=1') : false;
-      if (moj !== red) return;
-      if (!cuo) await cekaj(Math.min(7, +c.x.trajanje || 4) * 1000, moj);   // bez zvuka natpis ostaje koliko bi trajao glas
-      await cekaj(300, moj);
-    }
+    if (!L.length) { javi('Nitko ne govori.'); return; }
+    const g = gen, prije = tece; let gotovo; tece = new Promise(r => { gotovo = r; });
+    try {
+      await prije;
+      for (const c of L) {
+        if (g !== gen) return;
+        const lik = MJ[c.k][0];
+        javi(`▶ ${lik === 'isus' ? 'Isus' : 'Gospa'}: ${ime(c)} (${c.zasto}) · ${c.x.id}`);
+        if (o.natpis) try { o.natpis(lik, c.x.tekst, c.x.id); } catch (e) { }
+        if (lik === 'gospa' && root.Scena && root.Scena.gospa) try { root.Scena.gospa(0); } catch (e) { }
+        const cuo = root.Zvuk && root.Zvuk.govor ? await root.Zvuk.govor(c.x.datoteka + '?v=1') : false;
+        if (g !== gen) return;
+        if (!cuo) await cekaj(Math.min(7, +c.x.trajanje || 4) * 1000, g);   // glas se nije čuo: natpis ostaje koliko bi trajao glas
+        await cekaj(300, g);
+      }
+    } finally { gotovo(); }
   }
 
   /* ===== TRENUCI U IGRI ===== */
@@ -241,7 +247,7 @@
     const s = stanje();
     return izvedi(plan(s, o.dan, [{ k: 'cekanje', zasto: '20 s bez odgovora u vježbi' }], false), o, o.dan, s);
   }
-  function stani() { red++; if (root.Zvuk && root.Zvuk.staniGovor) root.Zvuk.staniGovor(); }
+  function stani() { gen++; if (root.Zvuk && root.Zvuk.staniGovor) root.Zvuk.staniGovor(); }
 
   root.Glas = { ucitaj, pocetak, odgovor, cekanje, stani, recenicaDana, danBroj, get spreman() { return !!(R && R.length); } };
 })(window);
