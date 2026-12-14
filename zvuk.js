@@ -76,7 +76,8 @@
   const buf = {}, uc = {};
   let ukljucen = true;
   try { ukljucen = localStorage.getItem(KLJUC) !== '0'; } catch (e) { }
-  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { }
+  // Na iPhoneu Web Audio sam poštuje tihi način (na tiho se ne čuje ništa), pa se vrsta zvuka (navigator.audioSession) ne dira:
+  // izričito 'ambient' je jedina razlika prema pregledniku u kojem zvuk radi, a na iPhoneu (Safari i Chrome) igra je bila nijema.
 
   /* iPhone (Safari): zvuk se smije pokrenuti samo u dodiru, a stanje nije samo 'suspended' nego i 'interrupted'
      (poziv, druga aplikacija, zaključan zaslon). budi() ga budi u svakom stanju osim 'running'. */
@@ -127,7 +128,8 @@
     sve();
     if (cekaDodir) { const e = cekaDodir; cekaDodir = null; if (Date.now() - e.t < 60000) setTimeout(() => efekt(e.id), 60); }
   }
-  ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(t => root.addEventListener(t, otkljucaj, { capture: true, passive: true }));
+  // samo dodiri koje iPhone priznaje za pokretanje zvuka (touchstart i pointerdown ne priznaje); na računalu ih ima dovoljno
+  ['touchend', 'pointerup', 'mousedown', 'click', 'keydown'].forEach(t => root.addEventListener(t, otkljucaj, { capture: true, passive: true }));
 
   // kašnjenje izlaza (zvučnici, Bluetooth): zvuk se pušta toliko ranije da se čuje u trenutku slike
   const kasnjenje = () => Math.min(.3, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
