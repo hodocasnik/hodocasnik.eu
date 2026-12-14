@@ -354,6 +354,7 @@ function renderKraj(C) {
     <p class="rezkm">${S.km}<span> / ${GOAL} km</span></p>
     <p class="rezgdje">${S.km >= GOAL ? 'Stigli ste u Jeruzalem! Krist je uskrsnuo!' : `Danas ste stigli ${SCN.zoneAt(at.km).n !== z.n ? 'iza' : 'do'} ${esc(at.g)}`} · ${esc(z.n)} · ${tocnih} od ${N} točno</p>
     <p class="arrive"><b>${esc(at.n)}:</b> ${esc(at.t)}</p>
+    ${S.mode === 'daily' ? '<button class="btn gold rez-dijeli" id="dijeli" type="button">Podijeli</button>' : ''}
     ${naPosluzitelju ? `<h3 class="rezh">Današnji hodočasnici</h3>
     <div class="hstat" id="hStat"><div class="hk-karta" id="hKarta"></div><p class="hn" id="hN" role="status">Brojim današnje hodočasnike…</p><div id="hOstalo"></div></div>` : ''}
     <h3 class="rezh">Dnevnik puta <small>tvoj dan na putu</small></h3>
@@ -361,7 +362,7 @@ function renderKraj(C) {
     <div id="albumKraj"></div>
     <div id="ormarKraj"></div>
     <div id="vatraKraj" style="margin-top:18px"></div>
-    <div class="rezgumbi"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="dijeli" type="button">Podijeli…</button></div>
+    ${S.mode === 'daily' ? '' : '<div class="rezgumbi"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="dijeliTxt" type="button">Podijeli…</button></div>'}
     ${S.mode === 'daily' ? '' : '<button class="btn tirk" id="prac" type="button">Nova vježba ∞</button>'}
     <button class="btn line mal" id="kartaBtn" type="button">Put na karti</button>
     <div id="cpMsg"></div>
@@ -379,8 +380,11 @@ function renderKraj(C) {
     <div class="hocjena"><div class="kv" role="group" aria-label="Ocjena dana od 1 do 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-o="${n}" aria-pressed="${n === moja}" class="${n === moja ? 'on' : ''}">${n}</button>`).join('')}</div>
       <p class="hlegenda"><span>1 = dosadno</span><span>5 = odlično</span></p><p class="hmsg" id="hOcMsg" role="status">${moja ? 'Hvala na ocjeni!' : ''}</p></div>` : ''}
     ${FOOT}</div></div>`;
-  $('#cp').onclick = copyShare; { const p = $('#prac'); if (p) p.onclick = startPractice; }   // vježba nakon dnevnog puta je uklonjena (Prinz, 14. 12.) $('#kartaBtn').onclick = () => otvoriKartu();
-  $('#dijeli').onclick = async () => { const text = shareText(); if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyShare(); };
+  { const p = $('#prac'); if (p) p.onclick = startPractice; }   // vježba nakon dnevnog puta je uklonjena (Prinz, 14. 12.)
+  $('#kartaBtn').onclick = () => otvoriKartu();
+  { const b = $('#dijeli'); if (b) b.onclick = dijeli; }   // dnevni put: izbornik Podijeli (podijeli.js)
+  { const b = $('#cp'); if (b) b.onclick = copyShare; }   // vježba: samo tekst, kao prije
+  { const b = $('#dijeliTxt'); if (b) b.onclick = async () => { const text = shareText(); if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyShare(); }; }
   const pb = $('#prijBtn'); if (pb) pb.onclick = () => Profil.otvori();
   C.querySelectorAll('.odgovori details').forEach(d => d.addEventListener('toggle', () => { if (d.open) popisOdgovora(d); }));
   if (window.Profil) Profil.kraj($('#vatraKraj'), dnevni);
@@ -863,6 +867,21 @@ function shareText() {
   const row = S.cats.map((_, k) => { const r = S.res[k], a = attempts(r); return (r && r.v ? EMO[r.v] : '❌') + (a > 1 || (r && !r.v && a) ? SUP(a) : ''); }).join(' ');
   const total = S.res.reduce((s, r) => s + attempts(r), 0);
   return `${head}\n${row}\n${S.km} / ${GOAL} km · ${stationAt(S.km).n} · pokušaja: ${total}\n${location.origin}${location.pathname}`;
+}
+/* Podijeli (podijeli.js, u window.KASNIJE): razglednica, story ili tekst s Isusovom rečenicom dana. Bez skripte ostaje stari tekst. */
+function podaciDana() {
+  const v = window.Profil && Profil.vatre ? Profil.vatre() : { niz: 0 };
+  return {
+    dan: dayNo, datum: today, lik: window.Ormar && Ormar.lik ? Ormar.lik() : 'm', ime: (window.Profil && Profil.nadimak) || '',
+    res: S.cats.map((_, k) => { const r = S.res[k]; return { v: (r && r.v) || null, km: r && r.v ? r.km || 0 : 0, a: attempts(r) }; }),
+    km: S.km, niz: v.niz || 0, pratiLink: window.Profil && Profil.pratiLink ? Profil.pratiLink() : null
+  };
+}
+async function dijeli() {
+  if (!window.Podijeli) await kasnijeGotovo();
+  if (!window.Podijeli) { copyShare(); return; }
+  if (window.Glas && Glas.ucitaj) Glas.ucitaj();
+  Podijeli.otvori(podaciDana());
 }
 async function copyShare() {
   const txt = shareText(), msg = $('#cpMsg');

@@ -1,5 +1,12 @@
 [
   {
+    "id": "podijeli-razglednica",
+    "d": "2026-12-14",
+    "tip": "kamen",
+    "naslov": "Podijeli svoj put: razglednica, story i Isusova rečenica dana",
+    "opis": "Na kraju dnevnog puta gumb Podijeli nudi razglednicu iz grada do kojeg si stigao, story s kartom puta ili samo tekst s vozilima dana. U tekstu je i ono što ti je Isus danas rekao, a svaki dan i poziv iz Evanđelja: Slijedi me, Pođi za mnom, Dođite i vidjet ćete. Nedjelje, Božić i blagdani svetaca s puta imaju svoj tekst. Poveznica na igru sad ima i sliku. Gumb Put na karti opet radi."
+  },
+  {
     "id": "titula-lik-na-karti",
     "d": "2026-12-14",
     "tip": "kamen",
