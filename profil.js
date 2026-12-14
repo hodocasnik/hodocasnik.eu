@@ -641,5 +641,6 @@ async function zajedno() {
 
 osvjeziGumb();
 poveznice();
-window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, zajedno, avatar, get prijavljen() { return !!P; }, get nadimak() { return P ? P.nadimak : null; } };
+window.Profil = { otvori, kraj, poticaj, pokreni, ormar: ormarPromijenjen, vatre, zajedno, avatar, get prijavljen() { return !!P; }, get nadimak() { return P ? P.nadimak : null; },
+  pratiLink: () => P && P.kod ? poveznica('prati', P.kod) : null };   // za poziv prijatelju u podijeli.js
 }

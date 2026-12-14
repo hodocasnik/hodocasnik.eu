@@ -249,5 +249,12 @@
   }
   function stani() { gen++; if (root.Zvuk && root.Zvuk.staniGovor) root.Zvuk.staniGovor(); }
 
-  root.Glas = { ucitaj, pocetak, odgovor, cekanje, stani, recenicaDana, danBroj, get spreman() { return !!(R && R.length); } };
+  /* za podijeli.js: odobrene rečenice i ona koju je lik danas rekao na ovom uređaju */
+  const recenice = () => R || [];
+  function danasRekao(lik) {
+    const danas = kljucDana(new Date()), s = stanje();
+    for (let i = s.log.length - 1; i >= 0; i--) { const e = s.log[i]; if (e.d === danas && e.lik === lik && e.id && PO[e.id]) return PO[e.id]; }
+    return null;
+  }
+  root.Glas = { ucitaj, pocetak, odgovor, cekanje, stani, recenicaDana, danBroj, recenice, danasRekao, get spreman() { return !!(R && R.length); } };
 })(window);
