@@ -1875,6 +1875,7 @@ const STARA_VOZ = /[?&]stara-vozila/.test(location.search);
 const VOZ_V = 1, PLV_TKO = ['prazno', 'isus', 'oba'];
 const PLV = {
   car: { ime: 'auto', id: ['auto', 'kupe'], vel: .9, w: 235, h: 84, G: 81, ax: 117, span: [2, 232], hipP: [75, 37], hipJ: [107, 40], glavaJ: [108, 8], rs: 1.2,
+    lak: 'lak',   // vozila/auto_lak.webp: maska laka za boju iz ormara (alati/auto_lak.py)
     kot: [[49.25, 63, 13.6], [192, 62.75, 13.6]],   // središta izmjerena po simetriji naplatka; guma (r 14–18) se ne vrti
     jah: { a: 'voz', b: 4, s: .215, o: [47.3, -.7], okno: [[57, 14], [62, 11], [67, 9], [83, 9], [84, 25], [55, 25], [54, 21]] } },
   moto: { ime: 'motor', id: ['moto', 'sportski'], vel: .34, w: 290, h: 276, G: 273, ax: 145, span: [2, 288], hipP: [75, 151], hipJ: [123, 163], glavaJ: [150, 24], rs: 6.8,
@@ -1914,13 +1915,35 @@ function vozD(v) { return plvVozilo(v) || vzVozilo(v) || VEH[v]; }
 /* Boja iz ormara vrijedi i u vožnji (Prinz, 13. 12.): karoserija prazne slike preboja se istim postupkom kao sličica u ormaru
    (Ormar.prebojajVozilo), a u slojevima s Isusom i hodočasnikom mijenjaju se samo pikseli karoserije, pa likovi ostaju svojih boja. */
 const plvHex = V => { const k = (ODJ.boje || {})[V.id[0]]; return k && k !== 'izvorna' && window.Ormar && Ormar.hexBoje ? Ormar.hexBoje(k) : null; };
+/* Lak auta u boji iz ormara (14. 12.): prebojavaju se samo pikseli iz maske laka (V.lak; staklo, naplatci, gume, svjetla i
+   tamni obrub nisu u njoj). Svjetlina piksela prema srednjoj svjetlini laka vodi novu boju: tamnije je sjena te boje,
+   svjetlije ide prema bijeloj (odsjaj). Zato je cijeli auto jednake boje, a sjene i odsjaji ostaju gdje su naslikani.
+   Isto računa alati/auto_lak.py za pregled. */
+function plvLak(c, mk, hex) {
+  const W = c.width, H = c.height, o = document.createElement('canvas'); o.width = W; o.height = H;
+  const g = o.getContext('2d', { willReadFrequently: true });
+  g.drawImage(mk, 0, 0); const M = g.getImageData(0, 0, W, H).data;
+  g.clearRect(0, 0, W, H); g.drawImage(c, 0, 0); const id = g.getImageData(0, 0, W, H), d = id.data;
+  const t = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), Y = i => (.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) / 255;
+  const ys = []; for (let i = 0; i < d.length; i += 4) if (M[i + 3] && d[i + 3]) ys.push(Y(i));
+  if (!ys.length) return o;
+  ys.sort((a, b) => a - b); const ref = ys[ys.length >> 1];
+  for (let i = 0; i < d.length; i += 4) {
+    if (!M[i + 3] || !d[i + 3]) continue;
+    const k = Y(i) / ref, a = Math.min(1, (k - 1) * 1.2);
+    for (let j = 0; j < 3; j++) d[i + j] = Math.round(255 * Math.max(0, Math.min(1, k <= 1 ? t[j] * k ** 1.1 : t[j] + (1 - t[j]) * a)));
+  }
+  g.putImageData(id, 0, 0); return o;
+}
 function plvObojena(V, tko, hex) {
   const o = plvSlika(V.ime, tko); if (!hex || !o.ok || !['prazno', 'isus', 'oba'].includes(tko)) return o;
   const n = V.ime + '_' + tko + hex; let r = PLVS[n]; if (r) return r;
   const p = plvSlika(V.ime, 'prazno'); if (!p.ok || !Ormar.prebojajVozilo) return o;
+  const mk = V.lak && plvSlika(V.ime, V.lak);
+  if (mk && !mk.ok && !mk.err) return o;   // maska laka se još učitava: dotad izvorna boja (ne sprema se)
   const W = V.w, H = V.h, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(o.im, 0, 0); const obojena = Ormar.prebojajVozilo(c, hex);
+  g.drawImage(o.im, 0, 0); const obojena = mk && mk.ok ? plvLak(c, mk.im, hex) : Ormar.prebojajVozilo(c, hex);
   if (tko !== 'prazno') {
     // likovi (Isus, naslikani hodočasnik) = pikseli bitno drukčiji od praznog vozila (zbroj razlika ≥ 45), bez tankih crta
     // (prozor i okvir vrata koji su u toj slici malo drukčije naslikani): maska se suzi i proširi za 1 px, pa joj se doda
@@ -1979,7 +2002,7 @@ function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
   // hodočasnik iz ormara (kad je složen) umjesto naslikanog dječaka; na motoru ispod je prazan motor, a Isus ide preko
   const J = o.p && V.jah && window.GhibliPut && GhibliPut.jahac(V.jah.a, V.jah.b) && (!V.jah.dalje || (GhibliPut.jahac(V.jah.a + 'i', V.jah.b) && plvIsusSam(V)));
   const tko = o.p ? (J ? (V.jah.dalje ? 'prazno' : 'isus') : 'oba') : o.j ? 'isus' : 'prazno';
-  const hex = o.slicica ? null : plvHex(V);   // sličice ostaju izvorne: ormar ih sam preboja
+  const hex = o.slicica ? o.hex || null : plvHex(V);   // sličice: boja koju pošalje ormar (inače izvorna)
   const c = plvPlatno(V, tko, pv, hex);
   if (!c) return false;
   const a = o.alpha ?? 1, sloj = n => plvPlatno(V, n, pv);
@@ -5386,20 +5409,20 @@ function plvSpreman(v, id) {
   if (id !== undefined ? id !== P.id[1] : ODJ[P.id[0]] && ODJ[P.id[0]] !== P.id[1]) return null;
   return plvSlojevi(P).every(t => plvSlika(P.ime, t).ok) ? P : null;
 }
-function slicicaNova(g, v, f, w, h, riders, id) {
+function slicicaNova(g, v, f, w, h, riders, id, hex) {
   let P = plvSpreman(v, id), vz = false;
   if (!P && id === undefined && VZG[v] && VZ && !STARA_VOZ && window.GhibliPut && GhibliPut.vozila62() && GhibliPut.spol() && (!riders || GhibliPut.jahac(v === 'donkey' ? 'mag' : 'ped', 0))) {
     const e = VZ.velicina(VZG[v].ime); P = Object.assign({ w: e.sirina, h: e.visina, G: e.tlo }, VZG[v]); vz = true;
   }
   if (!P) return false;
   const T = g.getTransform(), Z = T.a, k = Math.min((w - 2) / P.w, (h - 2) / P.h), pv = Z * k;
-  const ex = Math.round(T.e + (w - P.w * k) / 2 * Z), ey = Math.round(T.f + (h - 1 - (P.G + 1) * k) * Z), o = { p: riders, j: riders, slicica: true };
+  const ex = Math.round(T.e + (w - P.w * k) / 2 * Z), ey = Math.round(T.f + (h - 1 - (P.G + 1) * k) * Z), o = { p: riders, j: riders, slicica: true, hex };
   if (vz) { vzCrtaj(g, P, v, ex, ey, pv, Object.assign(o, { moving: f > 0 }), f * 6); return true; }
   return plvCrtaj(g, P, ex, ey, pv, o, f, f > 0, f * .8);
 }
-function paintVehicle(g, v, f, w, h, riders, V = VEH[v], id) {
+function paintVehicle(g, v, f, w, h, riders, V = VEH[v], id, hex) {   // vraća true kad je nacrtano naslikano vozilo (hex je tad već primijenjen)
   g.clearRect(0, 0, w, h);
-  if (v !== 'walk' && slicicaNova(g, v, f, w, h, riders, id)) return;
+  if (v !== 'walk' && slicicaNova(g, v, f, w, h, riders, id, hex)) return true;
   if (V && V.sc && V.sc !== 1) { g.translate(w / 2, h - 2); g.scale(V.sc, V.sc); g.translate(-w / 2, -(h - 2)); }
   const Z = g.getTransform().a, put = (s, x, y) => s.hi ? drawHi(g, s, x, y, s.kP ? Z / 3 : Math.max(1, Math.round(Z / 3))) : s.z ? g.drawImage(s.c, x - s.ox, y - s.oy, s.c.width / s.z, s.c.height / s.z) : g.drawImage(s.c, x - s.ox, y - s.oy);
   if (v === 'walk') { put(pilgrim(riders ? f : 0), 4, h - 28); put(jesus(riders ? (f + 2) % 4 : 0, false, riders ? 'you' : 'down'), 20, h - 30); return; }
@@ -5478,7 +5501,8 @@ const API = {
   // cijeli grad iz igre u pikselima (za odabir izreza znamenitosti)
   gradPiksel(n) { const t = SCN[n]; if (!t) return null; const s = mk(t[0], t[1], t[2], { pad: [2, 12, 2, 0], ol: false }); return { c: s.c, ox: s.ox, oy: s.oy, w: t[0], h: t[1] }; },
   // sličica auta iz ormara (id iz PIX ili 'kupe'), f = sličica vrtnje kotača
-  auto(id, riders = false, z = 1, f = 0) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'car', f, w, h, riders, V, id), !!V.clip); },
+  // hex: boja iz ormara. Naslikani auto preboja se na svojoj veličini (maska laka), a stari crtani auto, dok se slike ne učitaju, kao prije
+  auto(id, riders = false, z = 1, f = 0, hex = null) { const V = autoVeh(id), [w, h] = V.tile || TILE.car; return plocicaNova(w, h, z, riders, g => { if (!paintVehicle(g, 'car', f, w, h, riders, V, id, hex) && hex && window.Ormar && Ormar.prebojajVozilo) { const c = g.canvas, o = Ormar.prebojajVozilo(c, hex); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(o, 0, 0); g.restore(); } }, !!V.clip); },
   // slike auta iz PixelLaba (vozila/): obećanje koje se ispuni kad su učitane (za ormar, da sličica ne pokaže zamjenski auto)
   autoUcitaj: id => pixUcitaj(id),
   autoGotov: id => !PIX[id] || !!PIX[id].gotovo,
