@@ -1,7 +1,7 @@
 {
-  "opis": "Zvučni efekti Hodočasnika koje je autorica odabrala na sluh. glasnoca_db je glasnoća u miksu u odnosu na glas (0 dB), prioritet P1 je najvažniji (plan „Hodočasnik — zvuk, povratak i glasovi”).",
+  "opis": "Zvukovi Hodočasnika koje je autorica odabrala na sluh. Za efekte i nagrade glasnoca_db je glasnoća u miksu u odnosu na glas (0 dB), prioritet P1 je najvažniji (plan „Hodočasnik — zvuk, povratak i glasovi”). Za vožnje glas je množitelj glasnoće iz probe „nagrada pa vožnja”.",
   "format": "mp3, mono, 44,1 kHz, 96 kbps, vrh do −1 dBTP, tišina na početku izrezana",
-  "imena": "zvuk/sfx/<id>_a.mp3; dodatne inačice istog zvuka dobivaju _b, _c",
+  "imena": "zvuk/sfx/<id>_a.mp3 (dodatne inačice _b, _c) i zvuk/vozila/<vrsta>[_<oznaka>].mp3, kao u planu",
   "zvukovi": [
     {
       "id": "svetiste",
@@ -130,11 +130,246 @@
         "model": "eleven_text_to_sound_v3",
         "prompt": "treasure discovered: magical chest opening, golden shimmer and a triumphant fanfare. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
       }
+    },
+    {
+      "id": "nagrada_r1",
+      "datoteke": [
+        "zvuk/sfx/nagrada_r1_a.mp3"
+      ],
+      "dogadjaj": "Točan odgovor razine 1 (hodanje), s pečatom i konfetima",
+      "gdje": "igra.js celebrate, odmah s pečatom; vozilo kreće 1,3 s kasnije",
+      "glasnoca_db": -10,
+      "prioritet": "P2",
+      "trajanje_s": 0.71,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "simple soft reward chime, one gentle bell note with a little sparkle. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "nagrada_r2",
+      "datoteke": [
+        "zvuk/sfx/nagrada_r2_a.mp3"
+      ],
+      "dogadjaj": "Točan odgovor razine 2 (magarac), s pečatom i konfetima",
+      "gdje": "igra.js celebrate, odmah s pečatom; vozilo kreće 1,3 s kasnije",
+      "glasnoca_db": -9,
+      "prioritet": "P2",
+      "trajanje_s": 0.78,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "warm two-note reward chime with a soft sparkle. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "nagrada_r3",
+      "datoteke": [
+        "zvuk/sfx/nagrada_r3_a.mp3"
+      ],
+      "dogadjaj": "Točan odgovor razine 3 (bicikl), s pečatom i konfetima",
+      "gdje": "igra.js celebrate, odmah s pečatom; vozilo kreće 1,3 s kasnije",
+      "glasnoca_db": -8,
+      "prioritet": "P2",
+      "trajanje_s": 0.89,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "cheerful three-note rising reward chime with sparkles. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "nagrada_r4",
+      "datoteke": [
+        "zvuk/sfx/nagrada_r4_a.mp3"
+      ],
+      "dogadjaj": "Točan odgovor razine 4 (auto), s pečatom i konfetima",
+      "gdje": "igra.js celebrate, odmah s pečatom; vozilo kreće 1,3 s kasnije",
+      "glasnoca_db": -7,
+      "prioritet": "P2",
+      "trajanje_s": 0.89,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "bright rising reward arpeggio with shimmering sparkles, feels special. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "nagrada_r5",
+      "datoteke": [
+        "zvuk/sfx/nagrada_r5_a.mp3"
+      ],
+      "dogadjaj": "Točan odgovor razine 5 (motor), s pečatom i konfetima",
+      "gdje": "igra.js celebrate, odmah s pečatom; vozilo kreće 1,3 s kasnije",
+      "glasnoca_db": -6,
+      "prioritet": "P2",
+      "trajanje_s": 0.99,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "exciting rare item reward: fast rising arpeggio, coin shower and a bright sparkle burst. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "nagrada_r6",
+      "datoteke": [
+        "zvuk/sfx/nagrada_r6_a.mp3"
+      ],
+      "dogadjaj": "Točan odgovor razine 6 (helikopter), s pečatom i konfetima",
+      "gdje": "igra.js celebrate, odmah s pečatom; vozilo kreće 1,3 s kasnije",
+      "glasnoca_db": -5,
+      "prioritet": "P2",
+      "trajanje_s": 1.38,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "epic rare reward: power-up sweep into a short triumphant fanfare with glittering sparkles. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
+    },
+    {
+      "id": "nagrada_r7",
+      "datoteke": [
+        "zvuk/sfx/nagrada_r7_a.mp3"
+      ],
+      "dogadjaj": "Točan odgovor razine 7 (mlažnjak), s pečatom i konfetima",
+      "gdje": "igra.js celebrate, odmah s pečatom; vozilo kreće 1,3 s kasnije",
+      "glasnoca_db": -4,
+      "prioritet": "P1",
+      "trajanje_s": 1.8,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "legendary jackpot reward: short suspense riser bursting into a triumphant fanfare with a coin shower and magical glitter, the most exciting sound in the game. 8-bit chiptune arcade game sound with modern mobile game polish, bright, playful, satisfying, clean, no voices"
+      }
     }
   ],
   "u_izradi": [
-    "vozila (novi ormar)",
-    "glasovi Isusa i Gospe (nakon pregleda svećenika)",
+    "auto, motor, helikopter i avion: zvuk.js i datoteke na granama zvuk-auto-e46m3, zvuk-motor-h2, zvuk-motor-r1, zvuk-motogp, zvuk-helikopter i zvuk-avion",
+    "zvukovi ostalih auta iz ormara (zasad svi voze sa zvukom bijelog kupea)",
+    "glasovi Isusa i Gospe (baza po danima, nakon pregleda svećenika)",
     "ostali zvukovi događaja iz plana (čekaju izbor na probi)"
-  ]
+  ],
+  "vozila": [
+    {
+      "id": "hod",
+      "datoteke": [
+        "zvuk/vozila/hod.mp3"
+      ],
+      "zvuk": "Hodanje: koraci dvojice",
+      "petlja": true,
+      "kad": "petlja od početka koraka walk (pojača se za 0,15 s) do kraja walk, pa se stiša za 0,3 s",
+      "prioritet": "P3",
+      "glas": 1.028,
+      "trajanje_s": 6.01,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "two men walking together at a relaxed pace on a gravel country path, leather sandals crunching on small stones, two sets of steady footsteps slightly out of step, outdoors. realistic sound, steady and constant, clean recording, no music, no voices, no horn"
+      }
+    },
+    {
+      "id": "magarac",
+      "datoteke": [
+        "zvuk/vozila/magarac.mp3"
+      ],
+      "zvuk": "Magarac i Isus koji ga vodi: kopita i koraci",
+      "petlja": true,
+      "kad": "petlja od koraka jout (ili varr ako Isus nije na sceni): izdaleka (prigušeno, tiše, s lijeva) pa se približi tijekom varr; na kraju varr se stiša na 12 % (stoji dok hodočasnik sjeda), puna glasnoća u ride, 25 % u unboard, a u vfade se izgubi",
+      "prioritet": "P3",
+      "glas": 1.02,
+      "trajanje_s": 6.01,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "a small donkey walking calmly on a dirt road while a man in sandals walks beside it leading it by a rope, soft rhythmic hoof clip-clop together with human footsteps, faint creak of a leather saddle, no braying. realistic sound, steady and constant, clean recording, no music, no voices, no horn"
+      }
+    },
+    {
+      "id": "magarac_stane",
+      "datoteke": [
+        "zvuk/vozila/magarac_stane.mp3"
+      ],
+      "zvuk": "Magarac uspori i stane (zadnji koraci, frktanje)",
+      "petlja": false,
+      "kad": "kreće 0,8 s prije kraja koraka varr",
+      "prioritet": "P3",
+      "glas": 1.119,
+      "trajanje_s": 1.15,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "a donkey slowing down and stopping on a dirt road, last few hoof steps, then a soft snort. realistic sound effect, clean close recording, outdoors, no music, no voices"
+      }
+    },
+    {
+      "id": "magarac_njak",
+      "datoteke": [
+        "zvuk/vozila/magarac_njak.mp3"
+      ],
+      "zvuk": "Magarac se javi kad hodočasnik sjedne",
+      "petlja": false,
+      "kad": "na početku koraka board",
+      "prioritet": "P3",
+      "glas": 0.658,
+      "trajanje_s": 1.78,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "a real donkey braying once, a short gentle hee-haw, farm animal. realistic animal recording, clean, outdoors, no music, no human voices"
+      }
+    },
+    {
+      "id": "bicikl",
+      "datoteke": [
+        "zvuk/vozila/bicikl.mp3"
+      ],
+      "zvuk": "Bicikl za dvoje: pedale, lanac, slobodni hod",
+      "petlja": true,
+      "kad": "petlja od koraka jout (ili varr): izdaleka pa se približi tijekom varr; prije kraja varr se stiša na 10 % (koči), 15 % u board, puna glasnoća u ride, 15 % u unboard, a u vfade se izgubi",
+      "prioritet": "P3",
+      "glas": 1.108,
+      "trajanje_s": 6.01,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "close-up of a bicycle being ridden at an easy pace on a quiet path, pedals turning, chain clicking softly, freewheel ticking, light tire hum on the path, no engine, no motor, no traffic. realistic sound, steady and constant, clean recording, no music, no voices, no horn"
+      }
+    },
+    {
+      "id": "bicikl_kocnica",
+      "datoteke": [
+        "zvuk/vozila/bicikl_kocnica.mp3"
+      ],
+      "zvuk": "Bicikl koči i stane",
+      "petlja": false,
+      "kad": "završava 0,25 s nakon kraja koraka varr, kad bicikl stane",
+      "prioritet": "P3",
+      "glas": 0.997,
+      "trajanje_s": 1.2,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "a bicycle slowing down to a stop, short soft brake squeal, freewheel ticking fades, stops. realistic sound effect, clean close recording, outdoors, no music, no voices"
+      }
+    },
+    {
+      "id": "bicikl_zvonce",
+      "datoteke": [
+        "zvuk/vozila/bicikl_zvonce.mp3"
+      ],
+      "zvuk": "Zvonce kad sjednu na bicikl",
+      "petlja": false,
+      "kad": "na početku koraka board",
+      "prioritet": "P3",
+      "glas": 0.84,
+      "trajanje_s": 0.86,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "classic bicycle bell, two bright cheerful rings, ding ding. polished mobile game sound effect, warm and playful, clean, no voices"
+      }
+    }
+  ],
+  "petlje": "Petlja se vrti bez šava; pri puštanju odrezati tišinu koju na rubovima doda mp3 (loopStart/loopEnd), kao u probi."
 }
