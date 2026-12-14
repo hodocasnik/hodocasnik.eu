@@ -5062,7 +5062,7 @@ const speed = reduce ? .25 : 1;
 // korak(k, trajanje u s, cilj) se zove na početku svakog koraka vožnje (jout, varr, board, ride, unboard, vfade) i s null na kraju (zvuk)
 function go(v, km, say, korak) {
   return new Promise(res => {
-    if (S.step || S.km >= GOAL || km <= 0) { res({}); return; }
+    if (S.step || S.km >= GOAL || km <= 0) { if (typeof korak === 'function') try { korak(null, 0, false); } catch (e) { } res({}); return; }   // zvuk koji je krenuo s nagradom se stiša
     S.gospa = null;
     // zadnji korak do Jeruzalema traje dulje i blago usporava do zaustavljanja (svečani dolazak, cilj)
     const t = TIERS.find(x => x.v === v) || TIERS[0], dkm = Math.min(km, GOAL - S.km), cilj = S.km + dkm >= GOAL - 1e-6, dur = (t.d[0] + dkm / t.d[1]) * (cilj ? 1.7 : 1) + (cilj ? 2.5 : 0);
@@ -5422,7 +5422,7 @@ const TILE = { walk: [44, 36], donkey: [80, 80], bike: [96, 80], car: [140, 46],
 const overlay = (id, html, ms, cls) => { const el = $(id); if (!el) return; el.innerHTML = html; el.className = cls; void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t); if (ms) el._t = setTimeout(() => el.classList.remove('on'), ms); };
 const API = {
   ST, TIERS, GOAL, ZONES, onFrame: null,
-  get km() { return S.km; }, get busy() { return !!S.step; },
+  get km() { return S.km; }, get busy() { return !!S.step; }, get jIn() { return !!S.jIn; },   // jIn: Isus hoda uz hodočasnika (prije vozila prvo izađe s puta)
   ride: (v, km, say, korak) => go(v, km, say, korak),
   reset: km => resetState(km || 0),
   // prostor koji igra zauzima gore (naslov i pitanje) i dolje (polje za odgovor), u CSS pikselima; scena se smjesti između
