@@ -1,0 +1,23 @@
+# Ovo se NE objavljuje na hodocasnik.eu. Sve ostalo iz repozitorija se objavljuje.
+# Pravila su kao u .gitignore; putanja s / na početku znači od korijena repozitorija.
+
+# Razvoj, alati i baza
+/alati/
+/docs/
+/supabase/
+/README.md
+
+# Git, GitHub i postavke objave
+.git
+/.github/
+/.gitignore
+/.nojekyll
+/wrangler.jsonc
+.wrangler
+node_modules
+/dist/
+.DS_Store
+
+# Tajne nikad ne idu u objavu
+.env*
+.dev.vars*

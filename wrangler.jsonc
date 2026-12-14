@@ -1,0 +1,17 @@
+// Objava igre na hodocasnik.eu (Cloudflare Worker „hodocasnik-eu”, samo statične datoteke).
+//
+// Objavljuje se cijeli repozitorij OSIM onoga što je navedeno u .assetsignore
+// (alati/, docs/, supabase/, README.md, git i postavke). Nova mapa s datotekama
+// igre zato ide u objavu sama od sebe; mapu samo za razvoj treba dodati u .assetsignore.
+//
+// Cloudflare → Workers & Pages → hodocasnik-eu → Settings → Build:
+//   Build command:  (prazno)
+//   Deploy command: npx wrangler deploy --config wrangler.jsonc
+//   Root directory: /
+{
+  "name": "hodocasnik-eu",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}
