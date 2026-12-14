@@ -1439,6 +1439,14 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 .okod div{display:flex;gap:8px}.okod input{flex:1 1 0;width:0;min-width:0;min-height:44px;padding:0 12px;font:700 16px Nunito,system-ui,sans-serif}.okod .btn{flex:none;min-height:44px;padding:0 16px}
 .likf .olikg{height:150px;width:auto;image-rendering:pixelated}
 @media(max-width:600px){.modal .card.orm2{padding:12px}.ostage{height:300px}.olikf .ovel{height:270px}.otab2{font-size:15px}}
+/* glasovi Isusa i Gospe (glas.js): natpis rečenice u kartici dok govore */
+.glasnat:empty{display:none}
+.glasn{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--t-sv2,#e3e8f4);border:2px solid var(--t-svj,#c9cde0);color:var(--t-nav,#1f2740);font:700 15px/1.35 Nunito,system-ui,sans-serif;text-align:left;animation:cin .36s steps(4) both}
+.glasn b{flex:none;padding:1px 9px 2px;border-radius:99px;background:var(--t-plam,#ffb453);color:var(--t-nav,#1f2740);font:800 13px/1.5 Nunito,system-ui,sans-serif}
+.glasn.gospa b{background:#2f63b8;color:#fff}
+.kutija .glasn{font-size:14px}
+.qban #glasDalje{margin:2px 0 0}
+@media(max-width:600px){.glasn{font-size:13px;padding:6px 10px;margin-top:8px}}
 </style>
 </head>
 <body>
@@ -1514,8 +1522,9 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
 <script>window.KASNIJE = ['album.js?v=4', 'slavlje.js?v=7', 'karta.js?v=12'];</script>
-<script src="zvuk.js?v=7"></script>
-<script src="igra.js?v=30"></script>
+<script src="zvuk.js?v=8"></script>
+<script src="glas.js?v=1"></script>
+<script src="igra.js?v=31"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

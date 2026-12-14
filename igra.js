@@ -101,6 +101,23 @@ function roadJoke(from, to) {
 }
 const rod = t => window.Ormar && Ormar.rod ? Ormar.rod(t) : t;   // muški ili ženski oblik prema liku iz ormara
 const jokeHTML = j => j ? `<p class="joke">${esc(rod(j))}</p>` : '';
+/* ===== GLASOVI ISUSA I GOSPE (glas.js) =====
+   Čuju se u dnevnom putu (i u probi u artefaktu): na početku puta, kad stigne kutijica s rezultatom i u vježbi kad igrač dugo
+   razmišlja. Natpis rečenice ide u karticu, umjesto šale. glasN pamti natpise trenutka (kad: 'cd', 'fb3', 'q3'). */
+const glasOK = () => !!window.Glas && !preview && (S.mode === 'daily' || !!window.GLAS_PROBA);
+let glasN = { kad: '', L: [] };
+const glasHTML = kad => glasN.kad === kad ? glasN.L.map(x => `<p class="glasn ${x.lik}"><b>${x.lik === 'isus' ? 'Isus' : 'Gospa'}</b><span>${esc(x.tekst)}</span></p>`).join('') : '';
+function glasNatpis(lik, tekst) {
+  glasN.L.push({ lik, tekst });
+  const el = $('#glasNat'); if (el) el.innerHTML = glasHTML(glasN.kad);
+  const j = $('#kutija .joke'); if (j) j.remove();   // Isus ili Gospa govore: šala te kutijice se ne pokazuje
+  const b = $('#glasDalje'); if (b) b.hidden = false;
+}
+const glasKutija = (r, old) => {
+  if (!glasOK()) return;
+  glasN = { kad: 'fb' + S.i, L: [] };
+  Glas.odgovor({ dan: dKey, r, old, km: S.km, i: S.i, N, res: S.res, cilj: GOAL, natpis: glasNatpis });
+};
 
 /* ===== PRIKAZ ===== */
 let shownKm = -1;
@@ -184,10 +201,11 @@ function renderCard() {
   }
   const c = byId[S.cats[S.i]], head = `<div class="meta"><span>Kategorija ${S.i + 1} od ${N}${S.phase === 'cd' ? '' : `<span class="chip">${esc(c.k)}</span>`}</span></div>`;
   if (S.phase === 'cd') {
-    C.innerHTML = PL('qban', `${head}<p class="cd" id="cd" aria-live="assertive"></p><p class="ref">Vrijeme kreće kad se pojavi pitanje.</p>`); return;
+    C.innerHTML = PL('qban', `${head}<p class="cd" id="cd" aria-live="assertive"></p><div id="glasNat" class="glasnat" aria-live="polite">${glasHTML('cd')}</div><p class="ref">Vrijeme kreće kad se pojavi pitanje.</p><button class="skip" id="glasDalje" type="button"${glasN.kad === 'cd' && glasN.L.length ? '' : ' hidden'}>Preskoči ▸▸</button>`);
+    $('#glasDalje').onclick = () => { if (window.Glas) Glas.stani(); }; return;
   }
   if (S.phase === 'q') {
-    C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
+    C.innerHTML = PL('qban', `${head}<p class="q">${esc(c.q)}</p><p class="err" id="err" role="status" aria-live="assertive"></p><div id="jk"></div><div id="glasNat" class="glasnat" aria-live="polite">${glasHTML('q' + S.i)}</div><ul class="tried" id="tried" aria-label="Dosadašnji pokušaji"></ul>`)
     + `<div class="dno qdno">
     <form id="f" autocomplete="off"><span class="secs" id="secs" aria-label="Preostale sekunde">${SECS}</span><input type="text" id="ans" aria-label="Tvoj odgovor" placeholder="odgovor" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit" aria-label="Odgovori"><span class="bt">Odgovori</span><span class="bi" aria-hidden="true">➤</span></button></form>
     <p class="qpre" id="pre" role="status" aria-live="assertive"></p>
@@ -220,7 +238,7 @@ function renderCard() {
       ${!r.v && primjeri ? `<p class="prosao">Točno bi bilo npr.: <b>${primjeri}</b></p>` : ''}
       ${r.tries && r.tries.length ? `<p class="you">${r.v ? 'Prije toga' : 'Pokušaji'}: ${r.tries.map(esc).join(', ')}</p>` : ''}
       ${r.v ? `<p class="ref">Izvor: ${esc(r.r)}${r.note ? ` · ${esc(r.note)}` : ''}</p>` : ''}
-      ${jokeHTML(fbJoke)}
+      <div id="glasNat" class="glasnat" aria-live="polite">${glasHTML('fb' + S.i)}</div>${glasN.kad === 'fb' + S.i && glasN.L.length ? '' : jokeHTML(fbJoke)}
       <div class="gumbi"><button class="btn gold" id="nx" type="button">${zadnje ? 'Vidi svoj put' : 'Dalje'} ▶</button></div>
     </div>`;
     if (r.v) C.querySelector('.kikona').append(thumb(r.v, 2));
@@ -548,6 +566,13 @@ vidljivo();
 const toTop = () => { if (scrollY > 0) window.scrollTo(0, 0); };
 async function begin() {
   finalOverlay(false); toTop();
+  if (S.i === 0 && glasOK()) {   // Gospa ili Isus na početku puta, prije odbrojavanja (vrijeme pitanja još ne teče)
+    const moja = S;
+    glasN = { kad: 'cd', L: [] }; S.phase = 'cd'; render();
+    await Glas.pocetak({ dan: dKey, natpis: glasNatpis }).catch(() => { });
+    if (S !== moja || S.phase !== 'cd') return;
+    glasN = { kad: '', L: [] }; const b = $('#glasDalje'); if (b) b.hidden = true;
+  }
   if (S.i === 0 && !reduce) {
     S.phase = 'cd'; render();
     for (const n of ['3', '2', '1', 'Kreni!']) { const el = $('#cd'); if (!el || S.phase !== 'cd') return; el.textContent = n; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; await wait(n === 'Kreni!' ? 480 : 600); }
@@ -603,13 +628,18 @@ async function ask() {
     if (S.i >= N) { kraj(); return; }
     save(); return ask();
   }
+  if (window.Glas) Glas.stani();
   byId[id].q = d.q; S.phase = 'q'; tries = d.pokusaji.map(x => x.u); tryS = d.pokusaji.map(x => +x.s); pit = null; dvo = ''; salje = istek = false;
   render(); popisPokusaja(); SCN.mood('think'); startTimer(d.proslo);
 }
+let cekao = false;
 function startTimer(proslo) {
-  stopTimer(); tStart = performance.now() - (proslo || 0) * 1000; hurried = false;
+  stopTimer(); tStart = performance.now() - (proslo || 0) * 1000; hurried = false; cekao = false;
   const tick = () => {
     const el = (performance.now() - tStart) / 1000, left = Math.max(0, SECS - el);
+    if (!cekao && el >= 20 && S.mode === 'practice' && !tries.length && window.Glas && !preview) {   // Isus u vježbi, kad igrač dugo razmišlja
+      cekao = true; glasN = { kad: 'q' + S.i, L: [] }; Glas.cekanje({ dan: dKey, natpis: glasNatpis });
+    }
     const bar = $('#tbar'), sec = $('#secs'), bo = $('#boost');
     if (bar) { bar.firstElementChild.style.clipPath = `inset(0 ${(1 - Math.ceil(left) / SECS) * 100}% 0 0)`; bar.classList.toggle('low', left < 8); }
     if (sec) { sec.textContent = Math.ceil(left); sec.classList.toggle('low', left < 8); }
@@ -717,7 +747,7 @@ async function submit(text, skip, ovako) {
     rideP = celebrate(r, old); return;
   }
   render();
-  if (!r.v) { SCN.mood(timeout ? 'sleep' : null); if (!timeout) SCN.mood('no', 700); rideP = null;
+  if (!r.v) { SCN.mood(timeout ? 'sleep' : null); if (!timeout) SCN.mood('no', 700); rideP = null; glasKutija(r, old);
     // kad vrijeme istekne usred pisanja, Enter koji je igrač već pritiskao ne smije preskočiti odgovor
     const b = $('#nx'); if (timeout) setTimeout(() => { if (b.isConnected && document.activeElement === document.body) b.focus({ preventScroll: true }); }, 800); else b.focus({ preventScroll: true });
     return;
@@ -747,11 +777,12 @@ async function celebrate(r, old) {
   const res = await ride;
   // tek nakon vožnje stiže kutijica s odgovorom, vozilom i kilometrima; scena se pomakne gore da se hodočasnik vidi iznad nje
   if (res && res.passed) r.prosao = { n: res.passed.n, t: res.passed.t };
-  if (S.phase === 'fb' && S.res[S.i] === r) { kutija = true; render(); }
+  if (S.phase === 'fb' && S.res[S.i] === r) { kutija = true; render(); glasKutija(r, old); }
   const nx = $('#nx'); if (nx && (document.activeElement === document.body || !document.activeElement)) nx.focus({ preventScroll: true });
 }
 async function onNext() {
   if (window.Zvuk) Zvuk.stani();
+  if (window.Glas) Glas.stani();
   const b = $('#nx'); if (b) b.disabled = true;
   if (rideP) { rush = true; if (SCN.busy) SCN.hurry(5); await rideP; }
   rideP = null; rush = false;
@@ -795,7 +826,7 @@ function primi(d) {
 let practiceBusy = false;
 async function startPractice() {
   if (practiceBusy) return; practiceBusy = true;
-  stopTimer(); finalOverlay(false);
+  stopTimer(); finalOverlay(false); if (window.Glas) Glas.stani();
   const javi = t => { practiceBusy = false; const el = $('#cpMsg') || $('.u2pr'); if (el) el.innerHTML = `<p class="ref">${esc(t)}</p>`; };   // ostani gdje jesi
   let nova = null;
   if (!preview) try { nova = primi(await Veza.rpc('put_vjezbe', { p_izbjegni: seenGet() })); } catch (e) { if (e.hint === 'vjezba') { javi(e.message); return; } }
@@ -901,7 +932,7 @@ async function boot() {
   SCN.reset(S.km); save();
   const traje = CATS.some(c => c.stanje === 'traje');
   if (traje) ask().then(pokazi); else { render(); pokazi(); }
-  if (!d.gotovo) Veza.probudi();
+  if (!d.gotovo) { Veza.probudi(); if (window.Glas) Glas.ucitaj(); }
   /* Završeni dani i naknadno priznati kilometri stižu nakon prikaza, da igra ne čeka. */
   const won = await naknadno(d.naknadno_ceka), novi = await Veza.uskladi(d.posluzitelj_od).catch(() => []);
   if (novi.length && window.Ormar && Ormar.osvjezi) Ormar.osvjezi();

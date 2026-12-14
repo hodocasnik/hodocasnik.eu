@@ -36,7 +36,9 @@
    Zvuk.nagrada(v) pušta nagradu za točan odgovor razine vozila v (zvuk/sfx/nagrada_r1_a … r7_a) s pečatom i konfetima.
    Zvuk.voznja(v) vraća funkciju koju igra.js daje Sceni.ride (zove se na početku svakog koraka vožnje), ili null.
    igra.js je zove i s ('nagrada', sekunde do dolaska vozila) čim krenu konfeti; auto i motor to ne trebaju.
-   Zvuk.stani() stiša sve (iduće pitanje). Preglednik pušta zvuk tek nakon prvog dodira ili tipke, pa se tada i učitava.
+   Zvuk.stani() stiša sve, i glas (iduće pitanje). Preglednik pušta zvuk tek nakon prvog dodira ili tipke, pa se tada i učitava.
+   Zvuk.govor(url) pušta glas Isusa ili Gospe (glas.js) mimo ostalog zvuka, a sve ostalo se dok govori stiša za 12 dB; vraća
+   obećanje koje se ispuni kad glas završi (true) ili ako se nije čuo (false). Zvuk.staniGovor() stiša samo glas.
    Gumb u izborniku (#zvukBtn) gasi i pali zvuk, a izbor se pamti na uređaju (hodocasnik2:zvuk).
    Na iPhoneu zvuk poštuje prekidač za tihi način. */
 (function (root) {
@@ -144,6 +146,37 @@
     const s = sad; sad = null; if (!s || !ctx) return;
     const t = ctx.currentTime; s.izvori.forEach(x => utisaj(x, t, fade));
   }
+
+  /* Glas Isusa ili Gospe: ide ravno u zvučnike, mimo izlaza, a izlaz (nagrade, vozila, efekti) se dok govori stiša za 12 dB
+     i polako vrati kad završi. Novi glas prekida stari. */
+  const STISANO = Math.pow(10, -12 / 20);
+  let govori = null;
+  function izlazNa(v, t, trajanje) {
+    try { izlaz.gain.cancelScheduledValues(t); izlaz.gain.setValueAtTime(izlaz.gain.value, t); izlaz.gain.linearRampToValueAtTime(v, t + trajanje); } catch (e) { }
+  }
+  function govor(url) {
+    utisajGovor(.08);
+    if (!url || !ukljucen || !kontekst()) return Promise.resolve(false);
+    if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+    const moj = govori = { n: null, g: null, gotovo: null };
+    return new Promise(res => {
+      moj.gotovo = res;
+      ucitaj(url).then(b => {
+        if (!b || govori !== moj || !ukljucen) { if (govori === moj) govori = null; res(false); return; }
+        const t = ctx.currentTime + .03, n = ctx.createBufferSource(), g = ctx.createGain();
+        n.buffer = b; n.connect(g); g.connect(ctx.destination); n.start(t);
+        moj.n = n; moj.g = g;
+        izlazNa(STISANO, t, .25);
+        n.onended = () => { if (govori === moj) { govori = null; izlazNa(1, ctx.currentTime, .5); } res(true); };
+      });
+    });
+  }
+  function utisajGovor(fade = .25) {
+    const s = govori; govori = null; if (!s) return;
+    if (s.n && ctx) { const t = ctx.currentTime; utisaj(s, t, fade); izlazNa(1, t, .5); }
+    if (s.gotovo) s.gotovo(false);
+  }
+  function staniSve(fade = .35) { stani(fade); utisajGovor(Math.min(fade, .25)); }
 
   /* Helikopter: dio 1 (dolazak) svira od nagrade, a na početku svakog koraka (jout, varr, board, ride) se provjeri je li
      na mjestu na kojem treba biti; ako kasni ili žuri više od TOCNO, pretopi se na pravo mjesto. Dio 2 (slijetanje) se pretopi malo prije nego što se helikopter počne spuštati (zadnjih 18 % vožnje),
@@ -349,12 +382,12 @@
   function postavi(da) {
     ukljucen = !!da;
     try { localStorage.setItem(KLJUC, ukljucen ? '1' : '0'); } catch (e) { }
-    if (ukljucen) otkljucaj(); else stani(.15);
+    if (ukljucen) otkljucaj(); else staniSve(.15);
     gumb();
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stani(.1); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) staniSve(.1); });
   function spoji() { const b = document.getElementById('zvukBtn'); if (b) b.addEventListener('click', () => postavi(!ukljucen)); gumb(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spoji); else spoji();
 
-  root.Zvuk = { voznja, nagrada, stani, postavi, get ukljucen() { return ukljucen; } };
+  root.Zvuk = { voznja, nagrada, stani: staniSve, govor, staniGovor: utisajGovor, postavi, get ukljucen() { return ukljucen; } };
 })(window);
