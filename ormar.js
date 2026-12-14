@@ -728,6 +728,7 @@ async function kraj(el, dnevni, dan) {
       <button class="btn gold" type="button" id="ormKraj">Otvori ormar</button></div>`;
     el.querySelectorAll('[data-lik]').forEach(li => li.prepend(slicica(byId[li.dataset.lik], nos)));
     if (prvi && SCN.confetti) SCN.confetti(30);
+    el.dataset.novo = prvi ? dan : '';   // igra.js pusti zvuk ormar_novo kad se stranica s rezultatom stvarno vidi
   } else {
     const kand = Object.entries(PUT_ZA).map(([m, put]) => { const v = ST[put] || 0, x = PREDMETI.filter(y => y.m === m && y.put === put && (m !== 'skin' || y.v[0] === likOd(O))).sort((a, b) => a.p - b.p).find(y => v < y.p); return x && { x, p: PUT[put], v, r: (x.p - v) / x.p }; }).filter(Boolean).sort((a, b) => a.r - b.r)[0];
     if (!kand) { el.innerHTML = ''; return; }

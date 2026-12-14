@@ -392,6 +392,7 @@ function renderKraj(C) {
 function pokreni() {
   const z = $('#rez'); if (!z) return;
   z.classList.add('rz-kreni'); rezGotov = true;
+  { const o = $('#ormarKraj'); if (o && o.dataset.novo === dKey && window.Zvuk && Zvuk.efekt) Zvuk.efekt('ormar_novo'); }   // ormar je danas otključao nešto novo
   const dn = $('#hDan'); if (!dn) return;
   if (!('IntersectionObserver' in window)) { dn.classList.add('dn-vidi'); return; }
   const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { dn.classList.add('dn-vidi'); io.disconnect(); } }, { root: z, threshold: .25 });
@@ -794,6 +795,7 @@ async function onNext() {
    Rani hodočasnik i Bdjenje; za dnevni put ga računa poslužitelj (po Zagrebu), a ovdje je samo za prikaz do sljedećeg usklađivanja. */
 function kraj() {
   S.phase = 'end'; S.sat = new Date().getHours(); SCN.mood(null); save(); cekaKartu = true; rezGotov = false; render();
+  if (window.Zvuk && Zvuk.efekt) Zvuk.efekt('kraj_karta');   // karta se rasklopi
   otvoriKartu({ zatvori: 'Nastavi ▶', naZatvori: () => {
     const z = $('#rez'); if (z) { z.scrollTop = 0; z.focus({ preventScroll: true }); }
     // slavlje kao na Duolingu: vatrica, zajedničke vatrice s prijateljima, pa dio slagalice za album (jednom dnevno);
@@ -899,6 +901,7 @@ function lateToast(won) {
     <button class="btn gold" type="button">Hvala!</button>`;
   el.querySelector('button').onclick = () => el.remove();
   document.body.append(el);
+  if (ist && window.Zvuk && Zvuk.efekt) Zvuk.efekt('istrazivac', { nakonDodira: true });
   if (ist && window.Ormar && Ormar.osvjezi) Ormar.osvjezi();
 }
 /* Novi dan u ponoć: ako je stranica ostala otvorena preko ponoći, učitaj novi put čim igrač nije usred pitanja. */

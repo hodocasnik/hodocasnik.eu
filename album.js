@@ -485,7 +485,7 @@ async function animacija() {
   novo.style.cssText = staro.style.cssText; novo.className = 'al-prazno'; staro.replaceWith(novo);
   const de = dioEl(si, k, u); ispodRama(un, de); leti.remove();
   de.animate([{ transform: 'scale(1.16)', filter: 'brightness(1.5)' }, { transform: 'scale(.97)', filter: 'brightness(1.1)', offset: .55 }, { transform: 'scale(1)', filter: 'none' }], { duration: 420, easing: 'ease-out' });
-  efekt(un, 'utor', sx0, sy0, u * .7);
+  efekt(un, 'utor', sx0, sy0, u * .7); if (window.Zvuk && Zvuk.efekt) Zvuk.efekt('album_dio');
   const n = ima.length, tr = napr.querySelector('i'), ts = napr.querySelector('span:last-child');
   requestAnimationFrame(() => { tr.style.width = n / N * 100 + '%'; ts.textContent = `${n}/${N}`; });
   vrh();
@@ -502,6 +502,7 @@ async function animacija() {
 }
 /* svetac je složen: šavovi nestanu, zlatne zrake i vatromet (PixelLab), svetac se pokloni pa diše, karizma */
 async function slava(si, zona, ok, napr, msg, dalje, natpis) {
+  if (window.Zvuk && Zvuk.efekt) Zvuk.efekt('album_svetac');
   const s = SV[si], un = ok.querySelector('.al-unutra'), u = parseFloat(un.style.width) / CW, U = u * DPR;
   const full = slicica(si, U), fc = kopija(full, CW * u, CH * u); fc.className = 'al-cijela';
   ispodRama(un, fc); await wait(30); fc.style.opacity = 1;

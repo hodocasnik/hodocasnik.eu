@@ -39,6 +39,8 @@
    Zvuk.stani() stiša sve, i glas (iduće pitanje). Preglednik pušta zvuk tek nakon prvog dodira ili tipke, pa se tada i učitava.
    Zvuk.govor(url) pušta glas Isusa ili Gospe (glas.js) mimo ostalog zvuka, a sve ostalo se dok govori stiša za 12 dB; vraća
    obećanje koje se ispuni kad glas završi (true) ili ako se nije čuo (false). Zvuk.staniGovor() stiša samo glas.
+   Zvuk.efekt(id) pušta kratki zvuk trenutka iz zvuk/sfx (EFEKTI; popis i izvor u zvuk/sfx/zvukovi.json); zakašnjeli se preskoči.
+   S { nakonDodira: true } zvuk koji stigne prije prvog dodira (preglednik još ne pušta zvuk) čeka dodir, najviše minutu.
    Gumb u izborniku (#zvukBtn) gasi i pali zvuk, a izbor se pamti na uređaju (hodocasnik2:zvuk).
    Na iPhoneu zvuk poštuje prekidač za tihi način. */
 (function (root) {
@@ -101,7 +103,12 @@
   // nagrada za točan odgovor po razini vozila (R1 hodanje … R7 mlažnjak); unaprijed se učitavaju (mali su)
   const RAZINA = { walk: 1, donkey: 2, bike: 3, car: 4, moto: 5, heli: 6, jet: 7 };
   const nagradaUrl = v => RAZINA[v] ? `zvuk/sfx/nagrada_r${RAZINA[v]}_a.mp3?v=1` : null;
+  // efekti trenutaka u igri (plan „Hodočasnik — zvuk, povratak i glasovi”), svi mali, pa se učitaju unaprijed
+  const EFEKTI = ['svetiste', 'kraj_karta', 'vatrica_pali', 'znacka', 'album_dio', 'album_svetac', 'ormar_novo', 'istrazivac'];
+  const efektUrl = id => EFEKTI.includes(id) ? `zvuk/sfx/${id}_a.mp3?v=1` : null;
+  let cekaDodir = null;
   const sve = () => {
+    EFEKTI.forEach(id => ucitaj(efektUrl(id)));
     Object.keys(RAZINA).forEach(v => ucitaj(nagradaUrl(v)));
     Object.keys(DAT).filter(v => !v.includes(':')).forEach(v => { const d = izbor(v); if (d) datoteke(d).forEach(ucitaj); });
   };
@@ -110,6 +117,7 @@
     const c = kontekst(); if (!c) return;
     if (c.state === 'suspended') c.resume().catch(() => { });
     sve();
+    if (cekaDodir) { const e = cekaDodir; cekaDodir = null; if (Date.now() - e.t < 60000) setTimeout(() => efekt(e.id), 60); }
   }
   ['pointerdown', 'keydown', 'touchend'].forEach(t => root.addEventListener(t, otkljucaj, { capture: true, passive: true }));
 
@@ -235,6 +243,17 @@
     if (ctx.state === 'suspended') ctx.resume().catch(() => { });
     const t0 = ctx.currentTime;
     ucitaj(url).then(b => { if (b && ukljucen && ctx.currentTime - t0 < .4) izvor(b, ctx.currentTime, 0, 1); });   // zakašnjela nagrada se preskoči
+  }
+
+  function efekt(id, o = {}) {
+    const url = efektUrl(id); if (!url || !ukljucen || !kontekst()) return;
+    if (ctx.state !== 'running') { ctx.resume().catch(() => { }); if (o.nakonDodira) cekaDodir = { id, t: Date.now() }; }
+    const t0 = performance.now();
+    ucitaj(url).then(b => {
+      if (!b || !ukljucen || ctx.state !== 'running' || performance.now() - t0 > 600) return;   // zakašnjeli efekt se preskoči
+      if (cekaDodir && cekaDodir.id === id) cekaDodir = null;
+      izvor(b, ctx.currentTime, 0, 1);
+    });
   }
 
   // tišina koju mp3 doda na rubove; petlja se vrti između rubova, bez šava
@@ -389,5 +408,5 @@
   function spoji() { const b = document.getElementById('zvukBtn'); if (b) b.addEventListener('click', () => postavi(!ukljucen)); gumb(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spoji); else spoji();
 
-  root.Zvuk = { voznja, nagrada, stani: staniSve, govor, staniGovor: utisajGovor, postavi, get ukljucen() { return ukljucen; } };
+  root.Zvuk = { voznja, nagrada, efekt, stani: staniSve, govor, staniGovor: utisajGovor, postavi, get ukljucen() { return ukljucen; } };
 })(window);

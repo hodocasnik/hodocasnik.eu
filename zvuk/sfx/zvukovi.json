@@ -9,7 +9,7 @@
         "zvuk/sfx/svetiste_a.mp3"
       ],
       "dogadjaj": "Svetište (Rim, Asiz, Split, Dubrovnik, Kotor)",
-      "gdje": "scena.js showBanner",
+      "gdje": "scena.js finish: kad vožnja prođe Asiz, Split, Dubrovnik ili Kotor (ZVONA)",
       "glasnoca_db": -10,
       "prioritet": "P2",
       "trajanje_s": 2.51,
@@ -25,7 +25,7 @@
         "zvuk/sfx/kraj_karta_a.mp3"
       ],
       "dogadjaj": "Karta se otvara na kraju kviza",
-      "gdje": "igra.js kraj → otvoriKartu",
+      "gdje": "igra.js kraj, kad se otvara karta",
       "glasnoca_db": -10,
       "prioritet": "P2",
       "trajanje_s": 0.91,
@@ -41,7 +41,7 @@
         "zvuk/sfx/vatrica_pali_a.mp3"
       ],
       "dogadjaj": "Vatrica se pali",
-      "gdje": "slavlje.js",
+      "gdje": "slavlje.js, kad se vatrica upali",
       "glasnoca_db": -10,
       "prioritet": "P2",
       "trajanje_s": 1.18,
@@ -57,7 +57,7 @@
         "zvuk/sfx/znacka_a.mp3"
       ],
       "dogadjaj": "Značka cilja (3, 7, 14, 30 … dana)",
-      "gdje": "slavlje.js",
+      "gdje": "slavlje.js, kad značka cilja postane zlatna",
       "glasnoca_db": -6,
       "prioritet": "P1",
       "trajanje_s": 1.57,
@@ -73,7 +73,7 @@
         "zvuk/sfx/album_dio_a.mp3"
       ],
       "dogadjaj": "Dio slagalice sveca",
-      "gdje": "album.js",
+      "gdje": "album.js, kad dio sjedne u utor",
       "glasnoca_db": -12,
       "prioritet": "P2",
       "trajanje_s": 0.21,
@@ -89,7 +89,7 @@
         "zvuk/sfx/album_svetac_a.mp3"
       ],
       "dogadjaj": "Svetac složen (svih 9 dijelova)",
-      "gdje": "album.js",
+      "gdje": "album.js slava, kad je svetac složen",
       "glasnoca_db": -8,
       "prioritet": "P1",
       "trajanje_s": 2.82,
@@ -105,7 +105,7 @@
         "zvuk/sfx/ormar_novo_a.mp3"
       ],
       "dogadjaj": "Novo u ormaru",
-      "gdje": "ormar.js Ormar.kraj",
+      "gdje": "igra.js pokreni: stranica s rezultatom, kad ormar danas prvi put najavi nešto novo",
       "glasnoca_db": -8,
       "prioritet": "P1",
       "trajanje_s": 0.99,
@@ -121,7 +121,7 @@
         "zvuk/sfx/istrazivac_a.mp3"
       ],
       "dogadjaj": "Nagrada Istraživač (+100 km, zlatni helikopter)",
-      "gdje": "igra.js lateToast",
+      "gdje": "igra.js lateToast, nagrada Istraživač",
       "glasnoca_db": -8,
       "prioritet": "P1",
       "trajanje_s": 1.78,
@@ -245,9 +245,7 @@
     }
   ],
   "u_izradi": [
-    "efekti za slavlje, album, ormar, svetišta i kartu su u zvuk/sfx, ali još nisu spojeni u igru",
     "zvukovi ostalih auta i helikoptera iz ormara (zasad svi auti voze sa zvukom bijelog kupea, a helikopteri s civilnim)",
-    "glasovi Isusa i Gospe (baza po danima, nakon pregleda svećenika)",
     "ostali zvukovi događaja iz plana (čekaju izbor na probi)"
   ],
   "vozila": [
