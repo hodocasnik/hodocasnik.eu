@@ -337,7 +337,7 @@ async function vatricaEkran(o) {
   kut.style.transform = `translateY(${dy}px) scale(${ZOOM})`; brojEl.style.transform = oznaka.style.transform = `translateY(${dy}px)`;
   await cekaj(650);
   // vatrica spava, ugleda iskru (otvori oči), stisne se i odskoči budna; u isti tren se zavrti brojčanik
-  Vatrica.pali(pl);
+  Vatrica.pali(pl); if (window.Zvuk && Zvuk.efekt) Zvuk.efekt('vatrica_pali');
   await cekaj(1180);
   gori = true; jako = 1;
   { const [x, y] = centar(pl); fx.iskre(x, y, 26, { vmin: 160, vmax: 480, ay: 380 }); }
@@ -390,7 +390,8 @@ async function vatricaEkran(o) {
   await cekaj(REDUCE ? 0 : 900);
   if (C.dosegnut) {
     // značka postane zlatna: prsten, iskre i konfeti; vatrica se začudi pa nasmije
-    pokazi(zn, ZG); const r = zn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .62;
+    pokazi(zn, ZG); if (window.Zvuk && Zvuk.efekt) Zvuk.efekt('znacka');
+    const r = zn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .62;
     animiraj(zn, [{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.45) rotate(8deg)', offset: .55 }, { transform: 'scale(1) rotate(0)' }], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'none' });
     fx.prsten(x, y, { r0: 8, r1: 70, deb: 8, zivot: .55, boja: '#ffc65a' }); fx.iskre(x, y, 22, { vmin: 120, vmax: 360, ay: 360, boje: ['#fff1b8', '#ffc65a', '#d98a1c'] });
     if (!REDUCE) fx.konfeti(Math.round(Math.min(140, innerWidth / 3)));

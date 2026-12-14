@@ -5050,6 +5050,7 @@ const STARS2 = (() => { const r = rnd(9); return Array.from({ length: 160 }, () 
 /* ===== STANJE I TIJEK ===== */
 const banner = $('#banner'), zoneEl = $('#zone'), bub = $('#bub');
 let S;
+const ZVONA = new Set(['Asiz', 'Split', 'Dubrovnik', 'Kotor']);   // zvono kad vožnja prođe postaju s velikom crkvom (zvuk.js, svetiste)
 function showBanner(s) { banner.innerHTML = `${s.n}<small>${s.t}</small>`; banner.classList.add('on'); clearTimeout(S.bt); S.bt = setTimeout(() => banner.classList.remove('on'), 3600); }
 function resetState(km = 0) {
   if (S) { clearTimeout(S.bt); if (S.resolve) S.resolve({}); }
@@ -5103,7 +5104,7 @@ function finish() {
   VZK = 1; S.vmj = 1; S.vm = 1;
   if (ZVOZ !== 1) { ZVOZ = 1; layout(); }
   const before = S.prevKm, passed = ST.filter(s => s.km > before && s.km <= S.km + .01).pop();
-  S.prevKm = S.km; if (passed) showBanner(passed);
+  S.prevKm = S.km; if (passed) { showBanner(passed); if (ZVONA.has(passed.n) && window.Zvuk && Zvuk.efekt) Zvuk.efekt('svetiste'); }
   const r = S.resolve; S.resolve = null; if (r) r({ passed, km: S.km });
 }
 let lastT = performance.now();

@@ -36,7 +36,12 @@
    Zvuk.nagrada(v) pušta nagradu za točan odgovor razine vozila v (zvuk/sfx/nagrada_r1_a … r7_a) s pečatom i konfetima.
    Zvuk.voznja(v) vraća funkciju koju igra.js daje Sceni.ride (zove se na početku svakog koraka vožnje), ili null.
    igra.js je zove i s ('nagrada', sekunde do dolaska vozila) čim krenu konfeti; auto i motor to ne trebaju.
-   Zvuk.stani() stiša sve (iduće pitanje). Preglednik pušta zvuk tek nakon prvog dodira ili tipke, pa se tada i učitava.
+   Zvuk.stani() stiša sve, i glas (iduće pitanje). Preglednik pušta zvuk tek nakon prvog dodira ili tipke, pa se tada i učitava.
+   Zvuk.govor(url) pušta glas Isusa ili Gospe (glas.js) mimo ostalog zvuka, a sve ostalo se dok govori stiša za 12 dB; vraća
+   obećanje koje se ispuni kad glas završi (true) ili ako se nije čuo (false). Glas se čuje i kad je zvuk u izborniku isključen
+   (autoričina odluka): gumb gasi nagrade, vozila i efekte, a glasove ne. Zvuk.staniGovor() stiša samo glas.
+   Zvuk.efekt(id) pušta kratki zvuk trenutka iz zvuk/sfx (EFEKTI; popis i izvor u zvuk/sfx/zvukovi.json); zakašnjeli se preskoči.
+   S { nakonDodira: true } zvuk koji stigne prije prvog dodira (preglednik još ne pušta zvuk) čeka dodir, najviše minutu.
    Gumb u izborniku (#zvukBtn) gasi i pali zvuk, a izbor se pamti na uređaju (hodocasnik2:zvuk).
    Na iPhoneu zvuk poštuje prekidač za tihi način. */
 (function (root) {
@@ -99,15 +104,21 @@
   // nagrada za točan odgovor po razini vozila (R1 hodanje … R7 mlažnjak); unaprijed se učitavaju (mali su)
   const RAZINA = { walk: 1, donkey: 2, bike: 3, car: 4, moto: 5, heli: 6, jet: 7 };
   const nagradaUrl = v => RAZINA[v] ? `zvuk/sfx/nagrada_r${RAZINA[v]}_a.mp3?v=1` : null;
+  // efekti trenutaka u igri (plan „Hodočasnik — zvuk, povratak i glasovi”), svi mali, pa se učitaju unaprijed
+  const EFEKTI = ['svetiste', 'kraj_karta', 'vatrica_pali', 'znacka', 'album_dolazi', 'album_dio', 'album_svetac', 'ormar_novo', 'istrazivac'];
+  const efektUrl = id => EFEKTI.includes(id) ? `zvuk/sfx/${id}_a.mp3?v=1` : null;
+  let cekaDodir = null;
   const sve = () => {
+    EFEKTI.forEach(id => ucitaj(efektUrl(id)));
     Object.keys(RAZINA).forEach(v => ucitaj(nagradaUrl(v)));
     Object.keys(DAT).filter(v => !v.includes(':')).forEach(v => { const d = izbor(v); if (d) datoteke(d).forEach(ucitaj); });
   };
   function otkljucaj() {
-    if (!ukljucen) return;
-    const c = kontekst(); if (!c) return;
+    const c = kontekst(); if (!c) return;   // i kad je zvuk isključen: glasovi Isusa i Gospe se čuju uvijek
     if (c.state === 'suspended') c.resume().catch(() => { });
+    if (!ukljucen) return;
     sve();
+    if (cekaDodir) { const e = cekaDodir; cekaDodir = null; if (Date.now() - e.t < 60000) setTimeout(() => efekt(e.id), 60); }
   }
   ['pointerdown', 'keydown', 'touchend'].forEach(t => root.addEventListener(t, otkljucaj, { capture: true, passive: true }));
 
@@ -144,6 +155,37 @@
     const s = sad; sad = null; if (!s || !ctx) return;
     const t = ctx.currentTime; s.izvori.forEach(x => utisaj(x, t, fade));
   }
+
+  /* Glas Isusa ili Gospe: ide ravno u zvučnike, mimo izlaza, a izlaz (nagrade, vozila, efekti) se dok govori stiša za 12 dB
+     i polako vrati kad završi. Novi glas prekida stari. */
+  const STISANO = Math.pow(10, -12 / 20);
+  let govori = null;
+  function izlazNa(v, t, trajanje) {
+    try { izlaz.gain.cancelScheduledValues(t); izlaz.gain.setValueAtTime(izlaz.gain.value, t); izlaz.gain.linearRampToValueAtTime(v, t + trajanje); } catch (e) { }
+  }
+  function govor(url) {
+    utisajGovor(.08);
+    if (!url || !kontekst()) return Promise.resolve(false);
+    if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+    const moj = govori = { n: null, g: null, gotovo: null };
+    return new Promise(res => {
+      moj.gotovo = res;
+      ucitaj(url).then(b => {
+        if (!b || govori !== moj) { if (govori === moj) govori = null; res(false); return; }
+        const t = ctx.currentTime + .03, n = ctx.createBufferSource(), g = ctx.createGain();
+        n.buffer = b; n.connect(g); g.connect(ctx.destination); n.start(t);
+        moj.n = n; moj.g = g;
+        izlazNa(STISANO, t, .25);
+        n.onended = () => { if (govori === moj) { govori = null; izlazNa(1, ctx.currentTime, .5); } res(true); };
+      });
+    });
+  }
+  function utisajGovor(fade = .25) {
+    const s = govori; govori = null; if (!s) return;
+    if (s.n && ctx) { const t = ctx.currentTime; utisaj(s, t, fade); izlazNa(1, t, .5); }
+    if (s.gotovo) s.gotovo(false);
+  }
+  function staniSve(fade = .35) { stani(fade); utisajGovor(Math.min(fade, .25)); }
 
   /* Helikopter: dio 1 (dolazak) svira od nagrade, a na početku svakog koraka (jout, varr, board, ride) se provjeri je li
      na mjestu na kojem treba biti; ako kasni ili žuri više od TOCNO, pretopi se na pravo mjesto. Dio 2 (slijetanje) se pretopi malo prije nego što se helikopter počne spuštati (zadnjih 18 % vožnje),
@@ -202,6 +244,17 @@
     if (ctx.state === 'suspended') ctx.resume().catch(() => { });
     const t0 = ctx.currentTime;
     ucitaj(url).then(b => { if (b && ukljucen && ctx.currentTime - t0 < .4) izvor(b, ctx.currentTime, 0, 1); });   // zakašnjela nagrada se preskoči
+  }
+
+  function efekt(id, o = {}) {
+    const url = efektUrl(id); if (!url || !ukljucen || !kontekst()) return;
+    if (ctx.state !== 'running') { ctx.resume().catch(() => { }); if (o.nakonDodira) cekaDodir = { id, t: Date.now() }; }
+    const t0 = performance.now();
+    ucitaj(url).then(b => {
+      if (!b || !ukljucen || ctx.state !== 'running' || performance.now() - t0 > 600) return;   // zakašnjeli efekt se preskoči
+      if (cekaDodir && cekaDodir.id === id) cekaDodir = null;
+      izvor(b, ctx.currentTime, 0, 1);
+    });
   }
 
   // tišina koju mp3 doda na rubove; petlja se vrti između rubova, bez šava
@@ -344,17 +397,17 @@
     const b = document.getElementById('zvukBtn'); if (!b) return;
     b.setAttribute('aria-pressed', ukljucen ? 'true' : 'false');
     b.classList.toggle('ugaseno', !ukljucen);
-    const t = b.querySelector('.t'); if (t) t.textContent = ukljucen ? 'Zvuk uključen' : 'Zvuk isključen';
+    const t = b.querySelector('.t'); if (t) t.textContent = ukljucen ? 'Zvuk uključen' : 'Zvuk isključen, osim glasova';
   }
   function postavi(da) {
     ukljucen = !!da;
     try { localStorage.setItem(KLJUC, ukljucen ? '1' : '0'); } catch (e) { }
-    if (ukljucen) otkljucaj(); else stani(.15);
+    if (ukljucen) otkljucaj(); else stani(.15);   // glas koji teče se ne prekida
     gumb();
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stani(.1); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) staniSve(.1); });
   function spoji() { const b = document.getElementById('zvukBtn'); if (b) b.addEventListener('click', () => postavi(!ukljucen)); gumb(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spoji); else spoji();
 
-  root.Zvuk = { voznja, nagrada, stani, postavi, get ukljucen() { return ukljucen; } };
+  root.Zvuk = { voznja, nagrada, efekt, stani: staniSve, govor, staniGovor: utisajGovor, postavi, get ukljucen() { return ukljucen; } };
 })(window);
