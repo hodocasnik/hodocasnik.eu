@@ -68,6 +68,41 @@
       }
     },
     {
+      "id": "album_dolazi",
+      "datoteke": [
+        "zvuk/sfx/album_dolazi_a.mp3"
+      ],
+      "dogadjaj": "Dio slagalice dolazi (uzbuđenje)",
+      "gdje": "album.js animacija, od dodira Preuzmi dio: pop kad poleđina iskoči (0,25 s), crescendo bubnja dok se dio vrti (0,95–2,19 s), čarobni prasak kad se dio otkrije (2,19 s). Tišina na početku je namjerna, zbog tog ritma.",
+      "glasnoca_db": -10,
+      "prioritet": "P2",
+      "trajanje_s": 3.74,
+      "izvor": {
+        "alat": "ElevenLabs Sound Effects, složeno u Pythonu (crescendo i ritam)",
+        "dijelovi": [
+          {
+            "snimka": "album_dolazi_cudo v2",
+            "model": "eleven_text_to_sound_v3",
+            "prompt": "magical card appearing: soft pop, then a swirling rising shimmer with a gentle drum roll and growing anticipation, ending in a sparkling golden reveal burst with a happy chime. polished mobile game sound effect, warm and playful, clean, no voices",
+            "uloga": "pop, prvih 0,12 s"
+          },
+          {
+            "snimka": "album_bubanj v2",
+            "model": "eleven_text_to_sound_v3",
+            "prompt": "steady continuous snare drum roll, even and sustained the whole time, soft and tight, no accents, no ending hit. polished mobile game sound effect, warm and playful, clean, no voices",
+            "petlja": true,
+            "uloga": "bubanj 0,62–1,28 s, ponovljen i pojačan od −26 do −8 dB"
+          },
+          {
+            "snimka": "album_dolazi_cudo v3",
+            "model": "eleven_text_to_sound_v3",
+            "prompt": "magical card appearing: soft pop, then a swirling rising shimmer with a gentle drum roll and growing anticipation, ending in a sparkling golden reveal burst with a happy chime. polished mobile game sound effect, warm and playful, clean, no voices",
+            "uloga": "prasak"
+          }
+        ]
+      }
+    },
+    {
       "id": "album_dio",
       "datoteke": [
         "zvuk/sfx/album_dio_a.mp3"
