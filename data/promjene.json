@@ -1,5 +1,12 @@
 [
   {
+    "id": "titula-lik-na-karti",
+    "d": "2026-12-14",
+    "tip": "kamen",
+    "naslov": "Tvoj lik na karti hodočasnika i uredna titula",
+    "opis": "Na karti današnjih hodočasnika u rezultatima sada hoda tvoj lik iz ormara. Titula tjedna na profilu stane u jedan redak. Nakon dnevnog puta više nema gumba Vježbaj dalje."
+  },
+  {
     "id": "uvod-profil-naslikano",
     "d": "2026-12-13",
     "tip": "staza",

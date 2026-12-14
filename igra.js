@@ -255,6 +255,11 @@ async function popisOdgovora(d) {
 /* Uvodna scena: scena Rima je naslovnica, bez tamnog sloja. Gore dan i liturgijski dan (liturgija.js) sa stihom,
    na nebu naslov, dolje osam postaja dana, jedno pravilo, gumb za polazak, profil i "Kako se igra?". */
 function likSlika() {
+  // Ghibli lik iz ormara, isti kao na putu i u profilu (Prinz, 14. 12.); stari chibi samo za izgled spremljen prije novog ormara
+  try {
+    const iz = window.Ormar && Ormar.izgled ? Ormar.izgled() : null;
+    if (iz && iz.gh && Array.isArray(iz.gh.i) && iz.gh.i.length && window.Profil && Profil.avatar) { const c = Profil.avatar(iz, 28); c.dataset.ghLik = '1'; return c; }
+  } catch (e) { }
   const c = document.createElement('canvas'); c.width = 64; c.height = 96; c.className = 'olik ochibi'; c.setAttribute('aria-hidden', 'true');
   try {
     const iz = window.Ormar && Ormar.izgled ? Ormar.izgled() : null;
@@ -329,7 +334,7 @@ function renderKraj(C) {
     <div id="ormarKraj"></div>
     <div id="vatraKraj" style="margin-top:18px"></div>
     <div class="rezgumbi"><button class="btn gold" id="cp" type="button">Kopiraj rezultat</button><button class="btn line" id="dijeli" type="button">Podijeli…</button></div>
-    <button class="btn tirk" id="prac" type="button">${S.mode === 'daily' ? 'Vježbaj dalje ∞' : 'Nova vježba ∞'}</button>
+    ${S.mode === 'daily' ? '' : '<button class="btn tirk" id="prac" type="button">Nova vježba ∞</button>'}
     <button class="btn line mal" id="kartaBtn" type="button">Put na karti</button>
     <div id="cpMsg"></div>
     ${dnevni ? '<p class="sutra" id="sutra"></p>' : ''}
@@ -346,7 +351,7 @@ function renderKraj(C) {
     <div class="hocjena"><div class="kv" role="group" aria-label="Ocjena dana od 1 do 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-o="${n}" aria-pressed="${n === moja}" class="${n === moja ? 'on' : ''}">${n}</button>`).join('')}</div>
       <p class="hlegenda"><span>1 = dosadno</span><span>5 = odlično</span></p><p class="hmsg" id="hOcMsg" role="status">${moja ? 'Hvala na ocjeni!' : ''}</p></div>` : ''}
     ${FOOT}</div></div>`;
-  $('#cp').onclick = copyShare; $('#prac').onclick = startPractice; $('#kartaBtn').onclick = () => otvoriKartu();
+  $('#cp').onclick = copyShare; { const p = $('#prac'); if (p) p.onclick = startPractice; }   // vježba nakon dnevnog puta je uklonjena (Prinz, 14. 12.) $('#kartaBtn').onclick = () => otvoriKartu();
   $('#dijeli').onclick = async () => { const text = shareText(); if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyShare(); };
   const pb = $('#prijBtn'); if (pb) pb.onclick = () => Profil.otvori();
   C.querySelectorAll('.odgovori details').forEach(d => d.addEventListener('toggle', () => { if (d.open) popisOdgovora(d); }));
@@ -436,7 +441,8 @@ function kartaDana(d) {
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta puta od Rima do Jeruzalema: danas si stigao do ${esc(st[mi].g)}${d ? '; krugovi pokazuju gdje su stali ostali hodočasnici' : ''}">${s}</svg>
     <div class="hk-lik" style="${mozePut ? `offset-path:path('${prosao}')` : `left:${jx.toFixed(1)}px;top:${jy.toFixed(1)}px;transform:translate(-50%,-100%)`}"></div>
     <span class="hk-ti" style="left:${(jx - 15).toFixed(1)}px;top:${(jy - 64).toFixed(1)}px">TI</span>`;
-  box.querySelector('.hk-lik').append(likSlika());
+  const lc = likSlika(); box.querySelector('.hk-lik').append(lc);
+  if (lc.dataset.ghLik) box.querySelector('.hk-ti').style.top = (jy - 86).toFixed(1) + 'px';   // Ghibli lik je viši od starog
 }
 /* Dnevnik puta: današnji put od Rima do tvoje postaje po dionicama, svaka u boji vozila; vozila redom voze svoju dionicu. */
 function danNaPutu() {

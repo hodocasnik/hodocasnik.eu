@@ -440,6 +440,8 @@ details p{font-size:15px;margin:6px 0}
 .pf-pl{display:flex;align-items:center;gap:10px;padding:12px}
 .pf-pl b{display:block;font:800 22px/1.1 var(--nas);overflow-wrap:anywhere}
 .pf-pl b.dug{font-size:17px;overflow-wrap:normal}
+.pf-pl>div{flex:1;min-width:0}
+.pf-pl b.tit{font-size:20px;overflow-wrap:normal;white-space:nowrap}
 .pf-pl span{font-size:13px;color:var(--blijed)}
 .pf-pik{width:28px;height:28px;flex:none}
 .pf-do{margin-top:10px;padding:12px}
@@ -1196,6 +1198,7 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .hk-ime{font:800 13px Nunito,system-ui,sans-serif;fill:var(--t-krem);stroke:var(--t-tlo);stroke-width:3;paint-order:stroke}
 .hk-lik{position:absolute;left:0;top:0;offset-anchor:50% 100%;offset-rotate:0deg;offset-distance:100%;pointer-events:none}
 .hk-lik canvas{display:block;width:28px;height:42px;image-rendering:pixelated}
+.hk-lik canvas.oghibli{width:34px;height:auto;image-rendering:auto}
 .hk-ti{position:absolute;width:30px;text-align:center;font:700 13px/18px var(--nas);color:var(--t-rub);background:var(--t-plam);border-radius:4px}
 .rez:not(.rz-kreni) .hk-put{stroke-dashoffset:var(--l)}
 .rez:not(.rz-kreni) .hk-lik{offset-distance:0%}
@@ -1505,11 +1508,11 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 <script src="ormar.js?v=23"></script>
 <script src="prvi.js?v=7"></script>
 <script src="postignuca.js?v=1"></script>
-<script src="profil.js?v=11"></script>
+<script src="profil.js?v=12"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
 <script>window.KASNIJE = ['album.js?v=4', 'slavlje.js?v=7', 'karta.js?v=12'];</script>
-<script src="igra.js?v=26"></script>
+<script src="igra.js?v=27"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>
