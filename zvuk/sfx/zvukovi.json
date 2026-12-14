@@ -245,8 +245,8 @@
     }
   ],
   "u_izradi": [
-    "auto, motor, helikopter i avion: zvuk.js i datoteke na granama zvuk-auto-e46m3, zvuk-motor-h2, zvuk-motor-r1, zvuk-motogp, zvuk-helikopter i zvuk-avion",
-    "zvukovi ostalih auta iz ormara (zasad svi voze sa zvukom bijelog kupea)",
+    "efekti za slavlje, album, ormar, svetišta i kartu su u zvuk/sfx, ali još nisu spojeni u igru",
+    "zvukovi ostalih auta i helikoptera iz ormara (zasad svi auti voze sa zvukom bijelog kupea, a helikopteri s civilnim)",
     "glasovi Isusa i Gospe (baza po danima, nakon pregleda svećenika)",
     "ostali zvukovi događaja iz plana (čekaju izbor na probi)"
   ],

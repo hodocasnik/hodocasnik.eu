@@ -731,6 +731,7 @@ async function celebrate(r, old) {
   SCN.stamp(`<b>${RAR[r.v]}</b><span>${NAME[r.v]} +${r.km} km${r.x > 1 ? ` ⚡×${XL(r.x)}` : ''}</span>`, 1700);
   $('#stamp').classList.toggle('hot', hot);
   SCN.mood('yay', 1250); SCN.confetti(hot ? 70 : 40);
+  if (window.Zvuk) Zvuk.nagrada(r.v);   // nagrada za točan odgovor, po razini vozila, s pečatom i konfetima
   // zvuk vozila (zvuk.js) ide u ritmu vožnje; helikopter se čuje već s nagradom, kako dolijeće (1,3 s konfeta,
   // i još 0,7 s ako Isus prvo izađe s puta); iduće pitanje ga stiša
   const zv = !rush && window.Zvuk ? Zvuk.voznja(r.v) : null;
