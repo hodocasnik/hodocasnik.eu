@@ -293,11 +293,11 @@ const IK_TITULA = '<svg class="pf-pik" viewBox="0 0 14 14" shape-rendering="cris
 const IK_PUT = '<svg class="pf-pik" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 12h12v2H1zM3 4h2v8H3zM9 4h2v8H9zM2 2h10v2H2zM6 1h2v1H6z" fill="#bfd6e0"/></svg>';
 function pregledHTML(s, tit) {
   const G = PG().GOAL, pct = Math.round(((s.ukupno % G) / G) * 100), n = s.hodocasca + 1;
-  const pl = (b, t, ik) => `<div class="pf-kut pf-pl">${ik}<div><b${String(b).length > 11 ? ' class="dug"' : ''}>${b}</b><span>${t}</span></div></div>`;
+  const pl = (b, t, ik, cl) => `<div class="pf-kut pf-pl">${ik}<div><b${cl ? ` class="${cl}"` : String(b).length > 11 ? ' class="dug"' : ''}>${b}</b><span>${t}</span></div></div>`;
   return `<section class="pf-sek"><h3 class="pf-h">Pregled</h3><div class="pf-mreza2">
     ${pl(s.niz, `${jd(s.niz, 'dan', 'dana', 'dana')} zaredom`, plamen(s.niz > 0, 'pf-pik'))}
     ${pl(s.hodocasca, `${jd(s.hodocasca, 'hodočašće', 'hodočašća', 'hodočašća')} do Jeruzalema`, IK_KRIZ)}
-    ${pl(esc(tit), 'titula tjedna', IK_TITULA)}
+    ${pl(esc(tit), 'titula tjedna', IK_TITULA, 'tit')}
     ${pl(PG().broj(s.ukupno), 'km ukupno', IK_PUT)}</div>
     <div class="pf-kut pf-do"><div><span>Do ${n}. Jeruzalema</span><b>još ${PG().broj(s.doSljedeceg)} km</b></div><div class="pf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Napredak do sljedećeg Jeruzalema"><i style="width:${pct}%"></i></div></div></section>`;
 }
@@ -435,6 +435,13 @@ function tudjiKljucHTML() {
     <p>Na ovom si uređaju ${rod('[prijavljen|prijavljena]')} kao <b>${esc(P.nadimak)}</b>. Poveznica koju si ${rod('[otvorio|otvorila]')} vodi u drugi profil.</p>
     <div class="row"><button class="btn gold" type="button" data-a="tudji-da">Prijavi se tim ključem</button><button class="btn line" type="button" data-a="tudji-ne">Ostani ${esc(P.nadimak)}</button></div>`;
 }
+/* titula tjedna (Hodočasnik, Navjestiteljica…) stoji u jednom retku: slova se smanje koliko treba da riječ stane u pločicu */
+function stisniTitule(el) {
+  el.querySelectorAll('.pf-pl b.tit').forEach(b => {
+    b.style.fontSize = ''; const w = b.clientWidth, sw = b.scrollWidth; if (!w || sw <= w) return;
+    const px = parseFloat(getComputedStyle(b).fontSize); b.style.fontSize = Math.max(12, Math.floor(px * w / sw * 10) / 10) + 'px';
+  });
+}
 function crtaj() {
   const pogled = stanje.pogled;
   let tijelo;
@@ -449,6 +456,7 @@ function crtaj() {
   box.querySelector('.card').scrollTop = vrh;
   if (stanje.poruka) { poruka(stanje.poruka, stanje.greska); stanje.poruka = null; stanje.greska = false; }
   nacrtajAvatare(box);
+  stisniTitule(box); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => stisniTitule(box));
   const x = box.querySelector('#pX'); if (x) x.onclick = zatvori;
   veze();
   if (P && !PRIJ && (pogled === 'glavni' || pogled === 'prijatelj') && !stanje.ucitavam) {
