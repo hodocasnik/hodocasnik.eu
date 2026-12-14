@@ -76,8 +76,12 @@
   const buf = {}, uc = {};
   let ukljucen = true;
   try { ukljucen = localStorage.getItem(KLJUC) !== '0'; } catch (e) { }
-  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { }
+  // Na iPhoneu Web Audio sam poštuje tihi način (na tiho se ne čuje ništa), pa se vrsta zvuka (navigator.audioSession) ne dira:
+  // izričito 'ambient' je jedina razlika prema pregledniku u kojem zvuk radi, a na iPhoneu (Safari i Chrome) igra je bila nijema.
 
+  /* iPhone (Safari): zvuk se smije pokrenuti samo u dodiru, a stanje nije samo 'suspended' nego i 'interrupted'
+     (poziv, druga aplikacija, zaključan zaslon). budi() ga budi u svakom stanju osim 'running'. */
+  const budi = c => { if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => { }); };
   function kontekst() {
     if (ctx) return ctx;
     const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
@@ -115,12 +119,17 @@
   };
   function otkljucaj() {
     const c = kontekst(); if (!c) return;   // i kad je zvuk isključen: glasovi Isusa i Gospe se čuju uvijek
-    if (c.state === 'suspended') c.resume().catch(() => { });
+    if (c.state !== 'running') {
+      budi(c);
+      // u samom dodiru kratka tišina: iPhone tek tada pusti zvuk iz konteksta
+      try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(0); } catch (e) { }
+    }
     if (!ukljucen) return;
     sve();
     if (cekaDodir) { const e = cekaDodir; cekaDodir = null; if (Date.now() - e.t < 60000) setTimeout(() => efekt(e.id), 60); }
   }
-  ['pointerdown', 'keydown', 'touchend'].forEach(t => root.addEventListener(t, otkljucaj, { capture: true, passive: true }));
+  // samo dodiri koje iPhone priznaje za pokretanje zvuka (touchstart i pointerdown ne priznaje); na računalu ih ima dovoljno
+  ['touchend', 'pointerup', 'mousedown', 'click', 'keydown'].forEach(t => root.addEventListener(t, otkljucaj, { capture: true, passive: true }));
 
   // kašnjenje izlaza (zvučnici, Bluetooth): zvuk se pušta toliko ranije da se čuje u trenutku slike
   const kasnjenje = () => Math.min(.3, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
@@ -166,7 +175,7 @@
   function govor(url) {
     utisajGovor(.08);
     if (!url || !kontekst()) return Promise.resolve(false);
-    if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+    budi(ctx);
     const moj = govori = { n: null, g: null, gotovo: null };
     return new Promise(res => {
       moj.gotovo = res;
@@ -193,7 +202,7 @@
   function letjelica(d) {
     const P = 1 / d.fb;
     let moj = -1, a = null, sidro = null;
-    const pocni = () => { stani(.1); moj = red; sad = { izvori: [] }; a = null; sidro = null; if (ctx.state === 'suspended') ctx.resume().catch(() => { }); };
+    const pocni = () => { stani(.1); moj = red; sad = { izvori: [] }; a = null; sidro = null; budi(ctx); };
     // sidro: u trenutku sidro.t dio 1 treba biti na sidro.o (zvuk ide toliko ranije koliko kasne zvučnici)
     function uskladi(t, o, fade) {
       sidro = { t, o };
@@ -241,14 +250,14 @@
   // nagrada za točan odgovor: kratki zvuk razine vozila, s pečatom i konfetima (vozilo je ne stišava, a ni ona vozilo)
   function nagrada(v) {
     const url = nagradaUrl(v); if (!url || !ukljucen || !kontekst()) return;
-    if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+    budi(ctx);
     const t0 = ctx.currentTime;
     ucitaj(url).then(b => { if (b && ukljucen && ctx.currentTime - t0 < .4) izvor(b, ctx.currentTime, 0, 1); });   // zakašnjela nagrada se preskoči
   }
 
   function efekt(id, o = {}) {
     const url = efektUrl(id); if (!url || !ukljucen || !kontekst()) return;
-    if (ctx.state !== 'running') { ctx.resume().catch(() => { }); if (o.nakonDodira) cekaDodir = { id, t: Date.now() }; }
+    if (ctx.state !== 'running') { budi(ctx); if (o.nakonDodira) cekaDodir = { id, t: Date.now() }; }
     const t0 = performance.now();
     ucitaj(url).then(b => {
       if (!b || !ukljucen || ctx.state !== 'running' || performance.now() - t0 > 600) return;   // zakašnjeli efekt se preskoči
@@ -272,7 +281,7 @@
     const moje = () => !!sad && moj === red;
     function pocni() {
       stani(.1); moj = red; sad = { izvori: [] }; const s = sad;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+      budi(ctx);
       const ch = put = d.hod ? null : daljina(); if (ch) s.izvori.push(ch);   // magarac i bicikl dolaze izdaleka
       pp = ucitaj(d.voz).then(b => {
         if (!b || moj !== red || sad !== s) return null;
@@ -326,7 +335,7 @@
     const moje = () => !!sad && moj === red;
     function novo() {
       stani(.1); moj = red; sad = { izvori: [] };
-      if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+      budi(ctx);
       return sad;
     }
     /* Auto i motor: dolazak. Kočenje (od početka datoteke) završi na oznaci `stop` točno kad vozilo stane (kraj koraka varr);
@@ -405,7 +414,7 @@
     if (ukljucen) otkljucaj(); else stani(.15);   // glas koji teče se ne prekida
     gumb();
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) staniSve(.1); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) staniSve(.1); else budi(ctx); });
   function spoji() { const b = document.getElementById('zvukBtn'); if (b) b.addEventListener('click', () => postavi(!ukljucen)); gumb(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spoji); else spoji();
 
