@@ -104,7 +104,7 @@
   const RAZINA = { walk: 1, donkey: 2, bike: 3, car: 4, moto: 5, heli: 6, jet: 7 };
   const nagradaUrl = v => RAZINA[v] ? `zvuk/sfx/nagrada_r${RAZINA[v]}_a.mp3?v=1` : null;
   // efekti trenutaka u igri (plan „Hodočasnik — zvuk, povratak i glasovi”), svi mali, pa se učitaju unaprijed
-  const EFEKTI = ['svetiste', 'kraj_karta', 'vatrica_pali', 'znacka', 'album_dio', 'album_svetac', 'ormar_novo', 'istrazivac'];
+  const EFEKTI = ['svetiste', 'kraj_karta', 'vatrica_pali', 'znacka', 'album_dolazi', 'album_dio', 'album_svetac', 'ormar_novo', 'istrazivac'];
   const efektUrl = id => EFEKTI.includes(id) ? `zvuk/sfx/${id}_a.mp3?v=1` : null;
   let cekaDodir = null;
   const sve = () => {

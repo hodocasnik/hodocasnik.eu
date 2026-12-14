@@ -408,6 +408,7 @@ async function preuzmi() {
 async function animacija() {
   if (pun() || !ceka()) return;
   const [si, k] = niz()[A.vidjeno], s = SV[si], P = poz();
+  if (!reduce && window.Zvuk && Zvuk.efekt) Zvuk.efekt('album_dolazi');   // uzbuđenje: pop, crescendo dok se vrti, prasak kad se otkrije (2,2 s)
   const dno = P.querySelector('.al-dno'); if (dno) dno.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(20px)' }], { duration: 260, fill: 'forwards' });
   await wait(240);
   P.innerHTML = '';
