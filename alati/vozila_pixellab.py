@@ -36,12 +36,14 @@ A = dict(vel=.55, s=.24, rs=1.95)
 # tamnom kabinom) | vrata (otvorena vrata: tamna kabina i staklo) | otvoreno (otvoreni kokpit: prozirno iznad ruba)
 MODELI = {
     'heli_zeleni': dict(H, s=.4, isus=[250, 84], isusP=[312, 100, 400, 165], prozor=[256, 100, 310, 160], rotor=[(58, 62, 100, 458)]),
-    'heli_nocni': dict(H, s=.32, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)]),
+    'heli_nocni': dict(H, s=.32, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)],
+                       okno=[[264, 114], [326, 114], [326, 176], [264, 176]], glavaP=[301, 120]),   # sjedi na klupi u otvorenim vratima
     'heli_tamni': dict(H, s=.3, isus=[240, 90], isusP=[333, 108, 395, 158], noviProzor=[311, 121, 335, 156], prozorRef=[314, 122, 333, 152],
                        prozor=[311, 121, 335, 156], rotor=[(69, 72, 85, 458)]),
     'heli_sivi': dict(H, isus=[60, 90], isusP=[95, 110, 141, 155], zrcalo=True, prozor=[266, 108, 322, 145], rotor=[(64, 68, 30, 458)]),
-    'heli_dvorotorni': dict(H, vel=.85, s=.19, isus=[240, 110], isusP=[326, 124, 380, 186], noviProzor=[302, 142, 316, 163], prozorRef=[303, 146, 315, 157],
-                            prozor=[302, 142, 316, 163],
+    'heli_dvorotorni': dict(H, vel=.85, s=.3, isus=[240, 110], isusP=[326, 124, 380, 186],
+                            novaVrata=dict(r=[293, 127, 329, 181], prozor=[297, 131, 325, 159], ref=[300, 140, 318, 176], prozorRef=[303, 146, 315, 157]),
+                            prozor=[297, 131, 325, 159],
                             rotor=[(60, 63, 0, 250), (87, 91, 200, 458)]),
     'heli_zlatni': dict(H, isus=[250, 84], isusP=[305, 100, 395, 158], prozor=[250, 108, 302, 162], vrsta='vrata', rotor=[(52, 56, 60, 458)]),
     'avion_dvokrilac': dict(A, isus=[230, 20], isusP=[250, 50, 306, 95], isusVrsta='otvoreno', prozor=[306, 50, 352, 94], vrsta='otvoreno',
@@ -60,10 +62,10 @@ MODELI = {
 }
 
 
-def novi_prozor(a, r, ref):
+def novi_prozor(a, r, ref, izvor=None):
     """veći prozor u stilu postojećeg: boje stakla i okvira uzimaju se iz prozora ref (pravokutnik), zaobljeni kutovi,
     tamni okvir, staklo od svijetlog prema tamnijem i dvije kose pruge odsjaja"""
-    rx0, ry0, rx1, ry1 = ref; R = a[ry0:ry1, rx0:rx1]; m = staklo(R)
+    rx0, ry0, rx1, ry1 = ref; R = (a if izvor is None else izvor)[ry0:ry1, rx0:rx1]; m = staklo(R)
     lum = lambda c: c[..., :3].astype(int).sum(-1)
     G = R[m]; G = G[np.argsort(lum(G))]
     svj, sred, tam = G[int(len(G) * .6)], G[int(len(G) * .35)], G[int(len(G) * .1)]
@@ -83,6 +85,28 @@ def novi_prozor(a, r, ref):
                 if (x - y) in range(w // 3, w // 3 + 2) or (x - y) in range(w // 3 + 4, w // 3 + 5): c = sjaj
                 if y >= h - 4: c = tam
             a[y0 + y, x0 + x] = c
+
+
+def nova_vrata(a, r, prozor, ref, prozorRef):
+    """veća vrata s velikim prozorom u stilu postojećih vrata ref: obrub, ploča, svjetliji gornji i tamniji donji rub,
+    šav ispod prozora i ručka"""
+    orig = a.copy(); rx0, ry0, rx1, ry1 = ref; R = a[ry0:ry1, rx0:rx1]; R = R[(R[..., 3] > 0) & ~staklo(R)]
+    R = R[np.argsort(R[:, :3].astype(int).sum(-1))]
+    obrub, tamna, ploca, svijetla = R[int(len(R) * .02)], R[int(len(R) * .2)], R[int(len(R) * .55)], R[int(len(R) * .9)]
+    x0, y0, x1, y1 = r
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            rub = x in (x0, x1 - 1) or y in (y0, y1 - 1)
+            kut = (x in (x0, x1 - 1)) and (y in (y0, y1 - 1))
+            if kut: continue
+            c = obrub if rub else svijetla if (x == x0 + 1 or y == y0 + 1) else tamna if (x == x1 - 2 or y == y1 - 2) else ploca
+            a[y, x] = c
+    py1 = prozor[3]
+    for x in range(x0 + 2, x1 - 2): a[py1 + 3, x] = obrub; a[py1 + 4, x] = svijetla   # šav ispod prozora
+    hx, hy = x1 - 7, (py1 + 5 + y1) // 2
+    for y in range(hy - 1, hy + 2):
+        for x in range(hx - 3, hx + 3): a[y, x] = obrub if y != hy - 1 else tamna   # ručka
+    novi_prozor(a, prozor, prozorRef, orig)
 
 
 def ucitaj(p):
@@ -106,6 +130,9 @@ def gradi(ime, M, izvor, izlaz):
     isus = src.copy()
     rez = ucitaj(os.path.join(izvor, ime + '_isus.png')); x0, y0 = M['isus']
     isus[y0:y0 + rez.shape[0], x0:x0 + rez.shape[1]] = rez
+    if M.get('novaVrata'):   # veća vrata s velikim prozorom (u koordinatama izvorne slike)
+        v = M['novaVrata']
+        for b in (src, isus): nova_vrata(b, v['r'], v['prozor'], v['ref'], v['prozorRef'])
     if M.get('noviProzor'):   # veći prozor za hodočasnika (u koordinatama izvorne slike)
         for b in (src, isus): novi_prozor(b, M['noviProzor'], M['prozorRef'])
     if M.get('zrcalo'):
@@ -148,12 +175,15 @@ def gradi(ime, M, izvor, izlaz):
     # okno za hodočasnika iz ormara
     px0, py0, px1, py1 = M['prozor']; vr = M.get('vrsta', 'plavo')
     rect = np.zeros((Hh, W), bool); rect[py0:py1, px0:px1] = True
-    if vr == 'rupa':   # prozirna rupa u trupu: popuni tamnom kabinom
+    if vr == 'rupa':   # prozirna rupa u trupu (prozor na drugoj strani kabine): popuni staklom kao kod pilota
         rupa = ndimage.binary_fill_holes(src[..., 3] > 0) & (src[..., 3] == 0) & rect
-        ys = np.where(rupa)[0]
-        for y in np.unique(ys):
-            t = (y - ys.min()) / max(1, ys.max() - ys.min()); c = np.array([28 - 10 * t, 33 - 12 * t, 52 - 16 * t, 255]).astype(np.uint8)
-            src[y][rupa[y]] = c; isus[y][rupa[y]] = c
+        G = src[staklo(src)]; G = G[np.argsort(G[:, :3].astype(int).sum(-1))]
+        svj, sred, sjaj = G[int(len(G) * .6)].astype(float), G[int(len(G) * .3)].astype(float), G[-1]
+        ys, xs = np.where(rupa)
+        for y, x in zip(ys, xs):
+            t = (y - ys.min()) / max(1, ys.max() - ys.min()); c = (svj * (1 - t) + sred * t).astype(np.uint8)
+            if (x - y) % 23 in (0, 1, 5): c = sjaj
+            src[y, x] = c; isus[y, x] = c
         okno = rupa
     elif vr == 'vrata':   # otvorena vrata: tamna kabina (i staklo s druge strane)
         a = src.astype(int); l = a[..., :3].mean(-1); okno = rect & (((l < 70) & (a[..., 3] > 0)) | staklo(src))
@@ -165,6 +195,8 @@ def gradi(ime, M, izvor, izlaz):
     else:
         okno = rect & (zlato(src) if vr == 'zlato' else staklo(src))
         okno = ndimage.binary_fill_holes(ndimage.binary_closing(okno, iterations=2))
+    if M.get('okno'):   # izričito okno (npr. cijela otvorena vrata kabine, da lik sjedi na sjedalu)
+        pl = Image.new('L', (W, Hh), 0); ImageDraw.Draw(pl).polygon([tuple(p) for p in M['okno']], fill=255); okno = np.array(pl) > 0
     # pred hodočasnikom: sve što je neprozirno unutar okna otvorenog kokpita (upornjaci, žice, vjetrobran)
     if vr == 'otvoreno':
         hull = ljuska(okno, 0); pl = Image.new('L', (W, Hh), 0); ImageDraw.Draw(pl).polygon([tuple(p) for p in hull], fill=255); u = np.array(pl) > 0
@@ -190,6 +222,8 @@ def gradi(ime, M, izvor, izlaz):
     s = M['s']; wcx = (ox.min() + ox.max() + 1) / 2; wtop = oy.min() + (-20 if vr == 'otvoreno' else 0) * 0
     if vr == 'otvoreno': wtop = oy.max() - 26   # glava i ramena iznad ruba
     o = [round(wcx - 118 * s + 1 - X0, 1), round(wtop - 42.3 * s - Y0, 1)]
+    if M.get('glavaP'):   # sredina glave i vrh kose hodočasnika (sjedeća sličica: glava na x 120, kosa na y 53 u 256-prostoru)
+        gx, gy = M['glavaP']; o = [round(gx - 120 * s - X0, 1), round(gy - 53 * s - Y0, 1)]
     D = dict(ime=ime, w=int(w), h=int(h), G=int(G - Y0), ax=round(ax - X0, 1), mid=round(ax - X0, 1), span=[2, int(w - 3)],
              vel=M['vel'], rs=M['rs'], hipP=[int(wcx - X0), int(oy.max() - Y0 - 4)], hipJ=[int((bx0 + bx1) / 2 - X0), int(by1 - Y0 - 6)],
              glavaJ=[glava[0] - int(X0), glava[1] - int(Y0)],
