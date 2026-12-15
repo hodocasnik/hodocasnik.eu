@@ -1115,7 +1115,7 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
 html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-ekran{position:fixed;inset:0;z-index:30;background:var(--t-tlo);color:var(--t-krem);overflow-y:auto;overscroll-behavior:contain;font:600 16px/1.45 Nunito,system-ui,sans-serif}
 .al-ekran[hidden]{display:none}
-.al{max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;position:relative}
+.al{zoom:var(--alz,1);max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;position:relative}
 .al *{box-sizing:border-box}
 .al-vrh{display:flex;align-items:center;gap:10px;min-height:48px}
 .al-vrh h2{font:700 clamp(15px,4.7vw,22px)/1.1 var(--nas);margin:0;flex:1;min-width:0;overflow-wrap:normal;color:var(--t-krem)}
@@ -1193,7 +1193,7 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-stanje.gotov{background:#7fd08a}
 .al-pravilo{color:var(--t-svj);font-size:14px;text-align:center;margin:14px 0 0}
 .al-modal{position:fixed;inset:0;z-index:35;background:rgba(14,16,28,.74);display:flex;align-items:flex-end;justify-content:center;animation:alFade .2s}
-.al-list{width:100%;max-width:440px;max-height:94vh;overflow:auto;background:var(--t-tlo);border-top:2px solid var(--t-krem);border-radius:20px 20px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom));animation:alGore .3s cubic-bezier(.2,1.2,.4,1)}
+.al-list{zoom:var(--alz,1);width:100%;max-width:440px;max-height:calc(94vh / var(--alz,1));overflow:auto;background:var(--t-tlo);border-top:2px solid var(--t-krem);border-radius:20px 20px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom));animation:alGore .3s cubic-bezier(.2,1.2,.4,1)}
 .al-okvirW{display:flex;justify-content:center;margin:4px 0 18px}
 .al-ziv{margin:12px 2px 0;color:var(--t-svj);font-weight:600}
 .al-ziv b{color:var(--t-krem)}
@@ -1364,6 +1364,16 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 .sl-r{display:inline-block}
 .sl-izvor{display:block;margin-top:5px;color:#8d93ad;font:700 13.5px/1.3 Nunito,system-ui,sans-serif}
 .sl-poruka b{display:block;color:var(--t-krem);font:700 19px/1.25 var(--nas);margin-bottom:4px}
+/* računalo: vatrica u dva stupca (lijevo vatrica i broj, desno tjedan, cilj, misao i gumbi), cijeli stupac uvećan (slavlje.js, zum) */
+.sl-lj,.sl-dj{display:contents}
+@media (min-width:760px) and (min-height:480px) and (min-aspect-ratio:5/4){
+  .sl-vatra .sl-sad{flex-direction:row;justify-content:center;align-items:center;max-width:810px;gap:0 56px;padding-top:20px;padding-bottom:20px}
+  .sl-vatra .sl-lj,.sl-vatra .sl-dj{display:flex;flex-direction:column;align-items:center;flex:none}
+  .sl-vatra .sl-lj{width:330px;padding-top:40px}
+  .sl-vatra .sl-dj{width:380px}
+  .sl-vatra .sl-tjedan{margin-top:0}
+  .sl-vatra .sl-dno{margin-top:22px;padding-top:0}
+}
 .sl-lista{list-style:none;margin:6px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:10px}
 .sl-prij .sl-nas{margin-top:auto}   /* naslov i popis u sredini; što više prijatelja, to počinje više */
 .sl-red{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px 0 8px}
@@ -1571,14 +1581,14 @@ html.pdj-otvoren{overflow:hidden}
 <script src="likovi/slagac.js?v=3"></script>
 <script src="likovi/put/put.js?v=7"></script>
 <script src="vozila/vozila.js?v=1"></script>
-<script src="scena.js?v=56"></script>
+<script src="scena.js?v=57"></script>
 <script src="ormar.js?v=26"></script>
 <script src="prvi.js?v=7"></script>
 <script src="postignuca.js?v=1"></script>
 <script src="profil.js?v=14"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
-<script>window.KASNIJE = ['album.js?v=5', 'slavlje.js?v=9', 'karta.js?v=12', 'podijeli.js?v=1'];</script>
+<script>window.KASNIJE = ['album.js?v=6', 'slavlje.js?v=10', 'karta.js?v=12', 'podijeli.js?v=1'];</script>
 <script src="zvuk.js?v=11"></script>
 <script src="glas.js?v=3"></script>
 <script src="igra.js?v=34"></script>

@@ -173,9 +173,20 @@ let THUMBS = [];
 let LIK_KARTA = null;   // list Ghibli lika za kartu (API.likKarta)
 let OSV = 0;
 const osvjeziSlicice = () => { clearTimeout(OSV); OSV = setTimeout(() => { THUMBS = THUMBS.filter(x => x.c.isConnected || Date.now() - x.born < 4000); THUMBS.forEach(plocica); }, 50); };
+/* Sličice vozila u ormaru (oauto) širinu dobiju iz CSS-a, pa su na računalu i na zaslonima sa 125 % ili 150 % bile puno
+   veće od platna (172 piksela razvučena na 400 i više) i mutne. Kad se sličica prikaže, ResizeObserver javi koliko je
+   piksela zaslona široka i pločica se nacrta točno u toj veličini (naslikana vozila iz punih slika), bez razvlačenja. */
+const PLOC_RO = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => {
+  const t = e.target._ploc; if (!t || !e.target.isConnected) { if (!e.target.isConnected) PLOC_RO.unobserve(e.target); return; }
+  if (!t.c.classList.contains('oauto')) return;
+  const dp = e.devicePixelContentBoxSize && e.devicePixelContentBoxSize[0], w = Math.max(dp ? dp.inlineSize : 0, Math.round(e.contentRect.width * (window.devicePixelRatio || 1)));
+  if (w < 2) return;
+  const z = Math.min(12, w / t.w); if (t.ekr && Math.abs(z - t.ekr) < .01) return;
+  t.ekr = z; plocica(t);
+})) : null;
 function plocica(t) {
-  const dpr = window.devicePixelRatio || 1, Z = Math.max(1, Math.round(t.z * dpr)), c = t.c;
-  c.width = t.w * Z; c.height = t.h * Z;
+  const dpr = window.devicePixelRatio || 1, c = t.c, Z = t.ekr || Math.max(1, Math.round(t.z * dpr));
+  c.width = Math.round(t.w * Z); c.height = Math.round(t.h * Z);
   // sličicama iz ormara (oauto) širinu određuje CSS; inače bi ponovno crtanje vratilo punu širinu i sličica bi izašla iz kartice
   if (!c.classList.contains('oauto')) c.style.width = (t.w * Z / dpr) + 'px';
   const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false;
@@ -184,6 +195,7 @@ function plocica(t) {
 function plocicaNova(w, h, z, riders, paint, zatvoreno = false) {   // zatvoreno: likovi su u kabini, glave ne izlaze iz sličice
   const t = { c: document.createElement('canvas'), w, h, z, riders, paint, zatvoreno, born: Date.now() };
   plocica(t);
+  if (PLOC_RO) { t.c._ploc = t; try { PLOC_RO.observe(t.c, { box: 'device-pixel-content-box' }); } catch (e) { PLOC_RO.observe(t.c); } }
   THUMBS.push(t); if (THUMBS.length > 160) THUMBS = THUMBS.filter(x => x.c.isConnected).slice(-80);   // ponovo se crta kad se lik složi ili se učitaju slike vozila
   return t.c;
 }

@@ -26,9 +26,25 @@ const hx = c => { const v = parseInt(c.slice(1), 16); return [v >> 16, (v >> 8) 
 const centar = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const animiraj = (e, kf, o) => REDUCE ? (Object.assign(e.style, kf[kf.length - 1]), Promise.resolve()) : e.animate(kf, Object.assign({ fill: 'forwards' }, o)).finished.catch(() => { });
 
+/* ===== RAČUNALO: stupac uvećan koliko stane =====
+   Na računalu je sadržaj bio velik kao na mobitelu, sitan usred velikog ekrana. Na širokom zaslonu stupac (.sl-sad) dobije
+   CSS zoom koliko stane po visini i širini (najviše 1,8×), a vatrica se razmjesti u dva stupca (CSS, .sl-lj i .sl-dj).
+   Platna se zato crtaju gušće (GUST), a mjere iz getBoundingClientRect (vidljivi pikseli zaslona) dijele se s KZ kad
+   postaju CSS pikseli unutar stupca. Mobitel: KZ = GUST = 1. */
+const SIROKO = () => matchMedia('(min-width: 760px) and (min-height: 480px)').matches;
+let KZ = 1, GUST = 1;
+const gustoca = () => SIROKO() ? Math.max(1, Math.min(1.8, innerWidth / 480, innerHeight / 400)) : 1;
+function zum(sad) {
+  KZ = 1; sad.style.zoom = ''; if (!SIROKO()) return;
+  const mh = sad.style.minHeight; sad.style.minHeight = '0px';
+  const h = sad.offsetHeight, w = sad.offsetWidth; sad.style.minHeight = mh;
+  const k = Math.min(1.8, innerHeight * .96 / h, innerWidth * .94 / w);
+  if (k > 1.03) { KZ = k; sad.style.zoom = k; }
+}
+
 /* ===== GLATKO CRTANJE (platno barem u dvostrukoj gustoći) ===== */
 const D2 = Math.max(2, DPR);
-function glatko(w, h, fn, q = 1) { const c = platno(w * D2 * q, h * D2 * q), g = c.getContext('2d'); g.scale(D2 * q, D2 * q); fn(g); c.cssW = w; c.cssH = h; return c; }
+function glatko(w, h, fn, q = 1) { const d = D2 * q * GUST, c = platno(w * d, h * d), g = c.getContext('2d'); g.scale(d, d); fn(g); c.cssW = w; c.cssH = h; return c; }
 function postavi(cv, src) { cv.width = src.width; cv.height = src.height; cv.style.width = src.cssW + 'px'; cv.style.height = src.cssH + 'px'; pokazi(cv, src); }
 function pokazi(cv, src) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(src, 0, 0); }
 
@@ -166,6 +182,7 @@ function nebo(host) {
 /* ===== EKRAN ===== */
 let kamo = null;
 function ekran(cls) {
+  GUST = gustoca(); KZ = 1;
   const host = el('div', 'sl ' + cls); host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true');
   nebo(host); const sad = el('div', 'sl-sad'); host.appendChild(sad);
   document.body.appendChild(host); document.documentElement.classList.add('sl-otvoren');
@@ -281,16 +298,16 @@ async function vatricaEkran(o) {
   const niz = Math.max(1, o.niz), prije = niz - 1, danas = o.danas, C = cilj(niz), rekord = niz >= 2 && niz >= (o.najdulji || 0);
   const M = o.misao != null ? MISLI[((o.misao % MISLI.length) + MISLI.length) % MISLI.length] : misaoDana(o.dan || kljucDana(new Date()));
   const E = ekran('sl-vatra'), { sad, fx, host } = E;
-  sad.innerHTML = `<div class="sl-plamen"><span class="sl-zrake" aria-hidden="true"></span><span class="plamen ugasla sl-vel" data-ostro="1.7"></span><span class="sl-dodir" aria-hidden="true">Dodirni me!</span></div>
+  sad.innerHTML = `<div class="sl-lj"><div class="sl-plamen"><span class="sl-zrake" aria-hidden="true"></span><span class="plamen ugasla sl-vel" data-ostro="${(1.7 * GUST).toFixed(2)}"></span><span class="sl-dodir" aria-hidden="true">Dodirni me!</span></div>
     <div class="sl-broj" aria-hidden="true"><div class="sl-odo"></div></div>
     <p class="sl-oznaka">${jd(niz, 'dan', 'dana', 'dana')} zaredom</p>
-    ${rekord ? '<p class="sl-rekord zlatan sakrij">Tvoj najdulji niz dosad!</p>' : o.najdulji > niz ? `<p class="sl-rekord sakrij">Rekord ${dana(o.najdulji)} · još ${o.najdulji - niz + 1} do novog</p>` : ''}
-    <div class="sl-tjedan sakrij"><div class="sl-dani">${DANI.map((d, i) => `<span${i === danas ? ' class="danas"' : ''}>${d}</span>`).join('')}</div><canvas class="sl-traka"></canvas></div>
+    ${rekord ? '<p class="sl-rekord zlatan sakrij">Tvoj najdulji niz dosad!</p>' : o.najdulji > niz ? `<p class="sl-rekord sakrij">Rekord ${dana(o.najdulji)} · još ${o.najdulji - niz + 1} do novog</p>` : ''}</div>
+    <div class="sl-dj"><div class="sl-tjedan sakrij"><div class="sl-dani">${DANI.map((d, i) => `<span${i === danas ? ' class="danas"' : ''}>${d}</span>`).join('')}</div><canvas class="sl-traka"></canvas></div>
     <div class="sl-cilj sakrij"><div class="sl-cilj-vrh"><span class="sl-cilj-nas">Sljedeći cilj</span><b class="sl-cilj-n"></b></div>
-      <div class="sl-cilj-red"><div class="sl-bar"><i></i><span class="plamen sl-bpl"></span></div><canvas class="sl-znacka"></canvas></div>
+      <div class="sl-cilj-red"><div class="sl-bar"><i></i><span class="plamen sl-bpl" data-ostro="${GUST.toFixed(2)}"></span></div><canvas class="sl-znacka"></canvas></div>
       <p class="sl-cilj-tx"></p></div>
     <p class="sl-poruka sakrij">${POSEBNI[niz] ? `<b>${POSEBNI[niz]}</b>` : niz === 1 ? '<b>Prva vatrica gori!</b>' : ''}<span class="sl-misao">${M[0].split(' ').map(r => `<span class="sl-r">${esc(r)}</span>`).join(' ')}</span>${M[1] ? `<small class="sl-izvor">${esc(M[1])}</small>` : ''}</p>
-    <div class="sl-dno sakrij"></div>`;
+    <div class="sl-dno sakrij"></div></div>`;
   host.setAttribute('aria-label', `${dana(niz)} zaredom`);
   const kut = sad.querySelector('.sl-plamen'), pl = sad.querySelector('.sl-vel'), brojEl = sad.querySelector('.sl-broj'), oznaka = sad.querySelector('.sl-oznaka'), dodir = sad.querySelector('.sl-dodir');
 
@@ -310,6 +327,7 @@ async function vatricaEkran(o) {
   postavi(tc, trake[0]);
   const zn = sad.querySelector('.sl-znacka'), dno = sad.querySelector('.sl-dno'), b = gumb(o.ime ? `Bravo, ${esc(o.ime)}!` : 'Nastavi'), dij = el('button', 'sl-link', 'Podijeli vatricu');
   dij.type = 'button'; dij.onclick = () => podijeli(niz, dij, M[0]); dno.append(b, dij);
+  zum(sad);
 
   // zrake, meki sjaj, žeravice i aureola (od 7 dana)
   const zrEl = sad.querySelector('.sl-zrake');
@@ -331,10 +349,10 @@ async function vatricaEkran(o) {
   });
 
   // početak: vatrica uvećana u sredini ekrana (raste od dna), broj i natpis odmah ispod; kad krene tjedan, sve se vrati gore
-  const ZOOM = REDUCE ? 1 : 1.7, r1 = kut.getBoundingClientRect(), r2 = oznaka.getBoundingClientRect(), rast = kut.offsetHeight * (ZOOM - 1);
-  const dy = Math.round(innerHeight * .47 - (r1.top - rast + r2.bottom) / 2);
+  const ZOOM = REDUCE ? 1 : 1.7, r1 = kut.getBoundingClientRect(), r2 = oznaka.getBoundingClientRect(), rast = kut.offsetHeight * (ZOOM - 1) * KZ;
+  const dy = Math.round((innerHeight * .47 - (r1.top - rast + r2.bottom) / 2) / KZ), dx = Math.round((innerWidth / 2 - (r1.left + r1.width / 2)) / KZ);
   kut.style.transformOrigin = '50% 100%';
-  kut.style.transform = `translateY(${dy}px) scale(${ZOOM})`; brojEl.style.transform = oznaka.style.transform = `translateY(${dy}px)`;
+  kut.style.transform = `translate(${dx}px,${dy}px) scale(${ZOOM})`; brojEl.style.transform = oznaka.style.transform = `translate(${dx}px,${dy}px)`;
   await cekaj(650);
   // vatrica spava, ugleda iskru (otvori oči), stisne se i odskoči budna; u isti tren se zavrti brojčanik
   Vatrica.pali(pl); if (window.Zvuk && Zvuk.efekt) Zvuk.efekt('vatrica_pali');
@@ -351,21 +369,21 @@ async function vatricaEkran(o) {
   });
   await cekaj(95 * (L - 1) + 420);
   // broj zasja i odskoči, vatrica zapleše od veselja
-  animiraj(brojEl, [{ transform: `translateY(${dy}px) scale(1)` }, { transform: `translateY(${dy - 4}px) scale(1.16)`, offset: .35 }, { transform: `translateY(${dy}px) scale(1)` }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'none' });
+  animiraj(brojEl, [{ transform: `translate(${dx}px,${dy}px) scale(1)` }, { transform: `translate(${dx}px,${dy - 4}px) scale(1.16)`, offset: .35 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'none' });
   { const r = brojEl.getBoundingClientRect(); fx.iskre(r.left + r.width / 2, r.top + 20, 16, { vmin: 120, vmax: 300, ay: 420, kut: -Math.PI / 2, raspon: 1.3, boje: ['#fff1b8', '#ffc65a', '#ffb453'] }); }
   oznaka.classList.add('upaljena');
   Vatrica.ples(pl);
   await cekaj(520);
   auCilj = niz >= 7 ? 1 : 0;
   await cekaj(380);
-  for (const [e, d] of [[kut, 0], [brojEl, 40], [oznaka, 70]]) animiraj(e, [{ transform: e.style.transform }, { transform: 'translateY(0) scale(1)' }], { duration: 720, delay: d, easing: 'cubic-bezier(.45,0,.2,1)' });
+  for (const [e, d] of [[kut, 0], [brojEl, 40], [oznaka, 70]]) animiraj(e, [{ transform: e.style.transform }, { transform: 'translate(0,0) scale(1)' }], { duration: 720, delay: d, easing: 'cubic-bezier(.45,0,.2,1)' });
   await cekaj(300);
   { const rk = sad.querySelector('.sl-rekord'); if (rk) rk.classList.remove('sakrij'); }
   await cekaj(160);
   sad.querySelector('.sl-tjedan').classList.remove('sakrij');
   await cekaj(560);
   // kuglica vatre skoči u današnji kružić, traka se produlji
-  { const [x0, y0] = centar(pl), r = tc.getBoundingClientRect(), x1 = r.left + (danas * CELL + 6.5 + 2) * TD, y1 = r.top + (6.5 + 2) * TD;
+  { const [x0, y0] = centar(pl), r = tc.getBoundingClientRect(), x1 = r.left + (danas * CELL + 6.5 + 2) * TD * KZ, y1 = r.top + (6.5 + 2) * TD * KZ;
     if (!REDUCE) await new Promise(done => { let k = 0; fx.crtaci.push((g, dt) => { if (k > 1) return; k += dt / .5; const kk = Math.min(1, k), e = kk * kk * (3 - 2 * kk), x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(kk * Math.PI) * 90;
       svjetlo(g, '#f2b134', x, y, 26, .85); g.fillStyle = '#ff8a1c'; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); g.fillStyle = '#fff4c8'; g.beginPath(); g.arc(x - 1, y - 1, 3.6, 0, TAU); g.fill();
       if (Math.random() < .7) fx.dodaj({ x, y, vx: rnd(-30, 30), vy: rnd(-30, 30), zivot: .35, boja: '#f2b134', otpor: 2 });
@@ -517,10 +535,11 @@ async function prijateljiEkran(Z) {
     li.querySelector('.sl-par').appendChild(par.c);
     ol.appendChild(li); return { li, x, z, par };
   });
+  zum(sad);
   const prviAv = redovi[0] && redovi[0].li.classList.contains('sl-prvi') && redovi[0].li.querySelector('.sl-av');
   // 1. naslov, 2. parovi iskoče jedan ispod drugog u sredini i mahnu, 3. redovi se razviju
   const sredina = r => { const a = r.li.getBoundingClientRect(), b = r.li.querySelector('.sl-av').getBoundingClientRect(); return a.left + a.width / 2 - (b.left + b.width / 2); };
-  redovi.forEach(r => { r.dx = sredina(r); r.li.querySelector('.sl-av').style.transform = `translateX(${r.dx}px) scale(${REDUCE ? 1 : 0})`; });
+  redovi.forEach(r => { r.dx = sredina(r) / KZ; r.li.querySelector('.sl-av').style.transform = `translateX(${r.dx}px) scale(${REDUCE ? 1 : 0})`; });
   sad.querySelector('.sl-nas').classList.remove('sakrij'); await cekaj(220); sad.querySelector('.sl-pod').classList.remove('sakrij');
   for (const r of redovi) { animiraj(r.li.querySelector('.sl-av'), [{ transform: `translateX(${r.dx}px) scale(0)` }, { transform: `translateX(${r.dx}px) scale(1.18)`, offset: .65 }, { transform: `translateX(${r.dx}px) scale(1)` }], { duration: 360, easing: 'cubic-bezier(.3,.8,.4,1.3)' }); r.par.mahni(); await cekaj(100); }
   await cekaj(240);

@@ -20,7 +20,20 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 120) : ms));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const DPR = Math.min(3, window.devicePixelRatio || 1);
+/* Računalo: album je stupac kao na mobitelu (440 px), pa je na velikom ekranu bio sitan. Na širokom zaslonu stupac (.al) i
+   prozor sveca (.al-list) dobiju CSS zoom koliko stane (--alz, najviše 1,7×, otvori), slike se crtaju gušće za toliko (DPR),
+   a mjere iz getBoundingClientRect (vidljivi pikseli) dijele se s KA kad postaju CSS pikseli unutar stupca. */
+let KA = 1, DPR = Math.min(3, window.devicePixelRatio || 1);
+function zumAlbum(al) {
+  KA = 1; box.style.removeProperty('--alz');
+  if (matchMedia('(min-width: 760px) and (min-height: 480px)').matches) {
+    const mh = al.style.minHeight; al.style.minHeight = '0px';
+    const h = Math.max(700, al.offsetHeight), w = al.offsetWidth; al.style.minHeight = mh;   // 700: dio u okviru sveca, poruka i gumbi
+    const k = Math.min(1.7, innerHeight * .96 / h, innerWidth * .94 / w);
+    if (k > 1.03) { KA = k; box.style.setProperty('--alz', k.toFixed(3)); }
+  }
+  DPR = Math.min(3, window.devicePixelRatio || 1) * KA;
+}
 const jd = (n, a, b, c) => { const m = n % 10, s = n % 100; return m === 1 && s !== 11 ? a : m >= 2 && m <= 4 && (s < 12 || s > 14) ? b : c; };
 
 /* ===== SVECI (redom puta) ===== lik: gdje je svetac na sličici (vrh i dno lika, sredina glave, visina aureole; pikseli sličice) */
@@ -367,6 +380,7 @@ async function otvori(nacin) {
     <div class="al-vrh"><h2 id="alT"><small>Hodočasnik</small>Album svetaca</h2><span class="al-chip" title="Složeni sveci">✦ <span id="alBr">0/10</span></span><button class="al-x" type="button" id="alX">Zatvori</button></div>
     <div class="al-poz" aria-live="polite"><p class="al-msg">Otvaram album…</p></div></div>`;
   box.hidden = false; document.documentElement.classList.add('al-otvoren');
+  zumAlbum(box.querySelector('.al'));
   box.querySelector('#alX').onclick = zatvori; vrh();
   try { await priprema(); } catch (e) { poz().innerHTML = `<p class="al-msg">${esc(e.message)} Osvježi stranicu.</p>`; return; }
   if (nacin === 'album' || !ceka()) album(); else ekranDio();
@@ -413,7 +427,7 @@ async function animacija() {
   await wait(240);
   P.innerHTML = '';
   const u = velicina(), BIG = 1.85, ub = u * BIG, Ub = ub * DPR;
-  const pr = P.getBoundingClientRect(), dw = (CELLW + PAD * 2) * ub, dh = (CELLH + PAD * 2) * ub;
+  const pr = { width: P.offsetWidth, height: P.offsetHeight }, dw = (CELLW + PAD * 2) * ub, dh = (CELLH + PAD * 2) * ub;
   const cx = pr.width / 2, cy = Math.min(Math.max(pr.height * .42, dh * .7 + 40), 250);
   const leti = el('div', 'al-leti'), fl = el('div', 'al-flip');
   fl.style.width = dw + 'px'; fl.style.height = dh + 'px';
@@ -473,7 +487,7 @@ async function animacija() {
   bob.cancel();
   const un = ok.querySelector('.al-unutra'), ur = un.getBoundingClientRect(), prr = P.getBoundingClientRect();
   const c = k % COLS, [kx, ky] = kut(k), sx0 = (kx + CELLW / 2) * u, sy0 = (ky + CELLH / 2) * u;
-  const tx = ur.left - prr.left + (kx - PAD) * u, ty = ur.top - prr.top + (ky - PAD) * u;
+  const tx = (ur.left - prr.left) / KA + (kx - PAD) * u, ty = (ur.top - prr.top) / KA + (ky - PAD) * u;
   const sx = cx - dw / 2, sy = cy - dh / 2, mx = (sx + tx) / 2 + (c - 1) * 40, my = Math.min(sy, ty) - 40;
   leti.style.transformOrigin = '0 0';
   await leti.animate([
@@ -508,9 +522,9 @@ async function slava(si, zona, ok, napr, msg, dalje, natpis) {
   const full = slicica(si, U), fc = kopija(full, CW * u, CH * u); fc.className = 'al-cijela';
   ispodRama(un, fc); await wait(30); fc.style.opacity = 1;
   {   // zrake iza sličice i vatromet iznad nje; umjetnina sličice je 2 px po jedinici, efekti su u tim pikselima
-    const zr = zona.getBoundingClientRect(), r = un.getBoundingClientRect(), k = u / 2, x = r.left - zr.left + r.width / 2, y = r.top - zr.top + r.height / 2;
+    const zr = zona.getBoundingClientRect(), r = un.getBoundingClientRect(), k = u / 2, x = (r.left - zr.left + r.width / 2) / KA, y = (r.top - zr.top + r.height / 2) / KA;
     const z = efekt(zona, 'zrake', x, y, k, { ispod: ok, cls: 'al-fx-zrake' }); z.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
-    efekt(zona, 'vatromet', x, r.top - zr.top + 30 * k, Math.min(k, zr.width / 400), { cls: 'al-fx-vrh' });
+    efekt(zona, 'vatromet', x, (r.top - zr.top) / KA + 30 * k, Math.min(k, zr.width / KA / 400), { cls: 'al-fx-vrh' });
   }
   ok.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', offset: .35 }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)' });
   await wait(700);
