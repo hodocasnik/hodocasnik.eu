@@ -415,9 +415,12 @@ async function vatricaEkran(o) {
 }
 
 /* ===== 2. ZAJEDNIČKE VATRICE =====
-   U svakom redu stoji mali par: ti lijevo, prijatelj desno (hodočasnik ili hodočasnica, prema liku), a između vas
-   zajednička vatrica. Likovi i vatrica su PixelLab trake (likovi/hodocasnici/, likovi/vatrica/). Kad ste oboje danas
-   prošli put, oba mahnu, vatrica se upali iz iskre, a vi skočite od veselja; inače prijatelj zijeva, a vatrica spava siva. */
+   U svakom redu stoji mali par: ti lijevo i prijatelj desno, a između vas zajednička vatrica. Ti si svoj lik iz ormara,
+   a prijatelj svoj lik iz izgleda koji baza pamti uz profil (gh); dok ga baza ne zna, prijatelj je početni hodočasnik ili
+   hodočasnica. Likovi su Ghibli slojevi iz ormara (Ormar.ghSlika) i miču se cijeli: dišu, pozdrave poskokom, skaču od
+   veselja ili se protegnu i zijevnu. Ako ormar nije učitan, stoje PixelLab trake (likovi/hodocasnici/) kao prije.
+   Vatrica je PixelLab traka (likovi/vatrica/). Kad ste oboje danas prošli put, oba se jave, vatrica se upali iz iskre,
+   a vi skočite od veselja; inače prijatelj zijeva, a vatrica spava siva. */
 const HOD = { disanje: [8, 150, 1], mahanje: [13, 95], slavlje: [17, 85], cekanje: [13, 110] };   // [okvira, ms, petlja]
 const VKL = { spava: [8, 160, 1], pali: [17, 90], treperenje: [8, 110, 1] };
 const SLH = {};
@@ -425,14 +428,20 @@ const slikaH = put => SLH[put] || (SLH[put] = new Promise(r => { const i = new I
 /* tiho učitavanje u pozadini (igra.js): trake hodočasnika za Zajedničke vatrice, samo s profilom (bez njega toga ekrana nema) */
 const pripremi = async () => { if (!window.Profil || !Profil.prijavljen) return; for (const l of ['m', 'z']) for (const k in HOD) await slikaH(`likovi/hodocasnici/${l}_${k}.png`); };
 const likOd = iz => iz && iz.lik === 'z' ? 'z' : 'm';
+/* pravi lik igrača sprijeda (100×184, stopala na dnu): gh iz izgleda, inače početni komplet; null bez ormara */
+function likSlika(iz) {
+  const O = window.Ormar; if (!O || !O.ghSlika) return null;
+  const sp = likOd(iz), gh = iz && iz.gh && Array.isArray(iz.gh.i) && iz.gh.i.length ? iz.gh : (O.ghPocetni && O.ghPocetni(sp));
+  try { return gh ? O.ghSlika(sp, gh) : null; } catch (e) { return null; }
+}
 const PAROVI = new Set();
 let parRaf = 0;
-function noviPar(ja, ti, danas) {
+function noviPar(jaIz, tiIz, danas) {
   const W = 420, H = 218, c = el('canvas'); c.width = W; c.height = H;
-  const sad = () => performance.now();
-  const P = { c, g: c.getContext('2d'), ja: { lik: ja, k: 'disanje', t0: sad() }, ti: { lik: ti, k: 'disanje', t0: sad() - 600 }, vat: { k: danas ? 'treperenje' : 'spava', t0: sad() }, danas, zijev: sad() + 2500 };
+  const sad = () => performance.now(), ja = likOd(jaIz), ti = likOd(tiIz);
+  const P = { c, g: c.getContext('2d'), ja: { lik: ja, img: likSlika(jaIz), k: 'disanje', t0: sad(), faza: 0 }, ti: { lik: ti, img: likSlika(tiIz), k: 'disanje', t0: sad() - 600, faza: 900 }, vat: { k: danas ? 'treperenje' : 'spava', t0: sad() }, danas, zijev: sad() + 2500 };
   if (danas) P.vat.k = 'spava';   // upali se kasnije, kad vatrica tog reda dođe na red
-  for (const l of new Set([ja, ti])) for (const k in HOD) slikaH(`likovi/hodocasnici/${l}_${k}.png`);
+  for (const a of [P.ja, P.ti]) if (!a.img) for (const k in HOD) slikaH(`likovi/hodocasnici/${a.lik}_${k}.png`);
   for (const k in VKL) slikaH(`likovi/vatrica/${k}.png`);
   P.igraj = (a, k) => { a.k = k; a.t0 = sad(); if (!parRaf) parRaf = requestAnimationFrame(crtajParove); };
   P.mahni = () => { if (REDUCE) return; P.igraj(P.ja, 'mahanje'); P.igraj(P.ti, P.danas ? 'mahanje' : 'cekanje'); };
@@ -442,6 +451,24 @@ function noviPar(ja, ti, danas) {
   };
   PAROVI.add(P); if (!parRaf) parRaf = requestAnimationFrame(crtajParove);
   return P;
+}
+/* pravi lik u pokretu: cijeli se lik njiše, skače i rasteže oko stopala (x, Y); trajanje je kao u PixelLab traci */
+function crtajLik(g, a, x, Y, now, traje) {
+  const im = a.img, w = im.width * .92, h = im.height * .92, p = REDUCE ? 0 : Math.min(1, Math.max(0, (now - a.t0) / traje));
+  let dy = 0, rot = 0, sx = 1, sy = 1;
+  if (REDUCE || a.k === 'disanje') { const b = REDUCE ? 0 : Math.sin((now + a.faza) / 2600 * TAU); sy = 1 + .013 * b; sx = 1 - .006 * b; }
+  else if (a.k === 'mahanje') {   // pozdrav: dva mala poskoka s naginjanjem lijevo-desno
+    const q = (p * 2) % 1, sm = 1 - p * .35; dy = -Math.sin(q * Math.PI) * 7 * sm; rot = Math.sin(p * TAU * 2) * .085 * sm;
+    if (q < .1 || q > .92) { sy = .95; sx = 1.03; }
+  } else if (a.k === 'slavlje') {   // dva velika skoka od veselja, s čučnjem prije i poslije
+    const q = (p * 2) % 1, z = q < .14 ? q / .14 : q > .86 ? (1 - q) / .14 : 1, let_ = q >= .14 && q <= .86 ? (q - .14) / .72 : 0;
+    dy = -Math.sin(let_ * Math.PI) * 18; sy = z < 1 ? 1 - .1 * (1 - z) : 1 + .05 * Math.sin(let_ * Math.PI); sx = z < 1 ? 1 + .06 * (1 - z) : 1 - .03 * Math.sin(let_ * Math.PI);
+  } else if (a.k === 'cekanje') {   // protegne se i zijevne, pa se malo objesi
+    const e = Math.sin(Math.min(1, p / .6) * Math.PI); sy = 1 + .05 * e - (p > .6 ? .02 * Math.sin((p - .6) / .4 * Math.PI) : 0); sx = 1 - .02 * e; rot = -.05 * e;
+  }
+  g.save(); g.translate(x, Y + 2 + dy); g.rotate(rot); g.scale(sx, sy);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h, w, h);
+  g.restore();
 }
 function okvirTrake(g, im, f, n, fw, x, y, k, a = 1) { if (!im) return; g.save(); g.globalAlpha = a; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, Math.min(f, n - 1) * fw, 0, fw, fw, x, y, fw * k, fw * k); g.restore(); }
 async function crtajParove(now) {
@@ -460,7 +487,8 @@ async function crtajParove(now) {
       let [n, ms] = HOD[a.k], f = REDUCE ? 0 : Math.max(0, Math.floor((now - a.t0) / ms));
       if (!HOD[a.k][2] && f >= n) { a.k = 'disanje'; a.t0 = now; [n, ms] = HOD.disanje; f = 0; }
       if (HOD[a.k][2]) f %= n;
-      okvirTrake(g, await slikaH(`likovi/hodocasnici/${a.lik}_${a.k}.png`), f, n, 192, x - 96, Y - 186, 1);
+      if (a.img) crtajLik(g, a, x, Y, now, n * ms);
+      else okvirTrake(g, await slikaH(`likovi/hodocasnici/${a.lik}_${a.k}.png`), f, n, 192, x - 96, Y - 186, 1);
     }
     { const v = P.vat; let [n, ms] = VKL[v.k], f = REDUCE ? 0 : Math.max(0, Math.floor((now - v.t0) / ms));
       if (!VKL[v.k][2] && f >= n) { v.k = 'treperenje'; v.t0 = now; [n, ms] = VKL.treperenje; f = 0; }
@@ -470,6 +498,8 @@ async function crtajParove(now) {
   if (PAROVI.size && !REDUCE) parRaf = requestAnimationFrame(crtajParove);
 }
 async function prijateljiEkran(Z) {
+  // pravi likovi trebaju Ghibli slojeve iz ormara; na kraju dana su obično već učitani
+  if (window.Ormar && Ormar.ghibli) await Promise.race([Ormar.ghibli().catch(() => { }), cekaj(2500)]);
   const lista = Z.lista.slice().sort((a, b) => (b.zajedno.danas - a.zajedno.danas) || (b.zajedno.niz - a.zajedno.niz)).slice(0, 7);
   const E = ekran('sl-prij'), { sad, fx, host } = E;
   host.setAttribute('aria-label', 'Zajedničke vatrice');
@@ -483,7 +513,7 @@ async function prijateljiEkran(Z) {
     li.innerHTML = `<span class="sl-pil"></span><span class="sl-av sl-par"></span>
       <span class="sl-ime"><b></b><small></small></span><span class="sl-niz"><span class="sl-n">${n0}</span></span>`;
     li.querySelector('b').textContent = x.nadimak; li.querySelector('small').textContent = pod;
-    const par = noviPar(likOd(Z.ja.izgled), likOd(x.izgled || (x.zena ? { lik: 'z' } : null)), !!z.danas);
+    const par = noviPar(Z.ja.izgled, x.izgled || (x.zena ? { lik: 'z' } : null), !!z.danas);
     li.querySelector('.sl-par').appendChild(par.c);
     ol.appendChild(li); return { li, x, z, par };
   });

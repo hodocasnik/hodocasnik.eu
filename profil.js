@@ -168,8 +168,8 @@ async function ucitajPrijatelje() {
 }
 
 /* ===== CRTEŽI ===== */
-/* Avatar je chibi lik sprijeda. Vlastiti lik dolazi iz ormara (iz.chibi), a prijatelji se vide kao početni hodočasnik
-   ili hodočasnica, jer baza za druge pamti samo koji je lik. Dok se likovi ne učitaju, crta se stari mali lik. */
+/* Avatar je Ghibli lik sprijeda. Vlastiti lik dolazi iz ormara, a prijateljev iz izgleda koji baza pamti (gh, od migracije
+   izgled_ghibli); bez njega prijatelj je početni hodočasnik ili hodočasnica. Dok se slojevi ne učitaju, crta se stari mali lik. */
 const POCETNI_SKIN = { m: 'm01_mladi_hodocasnik', z: 'z01_mlada_hodocasnica' };
 function avatar(iz, w) {
   const c = document.createElement('canvas');
@@ -178,10 +178,12 @@ function avatar(iz, w) {
     c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
   } catch (e) { c.width = c.height = 1; }
   c.className = 'olik'; c.style.width = w + 'px'; c.setAttribute('aria-hidden', 'true');
-  const S = window.Scena, O = window.Ormar, gh = iz && iz.gh && Array.isArray(iz.gh.i) && iz.gh.i.length ? iz.gh : null;
-  // Ghibli lik iz ormara (faza 4), kao na putu; stari chibi samo za izgled spremljen prije novog ormara
-  if (gh && O && O.ghibli && O.ghSlika) { O.ghibli().then(() => {
-    const src = O.ghSlika(iz.lik === 'z' ? 'z' : 'm', gh); if (!src) return;
+  const S = window.Scena, O = window.Ormar, sp = iz && iz.lik === 'z' ? 'z' : 'm', gh = iz && iz.gh && Array.isArray(iz.gh.i) && iz.gh.i.length ? iz.gh : null;
+  // Ghibli lik iz ormara (faza 4), kao na putu. Izgled bez gh (spremljen prije novog ormara ili prije nego što ga je baza
+  // počela pamtiti) crta se kao početni Ghibli hodočasnik ili hodočasnica, a ne više kao stari chibi.
+  if (O && O.ghibli && O.ghSlika) { O.ghibli().then(() => {
+    const izg = gh || (O.ghPocetni && O.ghPocetni(sp)); if (!izg) return;
+    const src = O.ghSlika(sp, izg); if (!src) return;
     c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0);
     c.className = 'olik ochibi oghibli'; c.style.width = ''; c.dataset.gh = '1';
   }).catch(() => { }); return c; }

@@ -247,9 +247,6 @@ details p{font-size:15px;margin:6px 0}
 .ochips li.on{background:var(--gold);border-color:var(--ink);color:var(--ink)}
 .owon{margin:14px 0 0;background:#fbf1d6;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--gold);padding:12px 14px}
 .owon>b{display:block;font:800 22px/1.2 var(--nas);margin-bottom:6px}
-.owon ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.owon li{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;text-align:center;max-width:120px}
-.owon .olik{width:48px;height:auto}
 .ostep .skip{margin:0;min-height:0;padding:0}
 .olikovi{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .olikovi .otab[aria-pressed=true]{background:var(--ink);color:#ffe9b0;box-shadow:3px 3px 0 var(--gold)}
@@ -266,9 +263,9 @@ details p{font-size:15px;margin:6px 0}
 .likb b{font:800 24px/1.1 var(--nas)}
 @media(max-width:600px){.likf{height:140px}.likf .olik{width:76px}.likb b{font-size:19px}}
 @media(max-width:600px){.otop{grid-template-columns:minmax(0,1fr);gap:10px}.ofig{height:150px;padding-bottom:8px}.ofig .olik{width:84px}.ostat{gap:6px}.ostat div{padding:4px 7px}.ostat dt{font-size:12px}.ostat dd{font-size:17px}.otabs{gap:6px;margin-top:12px}.otab{padding:0 11px;font-size:15px}.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}.modal .card.orm{padding:14px}.ohd{margin-bottom:8px}}
-.ofig .oauto{width:min(100%,300px)}.otile .oauto{width:116px}.owon .oauto{width:64px}.owon .oheli{width:72px}
-.owon .oavion{width:84px}.ofig.zrak{background:linear-gradient(#7fbde0,#cfe8f4)}
-.ofig .omoto{width:min(100%,240px)}.otile .omoto{width:104px}.owon .omoto{width:56px}
+.ofig .oauto{width:min(100%,300px)}.otile .oauto{width:116px}
+.ofig.zrak{background:linear-gradient(#7fbde0,#cfe8f4)}
+.ofig .omoto{width:min(100%,240px)}.otile .omoto{width:104px}
 .oboje{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}.oboje[hidden]{display:none}
 .obh{font:800 15px Nunito,system-ui,sans-serif;margin-right:4px}
 .obj{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:3px solid var(--ink);background:#fffaf0;color:var(--ink);font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #0a1a20}
@@ -353,7 +350,6 @@ details p{font-size:15px;margin:6px 0}
 .ofig,.likf{height:216px}
 .ofig .ochibi,.likf .ochibi{width:128px;height:192px}
 .otile .ochibi{width:64px;height:96px}
-.owon .ochibi{width:48px;height:72px}
 .ochibi.proba{filter:grayscale(.6) brightness(.85)}
 .odijelovi[hidden],.ogrid[hidden]{display:none}
 .oslots,.odio{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -834,6 +830,31 @@ input[type=text]:focus{outline:3px solid var(--t-plam)}
 .note{background:var(--t-sv2);border:2px solid var(--t-svj);border-radius:10px}
 .arrive{background:var(--t-sv2);border:2px solid var(--t-svj);border-radius:10px}
 .owon,.vkraj{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena)}
+/* U ormaru te čeka: osvojeni predmet na svojoj pozornici (nebo za helikopter i avion, cesta za auto i motor) */
+.owon{padding:14px 14px 16px}
+.owon-l{list-style:none;margin:8px 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.owon-l.jedan{grid-template-columns:minmax(0,1fr)}
+.owon-l li:last-child:nth-child(odd){grid-column:1/-1}
+.owon-p{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:0 0 10px;border:2px solid var(--t-rub);border-radius:12px;background:#fff8e9;color:var(--t-nav);box-shadow:0 3px 0 var(--t-rub);overflow:hidden;cursor:pointer;font-family:Nunito,system-ui,sans-serif;text-align:center}
+.owon-p:active{transform:translateY(2px);box-shadow:0 1px 0 var(--t-rub)}
+.owon-p:focus-visible{outline:3px solid var(--t-plam);outline-offset:2px}
+.owon-f{--h:112px;flex:none;box-sizing:border-box;position:relative;width:100%;height:var(--h);display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px;border-bottom:2px solid var(--t-rub);overflow:hidden}
+.owon-l.jedan .owon-f{--h:168px}
+.owon-f.zrak{align-items:center;background:linear-gradient(#78b4d8,#a9d3ea 70%,#d4ebf5)}
+.owon-f.zrak::before{content:"";position:absolute;left:12%;top:22%;width:44px;height:10px;border-radius:2px;background:#eef7fb;box-shadow:10px -7px 0 -2px #eef7fb,22px -3px 0 0 #eef7fb}
+.owon-f.cesta{padding-bottom:calc(var(--h) * .09);background:linear-gradient(#8fc3e0 0 60%,#a8c58a 60% 68%,#8b8064 68% 74%,#7d7f86 74% 95%,#5d6066 95%)}
+.owon-f.lik{padding-bottom:6px;background:radial-gradient(ellipse 60% 9% at 50% 94%,rgba(31,39,64,.22),transparent 70%),linear-gradient(#fbf1d9,#f1e2bf)}
+.owon-f .olik{position:relative;max-width:88%;height:auto;image-rendering:auto}
+.owon-f .oauto{width:min(80%,200px)}.owon-f .omoto{width:min(58%,140px)}
+.owon-f .oheli,.owon-f .oavion{width:min(90%,240px)}
+.owon-l.jedan .owon-f .oauto{width:min(78%,290px)}.owon-l.jedan .owon-f .omoto{width:min(56%,200px)}
+.owon-l.jedan .owon-f .oheli,.owon-l.jedan .owon-f .oavion{width:min(90%,360px)}
+.owon-f canvas.olik:not(.oauto){width:auto;height:92%}
+.owon-f .onew{top:8px;right:8px;z-index:1;border-radius:6px}
+.owon-n{padding:0 8px;font:800 16px/1.25 Nunito,system-ui,sans-serif;overflow-wrap:anywhere}
+.owon-l.jedan .owon-n{font-size:19px}
+.owon-p small{padding:0 8px;font:700 13px/1.3 Nunito,system-ui,sans-serif;color:var(--t-siva)}
+.owon .btn{width:100%}
 .pred{background:#fff;border:2px solid var(--t-svj);border-radius:10px}
 .stamp{border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena);background:var(--t-krem)}
 .stamp b{color:var(--t-hrda)}
@@ -1551,13 +1572,13 @@ html.pdj-otvoren{overflow:hidden}
 <script src="likovi/put/put.js?v=7"></script>
 <script src="vozila/vozila.js?v=1"></script>
 <script src="scena.js?v=55"></script>
-<script src="ormar.js?v=25"></script>
+<script src="ormar.js?v=26"></script>
 <script src="prvi.js?v=7"></script>
 <script src="postignuca.js?v=1"></script>
-<script src="profil.js?v=13"></script>
+<script src="profil.js?v=14"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
-<script>window.KASNIJE = ['album.js?v=5', 'slavlje.js?v=8', 'karta.js?v=12', 'podijeli.js?v=1'];</script>
+<script>window.KASNIJE = ['album.js?v=5', 'slavlje.js?v=9', 'karta.js?v=12', 'podijeli.js?v=1'];</script>
 <script src="zvuk.js?v=11"></script>
 <script src="glas.js?v=3"></script>
 <script src="igra.js?v=34"></script>
