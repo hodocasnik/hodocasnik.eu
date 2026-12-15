@@ -12,7 +12,7 @@ Isusove glave, za oblačić), rotori ([[sloj, stupac jarbola], …]), elisa (red
 igračev lik iz ormara: s, o, okno).
 
 Dorade slike prije slojeva: noviProzor (veći prozor), novaVrata (veća vrata s prozorom), kokpit (veći prozori kokpita
-putničkog aviona; izrez s Isusom je naslikan na novim prozorima), sjedalo i drzac (sjedalo i šipka za hodočasnika).
+putničkog aviona; izrez s Isusom je naslikan na novim prozorima), sjedalo i drzac (sjedalo i šipka s ručkom za hodočasnika).
 isusJ: Isus iz igre (likovi/put) crta se u igri preko praznog vozila, u bočnom prozoru kabine (jahJ u plm.json). Dvokrilcu je Isus iz stražnjeg kokpita premješten u
 prednji već u izrezu avion_dvokrilac_isus.png (Isus uvijek sjedi naprijed).
 
@@ -41,13 +41,13 @@ A = dict(vel=.55, s=.24, rs=1.95)
 # tamnom kabinom) | vrata (otvorena vrata: tamna kabina i staklo) | otvoreno (otvoreni kokpit: prozirno iznad ruba)
 MODELI = {
     'heli_zeleni': dict(H, s=.4, isus=[250, 84], isusP=[312, 100, 400, 165], prozor=[256, 100, 310, 160], rotor=[(58, 62, 100, 458)]),
-    # noćni i zlatni: hodočasnik sjedi na novom sjedalu u otvorenim vratima i drži se za šipku; Isus je lik iz igre
+    # noćni i zlatni: hodočasnik sjedi na novom sjedalu u otvorenim vratima i drži se za ručku na šipki (kao na biciklu); Isus je lik iz igre
     # (likovi/put, isusJ: mjerilo, sredina glave i vrh kose, okno bočnog prozora kabine), naslikani ostaje samo kao zamjena
     'heli_nocni': dict(H, s=.36, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)],
                        okno=[[264, 114], [326, 114], [326, 176], [264, 176]], glavaP=[286, 115],
                        sjedalo=dict(naslon=[268, 134, 275, 164], jastuk=[268, 164, 297, 168], noga=[279, 168, 287, 176],
                                     boje=[(22, 24, 33), (52, 56, 70), (78, 84, 100), (112, 120, 140)]),
-                       drzac=dict(x=302, y0=114, y1=176),
+                       drzac=dict(x=302, y0=141, y1=176, rucka=[297, 308]),
                        isusJ=dict(s=.36, glavaP=[349, 117], okno=[[337, 115], [357, 115], [367, 150], [337, 150]])),
     'heli_tamni': dict(H, s=.3, isus=[240, 90], isusP=[333, 108, 395, 158], noviProzor=[311, 121, 335, 156], prozorRef=[314, 122, 333, 152],
                        prozor=[311, 121, 335, 156], rotor=[(69, 72, 85, 458)]),
@@ -59,7 +59,7 @@ MODELI = {
     'heli_zlatni': dict(H, s=.36, glavaP=[274, 117], okno=[[255, 116], [300, 116], [300, 177], [255, 177]],
                         sjedalo=dict(naslon=[256, 136, 263, 166], jastuk=[256, 166, 286, 170], noga=[266, 170, 274, 177],
                                      boje=[(45, 28, 15), (90, 58, 32), (125, 84, 48), (170, 120, 70)]),
-                        drzac=dict(x=290, y0=116, y1=177),
+                        drzac=dict(x=290, y0=143, y1=177, rucka=[285, 296]),
                         isusJ=dict(s=.36, glavaP=[324, 120], okno=[[310, 117], [330, 117], [348, 152], [310, 152]]),
                         isus=[250, 84], isusP=[305, 100, 395, 158], prozor=[250, 108, 302, 162], vrsta='vrata', rotor=[(52, 56, 60, 458)]),
     # dvokrilac: Isus (naslikan u stražnjem kokpitu) premješten je u prednji kokpit, ispod krila i iza ruba, vjetrobran
@@ -186,14 +186,17 @@ def sjedalo(a, naslon, jastuk, noga, boje):
     for y in range(y0 + 4, y1 - 2, 6): a[y, x0 + 2:x1 - 2] = sjena   # šavovi presvlake
 
 
-def drzac(a, x, y0, y1):
-    """okomita metalna šipka za koju se hodočasnik drži, s nosačima gore i dolje"""
-    tam, met, sjaj, tam2 = [np.array(c, np.uint8) for c in [(40, 42, 50, 255), (150, 155, 165, 255), (225, 228, 235, 255), (30, 32, 38, 255)]]
-    for y in range(y0, y1):
+def drzac(a, x, y0, y1, rucka):
+    """tamnoplava šipka od poda do ruku, kao na biciklu: gore kratka vodoravna ručka (rucka: od x do x, pod šakama),
+    dolje nosač na podu"""
+    tam, met, sjaj, tam2 = [np.array(c, np.uint8) for c in [(10, 12, 20, 255), (28, 34, 58, 255), (62, 74, 112, 255), (6, 8, 14, 255)]]
+    for y in range(y0 + 1, y1):
         a[y, x - 1] = tam; a[y, x] = sjaj; a[y, x + 1] = met; a[y, x + 2] = tam2
-    for yy in (y0, y0 + 1, y1 - 2, y1 - 1):
-        a[yy, x - 3:x + 5] = tam if yy in (y0, y1 - 1) else met
-
+    r0, r1 = rucka
+    a[y0 - 1, r0:r1] = tam; a[y0, r0:r1] = sjaj; a[y0 + 1, r0:r1] = met; a[y0 + 2, r0:r1] = tam2   # ručka
+    a[y0 - 1:y0 + 3, r0 - 1] = tam; a[y0 - 1:y0 + 3, r1] = tam2
+    for yy in (y1 - 2, y1 - 1):
+        a[yy, x - 3:x + 5] = tam if yy == y1 - 1 else met
 
 def ucitaj(p):
     return np.array(Image.open(p).convert('RGBA'))
