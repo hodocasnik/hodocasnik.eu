@@ -11,6 +11,10 @@ w, h, G (red tla), ax/mid (stupac na kojem vozilo stoji), span, hipP/hipJ (kukov
 Isusove glave, za oblačić), rotori ([[sloj, stupac jarbola], …]), elisa (red glavčine), jah (prozor i mjesto za
 igračev lik iz ormara: s, o, okno).
 
+Dorade slike prije slojeva: noviProzor (veći prozor), novaVrata (veća vrata s prozorom), kokpit (veći prozori kokpita
+putničkog aviona; izrez s Isusom je naslikan na novim prozorima). Dvokrilcu je Isus iz stražnjeg kokpita premješten u
+prednji već u izrezu avion_dvokrilac_isus.png (Isus uvijek sjedi naprijed).
+
 python3 alati/vozila_pixellab.py --izvor <mapa> --izlaz vozila/
 """
 import argparse, json, os
@@ -46,19 +50,28 @@ MODELI = {
                             prozor=[297, 131, 325, 159],
                             rotor=[(60, 63, 0, 250), (87, 91, 200, 458)]),
     'heli_zlatni': dict(H, isus=[250, 84], isusP=[305, 100, 395, 158], prozor=[250, 108, 302, 162], vrsta='vrata', rotor=[(52, 56, 60, 458)]),
-    'avion_dvokrilac': dict(A, isus=[230, 20], isusP=[250, 50, 306, 95], isusVrsta='otvoreno', prozor=[306, 50, 352, 94], vrsta='otvoreno',
+    # dvokrilac: Isus (naslikan u stražnjem kokpitu) premješten je u prednji kokpit, ispod krila i iza ruba, vjetrobran
+    # preko lica napola prozirno; hodočasnik sjedi u stražnjem otvorenom kokpitu
+    'avion_dvokrilac': dict(A, s=.44, glavaP=[273, 60], isus=[230, 20], isusP=[308, 50, 362, 99], prozor=[246, 44, 306, 99], vrsta='otvoreno',
                             elisa=dict(r=[462, 25, 481, 157], bez=[466, 86, 487, 104], red=95)),
-    'avion_akrobat': dict(A, isus=[225, 10], isusP=[296, 48, 382, 94], prozor=[240, 50, 296, 92],
+    'avion_akrobat': dict(A, s=.33, glavaP=[274, 61], isus=[225, 10], isusP=[296, 48, 382, 94], prozor=[240, 50, 296, 92],
                           elisa=dict(r=[465, 38, 480, 165], bez=[468, 86, 501, 110], red=98)),
-    'avion_hidroavion': dict(A, isus=[235, 10], isusP=[300, 52, 400, 104], prozor=[243, 72, 298, 102],
+    'avion_hidroavion': dict(A, s=.29, glavaP=[317, 74], isus=[235, 10], isusP=[300, 52, 400, 104], prozor=[302, 70, 333, 103],   # srednji prozor, odmah iza Isusa
                              elisa=dict(r=[453, 55, 470, 162], bez=[455, 88, 483, 115], red=101)),
-    'avion_putnicki': dict(A, vel=1.1, s=.12, rs=1.95, isus=[340, 60], isusP=[456, 108, 492, 132], prozor=[444, 111, 456, 129],
+    # putnički: stari mali prozori kokpita zamijenjeni većima (A hodočasnik, B Isus, C vjetrobran uz nos)
+    'avion_putnicki': dict(A, vel=1.1, s=.22, rs=1.95, glavaP=[439, 108], isus=[340, 60], isusP=[451, 104, 470, 129], prozor=[430, 105, 448, 128],
+                           okno=[[431, 106], [447, 106], [447, 127], [431, 127]],
+                           kokpit=dict(brisi=[436, 109, 496, 132], okna={
+                               'A': [[432, 105], [446, 105], [448, 107], [448, 126], [446, 128], [432, 128], [430, 126], [430, 107]],
+                               'B': [[453, 105], [457, 105], [469, 113.75], [469, 128], [453, 128], [451, 126], [451, 107]],
+                               'C': [[472, 116], [488, 128], [472, 128]]}),
                            trap=[[215, 178, 258, 211], [422, 176, 450, 211]]),
-    'avion_retro': dict(A, isus=[250, 10], isusP=[332, 60, 404, 98], prozor=[283, 64, 333, 93], trap=[[222, 159, 300, 191], [415, 148, 447, 192]]),
-    'avion_mlazni': dict(A, isus=[255, 30], isusP=[330, 76, 416, 116], prozor=[278, 76, 332, 104], trap=[[170, 162, 250, 198], [360, 152, 395, 198]]),
-    'avion_stealth': dict(A, isus=[285, 20], isusP=[358, 58, 450, 102], prozor=[300, 58, 358, 100], vrsta='zlato',
+    'avion_retro': dict(A, s=.28, glavaP=[311, 70], isus=[250, 10], isusP=[332, 60, 404, 98], prozor=[283, 64, 333, 93], trap=[[222, 159, 300, 191], [415, 148, 447, 192]]),
+    'avion_mlazni': dict(A, s=.27, glavaP=[311, 81], isus=[255, 30], isusP=[330, 76, 416, 116], prozor=[278, 76, 332, 104], trap=[[170, 162, 250, 198], [360, 152, 395, 198]]),
+    'avion_stealth': dict(A, s=.26, glavaP=[338, 72], isus=[285, 20], isusP=[358, 58, 450, 102], prozor=[300, 58, 358, 100], vrsta='zlato',
                           trap=[[180, 148, 248, 184], [350, 146, 385, 184]]),
-    'avion_krilo': dict(A, isus=[255, 20], isusP=[322, 58, 428, 102], prozor=[284, 58, 324, 100], vrsta='zlato', trap=[[180, 152, 225, 188], [388, 146, 415, 188]]),
+    'avion_krilo': dict(A, s=.27, glavaP=[306, 70], okno=[[284, 69], [300, 65], [330, 65], [334, 90], [284, 90]],
+                        isus=[255, 20], isusP=[322, 58, 428, 102], prozor=[284, 58, 324, 100], vrsta='zlato', trap=[[180, 152, 225, 188], [388, 146, 415, 188]]),
 }
 
 
@@ -109,6 +122,43 @@ def nova_vrata(a, r, prozor, ref, prozorRef):
     novi_prozor(a, prozor, prozorRef, orig)
 
 
+def novi_kokpit(a, okna, brisi):
+    """veći prozori kokpita (putnički): stari mali prozori se prekriju bojom trupa ispod obrisa nosa (pravokutnik
+    brisi), a okna (mnogokuti u kutovima piksela) se nacrtaju u stilu starih: svijetli okvir, tamni rub, staklo"""
+    krem = np.array([253, 247, 225, 255], np.uint8); bx0, by0, bx1, by1 = brisi
+    for x in range(bx0, bx1):
+        col = a[:, x]; op = np.where(col[:, 3] > 0)[0]; y = op.min()
+        while col[y, :3].astype(int).sum() >= 200 and y < op.min() + 1: y += 1   # rubni svijetli piksel iznad obrisa
+        while col[y, :3].astype(int).sum() < 200: y += 1   # preskoči obris
+        for yy in range(max(y, by0), by1):
+            if np.abs(a[yy, x, :3].astype(int) - krem[:3]).sum() > 24: a[yy, x] = krem
+    SVJ, OKV, SJENA, TAM, TAM2 = (217, 221, 223, 255), (204, 207, 204, 255), (170, 170, 173, 255), (53, 58, 78, 255), (35, 33, 46, 255)
+    G1, G2, G3, L1, L2, BIJ = (99, 131, 159, 255), (90, 118, 146, 255), (69, 91, 119, 255), (123, 168, 188, 255), (156, 216, 231, 255), (254, 254, 253, 255)
+    H, W = a.shape[:2]
+    def maska(pts):
+        im = Image.new('L', (W * 4, H * 4), 0); ImageDraw.Draw(im).polygon([(x * 4, y * 4) for x, y in pts], fill=255)
+        return np.array(im.resize((W, H), Image.BOX)) >= 128
+    M = {k: maska(v) for k, v in okna.items()}; sve = np.any(list(M.values()), axis=0)
+    okvir = ndimage.binary_dilation(sve, iterations=2) & ~sve
+    vanjski = okvir & ~ndimage.binary_dilation(sve, iterations=1)
+    ys, xs = np.where(okvir); cy = (ys.min() + ys.max()) / 2
+    for y, x in zip(ys, xs): a[y, x] = SVJ if y < cy - 4 else SJENA if (vanjski[y, x] and y > cy) else OKV
+    for k, m in M.items():
+        rub = m & ~ndimage.binary_erosion(m); ys, xs = np.where(m); y0, y1 = ys.min(), ys.max()
+        for y, x in zip(ys, xs):
+            t = (y - y0) / max(1, y1 - y0)
+            if len(okna[k]) == 3:   # vjetrobran (trokut uz nos)
+                c = L2 if t < .55 else L1 if t < .8 else G1
+                if (x - y) % 9 == 0 and t < .5: c = BIJ
+            else:
+                c = G1 if t < .35 else G2 if t < .75 else G3
+                d = (x + (y - y0) * .6) - xs.min()
+                if 3 <= d % 14 < 5 and t < .6: c = L1
+                if 5 <= d % 14 < 6 and t < .5: c = L2
+            a[y, x] = c
+        for y, x in zip(*np.where(rub)): a[y, x] = TAM if y < y1 - 1 else TAM2
+
+
 def ucitaj(p):
     return np.array(Image.open(p).convert('RGBA'))
 
@@ -127,6 +177,7 @@ def ljuska(m, sk=1):
 
 def gradi(ime, M, izvor, izlaz):
     src = ucitaj(os.path.join(izvor, ime + '.png'))
+    if M.get('kokpit'): novi_kokpit(src, M['kokpit']['okna'], M['kokpit']['brisi'])   # izrez s Isusom je naslikan na novim prozorima
     isus = src.copy()
     rez = ucitaj(os.path.join(izvor, ime + '_isus.png')); x0, y0 = M['isus']
     isus[y0:y0 + rez.shape[0], x0:x0 + rez.shape[1]] = rez
