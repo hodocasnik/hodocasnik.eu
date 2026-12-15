@@ -1,5 +1,12 @@
 [
   {
+    "id": "helikopteri-avioni-pixellab",
+    "d": "2026-12-15",
+    "tip": "staza",
+    "naslov": "Novi helikopteri i avioni u ormaru, s Isusom za upravljačem",
+    "opis": "Svih šest helikoptera i osam aviona iz ormara sada je naslikano kao početni helikopter i mlažnjak. U svakome Isus sjedi za upravljačem, a tvoj lik iz ormara gleda kroz svoj prozor. Rotori se vrte, propeleri zuje, a mlažnjaci i putnički avion u letu uvuku kotače. Dvorotorni i putnički avion veći su od ostalih."
+  },
+  {
     "id": "ormar-vatrice-likovi",
     "d": "2026-12-15",
     "tip": "staza",

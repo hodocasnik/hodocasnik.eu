@@ -1,0 +1,182 @@
+"""Helikopteri i avioni iz ormara iz PixelLaba (15. 12. 2026.): slojevi i mjere za scena.js (PLM).
+
+Ulaz (mapa --izvor): <ime>.png je cijela slika vozila iz PixelLab galerije (458×256 helikopteri, 528×224 avioni),
+a <ime>_isus.png izrez iste slike u kojem je PixelLab (inpaint) naslikao Isusa za upravljačem (Modify current layer),
+s pomakom izreza u MODELI (isus: [x, y] gornjeg lijevog kuta izreza). Jurišni helikopter u galeriji gleda ulijevo:
+zrcali se (zrcalo: True) nakon što se Isus zalijepi.
+
+Izlaz (mapa --izlaz, obično vozila/): <ime>_prazno.webp, <ime>_isus.webp i pokretni slojevi (rotor, rotor2, trap,
+elisa, ispred), sve obrezano na isti okvir s 2 px ruba kao početna vozila; i plm.json s mjerama za scena.js:
+w, h, G (red tla), ax/mid (stupac na kojem vozilo stoji), span, hipP/hipJ (kukovi za skok u vozilo), glavaJ (vrh
+Isusove glave, za oblačić), rotori ([[sloj, stupac jarbola], …]), elisa (red glavčine), jah (prozor i mjesto za
+igračev lik iz ormara: s, o, okno).
+
+python3 alati/vozila_pixellab.py --izvor <mapa> --izlaz vozila/
+"""
+import argparse, json, os
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+from scipy.spatial import ConvexHull
+
+
+def staklo(a):   # svijetlo plavo staklo
+    r, g, b, al = [a[..., i].astype(int) for i in range(4)]
+    return (al > 200) & (b > r + 12) & (g >= r) & ((r + g + b) / 3 > 120)
+
+
+def zlato(a):   # zlatno zatamnjeno staklo (stealth, leteće krilo)
+    r, g, b, al = [a[..., i].astype(int) for i in range(4)]
+    return (al > 200) & (r > 170) & (g > 140) & (b < 190) & (r - b > 35) & ((r + g + b) / 3 > 150)
+
+
+H = dict(vel=.58, s=.26, rs=1.6)
+A = dict(vel=.55, s=.24, rs=1.95)
+# prozor: pravokutnik u kojem je okno za hodočasnika iz ormara; vrsta: plavo | zlato | rupa (prozirna rupa, popuni se
+# tamnom kabinom) | vrata (otvorena vrata: tamna kabina i staklo) | otvoreno (otvoreni kokpit: prozirno iznad ruba)
+MODELI = {
+    'heli_zeleni': dict(H, isus=[250, 84], isusP=[312, 100, 400, 165], prozor=[256, 100, 310, 160], rotor=[(58, 62, 100, 458)]),
+    'heli_nocni': dict(H, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)]),
+    'heli_tamni': dict(H, s=.2, isus=[240, 90], isusP=[333, 108, 395, 158], prozor=[314, 122, 333, 152], rotor=[(69, 72, 85, 458)]),
+    'heli_sivi': dict(H, isus=[60, 90], isusP=[95, 110, 141, 155], zrcalo=True, prozor=[266, 108, 322, 145], rotor=[(64, 68, 30, 458)]),
+    'heli_dvorotorni': dict(H, vel=.85, s=.18, isus=[240, 110], isusP=[326, 124, 380, 186], prozor=[303, 146, 315, 157],
+                            rotor=[(60, 63, 0, 250), (87, 91, 200, 458)]),
+    'heli_zlatni': dict(H, isus=[250, 84], isusP=[305, 100, 395, 158], prozor=[250, 108, 302, 162], vrsta='vrata', rotor=[(52, 56, 60, 458)]),
+    'avion_dvokrilac': dict(A, isus=[230, 20], isusP=[250, 50, 306, 95], isusVrsta='otvoreno', prozor=[306, 50, 352, 94], vrsta='otvoreno',
+                            elisa=dict(r=[462, 25, 481, 157], bez=[466, 86, 487, 104], red=95)),
+    'avion_akrobat': dict(A, isus=[225, 10], isusP=[296, 48, 382, 94], prozor=[240, 50, 296, 92],
+                          elisa=dict(r=[465, 38, 480, 165], bez=[468, 86, 501, 110], red=98)),
+    'avion_hidroavion': dict(A, isus=[235, 10], isusP=[300, 52, 400, 104], prozor=[243, 72, 298, 102],
+                             elisa=dict(r=[453, 55, 470, 162], bez=[455, 88, 483, 115], red=101)),
+    'avion_putnicki': dict(A, vel=1.1, s=.12, rs=1.95, isus=[340, 60], isusP=[456, 108, 492, 132], prozor=[444, 111, 456, 129],
+                           trap=[[215, 178, 258, 211], [422, 176, 450, 211]]),
+    'avion_retro': dict(A, isus=[250, 10], isusP=[332, 60, 404, 98], prozor=[283, 64, 333, 93], trap=[[222, 159, 300, 191], [415, 148, 447, 192]]),
+    'avion_mlazni': dict(A, isus=[255, 30], isusP=[330, 76, 416, 116], prozor=[278, 76, 332, 104], trap=[[170, 162, 250, 198], [360, 152, 395, 198]]),
+    'avion_stealth': dict(A, isus=[285, 20], isusP=[358, 58, 450, 102], prozor=[300, 58, 358, 100], vrsta='zlato',
+                          trap=[[180, 148, 248, 184], [350, 146, 385, 184]]),
+    'avion_krilo': dict(A, isus=[255, 20], isusP=[322, 58, 428, 102], prozor=[284, 58, 324, 100], vrsta='zlato', trap=[[180, 152, 225, 188], [388, 146, 415, 188]]),
+}
+
+
+def ucitaj(p):
+    return np.array(Image.open(p).convert('RGBA'))
+
+
+def ljuska(m, sk=1):
+    """konveksna ljuska maske (u pikselima), malo uvučena: popis točaka [x, y] u kutovima piksela"""
+    if sk:
+        e = ndimage.binary_erosion(m, iterations=sk)
+        if e.sum() >= 3: m = e
+    ys, xs = np.where(m)
+    if len(xs) < 3: return None
+    P = np.concatenate([np.c_[xs, ys], np.c_[xs + 1, ys], np.c_[xs, ys + 1], np.c_[xs + 1, ys + 1]])
+    h = ConvexHull(P)
+    return [[int(P[i, 0]), int(P[i, 1])] for i in h.vertices]
+
+
+def gradi(ime, M, izvor, izlaz):
+    src = ucitaj(os.path.join(izvor, ime + '.png'))
+    isus = src.copy()
+    rez = ucitaj(os.path.join(izvor, ime + '_isus.png')); x0, y0 = M['isus']
+    isus[y0:y0 + rez.shape[0], x0:x0 + rez.shape[1]] = rez
+    if M.get('zrcalo'):
+        src = src[:, ::-1].copy(); isus = isus[:, ::-1].copy()
+        bx0, by0, bx1, by1 = M['isusP']; W = src.shape[1]; M = dict(M, isusP=[W - bx1, by0, W - bx0, by1])
+    Hh, W = src.shape[:2]
+    # ravna crta tla ispod nekih aviona (sjena piste) ne leti s avionom
+    ydno = np.where((src[..., 3] > 0).any(1))[0].max()
+    for y in range(ydno, ydno - 6, -1):
+        row = src[y, :, 3] > 0
+        if row.sum() > 120 and not (src[y - 2, :, 3] > 0)[row].mean() > .6:
+            src[y, row] = 0; isus[y, row] = 0
+    slojevi = {}
+    # rotori: lopatice u svom sloju (bez glavčine), stupac jarbola = sredina glavčine
+    rotori = []
+    for k, (ya, yb, xa, xb) in enumerate(M.get('rotor', [])):
+        band = np.zeros((Hh, W), bool); band[ya:yb + 1, xa:xb] = True; band &= src[..., 3] > 0
+        # glavčina: neprozirni stupci u redovima tik iznad lopatica, unutar pojasa
+        iznad = src[max(0, ya - 4):ya, xa:xb, 3] > 0
+        cols = np.where(iznad.any(0))[0] + xa
+        if len(cols):
+            # najveća skupina susjednih stupaca
+            g = np.split(cols, np.where(np.diff(cols) > 2)[0] + 1); g = max(g, key=len); h0, h1 = g.min() - 2, g.max() + 2
+        else:
+            h0 = h1 = (xa + xb) // 2
+        band[:, h0:h1 + 1] = False
+        L = np.zeros_like(src); L[band] = src[band]; src[band] = 0; isus[band] = 0
+        n = 'rotor' if k == 0 else 'rotor%d' % (k + 1); slojevi[n] = L; rotori.append([n, (h0 + h1 + 1) / 2])
+    # stajni trap: kotači i noge ispod trupa, u letu se ne crtaju
+    if M.get('trap'):
+        T = np.zeros_like(src)
+        for xa, ya, xb, yb in M['trap']:
+            T[ya:yb, xa:xb] = src[ya:yb, xa:xb]; src[ya:yb, xa:xb] = 0; isus[ya:yb, xa:xb] = 0
+        slojevi['trap'] = T
+    # elisa: lopatice propelera bez glavčine; u letu se skupljaju i šire oko reda glavčine
+    if M.get('elisa'):
+        e = M['elisa']; xa, ya, xb, yb = e['r']; ba, bb, bc, bd = e['bez']
+        m = np.zeros((Hh, W), bool); m[ya:yb, xa:xb] = True; m[bb:bd, ba:bc] = False; m &= src[..., 3] > 0
+        E = np.zeros_like(src); E[m] = src[m]; src[m] = 0; isus[m] = 0; slojevi['elisa'] = E
+    # okno za hodočasnika iz ormara
+    px0, py0, px1, py1 = M['prozor']; vr = M.get('vrsta', 'plavo')
+    rect = np.zeros((Hh, W), bool); rect[py0:py1, px0:px1] = True
+    if vr == 'rupa':   # prozirna rupa u trupu: popuni tamnom kabinom
+        rupa = ndimage.binary_fill_holes(src[..., 3] > 0) & (src[..., 3] == 0) & rect
+        ys = np.where(rupa)[0]
+        for y in np.unique(ys):
+            t = (y - ys.min()) / max(1, ys.max() - ys.min()); c = np.array([28 - 10 * t, 33 - 12 * t, 52 - 16 * t, 255]).astype(np.uint8)
+            src[y][rupa[y]] = c; isus[y][rupa[y]] = c
+        okno = rupa
+    elif vr == 'vrata':   # otvorena vrata: tamna kabina (i staklo s druge strane)
+        a = src.astype(int); l = a[..., :3].mean(-1); okno = rect & (((l < 70) & (a[..., 3] > 0)) | staklo(src))
+        lab, n = ndimage.label(okno); okno = lab == (1 + np.argmax(ndimage.sum(okno, lab, range(1, n + 1))))
+        okno = ndimage.binary_closing(ndimage.binary_fill_holes(okno), iterations=2)
+    elif vr == 'otvoreno':   # otvoreni kokpit: prozirno iznad ruba trupa
+        okno = rect & (src[..., 3] == 0)
+        lab, n = ndimage.label(okno); okno = lab == (1 + np.argmax(ndimage.sum(okno, lab, range(1, n + 1))))
+    else:
+        okno = rect & (zlato(src) if vr == 'zlato' else staklo(src))
+        okno = ndimage.binary_fill_holes(ndimage.binary_closing(okno, iterations=2))
+    # pred hodočasnikom: sve što je neprozirno unutar okna otvorenog kokpita (upornjaci, žice, vjetrobran)
+    if vr == 'otvoreno':
+        hull = ljuska(okno, 0); pl = Image.new('L', (W, Hh), 0); ImageDraw.Draw(pl).polygon([tuple(p) for p in hull], fill=255); u = np.array(pl) > 0
+        isp = u & (src[..., 3] > 0); I = np.zeros_like(src); I[isp] = src[isp]; slojevi['ispred'] = I
+    # okvir: sve što ijedan sloj ima, + 2 px
+    sve = (src[..., 3] > 0) | (isus[..., 3] > 0)
+    for L in slojevi.values(): sve |= L[..., 3] > 0
+    ys, xs = np.where(sve); X0, Y0, X1, Y1 = xs.min() - 2, ys.min() - 2, xs.max() + 3, ys.max() + 3
+    rez_ = lambda a: np.pad(a, ((2, 2), (2, 2), (0, 0)))[Y0 + 2:Y1 + 2, X0 + 2:X1 + 2]
+    w, h = X1 - X0, Y1 - Y0
+    def spremi(n, a): Image.fromarray(rez_(a)).save(os.path.join(izlaz, f'{ime}_{n}.webp'), 'WEBP', lossless=True, method=6)
+    spremi('prazno', src); spremi('isus', isus)
+    for n, L in slojevi.items(): spremi(n, L)
+    # mjere u pikselima obrezane slike
+    tlo = (src[..., 3] > 0) | (slojevi['trap'][..., 3] > 0 if 'trap' in slojevi else False)
+    ys, xs = np.where(tlo); G = ys.max(); dno = xs[ys >= G - 3]; ax = (dno.min() + dno.max()) / 2
+    razl = (np.abs(isus.astype(int) - src.astype(int)).sum(-1) > 40)
+    bx0, by0, bx1, by1 = M['isusP']; razl[:by0] = False; razl[by1:] = False; razl[:, :bx0] = False; razl[:, bx1:] = False
+    ry, rx = np.where(razl)
+    if not len(ry): ry, rx = np.array([by0, by1]), np.array([bx0, bx1])
+    glava = [int(np.median(rx[ry <= ry.min() + 3])), int(ry.min())]
+    oy, ox = np.where(okno); ok = ljuska(okno, 1 if vr not in ('otvoreno',) else 0) or ljuska(okno, 0)
+    s = M['s']; wcx = (ox.min() + ox.max() + 1) / 2; wtop = oy.min() + (-20 if vr == 'otvoreno' else 0) * 0
+    if vr == 'otvoreno': wtop = oy.max() - 26   # glava i ramena iznad ruba
+    o = [round(wcx - 118 * s + 1 - X0, 1), round(wtop - 42.3 * s - Y0, 1)]
+    D = dict(ime=ime, w=int(w), h=int(h), G=int(G - Y0), ax=round(ax - X0, 1), mid=round(ax - X0, 1), span=[2, int(w - 3)],
+             vel=M['vel'], rs=M['rs'], hipP=[int(wcx - X0), int(oy.max() - Y0 - 4)], hipJ=[int((bx0 + bx1) / 2 - X0), int(by1 - Y0 - 6)],
+             glavaJ=[glava[0] - int(X0), glava[1] - int(Y0)],
+             jah=dict(a='voz', b=4, s=s, o=o, okno=[[int(x - X0), int(y - Y0)] for x, y in ok]))
+    if rotori: D['rotori'] = [[n, round(c - X0, 1)] for n, c in rotori]
+    if 'elisa' in slojevi: D['elisa'] = M['elisa']['red'] - int(Y0)
+    D['dod'] = list(slojevi.keys())
+    return D
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('--izvor', required=True); ap.add_argument('--izlaz', required=True); ap.add_argument('--samo', nargs='*')
+    a = ap.parse_args(); os.makedirs(a.izlaz, exist_ok=True)
+    out = {}
+    for ime, M in MODELI.items():
+        if a.samo and ime not in a.samo: continue
+        if not os.path.exists(os.path.join(a.izvor, ime + '_isus.png')): print('nema Isusa:', ime); continue
+        out[ime] = gradi(ime, M, a.izvor, a.izlaz); print(ime, {k: v for k, v in out[ime].items() if k not in ('jah',)})
+    json.dump(out, open(os.path.join(a.izlaz, 'plm.json'), 'w'), ensure_ascii=False, indent=1)

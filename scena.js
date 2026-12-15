@@ -1888,6 +1888,26 @@ const PLV = {
     dod: ['trap'],
     jah: { a: 'voz', b: 4, s: .24, o: [265.7, 50], okno: [[268, 60], [314, 60], [314, 75], [305, 78], [290, 79], [275, 77], [268, 72]] } }
 };
+/* Helikopteri i avioni iz ormara iz PixelLaba (15. 12. 2026.): svaki model ima iste slojeve kao početni (prazno i isus,
+   Isusa je za upravljač naslikao PixelLab), a hodočasnik iz ormara sjedi u svom prozoru (jah.okno). Nema sloja oba
+   (bezOba): dok lik nije složen, crta se Isus sam. rotori: [[sloj, stupac jarbola], …] (dvorotorni ima dva), elisa: red
+   glavčine propelera (lopatice su svoj sloj i u letu se skupljaju i šire okomito), ispred: upornjaci i žice dvokrilca
+   koji idu preko hodočasnika. Slojeve i mjere izrađuje alati/vozila_pixellab.py (vozila/plm.json). */
+const PLM = { heli: {}, jet: {} };
+PLM.heli.zeleni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_zeleni","id":["heli","zeleni"],"vel":0.58,"w":440,"h":182,"G":179,"ax":276.5,"mid":276.5,"span":[2,437],"hipP":[262,102],"hipJ":[336,112],"glavaJ":[330,53],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",255]],"jah":{"a":"voz","b":4,"s":0.26,"o":[232.8,47],"okno":[[283,106],[241,106],[240,96],[240,94],[247,74],[249,70],[254,65],[260,63],[275,59],[284,59],[285,60],[285,64],[284,104]]}});
+PLM.heli.nocni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_nocni","id":["heli","nocni"],"vel":0.58,"w":447,"h":176,"G":173,"ax":287.5,"mid":287.5,"span":[2,444],"hipP":[292,95],"hipJ":[362,104],"glavaJ":[331,57],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",262]],"jah":{"a":"voz","b":4,"s":0.26,"o":[262.8,63],"okno":[[311,99],[274,99],[273,98],[273,76],[274,75],[311,75],[312,76],[312,98]]}});
+PLM.heli.tamni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_tamni","id":["heli","tamni"],"vel":0.58,"w":442,"h":159,"G":156,"ax":207,"mid":207,"span":[2,439],"hipP":[312,88],"hipJ":[353,97],"glavaJ":[343,57],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",261]],"jah":{"a":"voz","b":4,"s":0.2,"o":[289.9,62.5],"okno":[[307,72],[318,72],[318,92],[307,92]]}});
+PLM.heli.sivi = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_sivi","id":["heli","sivi"],"vel":0.58,"w":414,"h":147,"G":144,"ax":256.5,"mid":256.5,"span":[2,411],"hipP":[273,80],"hipJ":[317,94],"glavaJ":[305,67],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",214.5]],"jah":{"a":"voz","b":4,"s":0.26,"o":[243.8,50],"okno":[[297,80],[297,81],[278,84],[274,84],[270,83],[263,81],[261,80],[249,69],[249,66],[250,64],[252,62],[258,62],[268,63],[286,65],[293,66],[295,67]]}});
+PLM.heli.dvorotorni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_dvorotorni","id":["heli","dvorotorni"],"vel":0.85,"w":459,"h":159,"G":156,"ax":206,"mid":206,"span":[2,456],"hipP":[309,96],"hipJ":[354,126],"glavaJ":[342,75],"rs":1.6,"dod":["rotor","rotor2"],"rotori":[["rotor",120],["rotor2",333]],"jah":{"a":"voz","b":4,"s":0.18,"o":[289.3,86.4],"okno":[[312,96],[312,99],[311,100],[308,100],[307,99],[307,96],[308,95],[311,95]]}});
+PLM.heli.zlatni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_zlatni","id":["heli","zlatni"],"vel":0.58,"w":449,"h":185,"G":182,"ax":279.5,"mid":279.5,"span":[2,446],"hipP":[271,116],"hipJ":[345,111],"glavaJ":[332,63],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",257]],"jah":{"a":"voz","b":4,"s":0.26,"o":[241.3,62],"okno":[[247,79],[247,75],[249,74],[290,74],[292,75],[295,100],[296,113],[296,120],[249,120],[248,100]]}});
+PLM.jet.dvokrilac = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_dvokrilac","id":["avion","dvokrilac"],"vel":0.55,"w":449,"h":188,"G":185,"ax":351,"mid":351,"span":[2,446],"hipP":[281,61],"hipJ":[241,68],"glavaJ":[239,32],"rs":1.95,"dod":["elisa","ispred"],"elisa":74,"jah":{"a":"voz","b":4,"s":0.24,"o":[253.7,28.8],"okno":[[269,59],[269,29],[271,29],[293,35],[293,39],[285,66],[283,66],[272,61]]}});
+PLM.jet.akrobat = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_akrobat","id":["avion","akrobat"],"vel":0.55,"w":465,"h":170,"G":167,"ax":329.5,"mid":329.5,"span":[2,462],"hipP":[234,58],"hipJ":[305,62],"glavaJ":[286,26],"rs":1.95,"dod":["elisa"],"elisa":72,"jah":{"a":"voz","b":4,"s":0.24,"o":[206.7,16.8],"okno":[[249,62],[231,62],[214,47],[208,40],[208,39],[217,36],[224,34],[236,31],[246,29],[252,28],[256,28],[259,31],[261,34],[261,39],[258,51]]}});
+PLM.jet.hidroavion = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_hidroavion","id":["avion","hidroavion"],"vel":0.55,"w":457,"h":184,"G":181,"ax":337.5,"mid":337.5,"span":[2,454],"hipP":[236,62],"hipJ":[316,66],"glavaJ":[331,27],"rs":1.95,"dod":["elisa"],"elisa":69,"jah":{"a":"voz","b":4,"s":0.24,"o":[208.7,32.8],"okno":[[260,44],[260,66],[215,66],[213,65],[212,64],[212,60],[214,57],[218,53],[227,48],[230,47],[234,46],[239,45],[259,44]]}});
+PLM.jet.putnicki = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_putnicki","id":["avion","putnicki"],"vel":1.1,"w":498,"h":196,"G":193,"ax":317,"mid":317,"span":[2,495],"hipP":[435,109],"hipJ":[459,112],"glavaJ":[449,100],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.12,"o":[421.8,94.9],"okno":[[437,109],[436,109],[433,104],[433,102],[434,101],[438,101],[438,103]]}});
+PLM.jet.retro = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_retro","id":["avion","retro"],"vel":0.55,"w":464,"h":167,"G":164,"ax":305.5,"mid":305.5,"span":[2,461],"hipP":[276,59],"hipJ":[336,64],"glavaJ":[322,39],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.24,"o":[248.7,28.8],"okno":[[272,62],[255,61],[253,57],[252,54],[252,49],[255,46],[263,44],[268,43],[274,42],[282,41],[293,40],[300,40],[300,41],[295,61],[290,62]]}});
+PLM.jet.mlazni = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_mlazni","id":["avion","mlazni"],"vel":0.55,"w":496,"h":169,"G":166,"ax":267.5,"mid":267.5,"span":[2,493],"hipP":[289,68],"hipJ":[357,83],"glavaJ":[335,52],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.24,"o":[262.2,41.8],"okno":[[310,53],[310,66],[303,72],[298,72],[288,70],[286,69],[269,58],[268,57],[268,56],[269,55],[276,54],[287,53]]}});
+PLM.jet.stealth = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_stealth","id":["avion","stealth"],"vel":0.55,"w":469,"h":140,"G":137,"ax":248.5,"mid":248.5,"span":[2,466],"hipP":[300,44],"hipJ":[375,54],"glavaJ":[344,28],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.24,"o":[272.7,18.8],"okno":[[322,47],[316,47],[311,46],[308,45],[291,37],[289,35],[289,34],[292,33],[306,31],[316,30],[327,30],[328,34],[328,40]]}});
+PLM.jet.krilo = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_krilo","id":["avion","krilo"],"vel":0.55,"w":445,"h":124,"G":121,"ax":259,"mid":259,"span":[2,442],"hipP":[264,33],"hipJ":[335,34],"glavaJ":[303,3],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.24,"o":[236.7,-6.2],"okno":[[283,5],[283,18],[277,24],[255,37],[254,37],[245,8],[245,7],[250,6],[260,5]]}});
 const PLVS = {};
 function plvSlika(ime, tko) {
   const n = ime + '_' + tko; let o = PLVS[n]; if (o) return o;
@@ -1898,15 +1918,23 @@ function plvSlika(ime, tko) {
   im.src = 'vozila/' + n + '.webp?v=' + VOZ_V;
   return o;
 }
-const plvSlojevi = P => PLV_TKO.concat(P.dod || []);
+const plvSlojevi = P => (P.bezOba ? PLV_TKO.filter(t => t !== 'oba') : PLV_TKO).concat(P.dod || []);
+// model vozila v (car, moto, heli, jet) za id iz ormara: početno vozilo iz PLV ili model iz PLM; null kad naslikanog nema
+function plvModel(v, id) {
+  const P = PLV[v]; if (!P) return null;
+  if (!id || id === P.id[1]) return P;
+  return (PLM[v] && PLM[v][id]) || null;
+}
+// učitaj slojeve modela koji igrač nosi (ormar), da budu spremni kad dođe dionica
+function plvUcitajModel(v, id) { const P = !STARA_VOZ && plvModel(v, id); if (P) plvSlojevi(P).forEach(t => plvSlika(P.ime, t)); }
 // naslikano vozilo za v (car, moto, heli, jet) s mjerilom sc (piksela scene po pikselu slike), ili null: tada staro vozilo
 const PLV_GEO = {};
 function plvVozilo(v) {
-  const P = PLV[v]; if (STARA_VOZ || !P) return null;
-  const odabir = ODJ[P.id[0]]; if (odabir && odabir !== P.id[1]) return null;
+  if (STARA_VOZ || !PLV[v]) return null;
+  const P = plvModel(v, ODJ[PLV[v].id[0]]); if (!P) return null;
   if (S && S.veh === v && S.plNe) return null;   // vožnja je počela sa starim vozilom (slike još nisu bile učitane): ne mijenja se usred vožnje
   if (!plvSlojevi(P).every(t => plvSlika(P.ime, t).ok)) return null;
-  const sc = P.vel * likP(KD) / KD * VZK, k = v + sc;
+  const sc = P.vel * likP(KD) / KD * VZK, k = P.ime + sc;
   return PLV_GEO[k] || (PLV_GEO[k] = Object.assign({}, P, { pl: true, sc }));
 }
 // mjere vozila koje se crta: naslikano ako je spremno, inače staro iz VEH
@@ -2001,7 +2029,7 @@ function plvJahac(V, a, b, ex, ey, pv, g = ctx) {
 function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
   // hodočasnik iz ormara (kad je složen) umjesto naslikanog dječaka; na motoru ispod je prazan motor, a Isus ide preko
   const J = o.p && V.jah && window.GhibliPut && GhibliPut.jahac(V.jah.a, V.jah.b) && (!V.jah.dalje || (GhibliPut.jahac(V.jah.a + 'i', V.jah.b) && plvIsusSam(V)));
-  const tko = o.p ? (J ? (V.jah.dalje ? 'prazno' : 'isus') : 'oba') : o.j ? 'isus' : 'prazno';
+  const tko = o.p ? (J ? (V.jah.dalje ? 'prazno' : 'isus') : V.bezOba ? 'isus' : 'oba') : o.j ? 'isus' : 'prazno';
   const hex = o.slicica ? o.hex || null : plvHex(V);   // sličice: boja koju pošalje ormar (inače izvorna)
   const c = plvPlatno(V, tko, pv, hex);
   if (!c) return false;
@@ -2016,10 +2044,10 @@ function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
       g.restore();
     }
   }
-  if (V.rotor) {
-    const d = sloj('rotor');
+  for (const [n, st] of V.rotori || (V.rotor ? [['rotor', V.rotor]] : [])) {
+    const d = sloj(n);
     if (d) {
-      const mx = ex + V.rotor * pv, k = vrti ? [1, .7, .16, .7][f % 4] : 1;   // lopatice gledane s boka: u letu se skupljaju i šire
+      const mx = ex + st * pv, k = vrti ? [1, .7, .16, .7][f % 4] : 1;   // lopatice gledane s boka: u letu se skupljaju i šire
       if (vrti) { g.globalAlpha = a * .22; g.drawImage(d, ex, ey); g.globalAlpha = a; }
       g.drawImage(d, 0, 0, d.width, d.height, Math.round(mx - (mx - ex) * k), ey, Math.round(d.width * k), d.height);
     }
@@ -2027,6 +2055,15 @@ function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
   if (J && V.jah.dalje) plvJahac(V, V.jah.a + 'i', V.jah.b, ex, ey, pv, g);   // daljnja noga iza motora
   g.drawImage(c, ex, ey);
   if (J) { plvJahac(V, V.jah.a, V.jah.b, ex, ey, pv, g); if (V.jah.dalje) { const d = plvPlatno(V, 'isussam', pv); if (d) g.drawImage(d, ex, ey); } }
+  if (J && V.dod && V.dod.includes('ispred')) { const d = sloj('ispred'); if (d) g.drawImage(d, ex, ey); }   // upornjaci dvokrilca preko hodočasnika
+  if (V.elisa !== undefined) {   // propeler: lopatice gledane s boka; u vožnji i letu se skupljaju i šire oko glavčine, uz blijedi krug
+    const d = sloj('elisa');
+    if (d) {
+      const my = ey + V.elisa * pv, k = vrti ? [1, .7, .16, .7][f % 4] : 1;
+      if (vrti) { g.globalAlpha = a * .22; g.drawImage(d, ex, ey); g.globalAlpha = a; }
+      g.drawImage(d, 0, 0, d.width, d.height, ex, Math.round(my - (my - ey) * k), d.width, Math.round(d.height * k));
+    }
+  }
   if (V.dod && V.dod.includes('trap') && (o.alt || 0) < 6) { const d = sloj('trap'); if (d) g.drawImage(d, ex, ey); }
   if (V.kot && vrti) for (const [cx, cy, r] of V.kot) {   // naplatak: krug iz iste slike, zakrenut
     const X = ex + cx * pv, Y = ey + cy * pv;
@@ -5405,8 +5442,8 @@ function tileCanvas(w, h, z = 3) { const dpr = window.devicePixelRatio || 1, Z =
    (sličice u ormaru); bez njega vozilo koje igrač vozi. f > 0: kadar vožnje (karta). Vraća false dok slike, vozilo ili
    lik nisu spremni: tada se crta staro vozilo, a pločica se ponovo nacrta kad se učitaju (osvjeziSlicice). */
 function plvSpreman(v, id) {
-  const P = PLV[v]; if (STARA_VOZ || !P) return null;
-  if (id !== undefined ? id !== P.id[1] : ODJ[P.id[0]] && ODJ[P.id[0]] !== P.id[1]) return null;
+  if (STARA_VOZ || !PLV[v]) return null;
+  const P = plvModel(v, id !== undefined ? id : ODJ[PLV[v].id[0]]); if (!P) return null;
   return plvSlojevi(P).every(t => plvSlika(P.ime, t).ok) ? P : null;
 }
 function slicicaNova(g, v, f, w, h, riders, id, hex) {
@@ -5461,7 +5498,7 @@ const API = {
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
   // ormar: vozila (auto, moto, heli, avion, avionBoja) i chibi lik { spol, odabir } u o.chibi
-  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); if (o && o.gh && window.GhibliPut) GhibliPut.odjeni(o.lik === 'z' ? 'z' : 'm', o.gh); if (o && o.auto) pixUcitaj(o.auto); },
+  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); if (o && o.gh && window.GhibliPut) GhibliPut.odjeni(o.lik === 'z' ? 'z' : 'm', o.gh); if (o && o.auto) pixUcitaj(o.auto); if (o && (o.heli || o.avion)) setTimeout(() => { plvUcitajModel('heli', o.heli); plvUcitajModel('jet', o.avion); }, 1500); },
   likovi: () => LIKOVI,
   // složeni list chibi lika (8×4 sličice, red 0 sprijeda) za sličice u profilu i ormaru
   likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
@@ -5509,9 +5546,11 @@ const API = {
   // sličica motora iz ormara (id iz MOTORI ili 'sportski'), f = sličica vrtnje kotača
   moto(id, riders = false, z = 1, f = 0) { const V = motoVeh(id), [w, h] = V.tile || TILE.moto; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'moto', f, w, h, riders, V, id), false); },
   // sličica helikoptera iz ormara (id iz HELI ili 'civilni'), f = sličica vrtnje rotora
-  heli(id, riders = false, z = 1, f = 0) { const V = heliVeh(id), [w, h] = V.tile || TILE.heli; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'heli', f, w, h, riders, V, id), !!V.clip); },
+  // hex: boja iz ormara (naslikani helikopter se preboja po svojoj slici, stari crtani cijela sličica)
+  heli(id, riders = false, z = 1, f = 0, hex = null) { const V = heliVeh(id), [w, h] = V.tile || TILE.heli; return plocicaNova(w, h, z, riders, g => { if (!paintVehicle(g, 'heli', f, w, h, riders, V, id, hex) && hex && window.Ormar && Ormar.prebojajVozilo) { const c = g.canvas, o = Ormar.prebojajVozilo(c, hex); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(o, 0, 0); g.restore(); } }, !!V.clip); },
   // sličica aviona iz ormara (id iz AVM ili 'mlaznjak', boja iz AV_BOJE), f = sličica elise i plamena
-  avion(id, boja, riders = false, z = 1, f = 0) { const V = avionVeh(id, boja), [w, h] = TILE.jet; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'jet', f, w, h, riders, V, id), !!V.clip); },
+  // hex: boja iz ormara za naslikani avion; stari crtani avion boju dobiva iz boja (AV_BOJE)
+  avion(id, boja, riders = false, z = 1, f = 0, hex = null) { const V = avionVeh(id, boja), [w, h] = TILE.jet; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'jet', f, w, h, riders, V, id, hex), !!V.clip); },
   avionBoje: AV_BOJE,
   zoneAt, stationAt: km => ST.filter(s => s.km <= km + .01).pop(), nextStation: km => ST.find(s => s.km > km + .01),
   // naslikana slika mjesta na kojem je igrač (za profil): ista slika koju igra pokazuje na tom km
