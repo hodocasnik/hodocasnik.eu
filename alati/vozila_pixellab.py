@@ -35,11 +35,13 @@ A = dict(vel=.55, s=.24, rs=1.95)
 # prozor: pravokutnik u kojem je okno za hodočasnika iz ormara; vrsta: plavo | zlato | rupa (prozirna rupa, popuni se
 # tamnom kabinom) | vrata (otvorena vrata: tamna kabina i staklo) | otvoreno (otvoreni kokpit: prozirno iznad ruba)
 MODELI = {
-    'heli_zeleni': dict(H, isus=[250, 84], isusP=[312, 100, 400, 165], prozor=[256, 100, 310, 160], rotor=[(58, 62, 100, 458)]),
-    'heli_nocni': dict(H, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)]),
-    'heli_tamni': dict(H, s=.2, isus=[240, 90], isusP=[333, 108, 395, 158], prozor=[314, 122, 333, 152], rotor=[(69, 72, 85, 458)]),
+    'heli_zeleni': dict(H, s=.4, isus=[250, 84], isusP=[312, 100, 400, 165], prozor=[256, 100, 310, 160], rotor=[(58, 62, 100, 458)]),
+    'heli_nocni': dict(H, s=.32, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)]),
+    'heli_tamni': dict(H, s=.3, isus=[240, 90], isusP=[333, 108, 395, 158], noviProzor=[311, 121, 335, 156], prozorRef=[314, 122, 333, 152],
+                       prozor=[311, 121, 335, 156], rotor=[(69, 72, 85, 458)]),
     'heli_sivi': dict(H, isus=[60, 90], isusP=[95, 110, 141, 155], zrcalo=True, prozor=[266, 108, 322, 145], rotor=[(64, 68, 30, 458)]),
-    'heli_dvorotorni': dict(H, vel=.85, s=.18, isus=[240, 110], isusP=[326, 124, 380, 186], prozor=[303, 146, 315, 157],
+    'heli_dvorotorni': dict(H, vel=.85, s=.19, isus=[240, 110], isusP=[326, 124, 380, 186], noviProzor=[302, 142, 316, 163], prozorRef=[303, 146, 315, 157],
+                            prozor=[302, 142, 316, 163],
                             rotor=[(60, 63, 0, 250), (87, 91, 200, 458)]),
     'heli_zlatni': dict(H, isus=[250, 84], isusP=[305, 100, 395, 158], prozor=[250, 108, 302, 162], vrsta='vrata', rotor=[(52, 56, 60, 458)]),
     'avion_dvokrilac': dict(A, isus=[230, 20], isusP=[250, 50, 306, 95], isusVrsta='otvoreno', prozor=[306, 50, 352, 94], vrsta='otvoreno',
@@ -56,6 +58,31 @@ MODELI = {
                           trap=[[180, 148, 248, 184], [350, 146, 385, 184]]),
     'avion_krilo': dict(A, isus=[255, 20], isusP=[322, 58, 428, 102], prozor=[284, 58, 324, 100], vrsta='zlato', trap=[[180, 152, 225, 188], [388, 146, 415, 188]]),
 }
+
+
+def novi_prozor(a, r, ref):
+    """veći prozor u stilu postojećeg: boje stakla i okvira uzimaju se iz prozora ref (pravokutnik), zaobljeni kutovi,
+    tamni okvir, staklo od svijetlog prema tamnijem i dvije kose pruge odsjaja"""
+    rx0, ry0, rx1, ry1 = ref; R = a[ry0:ry1, rx0:rx1]; m = staklo(R)
+    lum = lambda c: c[..., :3].astype(int).sum(-1)
+    G = R[m]; G = G[np.argsort(lum(G))]
+    svj, sred, tam = G[int(len(G) * .6)], G[int(len(G) * .35)], G[int(len(G) * .1)]
+    sjaj = (G[-1].astype(float) * .5 + np.array([255, 255, 255, 255]) * .5).astype(np.uint8)
+    O = R[(R[..., 3] > 0) & ~m]; O = O[np.argsort(lum(O))]; okv = O[int(len(O) * .03)]
+    x0, y0, x1, y1 = r; w, h = x1 - x0, y1 - y0; k = 3
+    def unutra(x, y, u):   # zaobljeni pravokutnik uvučen za u
+        xa, ya, xb, yb = u, u, w - 1 - u, h - 1 - u
+        cx = min(max(x, xa + k), xb - k); cy = min(max(y, ya + k), yb - k)
+        return xa <= x <= xb and ya <= y <= yb and (x - cx) ** 2 + (y - cy) ** 2 <= k * k + .5
+    for y in range(h):
+        for x in range(w):
+            if not unutra(x, y, 0): continue
+            if not unutra(x, y, 2): c = okv
+            else:
+                t = (y - 2) / max(1, h - 5); c = (svj * (1 - t) + sred * t).astype(np.uint8)
+                if (x - y) in range(w // 3, w // 3 + 2) or (x - y) in range(w // 3 + 4, w // 3 + 5): c = sjaj
+                if y >= h - 4: c = tam
+            a[y0 + y, x0 + x] = c
 
 
 def ucitaj(p):
@@ -79,6 +106,8 @@ def gradi(ime, M, izvor, izlaz):
     isus = src.copy()
     rez = ucitaj(os.path.join(izvor, ime + '_isus.png')); x0, y0 = M['isus']
     isus[y0:y0 + rez.shape[0], x0:x0 + rez.shape[1]] = rez
+    if M.get('noviProzor'):   # veći prozor za hodočasnika (u koordinatama izvorne slike)
+        for b in (src, isus): novi_prozor(b, M['noviProzor'], M['prozorRef'])
     if M.get('zrcalo'):
         src = src[:, ::-1].copy(); isus = isus[:, ::-1].copy()
         bx0, by0, bx1, by1 = M['isusP']; W = src.shape[1]; M = dict(M, isusP=[W - bx1, by0, W - bx0, by1])
