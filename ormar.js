@@ -84,12 +84,13 @@ const PREDMETI = [
   { m: 'moto', v: 'trkaci', n: 'Trkaći', put: 'munja', p: 15 },
   { m: 'moto', v: 'elektro', n: 'Električni', put: 'munja', p: 25 },
   // helikopteri: dani zaredom; crveni civilni je početni. Maslinasti i pješčani sada su samo boje.
+  // noćni, transportni i dvorotorni su tamni vojni helikopteri iz PixelLaba: boja se ne mijenja (stalna), kao zlatni
   { m: 'heli', v: 'civilni', n: 'Civilni' },
   { m: 'heli', v: 'zeleni', n: 'Izviđač', put: 'niz', p: 2 },
-  { m: 'heli', v: 'nocni', n: 'Noćni', put: 'niz', p: 3 },
-  { m: 'heli', v: 'tamni', n: 'Transportni', put: 'niz', p: 5 },
+  { m: 'heli', v: 'nocni', n: 'Noćni', put: 'niz', p: 3, stalna: 1 },
+  { m: 'heli', v: 'tamni', n: 'Transportni', put: 'niz', p: 5, stalna: 1 },
   { m: 'heli', v: 'sivi', n: 'Jurišni', put: 'niz', p: 7 },
-  { m: 'heli', v: 'dvorotorni', n: 'Dvorotorni', put: 'niz', p: 14 },
+  { m: 'heli', v: 'dvorotorni', n: 'Dvorotorni', put: 'niz', p: 14, stalna: 1 },
   // nagrada Istraživač: točan odgovor koji igra nije znala, a agent ga je provjerio i dodao
   { m: 'heli', v: 'zlatni', n: 'Zlatni', put: 'istrazivac', p: 1, stalna: 1 },
   // avioni: mlažnjaci (najrjeđi odgovori, oko 0,6 na dan); mlažnjak za dvoje je početni
@@ -384,14 +385,11 @@ function prebojajVozilo(c, hex) {
 const hexBoje = k => { const a = VOZ_B.find(([x]) => x === k); if (a) return a[1]; const p = POSEBNE_B.find(x => x.k === k); return p ? p.c : null; };
 /* prazno vozilo (likovi u vozilima dolaze s novim vozilima), u boji; f = sličica kotača, rotora ili elise */
 function voziloSlika(m, v, boja, f = 0, cls = '') {
-  let c;
-  if (m === 'avion' && v !== 'mlaznjak' && AV_KLJUC[boja]) c = SCN.avion(v, AV_KLJUC[boja], false, 1, f);
-  else {
-    const x = byId[m + ':' + v], hex = !(x && x.stalna) && boja !== 'izvorna' ? hexBoje(boja) : null;
-    // auto se preboja u scena.js, na izvornoj veličini slike i samo po laku (staklo, naplatci i svjetla ostaju svoji)
-    c = m === 'auto' ? SCN.auto(v, false, 1, f, hex) : m === 'moto' ? SCN.moto(v, false, 1, f) : m === 'heli' ? SCN.heli(v, false, 1, f) : SCN.avion(v, 'crvena', false, 1, f);
-    if (hex && m !== 'auto') c = prebojajVozilo(c, hex);
-  }
+  const x = byId[m + ':' + v], hex = !(x && x.stalna) && boja !== 'izvorna' ? hexBoje(boja) : null;
+  // auto, helikopter i avion prebojaju se u scena.js, na izvornoj veličini naslikane slike (i kad se slika učita kasnije)
+  let c = m === 'auto' ? SCN.auto(v, false, 1, f, hex) : m === 'moto' ? SCN.moto(v, false, 1, f) : m === 'heli' ? SCN.heli(v, false, 1, f, hex)
+    : SCN.avion(v, AV_KLJUC[boja] || 'crvena', false, 1, f, hex);
+  if (hex && m === 'moto') c = prebojajVozilo(c, hex);
   c.style.width = ''; c.className = 'olik oauto o' + m + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
   return c;
 }
@@ -711,6 +709,12 @@ if (btn && box) {
 }
 
 /* ===== KRAJ DANA: što je danas osvojeno, ili koliko fali do sljedećeg ===== */
+const VRSTA_N = { skin: 'Lik', auto: 'Auto', moto: 'Motor', heli: 'Helikopter', avion: 'Avion' };
+/* ormar otvoren na kartici predmeta (lik ili vrsta vozila) */
+function otvoriNa(x) {
+  if (x) { if (jeVozilo(x.m)) { kartica = 'voz'; vrsta = x.m; } else kartica = 'skin'; }
+  return otvori();
+}
 async function kraj(el, dnevni, dan) {
   if (!el || !dnevni) return;
   ST = brojac(); O = ucitaj();
@@ -726,11 +730,22 @@ async function kraj(el, dnevni, dan) {
   // likovi se najavljuju samo za lik koji putuje
   ids = ids.filter(id => byId[id].m !== 'skin' || byId[id].v[0] === likOd(O));
   if (ids.length) {
-    el.innerHTML = `<div class="owon in"><b>U ormaru te čeka</b><ul>${ids.map(id => `<li data-lik="${id}"><span>${esc(byId[id].n)}</span></li>`).join('')}</ul>
-      <button class="btn gold" type="button" id="ormKraj">Otvori ormar</button></div>`;
-    el.querySelectorAll('[data-lik]').forEach(li => li.prepend(slicica(byId[li.dataset.lik], nos)));
-    if (prvi && SCN.confetti) SCN.confetti(30);
     el.dataset.novo = prvi ? dan : '';   // igra.js pusti zvuk ormar_novo kad se stranica s rezultatom stvarno vidi
+    // auti iz PixelLaba crtaju se iz slika: dok se ne učitaju, sličica bi pokazala zamjenski bijeli kupe (i ne bi se popravila)
+    const auti = ids.map(id => byId[id]).filter(x => x.m === 'auto' && SCN && SCN.autoUcitaj && SCN.autoGotov && !SCN.autoGotov(x.v));
+    if (auti.length) await Promise.race([Promise.all(auti.map(x => SCN.autoUcitaj(x.v))), new Promise(r => setTimeout(r, 5000))]);
+    if (!el.isConnected) return;
+    const pozornica = m => m === 'heli' || m === 'avion' ? 'zrak' : m === 'skin' ? 'lik' : 'cesta';
+    el.innerHTML = `<div class="owon in"><b>U ormaru te čeka</b>
+      <ul class="owon-l${ids.length === 1 ? ' jedan' : ''}">${ids.map(id => { const x = byId[id]; return `<li><button type="button" class="owon-p" data-lik="${esc(id)}">
+        <span class="owon-f ${pozornica(x.m)}"><span class="onew">Novo</span></span>
+        <span class="owon-n">${esc(x.n)}</span><small>${esc(VRSTA_N[x.m] || '')}${x.put && PUT[x.put] ? ` · ${esc(PUT[x.put].u(x.p))}` : ''}</small></button></li>`; }).join('')}</ul>
+      <button class="btn gold" type="button" id="ormKraj">Otvori ormar</button></div>`;
+    el.querySelectorAll('.owon-p[data-lik]').forEach(b => b.querySelector('.owon-f').prepend(slicica(byId[b.dataset.lik], nos)));
+    el.querySelectorAll('.owon-p[data-lik]').forEach(b => { b.onclick = () => otvoriNa(byId[b.dataset.lik]); });
+    el.querySelector('#ormKraj').onclick = () => otvoriNa(byId[ids[0]]);
+    if (prvi && SCN.confetti) SCN.confetti(30);
+    return;
   } else {
     const kand = Object.entries(PUT_ZA).map(([m, put]) => { const v = ST[put] || 0, x = PREDMETI.filter(y => y.m === m && y.put === put && (m !== 'skin' || y.v[0] === likOd(O))).sort((a, b) => a.p - b.p).find(y => v < y.p); return x && { x, p: PUT[put], v, r: (x.p - v) / x.p }; }).filter(Boolean).sort((a, b) => a.r - b.r)[0];
     if (!kand) { el.innerHTML = ''; return; }
@@ -781,5 +796,7 @@ function odaberi(k) { if (!LIKOVI[k]) return; O.lik = k; spremi(); primijeni(); 
    ghSlika(sp, gh) složi Ghibli lik sprijeda, prebojajVozilo(platno, '#boja') prebojava vozilo. */
 window.Ormar = { otvori, kraj, rod, odaberi, lik: () => likOd(O), brojac: () => brojac(), PREDMETI, PUTOVI, TEST,
   izgled: () => obuceno(ST, O), stanje: () => JSON.parse(JSON.stringify(O)), vrati, osvjezi,
-  ghibli: () => GH_P, ghSlika: (s, gh) => GH ? ghSlika(s, gh) : null, prebojajVozilo, hexBoje };
+  ghibli: () => GH_P, ghSlika: (s, gh) => GH ? ghSlika(s, gh) : null, prebojajVozilo, hexBoje,
+  // Ghibli izgled početnog kompleta (za prijatelje čiji izgled baza još ne zna)
+  ghPocetni: k => { const kp = ghKomplet(POCETNI_SKIN[spOd(k)]); return kp ? { i: kp.i.slice(), b: Object.assign({}, kp.b || {}), koza: null } : null; } };
 }
