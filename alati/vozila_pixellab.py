@@ -40,8 +40,8 @@ A = dict(vel=.55, s=.24, rs=1.95)
 # tamnom kabinom) | vrata (otvorena vrata: tamna kabina i staklo) | otvoreno (otvoreni kokpit: prozirno iznad ruba)
 MODELI = {
     'heli_zeleni': dict(H, s=.4, isus=[250, 84], isusP=[312, 100, 400, 165], prozor=[256, 100, 310, 160], rotor=[(58, 62, 100, 458)]),
-    'heli_nocni': dict(H, s=.32, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)],
-                       okno=[[264, 114], [326, 114], [326, 176], [264, 176]], glavaP=[301, 120]),   # sjedi na klupi u otvorenim vratima
+    'heli_nocni': dict(H, s=.29, isus=[255, 80], isusP=[330, 95, 410, 155], prozor=[276, 114, 324, 152], vrsta='rupa', rotor=[(55, 58, 80, 458)],
+                       okno=[[264, 114], [326, 114], [326, 176], [264, 176]], glavaP=[288, 123]),   # sjedi na sjedalu u otvorenim vratima, leđima uz naslon
     'heli_tamni': dict(H, s=.3, isus=[240, 90], isusP=[333, 108, 395, 158], noviProzor=[311, 121, 335, 156], prozorRef=[314, 122, 333, 152],
                        prozor=[311, 121, 335, 156], rotor=[(69, 72, 85, 458)]),
     'heli_sivi': dict(H, isus=[60, 90], isusP=[95, 110, 141, 155], zrcalo=True, prozor=[266, 108, 322, 145], rotor=[(64, 68, 30, 458)]),
@@ -49,7 +49,8 @@ MODELI = {
                             novaVrata=dict(r=[293, 127, 329, 181], prozor=[297, 131, 325, 159], ref=[300, 140, 318, 176], prozorRef=[303, 146, 315, 157]),
                             prozor=[297, 131, 325, 159],
                             rotor=[(60, 63, 0, 250), (87, 91, 200, 458)]),
-    'heli_zlatni': dict(H, isus=[250, 84], isusP=[305, 100, 395, 158], prozor=[250, 108, 302, 162], vrsta='vrata', rotor=[(52, 56, 60, 458)]),
+    'heli_zlatni': dict(H, s=.32, glavaP=[272, 118], okno=[[255, 116], [300, 116], [300, 177], [255, 177]],   # sjedi na sjedalu u otvorenim vratima
+                        isus=[250, 84], isusP=[305, 100, 395, 158], prozor=[250, 108, 302, 162], vrsta='vrata', rotor=[(52, 56, 60, 458)]),
     # dvokrilac: Isus (naslikan u stražnjem kokpitu) premješten je u prednji kokpit, ispod krila i iza ruba, vjetrobran
     # preko lica napola prozirno; hodočasnik sjedi u stražnjem otvorenom kokpitu
     'avion_dvokrilac': dict(A, s=.44, glavaP=[273, 60], isus=[230, 20], isusP=[308, 50, 362, 99], prozor=[246, 44, 306, 99], vrsta='otvoreno',
