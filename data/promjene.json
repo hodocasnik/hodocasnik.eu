@@ -1,5 +1,12 @@
 [
   {
+    "id": "brave-iphone-prozori",
+    "d": "2026-12-16",
+    "tip": "staza",
+    "naslov": "Brave na iPhoneu: karta i prozori stanu na ekran",
+    "opis": "U pregledniku Brave na iPhoneu karta kraja dana i drugi prozori bili su viši od ekrana, pa se vrh i gumbi na dnu nisu mogli vidjeti. Sada su prozori najviše visoki koliko je vidljivi dio ekrana, a ostatak se lista unutar prozora."
+  },
+  {
     "id": "racunalo-ostro",
     "d": "2026-12-15",
     "tip": "staza",

@@ -199,9 +199,13 @@ details p{font-size:15px;margin:6px 0}
 .side li.on .a{color:var(--gold)}
 .foot{max-width:1320px;margin:0 auto;padding-bottom:28px;font-size:14px;color:#9cc3be}
 .foot a{color:#d9ece9}
-.modal{position:fixed;inset:0;background:rgba(4,20,26,.75);display:grid;place-items:center;padding:16px;z-index:5}
+/* Prozori ne smiju biti viši od vidljivog dijela ekrana. U Braveu na iPhoneu vh je cijeli ekran (i ispod donje trake
+   preglednika), a prozor je samo vidljivi dio, pa je kartica od 94vh virila i gore i dolje (karta kraja dana: naslov i
+   gumbi se nisu mogli vidjeti). Zato je red mreže točno visina prozora, a kartica najviše 100 % njega i vidljive visine
+   (--vh iz igra.js, visualViewport). */
+.modal{position:fixed;inset:0;background:rgba(4,20,26,.75);display:grid;place-items:center;grid-template-rows:minmax(0,1fr);box-sizing:border-box;padding:16px;z-index:5}
 .modal[hidden]{display:none}
-.modal .card{max-width:620px;max-height:90vh;overflow:auto}
+.modal .card{max-width:620px;max-height:min(90vh,100%,calc(var(--vh,100vh) - 32px));overflow:auto}
 .modal ul{padding-left:20px;margin:0 0 12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ormar */
@@ -302,7 +306,7 @@ details p{font-size:15px;margin:6px 0}
 .vkraj .plamen.velik{width:44px;height:44px}
 .vpot{display:flex;align-items:center;gap:8px;font-weight:800;color:#7a2a20;margin:12px 0 0}
 .modal .card.prof{max-width:700px}
-.modal .card.kcard{max-width:1120px;width:100%;box-sizing:border-box;max-height:94vh}
+.modal .card.kcard{max-width:1120px;width:100%;box-sizing:border-box;max-height:min(94vh,100%,calc(var(--vh,100vh) - 32px))}
 .ktop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.ktop h2{margin:0}.ktop .btn{white-space:nowrap}
 .kdno{margin-top:18px;justify-content:flex-end;position:sticky;bottom:calc(-1 * clamp(16px,2.6vw,26px));z-index:2;background:var(--panel);padding:10px 0 clamp(16px,2.6vw,26px);margin-bottom:calc(-1 * clamp(16px,2.6vw,26px))}.kdno [hidden]{display:none}
 .prof .omsg:empty{display:none}
@@ -368,7 +372,7 @@ details p{font-size:15px;margin:6px 0}
 .oghibli{image-rendering:auto}
 /* PROFIL HODOČASNIKA (kao na Duolingu): tamna ploča, junak u krajoliku zemlje do koje je igrač stigao, tjedni graf km, pregled,
    osobni rekordi i postignuća s razinama. Prijateljev profil isto, s dvije linije na grafu. Na mobitelu preko cijelog ekrana. */
-.modal .card.prof.pf{--noc:#1f1a30;--rub:#0a0712;--krem:#fff8e6;--blijed:#bfd6e0;--tirk:#5fd6bb;--crta:#463c5e;max-width:460px;width:100%;box-sizing:border-box;padding:0;background:var(--noc);color:var(--krem);border:4px solid var(--rub);box-shadow:6px 6px 0 rgba(0,0,0,.5);max-height:92vh;overscroll-behavior:contain}
+.modal .card.prof.pf{--noc:#1f1a30;--rub:#0a0712;--krem:#fff8e6;--blijed:#bfd6e0;--tirk:#5fd6bb;--crta:#463c5e;max-width:460px;width:100%;box-sizing:border-box;padding:0;background:var(--noc);color:var(--krem);border:4px solid var(--rub);box-shadow:6px 6px 0 rgba(0,0,0,.5);max-height:min(92vh,100%,calc(var(--vh,100vh) - 32px));overscroll-behavior:contain}
 .pf-pad{padding:0 18px}
 .pf-vrh{display:flex;align-items:center;gap:12px;padding-top:14px;padding-bottom:14px;background:#0f0b1c;border-bottom:2px solid var(--crta)}
 .pf-vrh>div,.pf-vrh .pf-ime{flex:1 1 auto;min-width:0}
@@ -1193,7 +1197,7 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-stanje.gotov{background:#7fd08a}
 .al-pravilo{color:var(--t-svj);font-size:14px;text-align:center;margin:14px 0 0}
 .al-modal{position:fixed;inset:0;z-index:35;background:rgba(14,16,28,.74);display:flex;align-items:flex-end;justify-content:center;animation:alFade .2s}
-.al-list{zoom:var(--alz,1);width:100%;max-width:440px;max-height:calc(94vh / var(--alz,1));overflow:auto;background:var(--t-tlo);border-top:2px solid var(--t-krem);border-radius:20px 20px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom));animation:alGore .3s cubic-bezier(.2,1.2,.4,1)}
+.al-list{zoom:var(--alz,1);width:100%;max-width:440px;max-height:min(calc(94vh / var(--alz,1)),100%,calc(var(--vh,100vh) / var(--alz,1)));overflow:auto;background:var(--t-tlo);border-top:2px solid var(--t-krem);border-radius:20px 20px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom));animation:alGore .3s cubic-bezier(.2,1.2,.4,1)}
 .al-okvirW{display:flex;justify-content:center;margin:4px 0 18px}
 .al-ziv{margin:12px 2px 0;color:var(--t-svj);font-weight:600}
 .al-ziv b{color:var(--t-krem)}
@@ -1495,7 +1499,7 @@ html.sl-otvoren,html.sl-otvoren body{overflow:hidden}
 html.pdj-otvoren{overflow:hidden}
 .pdj{position:fixed;inset:0;z-index:90;background:rgba(20,24,40,.62);display:flex;align-items:flex-end;justify-content:center}
 .pdj[hidden]{display:none}
-.pdj-list{position:relative;width:100%;max-width:520px;max-height:100dvh;overflow:auto;background:var(--t-krem);color:var(--t-nav);border:2px solid var(--t-rub);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 0 rgba(22,26,43,.35);transform:translateY(24px);opacity:0;transition:transform .22s ease,opacity .22s ease}
+.pdj-list{position:relative;width:100%;max-width:520px;max-height:min(100dvh,100%,var(--vh,100dvh));overflow:auto;background:var(--t-krem);color:var(--t-nav);border:2px solid var(--t-rub);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 0 rgba(22,26,43,.35);transform:translateY(24px);opacity:0;transition:transform .22s ease,opacity .22s ease}
 .pdj.on .pdj-list{transform:none;opacity:1}
 @media (min-width:700px){.pdj{align-items:center}.pdj-list{border-bottom:2px solid var(--t-rub);border-radius:20px;box-shadow:var(--t-sjena)}}
 .pdj h2{margin:0 36px 14px;text-align:center;font:700 22px/1.2 var(--nas);color:var(--t-nav)}
