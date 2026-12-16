@@ -954,7 +954,7 @@ async function boot() {
     if (!preview) {   // bez veze nema dnevnog puta: samo vježba na već odigranim kategorijama
       const sv = store.get(SKEY);
       S.phase = 'wait'; S.km = sv && sv.srv ? sv.km || 0 : 0;
-      if (gr) S.razlog = `${sv && sv.srv && sv.km ? `Danas imaš ${sv.km} km i sve je spremljeno. ` : ''}${gr.hint === 'dan' ? 'Dnevni put nije dostupan za datum na ovom uređaju. Provjeri datum i vrijeme.' : 'Dnevni put trenutačno nije dostupan.'} Možeš vježbati na kategorijama prošlih dana, a rezultat vježbe se ne broji.`;
+      if (gr) S.razlog = `${sv && sv.srv && sv.km ? `Danas imaš ${sv.km} km i sve je spremljeno. ` : ''}${gr.hint === 'dan' ? 'Dnevni put nije dostupan za datum na ovom uređaju. Provjeri datum i vrijeme.' : gr.hint === 'provjera' ? 'Provjera da nisi robot nije prošla. Ako koristiš blokadu skripti, dopusti challenges.cloudflare.com, pa pokušaj ponovno.' : 'Dnevni put trenutačno nije dostupan.'} Možeš vježbati na kategorijama prošlih dana, a rezultat vježbe se ne broji.`;
       render(); pokazi(); if (!gr) profil(); return;
     }
     render(); pokazi(); return;

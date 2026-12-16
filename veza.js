@@ -36,7 +36,7 @@ async function posalji(url, { tijelo, prijava, ms = 8000, metoda = 'POST' }) {
    Žeton vrijedi jednom i kratko, pa se traži svježi za svaku prijavu. Ako provjera ne uspije (blokada skripti, nema veze),
    prijava se ipak pokuša bez žetona, a poslužitelj odluči. */
 const TS = { kljuc: '0x4AAAAAAGyQUUGHCdr1xiQa', skripta: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit' };
-let tsSkripta = null, tsOkvir = null, tsId = null, tsTijek = null;
+let tsSkripta = null, tsOkvir = null, tsId = null, tsTijek = null, tsSpremljen = null;
 function tsUcitaj() {
   if (window.turnstile) return Promise.resolve();
   if (!tsSkripta) tsSkripta = new Promise((ok, ne) => {
@@ -47,22 +47,29 @@ function tsUcitaj() {
   });
   return tsSkripta;
 }
-/* Okvir je uvijek u stranici (nevidljiv widget treba mjesto); tek kad treba klik, dobije rub, naslov i svijetlu pozadinu. */
+/* Okvir je uvijek u stranici (nevidljiv widget treba mjesto), u sredini ekrana. Tek kad treba klik, dobije rub, naslov
+   i zatamnjenu pozadinu preko cijele stranice, da je jasno što se čeka i da ne prekriva gumbe igre. */
 function tsOkvirDaj() {
   if (tsOkvir) return tsOkvir;
+  const korijen = document.body || document.documentElement;
+  const z = document.createElement('div'); z.style.cssText = 'position:fixed;inset:0;background:rgba(10,26,32,.62);z-index:9998;display:none';
   const o = document.createElement('div'); o.id = 'provjera'; o.setAttribute('aria-live', 'polite');
-  Object.assign(o.style, { position: 'fixed', left: '50%', bottom: '18px', transform: 'translateX(-50%)', zIndex: '9999', maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', textAlign: 'center', borderRadius: '0' });
+  Object.assign(o.style, { position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', zIndex: '9999', maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', textAlign: 'center', borderRadius: '0' });
   const n = document.createElement('div'); n.textContent = 'Kratka provjera da nisi robot'; n.style.display = 'none';
-  Object.assign(n.style, { font: '800 16px Nunito, system-ui, sans-serif', color: '#0a1a20', margin: '0 0 8px' });
+  Object.assign(n.style, { font: '800 17px Nunito, system-ui, sans-serif', color: '#0a1a20', margin: '0 0 10px' });
+  const m = document.createElement('div'); m.textContent = 'Klikni kvačicu pa put kreće.'; m.style.display = 'none';
+  Object.assign(m.style, { font: '600 14px Nunito, system-ui, sans-serif', color: '#0a1a20', margin: '10px 0 0' });
   const w = document.createElement('div');
-  o.appendChild(n); o.appendChild(w); (document.body || document.documentElement).appendChild(o);
-  tsOkvir = { o, n, w }; return tsOkvir;
+  o.appendChild(n); o.appendChild(w); o.appendChild(m); korijen.appendChild(z); korijen.appendChild(o);
+  tsOkvir = { o, n, m, w, z }; return tsOkvir;
 }
 function tsPokazi(da) {
-  const { o, n } = tsOkvirDaj(); n.style.display = da ? 'block' : 'none';
-  Object.assign(o.style, da ? { background: '#fffaf0', border: '3px solid #0a1a20', boxShadow: '3px 3px 0 #0a1a20', padding: '12px 14px' } : { background: 'none', border: 'none', boxShadow: 'none', padding: '0' });
+  const { o, n, m, z } = tsOkvirDaj(); n.style.display = m.style.display = da ? 'block' : 'none'; z.style.display = da ? 'block' : 'none';
+  Object.assign(o.style, da ? { background: '#fffaf0', border: '3px solid #0a1a20', boxShadow: '3px 3px 0 #0a1a20', padding: '14px 16px' } : { background: 'none', border: 'none', boxShadow: 'none', padding: '0' });
 }
 function zeton() {
+  if (tsSpremljen && Date.now() - tsSpremljen.t < 240000) { const z = tsSpremljen.z; tsSpremljen = null; return Promise.resolve(z); }
+  tsSpremljen = null;
   if (tsTijek) return tsTijek;
   tsTijek = (async () => {
     await tsUcitaj();
@@ -75,12 +82,12 @@ function zeton() {
       if (tsId !== null) { try { window.turnstile.remove(tsId); } catch (e) { } tsId = null; }
       tsId = window.turnstile.render(w, {
         sitekey: TS.kljuc, action: 'prijava', appearance: 'interaction-only', theme: 'light', language: 'auto', size: 'normal',
-        callback: z => kraj(ok, z),
+        callback: z => { tsSpremljen = { z, t: Date.now() }; kraj(ok, z); },
         'error-callback': k => { greska = String(k || ''); return false; },
-        'before-interactive-callback': () => { tsPokazi(true); rok(180000); },   // igrač mora kliknuti: strpljivo
+        'before-interactive-callback': () => { tsPokazi(true); rok(180000); },   // igrač mora kliknuti: strpljivo, i iznova sa svakim novim pozivom
         'after-interactive-callback': () => tsPokazi(false),
         'unsupported-callback': () => kraj(ne, new Error('turnstile unsupported')),
-        'timeout-callback': () => kraj(ne, new Error('turnstile timeout'))
+        'timeout-callback': () => { greska = 'timeout'; }   // Turnstile sam obnovi izazov; naš rok odlučuje
       });
     });
   })().finally(() => { tsTijek = null; });
@@ -92,7 +99,7 @@ async function nova() {
   catch (e) {
     if (e.kod !== 'captcha_failed') throw e;
     if (z) try { return await posalji(DB.url + '/auth/v1/signup', { tijelo: { gotrue_meta_security: { captcha_token: await zeton() } } }); } catch (e2) { if (e2.mreza || (e2.kod && e2.kod !== 'captcha_failed')) throw e2; }
-    const g = new Error('Provjera preglednika nije uspjela. Ako koristiš blokadu skripti, dopusti challenges.cloudflare.com pa osvježi stranicu.'); g.status = e.status; g.kod = e.kod; throw g;
+    const g = new Error('Provjera da nisi robot nije prošla. Ako koristiš blokadu skripti, dopusti challenges.cloudflare.com pa osvježi stranicu.'); g.status = e.status; g.kod = e.kod; g.hint = 'provjera'; throw g;
   }
 }
 
