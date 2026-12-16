@@ -47,7 +47,7 @@ function tsUcitaj() {
   });
   return tsSkripta;
 }
-/* Okvir je uvijek u stranici (nevidljiv widget treba mjesto); tek kad treba klik, dobije rub, naslov i zatamnjenu pozadinu. */
+/* Okvir je uvijek u stranici (nevidljiv widget treba mjesto); tek kad treba klik, dobije rub, naslov i svijetlu pozadinu. */
 function tsOkvirDaj() {
   if (tsOkvir) return tsOkvir;
   const o = document.createElement('div'); o.id = 'provjera'; o.setAttribute('aria-live', 'polite');
