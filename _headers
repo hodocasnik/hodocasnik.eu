@@ -1,8 +1,8 @@
 # Sigurnosna zaglavlja za hodocasnik.eu (Cloudflare Workers static assets čita ovu datoteku).
-# CSP je zasad samo "Report-Only": ne blokira ništa, samo javlja kršenja u konzolu preglednika.
-# Kad se na živoj igri potvrdi da nema kršenja, zaglavlje se preimenuje u Content-Security-Policy.
-# Inline <script> u index.html i put.html su dopušteni po sha256 hashu; svaka promjena tih blokova
-# traži novi hash (alati: openssl dgst -sha256 -binary | openssl base64).
+# CSP: skripte samo s ove adrese (nema inline skripti: KASNIJE je u kasnije.js, Stanje na putu u put-stanje.js),
+# veza samo na Supabase, slike/zvuk s ove adrese ili blob:/data:, stilovi inline dopušteni (style="" iz JS-a).
+# Provjereno 16. 12. 2026. u report-only načinu na živoj igri: bez kršenja.
+# Nova vanjska adresa (CDN, API) mora se dodati ovdje, inače je preglednik blokira.
 
 /*
   X-Content-Type-Options: nosniff
@@ -10,4 +10,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-fz/gaQljx7jRIKGHoGIMIsYeBUjipIojze5JUVLrkvo=' 'sha256-NwK4iv3rx7WYvfnSwQSdGthtU5OTehJJdmFHj1wUnNs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://tmpfbnpftxolfasczxed.supabase.co; worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://tmpfbnpftxolfasczxed.supabase.co; worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
