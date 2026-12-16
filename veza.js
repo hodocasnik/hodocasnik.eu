@@ -4,7 +4,8 @@
    Veza.rpc(funkcija, argumenti)   javna funkcija baze s prijavom
    Veza.sudac(poziv)               presuda odgovora (Edge funkcija s istim motor.js)
    Veza.uskladi(od)                završeni dani s poslužitelja u preglednik (vatrice, ormar, postignuća i karta ih čitaju odande)
-   Greška ima .mreza (nema veze), .hint (što je baza odbila) i poruku za igrača. */
+   Nova prijava nosi dokaz Cloudflare Turnstilea da je preglednik pravi (zeton), pa roboti ne mogu masovno otvarati prijave.
+   Greška ima .mreza (nema veze), .hint (što je baza odbila), .kod (šifra poslužitelja prijave) i poruku za igrača. */
 {
 const DB = { url: 'https://tmpfbnpftxolfasczxed.supabase.co', key: 'sb_publishable_ufx6n1lR9Zxmdm0ZQWVnLg_s8kXQPXM' };
 // regija uz bazu: presuda dvaput razgovara s bazom, pa je to brže od regije najbliže igraču
@@ -23,11 +24,76 @@ async function posalji(url, { tijelo, prijava, ms = 8000, metoda = 'POST' }) {
     const txt = await x.text(); let d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) { }
     if (x.ok) return d;
     const e = new Error(d && d.code === 'P0001' && d.message || 'Poslužitelj trenutačno ne odgovara. Pokušaj ponovno.');
-    e.status = x.status; e.hint = d && d.hint || ''; e.mreza = x.status >= 500; throw e;
+    e.status = x.status; e.hint = d && d.hint || ''; e.kod = d && d.error_code || ''; e.mreza = x.status >= 500; throw e;
   } catch (e) {
     if (e.status) throw e;
     const n = new Error('Nema veze s poslužiteljem. Provjeri internet i pokušaj ponovno.'); n.mreza = true; throw n;
   } finally { if (t) clearTimeout(t); }
+}
+
+/* ===== PROVJERA PREGLEDNIKA (Cloudflare Turnstile) =====
+   Prije nove prijave preglednik tiho dokaže da nije robot; tek sumnjivom pregledniku pokaže se kvačica pri dnu ekrana.
+   Žeton vrijedi jednom i kratko, pa se traži svježi za svaku prijavu. Ako provjera ne uspije (blokada skripti, nema veze),
+   prijava se ipak pokuša bez žetona, a poslužitelj odluči. */
+const TS = { kljuc: '0x4AAAAAAGyQUUGHCdr1xiQa', skripta: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit' };
+let tsSkripta = null, tsOkvir = null, tsId = null, tsTijek = null;
+function tsUcitaj() {
+  if (window.turnstile) return Promise.resolve();
+  if (!tsSkripta) tsSkripta = new Promise((ok, ne) => {
+    const s = document.createElement('script'); s.src = TS.skripta; s.async = true;
+    s.onload = () => { let n = 0; (function cekaj() { if (window.turnstile) ok(); else if (++n > 100) ne(new Error('turnstile')); else setTimeout(cekaj, 50); })(); };
+    s.onerror = () => { tsSkripta = null; s.remove(); ne(new Error('turnstile')); };
+    document.head.appendChild(s);
+  });
+  return tsSkripta;
+}
+/* Okvir je uvijek u stranici (nevidljiv widget treba mjesto); tek kad treba klik, dobije rub, naslov i svijetlu pozadinu. */
+function tsOkvirDaj() {
+  if (tsOkvir) return tsOkvir;
+  const o = document.createElement('div'); o.id = 'provjera'; o.setAttribute('aria-live', 'polite');
+  Object.assign(o.style, { position: 'fixed', left: '50%', bottom: '18px', transform: 'translateX(-50%)', zIndex: '9999', maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', textAlign: 'center', borderRadius: '0' });
+  const n = document.createElement('div'); n.textContent = 'Kratka provjera da nisi robot'; n.style.display = 'none';
+  Object.assign(n.style, { font: '800 16px Nunito, system-ui, sans-serif', color: '#0a1a20', margin: '0 0 8px' });
+  const w = document.createElement('div');
+  o.appendChild(n); o.appendChild(w); (document.body || document.documentElement).appendChild(o);
+  tsOkvir = { o, n, w }; return tsOkvir;
+}
+function tsPokazi(da) {
+  const { o, n } = tsOkvirDaj(); n.style.display = da ? 'block' : 'none';
+  Object.assign(o.style, da ? { background: '#fffaf0', border: '3px solid #0a1a20', boxShadow: '3px 3px 0 #0a1a20', padding: '12px 14px' } : { background: 'none', border: 'none', boxShadow: 'none', padding: '0' });
+}
+function zeton() {
+  if (tsTijek) return tsTijek;
+  tsTijek = (async () => {
+    await tsUcitaj();
+    const { w } = tsOkvirDaj();
+    return new Promise((ok, ne) => {
+      let t = 0, greska = '';
+      const rok = ms => { clearTimeout(t); t = setTimeout(() => kraj(ne, new Error('turnstile ' + greska)), ms); };
+      const kraj = (f, v) => { clearTimeout(t); tsPokazi(false); f(v); };
+      rok(20000);   // tiha provjera obično traje par sekundi; Turnstile sam ponavlja kad zapne
+      if (tsId !== null) { try { window.turnstile.remove(tsId); } catch (e) { } tsId = null; }
+      tsId = window.turnstile.render(w, {
+        sitekey: TS.kljuc, action: 'prijava', appearance: 'interaction-only', theme: 'light', language: 'auto', size: 'normal',
+        callback: z => kraj(ok, z),
+        'error-callback': k => { greska = String(k || ''); return false; },
+        'before-interactive-callback': () => { tsPokazi(true); rok(180000); },   // igrač mora kliknuti: strpljivo
+        'after-interactive-callback': () => tsPokazi(false),
+        'unsupported-callback': () => kraj(ne, new Error('turnstile unsupported')),
+        'timeout-callback': () => kraj(ne, new Error('turnstile timeout'))
+      });
+    });
+  })().finally(() => { tsTijek = null; });
+  return tsTijek;
+}
+async function nova() {
+  let z = null; try { z = await zeton(); } catch (e) { if (window.console) console.warn('Hodočasnik: provjera preglednika nije uspjela', e); }
+  try { return await posalji(DB.url + '/auth/v1/signup', { tijelo: z ? { gotrue_meta_security: { captcha_token: z } } : {} }); }
+  catch (e) {
+    if (e.kod !== 'captcha_failed') throw e;
+    if (z) try { return await posalji(DB.url + '/auth/v1/signup', { tijelo: { gotrue_meta_security: { captcha_token: await zeton() } } }); } catch (e2) { if (e2.mreza || (e2.kod && e2.kod !== 'captcha_failed')) throw e2; }
+    const g = new Error('Provjera preglednika nije uspjela. Ako koristiš blokadu skripti, dopusti challenges.cloudflare.com pa osvježi stranicu.'); g.status = e.status; g.kod = e.kod; throw g;
+  }
 }
 
 /* ===== PRIJAVA ===== */
@@ -46,7 +112,7 @@ function prijava(istekla) {
       try { return spremi(await posalji(DB.url + '/auth/v1/token?grant_type=refresh_token', { tijelo: { refresh_token: q.r } })).a; }
       catch (e) { if (e.mreza || e.status === 429) throw e; }           // prijava više ne postoji: nova
     }
-    return spremi(await posalji(DB.url + '/auth/v1/signup', { tijelo: {} })).a;
+    return spremi(await nova()).a;
   }).finally(() => { tijek = null; });
   return tijek;
 }
@@ -81,6 +147,8 @@ async function uskladi(od) {
   if (od) L.forEach(x => { if (x.v.phase === 'end' && x.d >= od && !svi.has(x.d)) { store.del(PRE + x.d); novi.push(x.d); } });
   return novi;
 }
+
+if (!citaj()) tsUcitaj().catch(() => { });   // prvi dolazak: skripta provjere neka se učita dok se stranica slaže
 
 window.Veza = { rpc, sudac, probudi, uskladi };
 }

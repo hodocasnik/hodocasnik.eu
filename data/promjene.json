@@ -1,5 +1,12 @@
 [
   {
+    "id": "provjera-preglednika",
+    "d": "2026-12-16",
+    "tip": "putokaz",
+    "naslov": "Tiha provjera da nisi robot pri prvom ulasku",
+    "opis": "Kad igra prvi put otvori put na novom uređaju, preglednik tiho dokaže da iza njega stoji čovjek, a ne robot koji bi masovno otvarao prijave. Provjeru radi Cloudflare Turnstile, traje sekundu-dvije i ne traži ništa od tebe; samo rijetko, kad je preglednik sumnjiv, pokaže kvačicu pri dnu ekrana koju treba kliknuti. Igra i dalje ne traži ime, e-poštu ni lozinku."
+  },
+  {
     "id": "brave-iphone-prozori",
     "d": "2026-12-16",
     "tip": "staza",
