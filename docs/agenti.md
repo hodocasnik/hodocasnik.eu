@@ -210,7 +210,8 @@ Biblijski redak je kratak (do 15 riječi), iz hrvatskog prijevoda, s točnim nav
 ton je ton prijatelja koji je to prošao. Igra uz svako pismo sama piše „Zamišljeno pismo” i izvor.
 
 Pitanje iz pisma (`pitanje`) igrač razmatra u srcu, bez pisanja. Igra u bazu ne šalje ništa o tome što je igrač pročitao;
-primljena pisma i Amen ostaju samo na uređaju (`hodocasnik2:pisma`).
+primljena pisma i Amen ostaju samo na uređaju (`hodocasnik2:pisma`). Vlastite rečenice igrač piše u Dnevniku, zasebnom tabu
+s vlastitim pitanjima (`data/dnevnik.json`); i one ostaju samo na uređaju (`hodocasnik2:dnevnik`) i ne idu agentima.
 
 ## Sigurnost
 

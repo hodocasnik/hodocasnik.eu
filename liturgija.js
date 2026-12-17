@@ -85,5 +85,16 @@ function dan(datum) {
   return 'Vrijeme kroz godinu';
 }
 
-window.Liturgija = { dan, uskrs: y => new Date(uskrs(y)) };
+/* liturgijsko vrijeme kao ključ (Dnevnik bira pitanje po njemu): dosasce, bozic (do Krštenja Gospodinova),
+   korizma (od Pepelnice do Velike subote), uskrs (od Uskrsa do Duhova), kroz-godinu */
+function vrijeme(datum) {
+  const t = danUTC(datum || new Date()), y = new Date(t).getUTCFullYear(), u = Math.round((t - uskrs(y)) / DAN);
+  if (t >= prvaDosasca(y) && t < utc(y, 12, 25)) return 'dosasce';
+  if (t >= utc(y, 12, 25) || t <= krstenje(y)) return 'bozic';
+  if (u >= -46 && u < 0) return 'korizma';
+  if (u >= 0 && u <= 49) return 'uskrs';
+  return 'kroz-godinu';
+}
+
+window.Liturgija = { dan, vrijeme, uskrs: y => new Date(uskrs(y)) };
 })();
