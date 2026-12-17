@@ -4,7 +4,7 @@
    - tri koraka: čitaj, razmisli (pitanje sveca, odgovara se u srcu), moli (30 sekundi tišine), pa Amen i pečat;
    - kutija s pismima: primljena pisma mogu se ponovno pročitati (puni tekst čuva se za zadnjih 60);
    - liturgijski dan i boja (liturgija.js), dijeljenje pisma (sustavni izbornik ili kopiranje).
-   Pisanje vlastitih rečenica je u Dnevniku (dnevnik.js), zasebnom tabu; nakon Amena Pisma pozovu na današnju stranicu.
+   Pisanje vlastitih rečenica bit će u Dnevniku, zasebnom tabu (grana dnevnik); kad on postoji, nakon Amena Pisma pozovu na njega.
    Pisma pišu agenti u bazu (igra.pisma, docs/agenti.md); igra preko javne funkcije pisma() dobiva samo odobrena i aktivna.
    Dok baza nema pisama (ili nema veze), vrijede pisma iz data/pisma.json. Izbor je isti za sve igrače:
    pismo s današnjim datumom, a bez njega pisma bez datuma redom po danu (dan se broji od 1. 1. 2026.).

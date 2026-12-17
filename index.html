@@ -1520,7 +1520,7 @@ html.pdj-otvoren{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.pdj-list{transition:none}}
 /* ===== PISMA (pisma.js): pergament, pismo dana u tri koraka, kutija s pismima ===== */
 .pismab{position:relative;display:inline-flex;align-items:center;gap:7px}
-/* s Pismima i Dnevnikom izbornik je duži: na niskim zaslonima se pomiče, umjesto da izađe ispod ruba */
+/* s Pismima je izbornik duži: na niskim zaslonima se pomiče, umjesto da izađe ispod ruba */
 .izbornik{max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
 .pismab.new::after{content:"";position:absolute;top:-6px;right:-6px;width:10px;height:10px;background:var(--t-plam);border:2px solid var(--t-nav);border-radius:50%;animation:blink 1s steps(1) 4}
 html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
@@ -1614,83 +1614,6 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
 .pi-kut-t p{margin:8px 0 0;font-size:17px;line-height:1.5}
 .pi-x:focus-visible,.pi-btn:focus-visible,.pi-link:focus-visible,.pi-most:focus-visible,.pi-kut summary:focus-visible{outline:3px solid #ffb453;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.pi-plamen,.pi-pecat.pada,.pi-ekran.tisina::before{animation:none}}
-/* ===== DNEVNIK (dnevnik.js): noćni stol, kožne korice, stranica na crte; jedna rečenica dnevno, samo na uređaju ===== */
-html.dv-otvoren,html.dv-otvoren body{overflow:hidden}
-.dv-ekran{position:fixed;inset:0;z-index:30;overflow-y:auto;overscroll-behavior:contain;color:#f3ead3;background:#1a2033 linear-gradient(180deg,#232b45,#141927) fixed;font:500 17px/1.45 'EB Garamond',Georgia,serif}
-.dv-ekran[hidden]{display:none}
-.dv{max-width:460px;margin:0 auto;padding:0 14px max(24px,env(safe-area-inset-bottom));box-sizing:border-box}
-.dv-vrh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;min-height:56px;margin:0 -14px;padding:max(8px,env(safe-area-inset-top)) 14px 0;background:#202841}
-.dv-vrh h2{flex:1;margin:0;text-align:center;font:700 14px/1 Cinzel,Georgia,serif;letter-spacing:.24em;color:#e6b85c;text-transform:uppercase}
-.dv-x{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:2px solid #c9cde0;border-radius:12px;background:transparent;color:#f3ead3;cursor:pointer}
-.dv-chip{flex:none;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:2px solid #e6b85c;border-radius:16px;color:#e6b85c;font:800 13px Nunito,sans-serif;white-space:nowrap}
-.dv-msg{margin:48px 0;text-align:center;font:700 16px Nunito,sans-serif}
-.dv-korica{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 16px;margin:8px 0 18px;padding:14px 16px 14px 22px;border-radius:8px 14px 14px 8px;background:#5a3121 radial-gradient(circle at 80% 0%,rgba(255,220,170,.16),transparent 55%);color:#f0c873;box-shadow:inset 7px 0 0 #3b1f15,0 6px 0 #0d1120;outline:1.5px dashed rgba(240,200,115,.5);outline-offset:-7px}
-.dv-str small{display:block;font:900 11px Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
-.dv-str b{display:block;font:900 38px/1 Cinzel,Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 #2a140c}
-.dv-dan b{display:block;font:700 18px/1.2 Cinzel,Georgia,serif}
-.dv-dan span{display:block;color:#f3e3c4;font-style:italic;font-size:16px;line-height:1.25}
-.dv-brojke{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px;padding-top:10px;border-top:1px solid rgba(240,200,115,.35);text-align:center}
-.dv-brojke b{display:block;font:800 22px/1.1 'Baloo 2',Nunito,sans-serif}
-.dv-brojke span{display:block;color:#f3e3c4;font:800 12px/1.2 Nunito,sans-serif}
-.dv-list{position:relative;margin:0 2px;padding:20px 16px 16px 32px;border-radius:4px 10px 10px 4px;color:#231d30;background:#fbf6e6 linear-gradient(90deg,transparent 21px,#e3a1a1 21px,#e3a1a1 23px,transparent 23px);box-shadow:0 6px 0 #0d1120,inset 3px 0 0 #e8dfc6}
-.dv-vrpca{position:absolute;top:-6px;right:22px;width:14px;height:48px;background:#c0392f;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
-.dv-oz{display:block;color:#a3261c;font:900 11px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase}
-.dv-list h3{margin:4px 28px 12px 0;font:600 23px/1.25 'EB Garamond',Georgia,serif}
-.dv-ponude{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.dv-pon{min-height:38px;padding:0 12px;border:1.5px solid #3a3150;border-radius:19px;background:#fff;color:#231d30;font:700 14px Nunito,sans-serif;cursor:pointer}
-.dv-odg,.dv-zapis{background:repeating-linear-gradient(180deg,transparent 0 29px,#bccae0 29px 30px) local;color:#1f2a6b;font:italic 500 20px/30px 'EB Garamond',Georgia,serif}
-.dv-odg{display:block;width:100%;min-height:92px;box-sizing:border-box;margin:0;padding:0 4px;border:0;border-radius:0;resize:none}
-.dv-odg::placeholder{color:#8a87a0}
-.dv-ispod{display:flex;justify-content:space-between;gap:8px;margin:6px 0 12px;color:#5f5770;font:700 12.5px Nunito,sans-serif}
-.dv-btn{width:100%;min-height:50px;padding:0 14px;border:0;border-radius:10px;font:800 16px Nunito,sans-serif;cursor:pointer}
-.dv-btn:disabled{opacity:.45;cursor:default}
-.dv-tamni{background:#202841;color:#f3ead3;box-shadow:0 4px 0 #0d1120}
-.dv-zlatni{background:#ffb453;color:#161a2b}
-.dv-svijetli{background:transparent;border:2px solid #c9cde0;color:#f3ead3}
-.dv-link{min-height:44px;padding:0 8px;border:0;background:none;color:#4a4060;font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer}
-.dv-crveni{color:#a3261c}
-.dv-red{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
-.dv-prije .dv-red .dv-btn{flex:1 1 140px;width:auto}
-.dv-status{min-height:1em;margin:6px 0 0;color:#5f5770;font:700 13px Nunito,sans-serif;text-align:center}
-.dv-zapis{margin:0 0 10px;padding:0 4px;overflow-wrap:anywhere}
-.dv-pecat-red{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dv-pecat{display:inline-block;padding:4px 10px;border:2.5px solid #1f4f8a;border-radius:6px;color:#1f4f8a;font:900 12px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;transform:rotate(-4deg)}
-.dv-pecat.pada{animation:dvPecat .5s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes dvPecat{from{transform:scale(1.9) rotate(-16deg);opacity:0}to{transform:rotate(-4deg);opacity:1}}
-.dv-gotovo{margin:10px 0 0;font-size:17px}
-.dv-most{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 0;padding:12px 14px;border:2px solid #e6b85c;border-radius:12px;background:rgba(230,184,92,.1);color:#f3ead3;text-align:left;cursor:pointer}
-.dv-most svg{flex:none}
-.dv-most b{display:block;font:800 15px/1.25 Nunito,sans-serif}
-.dv-most small{display:block;margin-top:2px;color:#d9dcea;font:600 13px Nunito,sans-serif}
-.dv-prije{margin:18px 0 0;padding:14px;border:1.5px solid #e6b85c;border-radius:12px;background:#2a3350;font:600 14px/1.4 Nunito,sans-serif}
-.dv-prije small{display:block;color:#ffb453;font:900 11px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.dv-pq{display:block;margin-top:4px;color:#c9cde0;font:italic 500 15px/1.3 'EB Garamond',Georgia,serif}
-.dv-prije p{margin:6px 0;font:italic 500 20px/1.35 'EB Garamond',Georgia,serif;overflow-wrap:anywhere}
-.dv-hvala{border-color:#8fd19e;background:#25513a}
-.dv-hvala b{display:block;color:#bff0c8;font:700 18px Cinzel,Georgia,serif}
-.dv-sek{margin:26px 0 0}
-.dv-sekh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
-.dv-sekh h3{margin:0;color:#e6b85c;font:700 18px Cinzel,Georgia,serif}
-.dv-sekh span{color:#c9cde0;font:800 13px Nunito,sans-serif;text-align:right}
-.dv-filt{display:flex;gap:6px;margin-bottom:10px}
-.dv-filt:empty{display:none}
-.dv-f{min-height:36px;padding:0 14px;border:1.5px solid #c9cde0;border-radius:18px;background:transparent;color:#f3ead3;font:800 13px Nunito,sans-serif;cursor:pointer}
-.dv-f.sad{border-color:#e6b85c;background:#e6b85c;color:#161a2b}
-.dv-zap{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;padding:10px 12px 10px 10px;border-radius:4px 10px 10px 4px;background:#fbf6e6;color:#231d30;box-shadow:inset 4px 0 0 #e3a1a1}
-.dv-zap.usl{background:#eef5e4}
-.dv-dat{width:44px;flex:none;text-align:center}
-.dv-dat b{display:block;color:#9c2a1d;font:800 15px/1.2 Cinzel,Georgia,serif}
-.dv-dat span{display:block;color:#5f5770;font:800 11px Nunito,sans-serif}
-.dv-tij{flex:1;min-width:0}
-.dv-zq{display:block;color:#5f5770;font:700 12.5px/1.3 Nunito,sans-serif}
-.dv-tij p{margin:2px 0 0;color:#1f2a6b;font-style:italic;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
-.dv-usl{flex:none;align-self:center;padding:3px 7px;border:2px solid #2f7a3e;border-radius:6px;color:#2f7a3e;font:900 10.5px Nunito,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-6deg)}
-.dv-prazno{margin:0;color:#c9cde0;font-style:italic}
-.dv-sek .dv-jos{display:block;margin:6px auto 0;color:#e6b85c}
-.dv-nap{margin:24px 4px 0;color:#aab0c8;font-style:italic;font-size:15px;text-align:center}
-.dv-x:focus-visible,.dv-btn:focus-visible,.dv-link:focus-visible,.dv-pon:focus-visible,.dv-f:focus-visible,.dv-most:focus-visible{outline:3px solid #ffb453;outline-offset:3px}
-.dv-odg:focus-visible{outline:3px solid #ffb453;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.dv-pecat.pada{animation:none}}
 </style>
 </head>
 <body>
@@ -1707,7 +1630,6 @@ html.dv-otvoren,html.dv-otvoren body{overflow:hidden}
     <button class="ghost ormb" id="ormBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="3" y="1" width="3" height="1" fill="#1f1724"/><rect x="8" y="1" width="3" height="1" fill="#1f1724"/><rect x="2" y="2" width="1" height="1" fill="#1f1724"/><rect x="3" y="2" width="3" height="1" fill="#24a0a0"/><rect x="6" y="2" width="2" height="1" fill="#1f1724"/><rect x="8" y="2" width="3" height="1" fill="#24a0a0"/><rect x="11" y="2" width="1" height="1" fill="#1f1724"/><rect x="1" y="3" width="1" height="1" fill="#1f1724"/><rect x="2" y="3" width="4" height="1" fill="#24a0a0"/><rect x="6" y="3" width="1" height="1" fill="#f2b134"/><rect x="7" y="3" width="5" height="1" fill="#24a0a0"/><rect x="12" y="3" width="1" height="1" fill="#1f1724"/><rect x="0" y="4" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="5" height="1" fill="#24a0a0"/><rect x="6" y="4" width="1" height="1" fill="#f2b134"/><rect x="7" y="4" width="6" height="1" fill="#24a0a0"/><rect x="13" y="4" width="1" height="1" fill="#1f1724"/><rect x="0" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="5" width="5" height="1" fill="#24a0a0"/><rect x="6" y="5" width="1" height="1" fill="#f2b134"/><rect x="7" y="5" width="6" height="1" fill="#24a0a0"/><rect x="13" y="5" width="1" height="1" fill="#1f1724"/><rect x="0" y="6" width="4" height="1" fill="#1f1724"/><rect x="4" y="6" width="2" height="1" fill="#24a0a0"/><rect x="6" y="6" width="1" height="1" fill="#f2b134"/><rect x="7" y="6" width="3" height="1" fill="#24a0a0"/><rect x="10" y="6" width="4" height="1" fill="#1f1724"/><rect x="3" y="7" width="1" height="1" fill="#1f1724"/><rect x="4" y="7" width="1" height="1" fill="#17706f"/><rect x="5" y="7" width="1" height="1" fill="#24a0a0"/><rect x="6" y="7" width="1" height="1" fill="#f2b134"/><rect x="7" y="7" width="3" height="1" fill="#24a0a0"/><rect x="10" y="7" width="1" height="1" fill="#1f1724"/><rect x="3" y="8" width="1" height="1" fill="#1f1724"/><rect x="4" y="8" width="1" height="1" fill="#17706f"/><rect x="5" y="8" width="5" height="1" fill="#24a0a0"/><rect x="10" y="8" width="1" height="1" fill="#1f1724"/><rect x="3" y="9" width="1" height="1" fill="#1f1724"/><rect x="4" y="9" width="1" height="1" fill="#17706f"/><rect x="5" y="9" width="5" height="1" fill="#24a0a0"/><rect x="10" y="9" width="1" height="1" fill="#1f1724"/><rect x="3" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#17706f"/><rect x="5" y="10" width="5" height="1" fill="#24a0a0"/><rect x="10" y="10" width="1" height="1" fill="#1f1724"/><rect x="3" y="11" width="1" height="1" fill="#1f1724"/><rect x="4" y="11" width="6" height="1" fill="#17706f"/><rect x="10" y="11" width="1" height="1" fill="#1f1724"/><rect x="3" y="12" width="8" height="1" fill="#1f1724"/></svg><span class="t">Ormar</span></button>
     <button class="ghost albb" id="albumBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="5" y="2" width="4" height="1" fill="#1f1724"/><rect x="4" y="3" width="1" height="1" fill="#1f1724"/><rect x="5" y="3" width="4" height="1" fill="#f2b134"/><rect x="9" y="3" width="1" height="1" fill="#1f1724"/><rect x="1" y="4" width="4" height="1" fill="#1f1724"/><rect x="5" y="4" width="4" height="1" fill="#f2b134"/><rect x="9" y="4" width="4" height="1" fill="#1f1724"/><rect x="1" y="5" width="1" height="1" fill="#1f1724"/><rect x="2" y="5" width="10" height="1" fill="#f2b134"/><rect x="12" y="5" width="1" height="1" fill="#1f1724"/><rect x="1" y="6" width="1" height="1" fill="#1f1724"/><rect x="2" y="6" width="10" height="1" fill="#f2b134"/><rect x="12" y="6" width="2" height="1" fill="#1f1724"/><rect x="1" y="7" width="1" height="1" fill="#1f1724"/><rect x="2" y="7" width="11" height="1" fill="#f2b134"/><rect x="13" y="7" width="1" height="1" fill="#1f1724"/><rect x="1" y="8" width="1" height="1" fill="#1f1724"/><rect x="2" y="8" width="1" height="1" fill="#d9822b"/><rect x="3" y="8" width="10" height="1" fill="#f2b134"/><rect x="13" y="8" width="1" height="1" fill="#1f1724"/><rect x="1" y="9" width="1" height="1" fill="#1f1724"/><rect x="2" y="9" width="1" height="1" fill="#d9822b"/><rect x="3" y="9" width="9" height="1" fill="#f2b134"/><rect x="12" y="9" width="2" height="1" fill="#1f1724"/><rect x="1" y="10" width="1" height="1" fill="#1f1724"/><rect x="2" y="10" width="2" height="1" fill="#d9822b"/><rect x="4" y="10" width="8" height="1" fill="#f2b134"/><rect x="12" y="10" width="1" height="1" fill="#1f1724"/><rect x="1" y="11" width="1" height="1" fill="#1f1724"/><rect x="2" y="11" width="4" height="1" fill="#d9822b"/><rect x="6" y="11" width="6" height="1" fill="#f2b134"/><rect x="12" y="11" width="1" height="1" fill="#1f1724"/><rect x="1" y="12" width="12" height="1" fill="#1f1724"/><rect x="6" y="3" width="2" height="1" fill="#ffe08a"/><rect x="3" y="5" width="3" height="1" fill="#ffe08a"/></svg><span class="t">Album svetaca</span></button>
     <button class="ghost pismab" id="pismaBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="2" width="12" height="1" fill="#1f1724"/><rect x="1" y="3" width="1" height="8" fill="#1f1724"/><rect x="12" y="3" width="1" height="8" fill="#1f1724"/><rect x="1" y="11" width="12" height="1" fill="#1f1724"/><rect x="2" y="3" width="10" height="8" fill="#fff1b8"/><rect x="2" y="3" width="1" height="1" fill="#1f1724"/><rect x="11" y="3" width="1" height="1" fill="#1f1724"/><rect x="3" y="4" width="1" height="1" fill="#1f1724"/><rect x="10" y="4" width="1" height="1" fill="#1f1724"/><rect x="4" y="5" width="1" height="1" fill="#1f1724"/><rect x="9" y="5" width="1" height="1" fill="#1f1724"/><rect x="5" y="6" width="1" height="1" fill="#1f1724"/><rect x="8" y="6" width="1" height="1" fill="#1f1724"/><rect x="6" y="6" width="2" height="3" fill="#c0392f"/><rect x="5" y="7" width="1" height="1" fill="#c0392f"/><rect x="8" y="7" width="1" height="1" fill="#c0392f"/><rect x="6" y="6" width="1" height="1" fill="#f2b134"/><rect x="2" y="10" width="2" height="1" fill="#e8d79a"/><rect x="10" y="10" width="2" height="1" fill="#e8d79a"/></svg><span class="t">Pisma</span></button>
-    <button class="ghost pismab" id="dnevnikBtn" type="button"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="2" y="1" width="10" height="1" fill="#1f1724"/><rect x="1" y="2" width="1" height="10" fill="#1f1724"/><rect x="12" y="2" width="1" height="10" fill="#1f1724"/><rect x="2" y="12" width="10" height="1" fill="#1f1724"/><rect x="2" y="2" width="9" height="10" fill="#24407a"/><rect x="2" y="2" width="1" height="10" fill="#172b55"/><rect x="11" y="2" width="1" height="10" fill="#fff1b8"/><rect x="6" y="4" width="1" height="5" fill="#f2b134"/><rect x="5" y="5" width="3" height="1" fill="#f2b134"/><rect x="9" y="12" width="1" height="2" fill="#c0392f"/></svg><span class="t">Dnevnik</span></button>
     <button class="ghost howb" id="howBtn" type="button"><span class="qm" aria-hidden="true">?</span><span class="t">Kako se igra</span></button>
     <button class="ghost zvukb" id="zvukBtn" type="button" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="4" width="3" height="1" fill="#1f1724"/><rect x="1" y="9" width="3" height="1" fill="#1f1724"/><rect x="1" y="5" width="1" height="4" fill="#1f1724"/><rect x="2" y="5" width="2" height="4" fill="#24a0a0"/><rect x="4" y="3" width="1" height="1" fill="#1f1724"/><rect x="4" y="10" width="1" height="1" fill="#1f1724"/><rect x="4" y="4" width="1" height="6" fill="#24a0a0"/><rect x="5" y="2" width="1" height="1" fill="#1f1724"/><rect x="5" y="11" width="1" height="1" fill="#1f1724"/><rect x="5" y="3" width="1" height="8" fill="#24a0a0"/><rect x="6" y="1" width="1" height="1" fill="#1f1724"/><rect x="6" y="12" width="1" height="1" fill="#1f1724"/><rect x="6" y="2" width="1" height="10" fill="#24a0a0"/><rect x="7" y="1" width="1" height="12" fill="#1f1724"/><g class="val"><rect x="9" y="5" width="1" height="4" fill="#1f1724"/><rect x="11" y="3" width="1" height="8" fill="#1f1724"/></g><g class="muk"><rect x="9" y="5" width="1" height="1" fill="#c0392f"/><rect x="12" y="5" width="1" height="1" fill="#c0392f"/><rect x="10" y="6" width="2" height="2" fill="#c0392f"/><rect x="9" y="8" width="1" height="1" fill="#c0392f"/><rect x="12" y="8" width="1" height="1" fill="#c0392f"/></g></svg><span class="t">Zvuk uključen</span></button>
     <a class="ghost oigrib" href="o-igri.html"><span class="t">O igri</span></a>
@@ -1736,7 +1658,6 @@ html.dv-otvoren,html.dv-otvoren body{overflow:hidden}
 <div class="modal" id="ormar" hidden></div>
 <div class="al-ekran" id="album" hidden></div>
 <div class="pi-ekran" id="pisma" hidden></div>
-<div class="dv-ekran" id="dnevnik" hidden></div>
 <div class="modal" id="profil" hidden></div>
 <div class="modal" id="karta" hidden></div>
 <div class="modal" id="how" hidden>
@@ -1753,7 +1674,6 @@ html.dv-otvoren,html.dv-otvoren body{overflow:hidden}
     <section><h3>9 · Vatrice i profil</h3><p>Svaki završeni dnevni put pali jednu vatricu, a dani zaredom čine niz. Profil hodočasnika nije obavezan: samo nadimak, bez e-pošte i lozinke. S njim niz ostaje spremljen, igraš na više uređaja i pratiš prijatelje.</p></section>
     <section><h3>10 · Album svetaca</h3><p>Album kreće zaključan. Svaki završeni dnevni put donosi jedan dio slagalice, i to nasumičnog sveca: danas možda sv. Duje, sutra sv. Franjo. Od devet dijelova složiš sveca. Deset ih je, s postaja od Rima do Jeruzalema, i svaki ima svoju karizmu. Album je u izborniku ☰.</p></section>
     <section><h3>11 · Pisma</h3><p>Svaki dan ti piše jedan svetac ili apostol, u prvom licu, prema Evanđelju i predaji. Pročitaj, razmisli o njegovu pitanju, pomoli se pola minute i reci Amen. Primljena pisma ostaju u kutiji. Pisma su u izborniku ☰.</p></section>
-    <section><h3>12 · Dnevnik</h3><p>Svaki dan jedno pitanje i jedna tvoja rečenica. Dnevnik vidiš samo ti: zapisi ostaju na ovom uređaju. Nakon mjesec dana pita te je li molitva uslišana. Dnevnik je u izborniku ☰, odmah ispod Pisama.</p></section>
     <p class="ref">Pitanja naknadno pregledava katolički svećenik i vjeroučitelj.</p>
     <div class="p2dno"><button class="btn line" id="howUvod" type="button">Pogledaj uvod ponovno</button><button class="btn gold" id="howOk" type="button">Razumijem</button></div>
   </div>
@@ -1769,7 +1689,7 @@ html.dv-otvoren,html.dv-otvoren body{overflow:hidden}
 <script src="prvi.js?v=7"></script>
 <script src="postignuca.js?v=1"></script>
 <script src="profil.js?v=14"></script>
-<script src="liturgija.js?v=2"></script>
+<script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
 <script src="kasnije.js?v=3"></script>
 <script src="zvuk.js?v=11"></script>
