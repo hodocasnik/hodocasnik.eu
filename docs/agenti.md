@@ -209,7 +209,8 @@ ni čudesa, ni riječi koje svetac nije rekao kao doslovne citate, ni datumi. Ka
 Biblijski redak je kratak (do 15 riječi), iz hrvatskog prijevoda, s točnim navodom. Bez moraliziranja i bez prijetnji;
 ton je ton prijatelja koji je to prošao. Igra uz svako pismo sama piše „Zamišljeno pismo” i izvor.
 
-Igračeve rečenice („Razmisli” i „Moja knjiga”) ostaju samo na uređaju (`hodocasnik2:pisma`) i ne idu u bazu ni agentima.
+Pitanje iz pisma (`pitanje`) igrač u Pismima razmatra u srcu, bez pisanja. Vlastite rečenice piše u Dnevniku, zasebnom tabu
+s vlastitim pitanjima (`data/dnevnik.json`); one ostaju samo na uređaju (`hodocasnik2:dnevnik`) i ne idu u bazu ni agentima.
 
 ## Sigurnost
 

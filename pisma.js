@@ -1,23 +1,23 @@
 /* Hodočasnik: Pisma. Svaki dan jedan svetac ili apostol piše hodočasniku u prvom licu.
    Ekran spaja ono što je dogovoreno na platnu „Profil hodočasnika” (promišljanja 19, 32–37):
    - pismo dana (tko piše, odakle, naslov, tekst, stih s navodom) i zbirka onih koji su ti pisali;
-   - tri koraka: čitaj, razmisli (pitanje i tvoja rečenica), moli (30 sekundi tišine), pa Amen i pečat;
-   - moja knjiga: pročitana pisma, tvoje rečenice i, nakon mjesec dana, pitanje je li molitva uslišana;
+   - tri koraka: čitaj, razmisli (pitanje sveca, odgovara se u srcu), moli (30 sekundi tišine), pa Amen i pečat;
+   - kutija s pismima: primljena pisma mogu se ponovno pročitati (puni tekst čuva se za zadnjih 60);
    - liturgijski dan i boja (liturgija.js), dijeljenje pisma (sustavni izbornik ili kopiranje).
+   Pisanje vlastitih rečenica je u Dnevniku (dnevnik.js), zasebnom tabu; nakon Amena Pisma pozovu na današnju stranicu.
    Pisma pišu agenti u bazu (igra.pisma, docs/agenti.md); igra preko javne funkcije pisma() dobiva samo odobrena i aktivna.
    Dok baza nema pisama (ili nema veze), vrijede pisma iz data/pisma.json. Izbor je isti za sve igrače:
    pismo s današnjim datumom, a bez njega pisma bez datuma redom po danu (dan se broji od 1. 1. 2026.).
-   Tvoje rečenice ostaju samo na ovom uređaju (hodocasnik2:pisma), ne šalju se nikamo. */
+   Primljena pisma i Amen ostaju samo na ovom uređaju (hodocasnik2:pisma). */
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
-const KLJUC = 'hodocasnik2:pisma', PODACI = 'hodocasnik2:pisma-popis', TISINA = 30;
+const KLJUC = 'hodocasnik2:pisma', PODACI = 'hodocasnik2:pisma-popis', TISINA = 30, CUVAJ = 60;
 const pad = n => String(n).padStart(2, '0');
 const kljucDana = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const utc = k => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
-const razmak = (a, b) => Math.round((utc(a) - utc(b)) / 864e5);
 const EPOHA = Date.UTC(2026, 0, 1), danBroj = k => Math.floor((utc(k) - EPOHA) / 864e5);
 const datum = k => `${+k.slice(8, 10)}. ${+k.slice(5, 7)}.`;
 const MJESECI = ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'prosinca'];
@@ -66,12 +66,18 @@ function pismoDana(danas) {
   return bez[((danBroj(danas) % bez.length) + bez.length) % bez.length];
 }
 
-/* ===== MOJA KNJIGA (samo na uređaju) ===== */
+/* ===== KUTIJA S PISMIMA (samo na uređaju) ===== */
 const knjiga = () => { const k = store.get(KLJUC); return k && typeof k === 'object' && k.d ? k : { d: {} }; };
 function zapisi(dan, p, promjena) {
   const k = knjiga(), z = k.d[dan] || { id: p.id, od: p.posiljatelj || '', ime: p.ime, naslov: p.naslov };
-  Object.assign(z, promjena); k.d[dan] = z; store.set(KLJUC, k); return z;
+  if (!z.tx) Object.assign(z, { mj: p.mjesto || '', tx: p.tekst, st: p.stih || '', nv: p.navod || '', iz: p.izvor || '' });
+  Object.assign(z, promjena || {}); k.d[dan] = z;
+  Object.keys(k.d).sort().reverse().slice(CUVAJ).forEach(d => { const x = k.d[d]; delete x.tx; delete x.st; delete x.nv; delete x.mj; delete x.iz; });
+  store.set(KLJUC, k); return z;
 }
+// pismo iz kutije: ako je današnje već zapečaćeno, ostaje ono koje je igrač pročitao, i kad baza poslije javi drugo
+const izZapisa = z => ({ id: z.id, posiljatelj: z.od, ime: z.ime, naslov: z.naslov, mjesto: z.mj, tekst: z.tx, stih: z.st, navod: z.nv, izvor: z.iz });
+const amenDanas = () => { const z = knjiga().d[kljucDana(new Date())]; return !!(z && z.amen); };
 const jucer = k => { const d = new Date(utc(k) - 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
 function nizAmen(k, danas) {   // dani zaredom s Amen; ako danas još nije, broji se do jučer
   let n = 0, d = k.d[danas] && k.d[danas].amen ? danas : jucer(danas);
@@ -94,9 +100,9 @@ function lik(p, vel) {
   if (SLIKE.has(id)) return `<span class="pi-lik" style="--v:${vel}px"><img src="likovi/album/sveci/${id}.png" alt="" width="${vel}" height="${vel}" decoding="async"></span>`;
   return `<span class="pi-lik pi-slovo" style="--v:${vel}px" aria-hidden="true">${esc((p.ime || '?').trim().charAt(0))}</span>`;
 }
-function odlomci(tekst) {
+function odlomci(tekst, bezInicijala) {
   const D = String(tekst).split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
-  return D.map((d, i) => i ? `<p>${esc(d)}</p>` : `<p class="pi-prvi"><span class="pi-inic" aria-hidden="true">${esc(d.charAt(0))}</span><span class="sr">${esc(d.charAt(0))}</span>${esc(d.slice(1))}</p>`).join('');
+  return D.map((d, i) => i || bezInicijala ? `<p>${esc(d)}</p>` : `<p class="pi-prvi"><span class="pi-inic" aria-hidden="true">${esc(d.charAt(0))}</span><span class="sr">${esc(d.charAt(0))}</span>${esc(d.slice(1))}</p>`).join('');
 }
 
 async function otvori() {
@@ -109,10 +115,14 @@ async function otvori() {
   box.hidden = false; document.documentElement.classList.add('pi-otvoren');
   box.querySelector('#piX').onclick = zatvori;
   box.querySelector('#piX').focus({ preventScroll: true });
-  const ok = await ucitaj();
+  await ucitaj();
   if (box.hidden) return;
   DANAS = kljucDana(new Date()); P = pismoDana(DANAS);
-  if (!ok || !P) { box.querySelector('.pi-poz').innerHTML = '<p class="pi-msg">Danas još nema pisma. Pogledaj ponovno malo kasnije.</p>'; return; }
+  const z = knjiga().d[DANAS];
+  if (z && z.amen && z.tx) P = izZapisa(z);
+  else if (z && P && z.id !== P.id) { const k = knjiga(); delete k.d[DANAS]; store.set(KLJUC, k); }
+  if (!P) { box.querySelector('.pi-poz').innerHTML = '<p class="pi-msg">Danas još nema pisma. Pogledaj ponovno malo kasnije.</p>'; return; }
+  zapisi(DANAS, P);
   crtaj();
 }
 function zatvori() {
@@ -125,7 +135,7 @@ const stani = () => { if (tajmer) { clearInterval(tajmer); tajmer = null; } };
 
 function crtaj() {
   const k = knjiga(), z = k.d[DANAS] || {}, n = Object.keys(k.d).length;
-  box.querySelector('#piBr').textContent = n ? `${n} ${jd(n, 'pismo', 'pisma', 'pisama')}` : 'Prvo pismo';
+  box.querySelector('#piBr').textContent = n > 1 ? `${n} ${jd(n, 'pismo', 'pisma', 'pisama')}` : 'Prvo pismo';
   const lit = window.Liturgija ? window.Liturgija.dan(new Date()) : '', [bn, bc] = boja(lit), d = new Date();
   const poz = box.querySelector('.pi-poz');
   poz.innerHTML = `
@@ -140,13 +150,12 @@ function crtaj() {
       <p class="pi-izvor">Zamišljeno pismo${P.izvor ? `, ${esc(P.izvor)}` : ''}.</p>
     </article>
     <div class="pi-dijeli"><button class="pi-btn pi-line" type="button" id="piDijeli">Podijeli pismo</button><p class="pi-status" id="piStatus" role="status"></p></div>
-    <div id="piPrije"></div>
-    <section class="pi-sek" aria-labelledby="piKnj"><div class="pi-sekh"><h3 id="piKnj">Moja knjiga</h3><span id="piKnjBr"></span></div><div id="piKnjiga"></div></section>
     <section class="pi-sek" aria-labelledby="piTko"><div class="pi-sekh"><h3 id="piTko">Tko ti je pisao</h3><span id="piTkoBr"></span></div><div class="pi-tko" id="piTkoL"></div></section>
-    <p class="pi-nap">Pisma su zamišljena: sveci i apostoli govore u prvom licu, prema Evanđelju i predaji Crkve. Tvoje rečenice vidiš samo ti, na ovom uređaju.</p>`;
+    <section class="pi-sek" aria-labelledby="piKnj"><div class="pi-sekh"><h3 id="piKnj">Kutija s pismima</h3><span id="piKnjBr"></span></div><div id="piKnjiga"></div></section>
+    <p class="pi-nap">Pisma su zamišljena: sveci i apostoli govore u prvom licu, prema Evanđelju i predaji Crkve. Primljena pisma čuvaju se na ovom uređaju.</p>`;
   box.querySelector('#piDijeli').onclick = dijeli;
-  korak(z.amen ? 3 : (z.k || 0), z.amen ? 'gotovo' : '');
-  prijeMjesec(); knjigaPopis(); tkoPopis();
+  korak(z.amen ? 3 : Math.min(z.k || 0, 2), z.amen ? 'gotovo' : '');
+  knjigaPopis(); tkoPopis();
 }
 
 function trakaKoraka(i) {
@@ -155,20 +164,17 @@ function trakaKoraka(i) {
 }
 function korak(i, kako) {
   stani(); trakaKoraka(i); box.classList.toggle('tisina', i === 2);
-  const K = box.querySelector('#piKorak'), z = knjiga().d[DANAS] || {}, ime = (P.ime || '').split(/[ ,]/)[0];
+  const K = box.querySelector('#piKorak'), ime = (P.ime || '').split(/[ ,]/)[0];
   if (i > 0 && i < 3) zapisi(DANAS, P, { k: i });
   if (i === 0) {
     K.innerHTML = `<button class="pi-btn pi-tamni" type="button" id="piDalje">Pročitano, idem razmisliti</button>`;
     K.querySelector('#piDalje').onclick = () => korak(1);
   } else if (i === 1) {
     K.innerHTML = `<div class="pi-pit"><small>${esc(ime)} te pita</small><p>${esc(P.pitanje || 'Što ti je iz ovog pisma ostalo u srcu?')}</p></div>
-      <label class="pi-lab" for="piOdg">Tvoja rečenica <span>(vidiš je samo ti)</span></label>
-      <textarea id="piOdg" class="pi-odg" rows="2" maxlength="160" placeholder="Jedna rečenica…">${esc(z.odg || '')}</textarea>
-      <div class="pi-red"><button class="pi-btn pi-tamni" type="button" id="piZapisi">Zapiši i idi moliti</button><button class="pi-link" type="button" id="piBez">Dalje bez zapisa</button></div>`;
-    const t = K.querySelector('#piOdg');
-    K.querySelector('#piZapisi').onclick = () => { const v = t.value.replace(/\s+/g, ' ').trim().slice(0, 160); zapisi(DANAS, P, { odg: v || undefined }); korak(2); };
-    K.querySelector('#piBez').onclick = () => korak(2);
-    if (kako !== 'tiho') t.focus({ preventScroll: true });
+      <p class="pi-uputa">Ne moraš ništa pisati. Zastani, odgovori u srcu, pa idi moliti.</p>
+      <button class="pi-btn pi-tamni" type="button" id="piDalje">Idem moliti</button>`;
+    K.querySelector('#piDalje').onclick = () => korak(2);
+    K.querySelector('#piDalje').focus({ preventScroll: true });
   } else if (i === 2) {
     const R = 54, O = +(2 * Math.PI * R).toFixed(1);
     K.innerHTML = `<div class="pi-moli"><svg class="pi-krug" width="140" height="140" viewBox="0 0 120 120" aria-hidden="true">
@@ -196,37 +202,37 @@ function korak(i, kako) {
         <circle cx="50" cy="50" r="44" fill="#9c2a1d"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6e1b12" stroke-width="3"/>
         <circle cx="50" cy="50" r="34" fill="none" stroke="#e8a090" stroke-width="1.5" stroke-dasharray="3 3"/>
         <text x="50" y="58" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="21" fill="#fbe2d8">AMEN</text></svg>
-      <p class="pi-gotovo"><b>${kako === 'novo' ? 'Pismo je u tvojoj knjizi.' : 'Današnje Amen je zapisano.'}</b> Sutra ti piše netko drugi.</p>
-      <div class="pi-brojke"><div><b>${n}</b><span>${jd(n, 'Amen', 'Amena', 'Amena')} ukupno</span></div><div><b>${niz}</b><span>${jd(niz, 'dan', 'dana', 'dana')} zaredom</span></div></div></div>`;
+      <p class="pi-gotovo"><b>${kako === 'novo' ? 'Pismo je u tvojoj kutiji.' : 'Današnje Amen je zapisano.'}</b> Sutra ti piše netko drugi.</p>
+      <div class="pi-brojke"><div><b>${n}</b><span>${jd(n, 'Amen', 'Amena', 'Amena')} ukupno</span></div><div><b>${niz}</b><span>${jd(niz, 'dan', 'dana', 'dana')} zaredom</span></div></div>
+      <div id="piMost"></div></div>`;
+    most();
   }
 }
 function zapecati() {
   stani(); box.classList.remove('tisina');
   zapisi(DANAS, P, { k: 3, amen: Date.now() });
   korak(3, 'novo'); knjigaPopis(); tkoPopis(); tockica();
-  const n = Object.keys(knjiga().d).length; box.querySelector('#piBr').textContent = `${n} ${jd(n, 'pismo', 'pisma', 'pisama')}`;
 }
 
-/* prije mjesec dana si napisao…: molitva koja je uslišana postaje zahvala */
-function prijeMjesec() {
-  const W = box.querySelector('#piPrije'); if (!W) return;
-  const k = knjiga(), kand = Object.entries(k.d).filter(([d, z]) => z.odg && z.usl === undefined && razmak(DANAS, d) >= 27 && razmak(DANAS, d) <= 40).sort((a, b) => a[0].localeCompare(b[0]));
-  if (!kand.length) { W.innerHTML = ''; return; }
-  const [d, z] = kand[0];
-  W.innerHTML = `<div class="pi-prije"><small>Tvoja rečenica od prije ${razmak(DANAS, d)} dana</small><p>„${esc(z.odg)}”</p><span>Je li se nešto promijenilo? Molitva koja je uslišana postaje zahvala.</span>
-    <div class="pi-red"><button class="pi-btn pi-zlatni" type="button" data-u="1">Da, uslišano!</button><button class="pi-btn pi-svijetli" type="button" data-u="0">Još molim</button></div></div>`;
-  W.querySelectorAll('button').forEach(b => b.onclick = () => {
-    const kk = knjiga(); if (kk.d[d]) { kk.d[d].usl = b.dataset.u === '1'; store.set(KLJUC, kk); }
-    prijeMjesec(); knjigaPopis();
-  });
+/* most prema Dnevniku: nakon Amena, ako današnja stranica dnevnika još nije ispisana */
+function most() {
+  const W = box.querySelector('#piMost'), D = window.Dnevnik; if (!W) return;
+  if (!D || !D.zapisanoDanas || D.zapisanoDanas() || !document.querySelector('#dnevnikBtn')) { W.innerHTML = ''; return; }
+  W.innerHTML = `<button class="pi-most" type="button" id="piDnevnik"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="1" width="16" height="20" rx="2" fill="#24407a" stroke="#1f1724" stroke-width="2"/><path d="M10 5v9M7 8h6" stroke="#f2b134" stroke-width="2"/><path d="M14 19v3l1.5-1.2L17 22v-3" fill="#c0392f"/></svg><span><b>Dnevnik: današnje pitanje te čeka</b><small>Jedna rečenica, samo za tebe</small></span></button>`;
+  W.querySelector('#piDnevnik').onclick = () => { zatvori(); D.otvori(); };
 }
+
 function knjigaPopis() {
   const W = box.querySelector('#piKnjiga'); if (!W) return;
-  const E = Object.entries(knjiga().d).sort((a, b) => b[0].localeCompare(a[0]));
-  const br = box.querySelector('#piKnjBr'), usl = E.filter(([, z]) => z.usl).length;
-  if (br) br.textContent = E.length ? `${E.length} ${jd(E.length, 'pismo', 'pisma', 'pisama')}${usl ? ` · ${usl} ${jd(usl, 'uslišana', 'uslišane', 'uslišanih')}` : ''}` : '';
-  if (!E.length) { W.innerHTML = '<p class="pi-prazno">Ovdje će stajati pisma koja pročitaš.</p>'; return; }
-  W.innerHTML = E.slice(0, 30).map(([d, z]) => `<div class="pi-zap"><span class="pi-dat">${datum(d)}</span><div><span class="pi-zn">${esc(z.ime)} · ${esc(z.naslov)}${z.usl ? ' <em class="pi-usl">uslišano</em>' : ''}</span>${z.odg ? `<p>„${esc(z.odg)}”</p>` : ''}</div>${z.amen ? '<i class="pi-mali-pecat" title="Amen" aria-label="Amen"></i>' : ''}</div>`).join('');
+  const k = knjiga(), E = Object.entries(k.d).filter(([d]) => d !== DANAS).sort((a, b) => b[0].localeCompare(a[0]));
+  const br = box.querySelector('#piKnjBr'), am = E.filter(([, z]) => z.amen).length;
+  if (br) br.textContent = E.length ? `${E.length} ${jd(E.length, 'pismo', 'pisma', 'pisama')}${am ? ` · ${am} s Amen` : ''}` : '';
+  if (!E.length) { W.innerHTML = '<p class="pi-prazno">Ovdje se slažu pisma koja ti stignu. Svako možeš ponovno pročitati.</p>'; return; }
+  W.innerHTML = E.slice(0, CUVAJ).map(([d, z]) => {
+    const vrh = `${lik({ posiljatelj: z.od, ime: z.ime }, 38)}<span class="pi-kz"><small>${datum(d)}</small><b>${esc(z.ime)}</b><span>${esc(z.naslov)}</span></span>${z.amen ? '<i class="pi-mali-pecat" title="Amen" aria-label="Amen"></i>' : ''}`;
+    return z.tx ? `<details class="pi-kut"><summary>${vrh}</summary><div class="pi-kut-t">${odlomci(z.tx, true)}${z.st ? `<blockquote class="pi-stih">${esc(z.st)}${z.nv ? ` <cite>${esc(z.nv)}</cite>` : ''}</blockquote>` : ''}</div></details>`
+      : `<div class="pi-kut pi-kut-st">${vrh}</div>`;
+  }).join('');
 }
 function tkoPopis() {
   const W = box.querySelector('#piTkoL'); if (!W) return;
@@ -252,5 +258,5 @@ if (btn && box) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) zatvori(); });
   ucitaj().then(tockica, () => { });
 }
-window.Pisma = { otvori, zatvori, ucitaj, pismoDana: d => pismoDana(d || kljucDana(new Date())) };
+window.Pisma = { otvori, zatvori, ucitaj, amenDanas, pismoDana: d => pismoDana(d || kljucDana(new Date())) };
 })();
