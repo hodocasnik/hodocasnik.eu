@@ -8,7 +8,7 @@
   /* „nas” nije na popisu: bez njega „Oče naš” ili „Kruh naš” gube riječ „naš” i ne prepoznaju se. */
 
   function norm(s) {
-    return String(s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    return String(s).toLowerCase().replace(/đ/g, 'd').normalize('NFKD').replace(/[̀-ͯ]/g, '')
       .replace(/dj/g, 'd').replace(/[^a-z0-9*\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function toks(s, pat) {

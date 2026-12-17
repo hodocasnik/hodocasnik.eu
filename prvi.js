@@ -173,8 +173,21 @@ function zatvori(dalje) {
   if (dalje) dalje();
 }
 
+/* Uvod tek kad se zaslon učitavanja skloni (klasa gotovo i 0,35 s blijeđenja), da natpis „Hodočasnik” ne stoji preko kartica.
+   Ako igra zapne prije toga, zaslon učitavanja ionako nestane nakon 10 s (animacija ucitVan), pa i uvod kreće najkasnije tada. */
+let cekaUcitavanje = false;
+function poslijeUcitavanja(u, f) {
+  let bilo = false;
+  const jednom = () => { if (bilo) return; bilo = true; mo.disconnect(); clearTimeout(t); setTimeout(f, reduce ? 0 : 350); };
+  const mo = new MutationObserver(() => { if (u.classList.contains('gotovo')) jednom(); });
+  mo.observe(u, { attributes: true, attributeFilter: ['class'] });
+  const t = setTimeout(jednom, 10000);
+}
+
 function pokreni(o = {}) {
-  if (box) return;
+  if (box || cekaUcitavanje) return;
+  const u = document.getElementById('ucitavanje');
+  if (u && !u.classList.contains('gotovo')) { cekaUcitavanje = true; poslijeUcitavanja(u, () => { cekaUcitavanje = false; pokreni(o); }); return; }
   prviPut = !!o.prvi; korak = 0;
   lik = window.Ormar && Ormar.lik ? (Ormar.lik() || 'm') : 'm';
   box = document.createElement('div');

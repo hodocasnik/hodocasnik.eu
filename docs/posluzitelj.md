@@ -96,6 +96,22 @@ cijeli red (do 200 kategorija) za sve igrače, a svaka igra samo dohvati svoje k
    s `igraca` ≥ 2; `provjere_ceka` 61 (33 tocno, 28 varijanta), nijedna s `igraca_sada` ≥ 2; `sumnjive_odluke` 69 (19 tocno, 50 varijanta);
    od 34 igrača u zadnja 3 dana broji se njih 7. Advisors nepromijenjeni (14 za `anon`, 16 za `authenticated`). Uzorci svih 18 068
    odgovora isti su kao u 10:45. Zapisi do 14:07: osim primjene i provjere 42501 nema grešaka; igra u tom vremenu nije slala zahtjeve.
+9. **Revizija 17. 12. 2026. (priprema za pogon), redom; svaki korak traži odobrenje:**
+   1. Migracija `20261217140000_revizija_prije_pogona.sql`. Polazi od funkcija kakve su u produkciji (otisak svih 8 zamijenjenih
+      funkcija isti je kao u repozitoriju prije nje). Zatvara `statistika_dana` (C2); za dan iza `igra.danas()` ne vraća popis odgovora,
+      primjere ni najčešće odgovore (B1); ograničenje po identitetu za izradu profila i traženje po kodu (C3, C5) i strožu provjeru
+      nadimaka (C4); naknadno presuđivanje uz zakup od 90 s, pa ga radi samo jedna kopija suca (E3). Profilne funkcije rade i dalje za
+      `anon`, pa stara stranica ne puca. Provjera nakon primjene: `statistika_dana` kao `anon` vraća 42501, a `put_dana` i `sudac` rade.
+   2. Edge funkcija `sudac` s motorom **u paketu**, ne s `raw.githubusercontent.com`: objavljuju se dvije datoteke, `index.ts` (u njoj
+      `import './motor.js';` umjesto `../../../motor.js`) i `motor.js` iz istog commita. Tek nakon koraka 1, jer zove `sudac_naknadno_pusti`.
+      Bez ovoga repozitorij ne smije postati privatan: stari sudac bi izgubio motor.
+   3. Merge PR-a: Cloudflare objavi stranicu (profil ide kroz prijavu uređaja, nova poruka kad poslužitelj ne odgovara, sitnice sučelja).
+   4. Dan kasnije migracija `20261217140100_profili_samo_uz_prijavu.sql`: profilne funkcije samo uz prijavu (`authenticated`).
+      Povratak je naredba na dnu migracije.
+   5. Migracija `20261217050000_pisma.sql` (pisma iz baze). Do tada igra čita ugrađena pisma iz `data/pisma.json`.
+   6. C1: promiješati raspored budućih dana u bazi (stari raspored i banka ostaju u povijesti gita) i zatim repozitorij učiniti privatnim
+      (GitHub → Settings → Danger zone). Prije toga provjeriti da Cloudflare Workers Builds ima pristup privatnom repozitoriju.
+   7. Supabase → Authentication: provjeriti da je CAPTCHA (Turnstile) uključena i koliko je ograničenje anonimnih prijava po IP-adresi.
 
 Prijelaz: dan započet starom igrom nastavlja se na istom mjestu, a završeni dani preuzimaju se iz upisa koje baza već ima, uz ponovno
 izračunate kilometre. Dani odigrani bez veze s bazom nemaju upisa, pa ih poslužitelj ne može potvrditi; oni prije uvođenja ostaju samo u pregledniku.

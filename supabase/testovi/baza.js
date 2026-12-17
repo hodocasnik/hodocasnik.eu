@@ -124,8 +124,8 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     r = await f.rpc('put_dana', { p_dan: danas }); t('kilometri dana su narasli na poslužitelju', r.d.km === ok && r.d.kategorije[0].rezultat.nk.prije === 0, r.d.km);
 
     console.log('\nProfil');
-    const napravi = async (ig, nad) => { const x = (await ig.rpc('profil_novi', { p: { nadimak: nad } }, { prijava: false })).d; await ig.rpc('profil_povezi', { p: { kljuc: x.kljuc } }); return x; };
-    const pr = await napravi(a, 'Probni igrač'); r = await a.rpc('profil_ja', { p: { kljuc: pr.kljuc } }, { prijava: false });
+    const napravi = async (ig, nad) => { const x = (await ig.rpc('profil_novi', { p: { nadimak: nad } })).d; await ig.rpc('profil_povezi', { p: { kljuc: x.kljuc } }); return x; };
+    const pr = await napravi(a, 'Probni igrač'); r = await a.rpc('profil_ja', { p: { kljuc: pr.kljuc } });
     t('dan je u profilu, izračunat iz igre', r.d.profil.danas === km && r.d.profil.vatrice === 1 && r.d.dani[0].podaci.srv === 1, r.d);
     r = await a.rpc('profil_dani_spremi', { p: { kljuc: pr.kljuc, dani: [{ dan: danas, km: 1200, tocnih: 8, pokusaja: 8 }] } }, { prijava: false });
     t('stara funkcija ne može prepisati dan s poslužitelja', (await jedan('select km from igra.profil_dani where profil_id = $1 and dan = $2', [pr.profil.id, danas])).km === km, r);
@@ -181,11 +181,56 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     const sum = await q(`select unos, stari_bez_igre, stari_preuzeto from igra.sumnjive_odluke where kategorija_id = any ($1)`, [[K[0], K[2]]]);
     t('sumnjive odluke: samo unos iz starog tijeka, ne unos s poslužitelja', sum.length === 1 && sum[0].unos === 'Stari Neprovjereni' && sum[0].stari_bez_igre === '1', sum);
 
+    console.log('\nRevizija 17. 12. 2026. (priprema za pogon)');
+    {
+      const u = await new Igrac(st).prijavi(), up = (await u.rpc('put_dana', { p_dan: danas })).d, U = up.kategorije.map(x => x.id);
+      for (let i = 0; i < 8; i++) {
+        await u.rpc('pocni_kategoriju', { p_igra: up.igra, p_kategorija: U[i] });
+        if (i === 0) await u.odgovori(up.igra, U[0], (await odgovori(U[0]))[0].naziv);
+        else await u.rpc('zavrsi_kategoriju', { p_igra: up.igra, p_kategorija: U[i] });
+      }
+      let x = await u.rpc('rezultat_kategorije', { p_igra: up.igra, p_kategorija: U[0] }); t('B1: današnji gotov put ima popis odgovora', x.status === 200 && x.d.odgovori.length > 0, x);
+      x = await u.rpc('zavrsi_kategoriju', { p_igra: up.igra, p_kategorija: U[1] }); t('B1: današnja preskočena kategorija ima primjere', x.status === 200 && x.d.primjeri.length > 0, x);
+      x = await u.rpc('statistika_puta', { p_igra: up.igra }); t('B1: današnja statistika ima najčešći odgovor', x.status === 200 && !!x.d.kategorije[0].cesto, x.d && x.d.kategorije && x.d.kategorije[0]);
+      await db.query(`update igra.igre set dan = dan + 1 where id = $1`, [up.igra]);   // isti put, ali za dan koji u Hrvatskoj još nije počeo
+      x = await u.rpc('rezultat_kategorije', { p_igra: up.igra, p_kategorija: U[0] }); t('B1: dan ispred hrvatskog nema popisa odgovora', x.status === 400 && x.d.hint === 'unaprijed', x);
+      x = await u.rpc('zavrsi_kategoriju', { p_igra: up.igra, p_kategorija: U[1] }); t('B1: ni primjera', x.status === 200 && x.d.stanje === 'preskoceno' && !('primjeri' in x.d), x);
+      x = await u.rpc('statistika_puta', { p_igra: up.igra }); t('B1: ni najčešćeg odgovora', x.status === 200 && x.d.kategorije.every(k => !('cesto' in k) && !('cesto_pct' in k)), x.d && x.d.kategorije && x.d.kategorije[0]);
+
+      x = await new Igrac(st).zovi('/rest/v1/rpc/statistika_dana', { p_dan: danas }, { prijava: false }); t('C2: statistika_dana bez prijave je zatvorena', x.status === 401, x);
+      x = await u.rpc('statistika_dana', { p_dan: danas }); t('C2: i s prijavom', x.status === 403, x);
+
+      const v = await new Igrac(st).prijavi(), nov = async n => (await v.rpc('profil_novi', { p: { nadimak: n } }));
+      const p1 = await nov('Limit Jedan'), s3 = [p1.status, (await nov('Limit Dva')).status, (await nov('Limit Tri')).status], p4 = await nov('Limit Četiri');
+      t('C3: s prijavom najviše 3 profila na dan', s3.join() === '200,200,200' && p4.status === 400 && p4.d.hint === 'ogranicenje', { s3, p4 });
+      x = await new Igrac(st).zovi('/rest/v1/rpc/profil_novi', { p: { nadimak: 'Bez Prijave' } }, { prijava: false }); t('C3: bez prijave profil se ne može napraviti', x.status === 401, x);
+      x = await new Igrac(st).zovi('/rest/v1/rpc/profil_po_kodu', { p: { kod: p1.d.profil.kod } }, { prijava: false }); t('C5: bez prijave nema traženja po kodu', x.status === 401, x);
+      const w = await new Igrac(st).prijavi(), wp = (await w.rpc('profil_novi', { p: { nadimak: 'Kodovi Probni' } })).d;
+      x = await w.rpc('profil_po_kodu', { p: { kod: p1.d.profil.kod } }); t('C5: s prijavom se profil nađe po kodu', x.status === 200 && x.d.nadimak === 'Limit Jedan', x);
+      x = await w.rpc('prati', { p: { kljuc: wp.kljuc, kod: 'ZZZZZZ' } }); t('C5: krivi kod pri praćenju vraća nema (bez greške, da se broji)', x.status === 200 && x.d.nema === true, x);
+      const s30 = []; for (let i = 0; i < 28; i++) s30.push((await w.rpc('profil_po_kodu', { p: { kod: 'Q' + String(i).padStart(5, '0') } })).status);
+      x = await w.rpc('profil_po_kodu', { p: { kod: 'QQQQQQ' } });
+      t('C5: 30 traženja po kodu na sat, i promašaji (31. je odbijen)', s30.every(s => s === 200) && x.status === 400 && x.d.hint === 'ogranicenje', { s30, x });
+      x = await w.rpc('prati', { p: { kljuc: wp.kljuc, kod: p1.d.profil.kod } }); t('C5: i praćenje kodom je u istom ograničenju', x.status === 400 && x.d.hint === 'ogranicenje', x);
+
+      const nad = async n => { try { await db.query('select igra.provjeri_nadimak($1)', [n]); return true; } catch (e) { return false; } };
+      const zabranjeni = ['Sotona666', 'Antikrist', 'IsusLazac', 'Bog je mrtav', 'Papa je glup', 'Za dom spremni', 'kuraac', 'Admin1', 'Isus123', 'Lucifer', 'KristinaSotona', 'Moderator_7'];
+      const dopusteni = ['Nazif', 'Nazim', 'Kristina', 'Kristijan', 'Bogdan', 'Marija', 'Ivan Pavao', 'Mali hodočasnik', 'Vjera', 'Svetlana', 'Petar Krešimir', 'Anna'];
+      const pz = []; for (const n of zabranjeni) if (await nad(n)) pz.push(n);
+      const pd = []; for (const n of dopusteni) if (!(await nad(n))) pd.push(n);
+      t('C4: ruganje vjeri, mržnja i službena imena su odbijeni', pz.length === 0, pz);
+      t('C4: prava imena prolaze (Nazif, Kristina, Bogdan…)', pd.length === 0, pd);
+
+      const z0 = (await jedan(`select vrijednost #>> '{}' z from igra.postavke where kljuc = 'naknadno_zauzeto_do'`)).z;
+      x = (await jedan('select public.sudac_naknadno_red(200) r')).r;
+      t('E3: prazan red naknadnog priznavanja ne zauzima oznaku', Array.isArray(x) && x.length === 0 && (await jedan(`select vrijednost #>> '{}' z from igra.postavke where kljuc = 'naknadno_zauzeto_do'`)).z === z0, x);
+    }
+
     console.log('\nPrava');
     const prava = await q(`select p.proname, has_function_privilege('anon', p.oid, 'execute') an, has_function_privilege('authenticated', p.oid, 'execute') au, p.prosecdef, p.proconfig from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1`);
     const N = ['put_dana', 'put_vjezbe', 'pocni_kategoriju', 'posalji_unos', 'potvrdi_prijedlog', 'zavrsi_kategoriju', 'rezultat_kategorije', 'moji_dani', 'preuzmi_stare_dane', 'moja_priznanja', 'naknadno_ceka', 'profil_povezi', 'profil_odvezi'];
     t('nove funkcije igre: samo authenticated', N.every(f => { const x = prava.find(y => y.proname === f); return x && x.au && !x.an; }));
-    t('funkcije suca: ni anon ni authenticated', prava.filter(x => x.proname.startsWith('sudac_')).length === 5 && prava.filter(x => x.proname.startsWith('sudac_')).every(x => !x.an && !x.au));
+    t('funkcije suca: ni anon ni authenticated', prava.filter(x => x.proname.startsWith('sudac_')).length === 6 && prava.filter(x => x.proname.startsWith('sudac_')).every(x => !x.an && !x.au));
     t('sve javne funkcije: security definer i prazan search_path', prava.every(x => x.prosecdef && (x.proconfig || []).some(y => /^search_path=("")?$/.test(y))), prava.filter(x => !x.prosecdef || !(x.proconfig || []).some(y => /^search_path=("")?$/.test(y))).map(x => [x.proname, x.proconfig]));
     const tab = await q(`select c.relname, c.relrowsecurity r, (select count(*)::int from pg_policy p where p.polrelid = c.oid) p, has_table_privilege('anon', c.oid, 'select,insert,update,delete') or has_table_privilege('authenticated', c.oid, 'select,insert,update,delete') x from pg_class c where c.relnamespace = 'igra'::regnamespace and c.relkind = 'r'`);
     t('sve tablice: RLS uključen, bez politika, bez prava za anon i authenticated', tab.every(x => x.r && x.p === 0 && !x.x), tab.filter(x => !x.r || x.p || x.x));
@@ -200,7 +245,7 @@ const spavaj = ms => new Promise(r => setTimeout(r, ms));
     await zakljucaj(db);
     for (const [f, ar] of [['dnevni_put', { p_dan: danas }], ['nova_vjezba', {}], ['vjezba', {}], ['kategorije_po_id', { p_ids: [K[0]] }], ['zabiljezi', { p: {} }], ['zavrsi_put', { p: {} }], ['naknadni_km', { p: {} }], ['profil_dani_spremi', { p: {} }]]) { r = await a.rpc(f, ar, { prijava: false }); const r2 = await a.rpc(f, ar); t('odbijeno: ' + f, r.status === 401 && r2.status === 403, [r.status, r2.status]); }
     r = await a.rpc('put_dana', { p_dan: danas }); t('novi tijek radi dalje', r.status === 200);
-    r = await a.rpc('profil_ja', { p: { kljuc: pr.kljuc } }, { prijava: false }); t('profil radi dalje', r.status === 200);
+    r = await a.rpc('profil_ja', { p: { kljuc: pr.kljuc } }); t('profil radi dalje', r.status === 200);
     r = await a.rpc('javna_banka', {}, { prijava: false }); const bud = new Set((await q('select kategorija_id k from igra.raspored where dan >= igra.danas() - 1')).map(x => x.k)); t(`javna banka: ${r.d.length} odigranih kategorija, nijedna s rasporeda`, r.d.length > 0 && r.d.every(x => !bud.has(x.id)));
 
     console.log('\nPreuzimanje nakon zaključavanja');
