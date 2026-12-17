@@ -76,6 +76,10 @@ function osvjeziGumb() {
   btn.querySelector('.n').textContent = v.niz;
   const t = `Vatrice: ${v.niz} ${jd(v.niz, 'dan', 'dana', 'dana')} zaredom${v.danas ? '' : ', današnja još nije upaljena'}${P ? '' : '. Profil hodočasnika'}`;
   btn.setAttribute('aria-label', t); btn.title = t;
+  // nova kartica tjedna čeka: točkica na gumbu (i na izborniku)
+  const nova = typeof novaKartica === 'function' && novaKartica();
+  btn.classList.toggle('new', !!nova);
+  if (nova) btn.setAttribute('aria-label', t + '. Stigla je nova kartica tjedna.');
 }
 
 /* ===== PROFIL ===== */
@@ -335,15 +339,98 @@ function tudjeBrojke(x) {
   const zadnji = L.find(d => d.d === DAN) || L[L.length - 1];
   return { L, s, t, lik, km: zadnji ? zadnji.km : 0, tit: PG().titula(t, lik), nag: PG().nagrade(s, lik) };
 }
+/* ===== KARTICA HODOČASNIKA (kartica.js): profil je kartica s ocjenom, okvirom i šest vrijednosti ===== */
+const KT = () => window.Kartica;
+const KDRUSTVO = 'hodocasnik2:kartica-drustvo', KVIDJENA = 'hodocasnik2:kartica-vidjena';
+const H = { esc, plamen, jd, datum, kratkiDatum, broj: n => PG().broj(n) };
+/* Zajedništvo: uzajamni prijatelji i najdulja trenutna zajednička vatrica. Prijatelji dolaze iz baze tek nakon otvaranja,
+   pa se zadnje poznato stanje pamti na uređaju, da ocjena ne skače dok se učitavaju. */
+function mojeDrustvo() {
+  if (PRIJ) {
+    const uz = PRIJ.pratim.filter(x => x.prati_mene);
+    const d = { uzajamnih: uz.length, zajedno: uz.reduce((m, x) => Math.max(m, x.zajedno ? +x.zajedno.niz || 0 : 0), 0) };
+    store.set(KDRUSTVO, d); return d;
+  }
+  return P ? store.get(KDRUSTVO) || { uzajamnih: 0, zajedno: 0 } : { uzajamnih: 0, zajedno: 0 };
+}
+const mojaKartica = () => KT().stanje(lokalniDani(), DAN, mojeDrustvo(), vatre().danas);
+/* Kartica tjedna koju igrač još nije vidio (za nedjeljno slavlje i točkicu na gumbu). */
+function novaKartica() {
+  if (!KT() || PREGLED) return null;
+  const t = KT().zadnjaNedjelja(lokalniDani(), DAN, vatre().danas);
+  return t && store.get(KVIDJENA) !== t ? t : null;
+}
+const uputa = () => stanje.okrenuta ? 'Dodirni za lice kartice' : 'Dodirni karticu: vrijednosti uživo';
+function karticaScenaHTML(st, o, km, tudji) {
+  const P0 = window.Scena && Scena.pozadina ? Scena.pozadina(km || 0) : null;
+  const lijevo = tudji ? `<button class="pf-ik" type="button" data-a="natrag" aria-label="Natrag na moj profil">${STRELICA}</button>`
+    : `<button class="pf-ik" id="pX" type="button" aria-label="Zatvori profil">${KRIZIC}</button>`;
+  const desno = tudji ? '<span class="pf-ik prazno" aria-hidden="true"></span>' : '<button class="btn gold mali" type="button" data-a="ormar">Ormar</button>';
+  const lice = Object.assign({ poz: P0 ? P0.src : null, gumb: !tudji && st.rodjena }, o);
+  return `<div class="kt-vrh"><div class="pf-traka">${lijevo}<span class="kt-natpis">${tudji ? 'KARTICA SUPUTNIKA' : 'KARTICA HODOČASNIKA'}</span>${desno}</div>
+    <div class="kt-scena">${stanje.okrenuta && !tudji && st.rodjena ? KT().nalicjeHTML(st, H, lokalniDani().find(x => x.d === DAN)) : KT().liceHTML(st, lice, H)}</div>
+    ${!tudji && st.rodjena ? `<p class="kt-savjet" id="ktUputa">${uputa()}</p>` : ''}</div>`;
+}
+/* Šest pločica statistike ispod kartice (sve brojke su u pogledu Statistika). */
+function ploceHTML(b) {
+  const K = KT().brojke(b.L), A = window.Album && Album.stanje ? Album.stanje() : null, SVu = window.Album && Album.SV ? Album.SV.length : 10;
+  const pl = (n, t, zl) => `<div class="kt-pl"><b${zl ? ' class="zl"' : ''}>${n}</b><span>${t}</span></div>`;
+  return `<section class="pf-sek"><div class="pf-hred"><h3 class="pf-h">Statistika</h3><button class="pf-link" type="button" data-a="kt-statistika">Sve brojke ›</button></div>
+    <div class="kt-ploce">${pl(PG().broj(b.s.ukupno), 'km ukupno', true)}${pl(b.s.hodocasca, jd(b.s.hodocasca, 'hodočašće', 'hodočašća', 'hodočašća'))}${pl(b.s.dani, jd(b.s.dani, 'vatrica', 'vatrice', 'vatrica'))}
+    ${pl(`${K.pitanja ? Math.round(K.izPrve / K.pitanja * 100) : 0} %`, 'točno iz prve')}${pl(PG().broj(b.s.najdalje.km), 'km rekord')}${pl(`${A ? A.sveci : 0} / ${SVu}`, 'svetaca')}</div></section>`;
+}
 function mojProfilHTML() {
-  const b = mojeBrojke(), iz = Object.assign({}, MOJ && MOJ.izgled, izgled());
-  const pod = (P ? `Kod ${P.kod || '…'} · ` : '') + (b.s.prvi ? `na putu od ${datum(b.s.prvi)}` : 'put tek počinje');
-  const stat = P ? [[MOJ ? MOJ.pratim : 0, 'Pratiš'], [MOJ ? MOJ.prate_me : 0, 'Prate te']] : [[b.s.dani, jd(b.s.dani, 'vatrica', 'vatrice', 'vatrica')], [b.s.najdulji.n, 'najdulji niz']];
-  const gumbi = P ? '<button class="btn gold" type="button" data-a="dijeli">Pozovi prijatelje</button><button class="btn line" type="button" data-a="dodaj">Dodaj prijatelja</button>' : '';
-  return junakHTML(iz, b.km) + imeHTML({ ime: P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]'), pod, km: b.s.najdalje.km, stat, gumbi, sveci: true })
-    + `<div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${pozivHTML()}</div>`
-    + grafHTML(b.t) + pregledHTML(b.s, b.tit) + rekordiHTML(b.s) + nagradePregledHTML(b.nag)
+  const b = mojeBrojke(), iz = Object.assign({}, MOJ && MOJ.izgled, izgled()), ime = P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]');
+  if (!KT()) return junakHTML(iz, b.km) + imeHTML({ ime, pod: b.s.prvi ? `na putu od ${datum(b.s.prvi)}` : 'put tek počinje', km: b.s.najdalje.km, stat: [], sveci: true })
+    + grafHTML(b.t) + pregledHTML(b.s, b.tit) + rekordiHTML(b.s) + nagradePregledHTML(b.nag) + `<div class="pf-pad pf-dno">${P ? prijateljiHTML() : bezProfilaHTML()}</div>`;
+  const st = mojaKartica();
+  const info = [P ? `Kod ${esc(P.kod || '…')}` : '', b.s.prvi ? `na putu od ${datum(b.s.prvi)}` : 'put tek počinje'].filter(Boolean).join(' · ');
+  const pr = P ? `<div class="kt-pratnja"><span><b>${PG().broj(MOJ ? MOJ.pratim : 0)}</b> pratiš</span><span><b>${PG().broj(MOJ ? MOJ.prate_me : 0)}</b> prate te</span></div>` : '';
+  const gumbi = P ? '<div class="pf-gumbi"><button class="btn gold" type="button" data-a="dijeli">Pozovi prijatelje</button><button class="btn line" type="button" data-a="dodaj">Dodaj prijatelja</button></div>' : '';
+  const dva = st.rodjena ? `<div class="kt-dva"><button class="btn gold" type="button" data-a="kartica-dijeli">Podijeli karticu</button><button class="btn" type="button" data-a="kt-racun">Kako se računa?</button></div>` : '';
+  return karticaScenaHTML(st, { ime, iz, niz: vatre().niz }, b.km)
+    + `<div class="pf-pad kt-info"><h2 class="pf-ime kt-sr" id="pT">${esc(ime)}</h2><p class="pf-pod">${info}</p>${pr}${gumbi}
+      <p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${pozivHTML()}</div>`
+    + (st.rodjena ? `<section class="pf-sek">${KT().sljedeciHTML(st, H)}</section>` : '')
+    + ploceHTML(b) + (dva ? `<div class="pf-pad">${dva}</div>` : '')
+    + nagradePregledHTML(b.nag)
     + `<div class="pf-pad pf-dno">${P ? prijateljiHTML() : bezProfilaHTML()}</div>`;
+}
+function karticaPogledHTML(pogled) {
+  const st = mojaKartica();
+  if (pogled === 'kt-racun') return KT().racunHTML(st, H);
+  if (pogled === 'kt-napredak') return KT().napredakHTML(st, H);
+  if (pogled === 'kt-statistika') { const b = mojeBrojke(); return KT().statistikaHTML(b.L, b.s, H, { graf: grafHTML(b.t), rekordi: rekordiHTML(b.s), pregled: pregledHTML(b.s, b.tit) }); }
+  if (pogled === 'kt-nova' && st.zadnja) {
+    store.set(KVIDJENA, st.zadnja.d); osvjeziGumb();
+    const b = mojeBrojke(), iz = Object.assign({}, MOJ && MOJ.izgled, izgled()), P0 = window.Scena && Scena.pozadina ? Scena.pozadina(b.km || 0) : null;
+    return KT().novaHTML(st, { ime: P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]'), iz, niz: vatre().niz, poz: P0 ? P0.src : null }, H) + '<p class="omsg kt-msg" id="pMsg" role="status" aria-live="polite"></p>';
+  }
+  return null;
+}
+/* Okretanje kartice: pola okreta, zamjena lica, pola okreta natrag. */
+function okreni() {
+  const sc = box.querySelector('.kt-scena'); if (!sc) return;
+  stanje.okrenuta = !stanje.okrenuta;
+  const zamijeni = () => {
+    const st = mojaKartica(), b = mojeBrojke(), iz = Object.assign({}, MOJ && MOJ.izgled, izgled()), P0 = window.Scena && Scena.pozadina ? Scena.pozadina(b.km || 0) : null;
+    sc.innerHTML = stanje.okrenuta ? KT().nalicjeHTML(st, H, lokalniDani().find(x => x.d === DAN))
+      : KT().liceHTML(st, { ime: P ? P.nadimak : rod('[Hodočasnik|Hodočasnica]'), iz, niz: vatre().niz, poz: P0 ? P0.src : null, gumb: true }, H);
+    nacrtajAvatare(sc);
+    const k = sc.querySelector('[data-a]'); k.onclick = () => akcija('okreni', k); k.focus({ preventScroll: true });
+    const u = box.querySelector('#ktUputa'); if (u) u.textContent = uputa();
+    if (!reduce) { k.classList.add('kt-unu'); k.addEventListener('animationend', () => k.classList.remove('kt-unu'), { once: true }); }
+  };
+  const k = sc.querySelector('.kt-kartica');
+  if (reduce || !k) { zamijeni(); return; }
+  k.classList.add('kt-van'); k.addEventListener('animationend', zamijeni, { once: true });
+}
+async function dijeliKarticu(a) {
+  const st = mojaKartica(), izazov = a === 'kartica-izazov', url = P && P.kod ? poveznica('prati', P.kod) : location.origin + location.pathname;
+  const tekst = KT().tekst(st, izazov) + (izazov && P && P.kod ? ` Moj kod: ${P.kod}` : '');
+  if (a === 'kartica-wa') { window.open(`https://wa.me/?text=${encodeURIComponent(`${tekst}\n${url}`)}`, '_blank', 'noopener'); return; }
+  if (a !== 'kartica-kopiraj' && navigator.share) { try { await navigator.share({ title: 'Hodočasnik', text: tekst, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  poruka(await kopiraj(`${tekst}\n${url}`) ? 'Kartica je kopirana. Zalijepi je prijateljima.' : `Pošalji prijateljima ovu poveznicu: ${url}`);
 }
 function tudjiProfilHTML() {
   const x = stanje.prijatelj;
@@ -353,7 +440,11 @@ function tudjiProfilHTML() {
   const gumbi = x.ja_pratim
     ? `<button class="btn line pf-pratis" type="button" data-a="prestani" data-id="${esc(x.id)}"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7l5 5L15 2" fill="none" stroke="currentColor" stroke-width="3"/></svg>Pratiš</button>`
     : `<button class="btn gold" type="button" data-a="zaprati" data-id="${esc(x.id)}">${x.prati_mene ? 'Zaprati i ti' : 'Zaprati'}</button>`;
-  return junakHTML(x.izgled, b.km, true)
+  /* Prijateljeva kartica iz njegovih dana. Za zajedništvo baza daje uzajamne prijatelje i zajedničku vatricu s tobom. */
+  const moj = PRIJ && PRIJ.pratim.find(y => y.id === x.id), zaj = moj && moj.zajedno ? +moj.zajedno.niz || 0 : 0;
+  const vrh = KT() ? karticaScenaHTML(KT().stanje(b.L, DAN, { uzajamnih: x.uzajamnih || 0, zajedno: zaj }, b.L.some(d => d.d === DAN)), { ime: x.nadimak, iz: x.izgled, niz: b.s.niz }, b.km, true)
+    : junakHTML(x.izgled, b.km, true);
+  return vrh
     + imeHTML({ ime: x.nadimak, pod: b.s.prvi ? `na putu od ${datum(b.s.prvi)}` : 'put tek počinje', km: b.s.najdalje.km, stat: [[x.pratim || 0, 'Prati'], [x.prate_me || 0, zena ? 'Prate je' : 'Prate ga']], gumbi })
     + `<div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${x.prati_mene ? `<p class="pf-nap">${esc(x.nadimak)} prati tebe.</p>` : ''}</div>`
     + grafHTML(ja.t, b.t, x.nadimak) + pregledHTML(b.s, b.tit) + rekordiHTML(b.s) + nagradePregledHTML(b.nag);
@@ -451,7 +542,8 @@ function crtaj() {
   else if (pogled === 'tudji' && P && tudjiKljuc) tijelo = `<div class="pf-pad pf-vrh"><h2 class="pf-ime" id="pT">Prijava</h2><button class="btn line mali" id="pX" type="button">Zatvori</button></div><div class="pf-pad"><p class="omsg" id="pMsg" role="status" aria-live="polite"></p>${tudjiKljucHTML()}</div>`;
   else if (pogled === 'prijatelj' && P) tijelo = tudjiProfilHTML();
   else if (pogled === 'postignuca') tijelo = postignucaHTML();
-  else tijelo = mojProfilHTML();
+  else if (KT() && /^kt-/.test(pogled)) tijelo = karticaPogledHTML(pogled);
+  if (!tijelo) { if (pogled !== 'glavni' && pogled !== 'kljuc' && pogled !== 'tudji' && pogled !== 'prijatelj') stanje.pogled = 'glavni'; tijelo = mojProfilHTML(); }
   const stari = box.querySelector('.card'), vrh = stanje.naVrh || !stari ? 0 : stari.scrollTop;
   stanje.naVrh = false;
   box.innerHTML = `<div class="card orm prof pf" role="dialog" aria-modal="true" aria-labelledby="pT">${tijelo}</div>`;
@@ -533,6 +625,9 @@ async function akcija(a, b) {
     if (a === 'gotovo') { stanje = { pogled: 'glavni' }; crtaj(); return; }
     if (a === 'profil') { await otvoriPrijatelja(b.dataset.id); return; }
     if (a === 'natrag') { stanje = { pogled: 'glavni', naVrh: true }; crtaj(); return; }
+    if (a === 'okreni') { okreni(); return; }
+    if (a === 'kt-racun' || a === 'kt-napredak' || a === 'kt-statistika') { stanje = { pogled: a, naVrh: true }; crtaj(); const n = box.querySelector('.pf-vrh .pf-ik'); if (n) n.focus({ preventScroll: true }); return; }
+    if (/^kartica-/.test(a)) { await dijeliKarticu(a); return; }
     if (a === 'postignuca') { stanje = { pogled: 'postignuca', od: stanje.pogled === 'prijatelj' ? stanje.prijatelj : null, id: stanje.id, naVrh: true }; crtaj(); return; }
     if (a === 'natrag-nagrade') { stanje = stanje.od ? { pogled: 'prijatelj', id: stanje.id, prijatelj: stanje.od, naVrh: true } : { pogled: 'glavni', naVrh: true }; crtaj(); return; }
     if (a === 'dodaj') { const q = box.querySelector('#pQ'), h = box.querySelector('#pfZaprati'); if (h) h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); if (q) q.focus({ preventScroll: true }); return; }
@@ -561,6 +656,8 @@ async function akcija(a, b) {
 function otvori() {
   zadnjiFokus = document.activeElement;
   if (stanje.pogled !== 'kljuc' && stanje.pogled !== 'tudji') stanje = { pogled: 'glavni', poruka: stanje.poruka, greska: stanje.greska, kljucOtvoren: stanje.kljucOtvoren, naVrh: true };
+  // u nedjelju (ili kasnije) profil se otvara novom karticom tjedna, osim kad dolazi poruka ili poziv prijatelja
+  if (stanje.pogled === 'glavni' && !stanje.poruka && !poziv && novaKartica()) stanje.pogled = 'kt-nova';
   PRIJ = null; box.hidden = false; crtaj();
   const fokus = box.querySelector('#pX, #pNad'); if (fokus) fokus.focus({ preventScroll: true });
   if (P) sinkroniziraj().catch(() => { });
