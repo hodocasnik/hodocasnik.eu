@@ -21,7 +21,17 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
     p.on('pageerror', e => greske.push(e.message));
     return { ctx, p };
   }
-  const uvod = async p => { const g = p.getByRole('button', { name: 'Preskoči', exact: true }); if (await g.isVisible({ timeout: 2500 }).catch(() => false)) await g.click(); };
+  const uvod = async p => { const g = p.getByRole('button', { name: 'Preskoči', exact: true }); if (await g.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) await g.click(); };   // uvod dolazi tek kad se skloni zaslon učitavanja
+  // kraj dana otvara slojeve jedan za drugim (vatrica, dio albuma); zatvori ih da se vidi rezultat
+  const slojevi = async p => {
+    for (let i = 0, mirno = 0; i < 60 && mirno < 8; i++) {
+      const sl = p.locator('.sl .sl-btn');
+      if (await sl.isVisible()) { await sl.click().catch(() => {}); mirno = 0; }
+      else if (await p.evaluate(() => { const a = document.querySelector('#album'); if (a && !a.hidden && window.Album) { Album.zatvori(); return true; } return false; })) mirno = 0;
+      else mirno++;
+      await p.waitForTimeout(250);
+    }
+  };
   const spremno = p => p.waitForFunction(() => { const u = document.querySelector('#ucitavanje'); return !u || u.classList.contains('gotovo'); });
   try {
     for (const [ime, o] of uredaji) {
@@ -34,9 +44,9 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
       await p.locator('#go').click(); await p.waitForSelector('#ans'); await slika(p, ime + '-2-pitanje');
       const odgovori = async u => { await p.fill('#ans', u); await p.press('#ans', 'Enter'); };
       const gotovo = () => p.waitForSelector('#nx', { timeout: 20000 }), dalje = async () => { await p.locator('#nx').click(); };
-      let pitanoDa = false, pitanoNe = false, bezOdgovora = true;
+      let pitanoDa = false, pitanoNe = false, bezOdgovora = true, od = 0;   // od: promet od otvaranja ove kategorije (isti odgovor smije biti u rezultatu ranije kategorije)
       for (let i = 0; i < 8; i++) {
-        await p.waitForSelector('#ans'); const c = await kat(K[i]), x = premet(c), prije = promet.map(z => z.x).join('\n');
+        await p.waitForSelector('#ans'); const c = await kat(K[i]), x = premet(c), prije = promet.slice(od).map(z => z.x).join('\n');
         // do ovog trenutka u prometu ne smije biti nijedan dulji odgovor ove kategorije
         const c2 = c.A.map(e => e.n).filter(n => n.length > 7); if (c2.some(n => prije.includes('"' + n + '"'))) bezOdgovora = false;
         if (x && !pitanoDa) {
@@ -50,10 +60,14 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
         } else if (i === 6) { await p.locator('#skip').click(); await gotovo(); t('preskočeno: primjeri točnih odgovora', /Točno bi bilo npr/.test(await p.innerText('#kutija'))); }
         else if (i === 7) { await db.query(`update igra.igra_kategorije set pocetak = now() - interval '37 seconds' where igra_id = $1 and redni = 8`, [g.id]); await odgovori(c.A[0].n); await gotovo(); t('kasni odgovor: vrijeme je isteklo', /Vrijeme je isteklo/.test(await p.innerText('#kutija'))); }
         else { await odgovori(c.A[0].n); await gotovo(); }
-        await dalje();
+        od = promet.length; await dalje();
       }
       t('prije kraja kategorije njezini odgovori nisu nijednom stigli u preglednik', bezOdgovora && pitanoDa && pitanoNe);
-      await p.getByRole('button', { name: /Rezultat/ }).click({ timeout: 15000 }); await p.waitForSelector('#rez'); await slika(p, ime + '-5-kraj');
+      await p.waitForSelector('#rez', { timeout: 15000 }); const nastavi = p.locator('#karta [data-a="x"]');   // karta dana se otvori sama, rezultat je ispod nje
+      if (await nastavi.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false)) { const kraj = p.locator('#karta [data-a="kraj"]'); if (await kraj.isVisible()) await kraj.click(); await nastavi.click(); }
+      await p.waitForFunction(() => document.querySelector('#karta').hidden);
+      await slojevi(p);
+      await slika(p, ime + '-5-kraj');
       const R = (await q('select * from igra.igre where id = $1', [g.id]))[0], kmUI = parseInt((await p.innerText('.rezkm')), 10);
       t(`kraj dana: isti kilometri na ekranu i u bazi (${R.km})`, kmUI === R.km && !!R.zavrseno_at, { kmUI, baza: R.km });
       await p.locator('.odgovori summary').first().click(); await p.waitForSelector('.olista li'); t('odgovori završene kategorije se vide', (await p.locator('.olista').first().locator('li').count()) === (await kat(K[0])).A.length);
@@ -63,7 +77,7 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
       await p.evaluate(() => { const k = Object.keys(localStorage).find(x => /^hodocasnik2:\d{4}-\d{2}-\d{2}$/.test(x)), v = JSON.parse(localStorage.getItem(k)); v.km = 1200; localStorage.setItem(k, JSON.stringify(v)); localStorage.setItem('hodocasnik2:2027-12-31', JSON.stringify({ ...v, srv: undefined })); });
       await p.reload(); await spremno(p); await p.waitForSelector('#rez'); await p.waitForTimeout(800);
       t('izmijenjeni i izmišljeni dan u pregledniku zamijeni poslužitelj', await p.evaluate(km => { const L = Object.keys(localStorage).filter(x => /^hodocasnik2:\d{4}-\d{2}-\d{2}$/.test(x)).map(k => JSON.parse(localStorage.getItem(k))); return L.length === 1 && L[0].km === km; }, R.km) && parseInt(await p.innerText('.rezkm'), 10) === R.km);
-      await p.locator('#prac').click(); await p.waitForSelector('#ans'); const vz = (await q(`select id from igra.igre where nacin = 'vjezba' and igrac = $1`, [g.igrac])); t('vježba ide s poslužitelja', vz.length === 1); await slika(p, ime + '-6-vjezba');
+      t('nakon dnevnog puta nema vježbe (uklonjena 14. 12. 2026.)', await p.locator('#prac').count() === 0);
       t('bez grešaka na stranici', greske.length === 0, greske);
       await ctx.close();
     }
@@ -79,6 +93,8 @@ const t = (ime, ok, d) => { if (ok) { proslo++; console.log('  DA ', ime); } els
     console.log('\nPrekid veze usred pitanja');
     { const greske = [], { ctx, p } = await otvori(uredaji[0][1], greske); await p.goto(st.adresa + '/'); await spremno(p); await uvod(p); await p.locator('#go').click(); await p.waitForSelector('#ans');
       const id = (await q(`select x.kategorija_id k from igra.igra_kategorije x join igra.igre g on g.id = x.igra_id where x.pocetak is not null and x.kraj is null and g.nacin = 'dnevni' order by g.created_at desc limit 1`))[0].k, odg = (await kat(id)).A[0].n;
+      await p.route(/\/functions\/v1\//, r => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' })); await p.fill('#ans', odg); await p.press('#ans', 'Enter');
+      t('pad poslužitelja (503): poruka da nije do igračeve veze', await p.waitForFunction(() => /nije do tvoje veze/.test(document.querySelector('#pre').textContent), null, { timeout: 10000 }).then(() => true, () => false)); await p.unroute(/\/functions\/v1\//);
       await p.route(/\/functions\/v1\//, r => r.abort()); await p.fill('#ans', odg); await p.press('#ans', 'Enter'); await p.waitForFunction(() => /Nema veze/.test(document.querySelector('#pre').textContent)); t('poruka, a upisani odgovor ostaje u polju', (await p.inputValue('#ans')) === odg);
       await p.unroute(/\/functions\/v1\//); await p.press('#ans', 'Enter'); await p.waitForSelector('#nx', { timeout: 20000 }); t('ponovni Enter prolazi', (await p.innerText('#kutija')).includes(odg));
       await p.route(/\/rest\/v1\//, r => r.abort()); await p.locator('#nx').click(); await p.waitForSelector('#vezaOpet'); await slika(p, 'prekid-veze'); t('bez veze nema sljedećeg pitanja, ali ni gubitka', /Nema veze/.test(await p.innerText('#card')));

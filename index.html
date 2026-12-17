@@ -597,6 +597,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* poruka nakon krivog odgovora je u natpisu s pitanjem, da ne prekrije hodočasnika ni polje za odgovor */
 .qban .err{margin:8px 0 0;min-height:0;color:#ff9a8c;font-size:15px;line-height:1.3}
 .qban .err:empty{display:none}
+/* nizak ekran (npr. 320×568): kartica se zbije kao uz otvorenu tipkovnicu, da poruka i pokušaji ne odu ispod ruba */
+@media(max-height:600px){.qban{padding:8px 12px 10px}.qban .q{font-size:19px;margin:2px 0 0}.qban .joke,.qban .err .duze{display:none}.qban .err{font-size:14px;margin-top:4px}.qban .tried{margin-top:4px}.qban .tried li{font-size:12px;padding:0 6px}}
 .qdno form{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
 .qdno .secs{flex:none;display:grid;place-items:center;min-width:54px;height:54px;box-sizing:border-box;border:3px solid var(--tirk);background:var(--noc);color:var(--krem);
   font:800 22px/1 Nunito,system-ui,sans-serif;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
@@ -1220,6 +1222,7 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
    pločicama. Dnevnik puta: dan po dionicama u boji vozila (BOJA u igra.js) i krem popis s trakama. Animacije: .rz-kreni na #rez. */
 .hporuka,.hocjena,.hz,.dn-lista{background:var(--t-krem);border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena);padding:14px 14px 12px;color:var(--t-nav)}
 .igra[data-faza=end] .banner{display:none}
+.igra:has(.rez) .labels{visibility:hidden}   /* natpisi scene ne prosijavaju kroz tamni sloj kraja dana */
 .hk-karta{position:relative;margin:4px auto 6px;max-width:100%}
 .hk-karta svg{display:block;position:absolute;left:0;top:0;overflow:visible}
 .hk-osnova{fill:none;stroke:rgba(255,244,220,.28);stroke-width:4;stroke-dasharray:7 5;stroke-linejoin:round}
@@ -1619,7 +1622,7 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
 <body>
 <div class="igra" id="igra" data-faza="start">
 <header class="top" id="hud">
-  <button class="hbox menub" id="menuBtn" type="button" aria-expanded="false" aria-controls="izbornik"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Izbornik</span></button>
+  <button class="hbox menub" id="menuBtn" type="button" aria-label="Izbornik" aria-expanded="false" aria-controls="izbornik"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Izbornik</span></button>
   <div class="hbox mjesto" id="mjesto" aria-live="off">Rim · Italija</div>
   <ol class="tocke" id="tocke" aria-label="Današnje kategorije"></ol>
   <div class="hbox kmb"><b id="kmNow">0<span class="od"> / 1200</span> km</b></div>
@@ -1635,7 +1638,7 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
     <a class="ghost oigrib" href="o-igri.html"><span class="t">O igri</span></a>
   </div>
 </header>
-<div class="stage" id="stage">
+<div class="stage" id="stage" role="region" aria-label="Put hodočasnika">
   <canvas id="cv" role="img" aria-label="Pikselna animacija: hodočasnik i Isus putuju od Rima do Jeruzalema"></canvas>
   <div class="zone" id="zone"></div>
   <div class="banner" id="banner"></div>
@@ -1644,7 +1647,7 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
   <div class="toast" id="toast" role="status"></div>
   <div class="final" id="final" aria-hidden="true"></div>
 </div>
-<div class="prog band">
+<div class="prog band" role="region" aria-label="Napredak puta">
   <div class="bar" id="bar"><i id="fill"></i></div>
   <div class="ticks"><span>Rim</span><span>Jeruzalem · 1200 km</span></div>
 </div>
@@ -1678,7 +1681,7 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
     <div class="p2dno"><button class="btn line" id="howUvod" type="button">Pogledaj uvod ponovno</button><button class="btn gold" id="howOk" type="button">Razumijem</button></div>
   </div>
 </div>
-<script src="motor.js?v=6"></script>
+<script src="motor.js?v=7"></script>
 <script src="veza.js?v=4"></script>
 <script src="vatrica.js?v=9"></script>
 <script src="likovi/slagac.js?v=3"></script>
@@ -1686,15 +1689,15 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
 <script src="vozila/vozila.js?v=1"></script>
 <script src="scena.js?v=57"></script>
 <script src="ormar.js?v=26"></script>
-<script src="prvi.js?v=7"></script>
+<script src="prvi.js?v=8"></script>
 <script src="postignuca.js?v=1"></script>
-<script src="profil.js?v=14"></script>
+<script src="profil.js?v=15"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
 <script src="kasnije.js?v=3"></script>
 <script src="zvuk.js?v=11"></script>
 <script src="glas.js?v=3"></script>
-<script src="igra.js?v=35"></script>
+<script src="igra.js?v=36"></script>
 <script src="vijesti.js?v=1"></script>
 </body>
 </html>

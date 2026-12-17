@@ -468,7 +468,12 @@ function kartaDana(d) {
     if (VELIKI[p.n]) s += `<g class="hk-toranj${prosao ? ' on' : ''}" transform="translate(${p.x.toFixed(1)},${(p.y + 1).toFixed(1)})"><rect x="-7" y="-7" width="14" height="9"/><rect x="-3" y="-15" width="6" height="8"/><rect x="-.8" y="-20" width="1.6" height="5" class="k"/><rect x="-2.5" y="-18.5" width="5" height="1.6" class="k"/><rect x="-1.6" y="-3" width="3.2" height="5" class="v"/></g>`;
     else s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" class="hk-mala${prosao ? ' on' : ''}"/>`;
   });
-  P.forEach(p => { const v = VELIKI[p.n]; if (v) s += `<text x="${(p.x + v[0]).toFixed(1)}" y="${(p.y + v[1]).toFixed(1)}" text-anchor="${v[2]}" class="hk-ime">${esc(p.n)}</text>`; });
+  P.forEach(p => {
+    const v = VELIKI[p.n]; if (!v) return;
+    let y = p.y + v[1];
+    if (Math.abs(p.x - jx) < 40 && y > jy - 48 && y < jy + 4) y = Math.min(H - 4, jy + 18);   // lik stoji na imenu postaje: ime ide ispod lika
+    s += `<text x="${(p.x + v[0]).toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${v[2]}" class="hk-ime">${esc(p.n)}</text>`;
+  });
   const mozePut = window.CSS && CSS.supports && CSS.supports('offset-path', "path('M0 0 L1 1')");
   box.style.height = H + 'px'; box.style.width = W + 'px';
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta puta od Rima do Jeruzalema: danas si stigao do ${esc(st[mi].g)}${d ? '; krugovi pokazuju gdje su stali ostali hodočasnici' : ''}">${s}</svg>
@@ -734,7 +739,7 @@ async function submit(text, skip, ovako) {
     if (S !== moja) return;
     slobodno();
     if (skip || istek) { bezVeze(e, () => ask()); return; }
-    pre(esc(e.mreza ? 'Nema veze. Pritisni Enter da pošalješ ponovno.' : e.message)); return;
+    pre(esc(e.mreza ? (e.status >= 500 ? 'Poslužitelj igre trenutačno ne odgovara (nije do tvoje veze). Pritisni Enter da pošalješ ponovno.' : 'Nema veze. Pritisni Enter da pošalješ ponovno.') : e.message)); return;
   } finally { clearTimeout(ceka); }
   if (S !== moja) return;
   slobodno();

@@ -80,13 +80,18 @@ async function odgovori(b: Zapis, prijava: string): Promise<Zapis> {
 /* Red je zajednički za sve igrače i svako pokretanje radi isto, pa ga smije potaknuti bilo koji prijavljeni igrač. */
 async function naknadno(prijava: string): Promise<Zapis> {
   if (!(await rpc('naknadno_ceka', {}, prijava) as unknown as boolean)) return { pregledano: 0, priznato: 0 };
+  // red dobije samo jedan poziv u isto vrijeme (oznaka u bazi, najviše 90 s); prazan red znači da ga netko već obrađuje ili ga nema
   const red = await rpc('sudac_naknadno_red', { p_broj: 200 }) as unknown as Zapis[], svjeze = new Map<string, Zapis>();
   let priznato = 0;
-  for (const r of red) {
-    let c = svjeze.get(r.kategorija);   // uvijek iz baze, nakon promjene, a ne iz predmemorije
-    if (!c) { c = M.parse((await rpc('sudac_kategorija', { p_id: r.kategorija })).kategorija) as Zapis; svjeze.set(r.kategorija, c); }
-    const L = (r.pokusaji as Zapis[]).map(x => ({ n: x.n, j: M.judge(c, x.u) })).filter(x => x.j?.kind === 'a').map(x => ({ n: x.n, odgovor: x.j.e.n, vise: !!x.j.multi }));
-    if (await rpc('sudac_naknadno', { p_igra: r.igra, p_redni: r.redni, p_promijenjeno: r.promijenjeno, p_priznato: L }) as unknown as boolean) priznato++;
+  try {
+    for (const r of red) {
+      let c = svjeze.get(r.kategorija);   // uvijek iz baze, nakon promjene, a ne iz predmemorije
+      if (!c) { c = M.parse((await rpc('sudac_kategorija', { p_id: r.kategorija })).kategorija) as Zapis; svjeze.set(r.kategorija, c); }
+      const L = (r.pokusaji as Zapis[]).map(x => ({ n: x.n, j: M.judge(c, x.u) })).filter(x => x.j?.kind === 'a').map(x => ({ n: x.n, odgovor: x.j.e.n, vise: !!x.j.multi }));
+      if (await rpc('sudac_naknadno', { p_igra: r.igra, p_redni: r.redni, p_promijenjeno: r.promijenjeno, p_priznato: L }) as unknown as boolean) priznato++;
+    }
+  } finally {
+    if (red.length) await rpc('sudac_naknadno_pusti', {}).catch(() => {});   // oznaka bi i sama istekla za 90 s
   }
   return { pregledano: red.length, priznato };
 }

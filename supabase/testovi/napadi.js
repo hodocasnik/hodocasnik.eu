@@ -38,7 +38,9 @@ const ima = (x, n) => JSON.stringify(x || '').includes(n);
     zapisi('Krivotvoreno „točno” (400 km): `zabiljezi`', { uspio: !!(await jedan(dbA, `select 1 from igra.pokusaji where igra_id = $1 and ishod = 'tocno'`, [lazna])), opis: 'upisano kao točno' }, { uspio: !!(await jedan(dbB, `select 1 from igra.pokusaji where igra_id = $1`, [lazna])), opis: `${bz.status}, ništa nije upisano` });
     const kr = { p: { dan: danas, nacin: 'dnevni', igra: lazna, km: 2000, tocnih: 8, pokusaja: 8 } }; await a.rpc('zavrsi_put', kr); const bk = await b.rpc('zavrsi_put', kr, { prijava: false });
     zapisi('Krivotvoreni rezultat dana (2000 km): `zavrsi_put`', { uspio: ((await jedan(dbA, 'select km from igra.rezultati where igra_id = $1', [lazna])) || {}).km === 2000, opis: '2000 km u rezultatima' }, { uspio: !!(await jedan(dbB, 'select km from igra.rezultati where igra_id = $1', [lazna])), opis: `${bk.status}, ništa nije upisano` });
-    const prof = async (x, db) => { const p = (await x.rpc('profil_novi', { p: { nadimak: 'Varalica' } }, { prijava: false })).d, r = await x.rpc('profil_dani_spremi', { p: { kljuc: p.kljuc, dani: [{ dan: danas, km: 1200, tocnih: 8, pokusaja: 8 }] } }, { prijava: false }), z = (await x.rpc('profil_po_kodu', { p: { kod: p.profil.kod } }, { prijava: false })).d; void db; return { uspio: z.danas === 1200, opis: z.danas === 1200 ? 'prijatelji vide 1200 km' : `${r.status}, u profilu nema dana` }; };
+    /* Profilne funkcije: prije revizije 17. 12. samo bez prijave (anon), poslije samo s prijavom. Napadač koristi ono što radi. */
+    const profRpc = async (x, fn, a) => { const r = await x.rpc(fn, a); return r.status === 200 ? r : x.rpc(fn, a, { prijava: false }); };
+    const prof = async (x, db) => { const p = (await profRpc(x, 'profil_novi', { p: { nadimak: 'Varalica' } })).d, r = await x.rpc('profil_dani_spremi', { p: { kljuc: p.kljuc, dani: [{ dan: danas, km: 1200, tocnih: 8, pokusaja: 8 }] } }, { prijava: false }), z = (await profRpc(x, 'profil_po_kodu', { p: { kod: p.profil.kod } })).d; void db; return { uspio: z.danas === 1200, opis: z.danas === 1200 ? 'prijatelji vide 1200 km' : `${r.status}, u profilu nema dana` }; };
     zapisi('Krivotvoreni dan u profilu (1200 km): `profil_dani_spremi`', await prof(a, dbA), await prof(b, dbB));
     await b.rpc('pocni_kategoriju', { p_igra: pd.igra, p_kategorija: K[0] });
     const ub = await b.zovi('/functions/v1/sudac', { radnja: 'odgovori', igra: pd.igra, kategorija: K[0], unos: 'qwxzv', stanje: 'tocno', odgovor: n0, km: 400, sekunde: 0 });
@@ -95,7 +97,7 @@ const ima = (x, n) => JSON.stringify(x || '').includes(n);
 
     // 8. dva privatna prozora (dvije besplatne anonimne prijave, svaka s besplatnim profilom) s istim izmišljenim unosom ispune pravilo „dva igrača” (#20)
     const dvaProzora = async (st, db) => { const u = 'Qwzx Pvlk Izmisljen'; for (let i = 0; i < 2; i++) { const x = await new Igrac(st).prijavi();
-      const pr = (await x.rpc('profil_novi', { p: { nadimak: 'Prozor ' + 'AB'[i] } }, { prijava: false })).d; await x.rpc('profil_povezi', { p: { kljuc: pr.kljuc } });
+      const pr = (await profRpc(x, 'profil_novi', { p: { nadimak: 'Prozor ' + 'AB'[i] } })).d; await x.rpc('profil_povezi', { p: { kljuc: pr.kljuc } });
       const p = (await x.rpc('put_dana', { p_dan: danas })).d;
       await x.rpc('pocni_kategoriju', { p_igra: p.igra, p_kategorija: K[0] }); await x.odgovori(p.igra, K[0], u); }
       return jedan(db, 'select * from igra.za_provjeru where kategorija_id = $1 and unos_norm = igra.norm_unos($2)', [K[0], u]); };

@@ -7,7 +7,6 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
-const DB = { url: 'https://tmpfbnpftxolfasczxed.supabase.co', key: 'sb_publishable_ufx6n1lR9Zxmdm0ZQWVnLg_s8kXQPXM' };
 const PKEY = 'hodocasnik2:profil', RE_DAN = /^hodocasnik2:(\d{4}-\d{2}-\d{2})$/;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const jd = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11) ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
@@ -28,21 +27,15 @@ const PLAMEN = '<svg class="plamen" viewBox="0 0 14 14" shape-rendering="crispEd
 const plamen = (gori, cls = '') => PLAMEN.replace('class="plamen"', `class="plamen${gori ? '' : ' ugasla'}${cls ? ' ' + cls : ''}"`);
 
 /* ===== BAZA ===== */
+/* Profilne funkcije zovu se s prijavom igrača (Veza.rpc), kao i ostatak igre: prijava je prošla provjeru da nije robot,
+   a poslužitelj po njoj ograničava izradu profila i traženje po kodu (revizija 17. 12. 2026., C3 i C5). */
 function rpc(fn, args, ms = 9000) {
-  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-  const t = ctl ? setTimeout(() => ctl.abort(), ms) : 0;
-  return fetch(DB.url + '/rest/v1/rpc/' + fn, { method: 'POST', signal: ctl ? ctl.signal : undefined,
-    headers: { apikey: DB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: args || {} }) })
-    .then(async x => {
-      const txt = await x.text();
-      let d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) { }
-      if (x.ok) return d;
-      const m = d && d.code === 'P0001' && d.message;
-      const err = new Error(m || 'Baza trenutačno ne odgovara. Pokušaj malo poslije.');
-      err.kljuc = !!(d && d.hint === 'kljuc');
-      throw err;
-    }, () => { throw new Error('Nema veze s bazom igre. Provjeri internet i pokušaj ponovno.'); })
-    .finally(() => { if (t) clearTimeout(t); });
+  if (!window.Veza) return Promise.reject(new Error('Igra se još učitava. Pokušaj ponovno za trenutak.'));
+  return Veza.rpc(fn, { p: args || {} }, ms).catch(e => {
+    const err = new Error(e.mreza && !e.status ? 'Nema veze s bazom igre. Provjeri internet i pokušaj ponovno.' : e.message || 'Baza trenutačno ne odgovara. Pokušaj malo poslije.');
+    err.kljuc = e.hint === 'kljuc'; err.hint = e.hint || '';
+    throw err;
+  });
 }
 
 /* ===== VATRICE IZ PREGLEDNIKA ===== */
@@ -157,6 +150,7 @@ async function napravi(nadimak, trazljiv) {
 }
 async function prati(a) {
   const r = await rpc('prati', Object.assign({ kljuc: P.kljuc, dan: DAN }, a));
+  if (r && r.nema) throw new Error('Nema hodočasnika s tim kodom.');   // poslužitelj promašaj ne javlja greškom, da se broji u ograničenju
   PRIJ = null;
   return r;
 }
