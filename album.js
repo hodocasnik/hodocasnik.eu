@@ -69,6 +69,16 @@ const SV = [
     zasto: 'Prema predaji Jelena je u Jeruzalemu tražila i pronašla Kristov križ.', zivot: 'Majka cara Konstantina. U Jeruzalemu je dala graditi crkve na svetim mjestima.',
     lik: { top: 4, dno: 186, cx: 99, hy: 50 } }
 ];
+/* ===== SKUPINE: album ima tri kartice (tabove), redom: apostoli, stari biblijski likovi, sveci.
+   Skupina samo bira na kojoj se kartici svetac pokazuje; dijelovi i dalje dolaze nasumično iz cijelog albuma (niz), pa raspored
+   ne mijenja ničiji napredak. Prazna skupina (sv: []) pokazuje „Uskoro” dok njezini likovi ne dobiju sličice. */
+const SKUPINE = [
+  { id: 'apostoli', ime: 'Apostoli', sv: ['petar', 'pavao'] },
+  { id: 'stari', ime: 'Stari zavjet', dugo: 'Starozavjetni likovi', sv: [] },
+  { id: 'sveci', ime: 'Sveci', sv: ['franjo', 'klara', 'antun', 'duje', 'vlaho', 'nikola', 'josip', 'jelena'] }
+];
+const uSkupini = sk => SV.map((s, i) => i).filter(i => sk.sv.includes(SV[i].id));
+const skupinaOd = si => Math.max(0, SKUPINE.findIndex(sk => sk.sv.includes(SV[si].id)));
 /* sličica je 96×128 jedinica (umjetnina 192×256 px); slagalica pokriva prozor okvira od (PX0, PY0), dijelovi 28×36 */
 const N = 9, COLS = 3, ROWS = 3, CW = 96, CH = 128, PX0 = 6, PY0 = 7, CELLW = 28, CELLH = 36, PAD = 11;
 
@@ -562,27 +572,66 @@ async function zivi(c, si, pozdrav) {
   };
   korak();
 }
-/* ===== ALBUM: deset sličica ===== */
+/* ===== ALBUM: tri kartice (apostoli, stari zavjet, sveci) sa sličicama ===== */
+let KART = 0;
 function album(otvori) {
   const P = poz(); P.innerHTML = ''; vrh();
-  const w = el('div', 'al-ulaz'); w.style.width = '100%';
-  w.appendChild(el('p', 'al-zbroj', `${gotovi()} od ${SV.length} svetaca · ${A.vidjeno} od ${SV.length * N} dijelova`));
-  const g = el('div', 'al-mreza'), u = Math.max(1.1, Math.min(1.75, (Math.min(innerWidth, 440) - 28 - 14 - 26) / 2 / CW));
-  SV.forEach((s, i) => {
-    const b = el('button', 'al-kar'); b.type = 'button';
-    const n = imaju(i).length;
-    b.setAttribute('aria-label', `${s.ime}, ${n >= N ? 'složen' : n ? `${n} od ${N} dijelova` : 'zaključan'}`);
-    b.appendChild(okvir(i, u, { silueta: true }));
-    if (n >= N) b.appendChild(el('span', 'al-stanje gotov', '✓'));
-    else if (n) b.appendChild(el('span', 'al-stanje', `${n}/${N}`));
-    b.onclick = () => detalj(i);
-    g.appendChild(b);
+  // otvara se kartica sveca kojeg treba pokazati, inače kartica zadnjeg preuzetog dijela
+  KART = otvori != null ? skupinaOd(otvori) : A.vidjeno ? skupinaOd(niz()[A.vidjeno - 1][0]) : 0;
+  const w = el('div', 'al-ulaz al-albm');   // stoji navrhu, da kartice ne skaču kad je skupina kratka
+  const tl = el('div', 'al-tabovi'); tl.setAttribute('role', 'tablist'); tl.setAttribute('aria-label', 'Skupine u albumu');
+  const pan = el('div', 'al-pan'); pan.id = 'alPan'; pan.setAttribute('role', 'tabpanel');
+  const tabovi = SKUPINE.map((sk, t) => {
+    const b = el('button', 'al-tab'); b.type = 'button'; b.id = 'alTab' + t;
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'alPan');
+    const ii = uSkupini(sk), g = ii.filter(i => imaju(i).length >= N).length;
+    b.innerHTML = `<span class="al-tn">${esc(sk.ime)}</span><span class="al-tb">${ii.length ? `${g}/${ii.length}` : 'uskoro'}</span>`;
+    b.onclick = () => { KART = t; kartica(); };
+    b.onkeydown = e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      e.preventDefault(); KART = (KART + d + SKUPINE.length) % SKUPINE.length; kartica(); tabovi[KART].focus();
+    };
+    tl.appendChild(b); return b;
   });
-  w.appendChild(g);
+  function kartica() {
+    tabovi.forEach((b, t) => { b.setAttribute('aria-selected', t === KART ? 'true' : 'false'); b.tabIndex = t === KART ? 0 : -1; });
+    pan.setAttribute('aria-labelledby', 'alTab' + KART);
+    pan.innerHTML = '';
+    const sk = SKUPINE[KART], ii = uSkupini(sk), u = Math.max(1.1, Math.min(1.75, (Math.min(innerWidth, 440) - 28 - 14 - 26) / 2 / CW));
+    if (!ii.length) {
+      pan.appendChild(el('p', 'al-zbroj', `${esc(sk.dugo || sk.ime)} stižu uskoro`));
+      const g = el('div', 'al-mreza');
+      for (let j = 0; j < 2; j++) g.appendChild(uskoro(u));
+      pan.appendChild(g);
+      return;
+    }
+    const dij = ii.reduce((z, i) => z + imaju(i).length, 0), slo = ii.filter(i => imaju(i).length >= N).length;
+    pan.appendChild(el('p', 'al-zbroj', `${slo} od ${ii.length} složeno · ${dij} od ${ii.length * N} dijelova`));
+    const g = el('div', 'al-mreza');
+    ii.forEach(i => {
+      const s = SV[i], b = el('button', 'al-kar'); b.type = 'button';
+      const n = imaju(i).length;
+      b.setAttribute('aria-label', `${s.ime}, ${n >= N ? 'složen' : n ? `${n} od ${N} dijelova` : 'zaključan'}`);
+      b.appendChild(okvir(i, u, { silueta: true }));
+      if (n >= N) b.appendChild(el('span', 'al-stanje gotov', '✓'));
+      else if (n) b.appendChild(el('span', 'al-stanje', `${n}/${N}`));
+      b.onclick = () => detalj(i);
+      g.appendChild(b);
+    });
+    pan.appendChild(g);
+  }
+  w.append(tl, pan);
+  kartica();
   if (ceka()) { const nb = el('button', 'al-btn', `Preuzmi dio${ceka() > 1 ? ` (${ceka()})` : ''}`); nb.type = 'button'; nb.onclick = ekranDio; w.appendChild(nb); }
   w.appendChild(el('p', 'al-pravilo', 'Svaki završeni dnevni put donosi jedan dio slagalice nasumičnog sveca. Složi svih devet dijelova i svetac ti daje svoju karizmu.'));
   P.appendChild(w);
   if (otvori != null) detalj(otvori);
+}
+function uskoro(u) {   // prazno mjesto u skupini koja još nema likova: zvjezdana poleđina s natpisom „Uskoro”
+  const W = CW * u, H = CH * u, o = el('div', 'al-okvir al-usk'), un = el('div', 'al-unutra'), c = kopija(silueta(0, u * DPR));
+  un.style.width = W + 'px'; un.style.height = H + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px'; c.className = 'al-pol';
+  un.appendChild(c); o.appendChild(un); o.appendChild(el('span', 'al-zakl', 'Uskoro'));
+  o.setAttribute('aria-hidden', 'true'); return o;
 }
 function detalj(i) {
   const s = SV[i], n = imaju(i).length, m = el('div', 'al-modal'), l = el('div', 'al-list');

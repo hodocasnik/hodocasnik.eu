@@ -1405,6 +1405,15 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-karizma .al-uskoro{font-size:13px;font-weight:700;color:var(--t-hrda)}
 .al-karizma.blijedo{opacity:.85}
 .al-zbroj{color:var(--t-svj);font-weight:700;text-align:center;margin:2px 0 10px;font-size:14.5px}
+.al-tabovi{display:flex;gap:4px;width:100%;margin:2px 0 12px;padding:4px;background:var(--t-nav);border:2px solid var(--t-rub);border-radius:14px;box-shadow:var(--t-sjena)}
+.al-tab{flex:1;min-width:0;min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--t-svj);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 4px;transition:background .15s,color .15s}
+.al-tab .al-tn{font:700 clamp(12px,3.6vw,15px)/1.05 var(--nas);white-space:nowrap}
+.al-tab .al-tb{font:800 11px/1 Nunito,sans-serif;opacity:.85}
+.al-tab[aria-selected=true]{background:var(--t-krem);color:var(--t-rub);box-shadow:0 3px 0 var(--t-plam)}
+.al-tab:focus-visible{outline:3px solid var(--t-plam);outline-offset:2px}
+.al-pan{width:100%}
+.al-albm{flex:1;width:100%}
+.al-usk{opacity:.7}
 .al-mreza{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 14px;width:100%;padding:6px 2px 20px;justify-items:center}
 .al-kar{position:relative;cursor:pointer;background:none;border:0;padding:0;color:inherit}
 .al-stanje{position:absolute;right:-6px;top:-8px;z-index:3;background:var(--t-plam);color:var(--t-rub);border:2px solid var(--t-rub);border-radius:9px;font:800 12px/1 Nunito,sans-serif;padding:3px 6px}
