@@ -499,7 +499,8 @@ function motoSprite(f) {
 }
 /* ===== MOTORI IZ ORMARA =====
    Mjesto 'moto' u ormaru (ormar.js) mijenja motor na dionici Motor. Šest vlastitih motora (cruiser, krosaš, klasik, enduro,
-   trkaći i električni) nacrtano je kodom u stilu scene, bez znaka i oblika ijedne marke. Sjedala su kao na sportskom motoru:
+   trkaći i električni) sada su slike iz PixelLaba (PLM.moto, dalje dolje); ovi crteži iz koda bili su im predložak i crtaju
+   se samo dok se slike ne učitaju. Nacrtani su u stilu scene, bez znaka i oblika ijedne marke. Sjedala su kao na sportskom motoru:
    Isus vozi naprijed, a lik s kacigom sjedi iza njega. 'sportski' je izvorni plavi motor (VEH.motoSp).
    Crna boja #000 postaje prozirna (cutBlack), pa se kroz kotače bez glavčine vidi krajolik. */
 const MD = '#1c1c22', MG = '#3a3c44', MS = '#c8ccd4', MSl = '#eef0f4', MSd = '#8a909a', MZ = '#d9a23a', PRZ = '#000000';
@@ -1905,7 +1906,7 @@ const PLV = {
    (bezOba): dok lik nije složen, crta se Isus sam. rotori: [[sloj, stupac jarbola], …] (dvorotorni ima dva), elisa: red
    glavčine propelera (lopatice su svoj sloj i u letu se skupljaju i šire okomito), ispred: upornjaci i žice dvokrilca
    koji idu preko hodočasnika. Slojeve i mjere izrađuje alati/vozila_pixellab.py (vozila/plm.json). */
-const PLM = { heli: {}, jet: {} };
+const PLM = { heli: {}, jet: {}, moto: {} };
 PLM.heli.zeleni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_zeleni","id":["heli","zeleni"],"vel":0.58,"w":440,"h":182,"G":179,"ax":276.5,"mid":276.5,"span":[2,437],"hipP":[262,102],"hipJ":[336,112],"glavaJ":[330,53],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",255]],"jah":{"a":"voz","b":4,"s":0.4,"o":[216.3,41.1],"okno":[[283,106],[241,106],[240,96],[240,94],[247,74],[249,70],[254,65],[260,63],[275,59],[284,59],[285,60],[285,64],[284,104]]}});
 PLM.heli.nocni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_nocni","id":["heli","nocni"],"vel":0.58,"w":447,"h":176,"G":173,"ax":287.5,"mid":287.5,"span":[2,444],"hipP":[287,127],"hipJ":[362,104],"glavaJ":[341,72],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",262]],"jah":{"a":"voz","b":4,"s":0.36,"o":[234.8,50.9],"okno":[[257,70],[318,70],[318,131],[257,131]]},"jahJ":{"s":0.36,"o":[294.9,57.6],"okno":[[329,70],[349,70],[359,105],[329,105]]}});
 PLM.heli.tamni = Object.assign({ fly: true, bezOba: true }, {"ime":"heli_tamni","id":["heli","tamni"],"vel":0.58,"w":442,"h":159,"G":156,"ax":207,"mid":207,"span":[2,439],"hipP":[312,94],"hipJ":[353,97],"glavaJ":[343,57],"rs":1.6,"dod":["rotor"],"rotori":[["rotor",261]],"jah":{"a":"voz","b":4,"s":0.3,"o":[277.6,55.3],"okno":[[321,71],[321,96],[319,98],[305,98],[303,96],[303,71],[305,69],[319,69]]}});
@@ -1920,6 +1921,18 @@ PLM.jet.retro = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_retro",
 PLM.jet.mlazni = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_mlazni","id":["avion","mlazni"],"vel":0.55,"w":496,"h":169,"G":166,"ax":267.5,"mid":267.5,"span":[2,493],"hipP":[289,68],"hipJ":[357,83],"glavaJ":[335,52],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.27,"o":[262.6,39.7],"okno":[[310,53],[310,66],[303,72],[298,72],[288,70],[286,69],[269,58],[268,57],[268,56],[269,55],[276,54],[287,53]]}});
 PLM.jet.stealth = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_stealth","id":["avion","stealth"],"vel":0.55,"w":469,"h":140,"G":137,"ax":248.5,"mid":248.5,"span":[2,466],"hipP":[300,44],"hipJ":[375,54],"glavaJ":[344,28],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.26,"o":[277.8,16.2],"okno":[[322,47],[316,47],[311,46],[308,45],[291,37],[289,35],[289,34],[292,33],[306,31],[316,30],[327,30],[328,34],[328,40]]}});
 PLM.jet.krilo = Object.assign({ fly: true, bezOba: true }, {"ime":"avion_krilo","id":["avion","krilo"],"vel":0.55,"w":445,"h":124,"G":121,"ax":259,"mid":259,"span":[2,442],"hipP":[269,24],"hipJ":[335,34],"glavaJ":[303,3],"rs":1.95,"dod":["trap"],"jah":{"a":"voz","b":4,"s":0.27,"o":[233.6,-6.3],"okno":[[245,28],[245,8],[248,7],[260,4],[290,4],[291,7],[294,25],[294,28]]}});
+/* Motori iz ormara iz PixelLaba (18. 12. 2026.): šest praznih motora iz PixelLab galerije (crtež iz koda bio je predložak), a
+   Isus i naslikani hodočasnik dolaze sa sportskog motora (PLV.moto), nagnuti tako da Isusu šaka dođe na ručku. Hodočasnik
+   iz ormara sjedi straga kao na sportskom (jah), a Isus se crta preko njega. Kotači su svoj sloj (kotaci): kad motor stoji,
+   crta se nezakrenut, a u vožnji se svaki kotač (kotaci: središte i polumjer) vrti ispod slike; vilica, krak i ispuh stoje.
+   Boja iz ormara preboja samo lak (maska lak: karoserija; kod trkaćeg zlatni ukrasi, kod električnog bijela oplata).
+   Slojeve i mjere izrađuje alati/motori_pixellab.py (alati/izvori/vozila/plm_moto.json). */
+PLM.moto.cruiser = {"ime":"moto_cruiser","id":["moto","cruiser"],"vel":0.34,"w":313,"h":245,"G":242,"ax":164.0,"span":[18,310],"hipP":[59,158],"hipJ":[107,144],"glavaJ":[110,2],"rs":6.8,"dod":["kotaci"],"lak":"lak","kotaci":[[71.3,198.7,36],[266.8,197.5,36]],"jah":{"a":"mag","b":0,"s":1.04,"o":[-80,-17],"dalje":true}};
+PLM.moto.klasik = {"ime":"moto_klasik","id":["moto","klasik"],"vel":0.34,"w":305,"h":257,"G":254,"ax":160.5,"span":[19,302],"hipP":[59,155],"hipJ":[107,143],"glavaJ":[117,2],"rs":6.8,"dod":["kotaci"],"lak":"lak","kotaci":[[63.9,209.4,36],[258.8,211.1,36]],"jah":{"a":"mag","b":0,"s":1.04,"o":[-80,-20],"dalje":true}};
+PLM.moto.kros = {"ime":"moto_kros","id":["moto","kros"],"vel":0.34,"w":308,"h":272,"G":269,"ax":163.0,"span":[21,305],"hipP":[59,152],"hipJ":[107,143],"glavaJ":[119,2],"rs":6.8,"dod":["kotaci"],"lak":"lak","kotaci":[[65.1,223.4,36],[260.5,224.2,36]],"jah":{"a":"mag","b":0,"s":1.04,"o":[-80,-23],"dalje":true}};
+PLM.moto.enduro = {"ime":"moto_enduro","id":["moto","enduro"],"vel":0.34,"w":303,"h":260,"G":257,"ax":157.0,"span":[14,300],"hipP":[59,153],"hipJ":[107,143],"glavaJ":[117,2],"rs":6.8,"dod":["kotaci"],"lak":"lak","kotaci":[[58.9,212.1,36],[255.0,211.6,36]],"jah":{"a":"mag","b":0,"s":1.04,"o":[-80,-22],"dalje":true}};
+PLM.moto.trkaci = {"ime":"moto_trkaci","id":["moto","trkaci"],"vel":0.34,"w":289,"h":277,"G":274,"ax":144.0,"span":[2,286],"hipP":[68,151],"hipJ":[116,166],"glavaJ":[157,31],"rs":6.8,"dod":["kotaci"],"lak":"lak","kotaci":[[47.0,228.5,33],[242.0,230.1,33]],"jah":{"a":"mag","b":0,"s":1.04,"o":[-71,-24],"dalje":true}};
+PLM.moto.elektro = {"ime":"moto_elektro","id":["moto","elektro"],"vel":0.34,"w":301,"h":260,"G":257,"ax":155.0,"span":[12,298],"hipP":[59,151],"hipJ":[107,148],"glavaJ":[133,9],"rs":6.8,"dod":["kotaci"],"lak":"lak","kotaci":[[57.0,211.6,40],[253.5,212.4,40]],"jah":{"a":"mag","b":0,"s":1.04,"o":[-80,-24],"dalje":true}};
 const PLVS = {};
 function plvSlika(ime, tko) {
   const n = ime + '_' + tko; let o = PLVS[n]; if (o) return o;
@@ -1976,7 +1989,9 @@ function plvLak(c, mk, hex) {
   g.putImageData(id, 0, 0); return o;
 }
 function plvObojena(V, tko, hex) {
-  const o = plvSlika(V.ime, tko); if (!hex || !o.ok || !['prazno', 'isus', 'oba'].includes(tko)) return o;
+  const o = plvSlika(V.ime, tko);
+  if (tko === 'kotaci') return hex && o.ok && !V.lak ? plvKotaciBoja(V, o, hex) : o;   // s maskom laka kotači ostaju svoje boje
+  if (!hex || !o.ok || !['prazno', 'isus', 'oba'].includes(tko)) return o;
   const n = V.ime + '_' + tko + hex; let r = PLVS[n]; if (r) return r;
   const p = plvSlika(V.ime, 'prazno'); if (!p.ok || !Ormar.prebojajVozilo) return o;
   const mk = V.lak && plvSlika(V.ime, V.lak);
@@ -2003,6 +2018,16 @@ function plvObojena(V, tko, hex) {
     gc.putImageData(R, 0, 0);
   }
   r = PLVS[n] = { ok: true, im: obojena, c: null, k: '' }; return r;
+}
+/* kotači motora u boji iz ormara: preboja se cijeli motor s kotačima preko njega (da glavna boja bude ista kao na praznom
+   motoru), pa se zadrže samo pikseli kotača */
+function plvKotaciBoja(V, o, hex) {
+  const n = V.ime + '_kotaci' + hex; let r = PLVS[n]; if (r) return r;
+  const p = plvSlika(V.ime, 'prazno'); if (!p.ok || !window.Ormar || !Ormar.prebojajVozilo) return o;
+  const c = document.createElement('canvas'); c.width = V.w; c.height = V.h; const g = c.getContext('2d');
+  g.drawImage(p.im, 0, 0); g.drawImage(o.im, 0, 0);
+  const b = Ormar.prebojajVozilo(c, hex), gb = b.getContext('2d'); gb.globalCompositeOperation = 'destination-in'; gb.drawImage(o.im, 0, 0);
+  r = PLVS[n] = { ok: true, im: b, c: null, k: '' }; return r;
 }
 function plvPlatno(V, tko, pv, hex = null) {
   const o = plvObojena(V, tko, hex); if (!o.ok) return null;
@@ -2058,6 +2083,15 @@ function plvCrtaj(g, V, ex, ey, pv, o, f, vrti, kut) {
   if (!c) return false;
   const a = o.alpha ?? 1, sloj = n => plvPlatno(V, n, pv);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = a;
+  if (V.kotaci) {   // motori iz ormara: kotači ispod slike; u vožnji se svaki vrti oko svog središta
+    const d = plvPlatno(V, 'kotaci', pv, hex);
+    if (d && !vrti) g.drawImage(d, ex, ey);
+    else if (d) for (const [cx, cy, r] of V.kotaci) {
+      const X = ex + cx * pv, Y = ey + cy * pv;
+      g.save(); g.beginPath(); g.arc(X, Y, r * pv, 0, Math.PI * 2); g.clip(); g.translate(X, Y); g.rotate(kut);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(d, -cx * pv, -cy * pv); g.restore();
+    }
+  }
   if (V.zbice) {
     const d = !vrti && sloj('zbice');
     if (d) g.drawImage(d, ex, ey);
@@ -5522,7 +5556,7 @@ const API = {
   stamp(html, ms = 1700) { overlay('#stamp', html, ms, 'stamp'); },
   hurry(f = 4) { const s = S.step; if (!s) return; const now = performance.now(), p = Math.min(1, (now - S.t0) / 1000 / s.d); s.d /= f; S.t0 = now - p * s.d * 1000; S.steps.forEach(x => x.d /= f); },
   // ormar: vozila (auto, moto, heli, avion, avionBoja) i chibi lik { spol, odabir } u o.chibi
-  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); if (o && o.gh && window.GhibliPut) GhibliPut.odjeni(o.lik === 'z' ? 'z' : 'm', o.gh); if (o && o.auto) pixUcitaj(o.auto); if (o && (o.heli || o.avion)) setTimeout(() => { plvUcitajModel('heli', o.heli); plvUcitajModel('jet', o.avion); }, 1500); },
+  odjeca(o) { ODJ = Object.assign({}, o || {}); if (o && o.chibi) likSlozi('p', o.chibi); if (o && o.gh && window.GhibliPut) GhibliPut.odjeni(o.lik === 'z' ? 'z' : 'm', o.gh); if (o && o.auto) pixUcitaj(o.auto); if (o && (o.heli || o.avion || o.moto)) setTimeout(() => { plvUcitajModel('heli', o.heli); plvUcitajModel('jet', o.avion); plvUcitajModel('moto', o.moto); }, 1500); },
   likovi: () => LIKOVI,
   // složeni list chibi lika (8×4 sličice, red 0 sprijeda) za sličice u profilu i ormaru
   likList(lik) { return LIKOVI.then(sl => sl.slozi('A', lik)); },
@@ -5567,8 +5601,11 @@ const API = {
   // slike auta iz PixelLaba (vozila/): obećanje koje se ispuni kad su učitane (za ormar, da sličica ne pokaže zamjenski auto)
   autoUcitaj: id => pixUcitaj(id),
   autoGotov: id => !PIX[id] || !!PIX[id].gotovo,
-  // sličica motora iz ormara (id iz MOTORI ili 'sportski'), f = sličica vrtnje kotača
-  moto(id, riders = false, z = 1, f = 0) { const V = motoVeh(id), [w, h] = V.tile || TILE.moto; return plocicaNova(w, h, z, riders, g => paintVehicle(g, 'moto', f, w, h, riders, V, id), false); },
+  // sličica motora iz ormara (id iz PLM.moto ili 'sportski'; dok se slika ne učita, MOTORI), f = sličica vrtnje kotača
+  // hex: boja iz ormara (naslikani motor preboja se na svojoj slici, i kad se slika učita kasnije; stari crtani cijela sličica);
+  // naslikani motori iz ormara crtaju se u pločici sportskog, pa su svi jednako veliki; dok se slike ne učitaju, pločica je prazna
+  // (osvjeziSlicice je nacrta čim stignu), jer stari crtež ne stane lijepo u tu pločicu
+  moto(id, riders = false, z = 1, f = 0, hex = null) { const N = PLM.moto[id] && !STARA_VOZ, V = motoVeh(id), [w, h] = ((N ? HIB.moto() : V).tile) || TILE.moto; return plocicaNova(w, h, z, riders, g => { if (N && !plvSpreman('moto', id)) return; if (!paintVehicle(g, 'moto', f, w, h, riders, V, id, hex) && hex && window.Ormar && Ormar.prebojajVozilo) { const c = g.canvas, o = Ormar.prebojajVozilo(c, hex); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(o, 0, 0); g.restore(); } }, false); },
   // sličica helikoptera iz ormara (id iz HELI ili 'civilni'), f = sličica vrtnje rotora
   // hex: boja iz ormara (naslikani helikopter se preboja po svojoj slici, stari crtani cijela sličica)
   heli(id, riders = false, z = 1, f = 0, hex = null) { const V = heliVeh(id), [w, h] = V.tile || TILE.heli; return plocicaNova(w, h, z, riders, g => { if (!paintVehicle(g, 'heli', f, w, h, riders, V, id, hex) && hex && window.Ormar && Ormar.prebojajVozilo) { const c = g.canvas, o = Ormar.prebojajVozilo(c, hex); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(o, 0, 0); g.restore(); } }, !!V.clip); },

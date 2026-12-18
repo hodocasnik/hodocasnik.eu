@@ -386,10 +386,9 @@ const hexBoje = k => { const a = VOZ_B.find(([x]) => x === k); if (a) return a[1
 /* prazno vozilo (likovi u vozilima dolaze s novim vozilima), u boji; f = sličica kotača, rotora ili elise */
 function voziloSlika(m, v, boja, f = 0, cls = '') {
   const x = byId[m + ':' + v], hex = !(x && x.stalna) && boja !== 'izvorna' ? hexBoje(boja) : null;
-  // auto, helikopter i avion prebojaju se u scena.js, na izvornoj veličini naslikane slike (i kad se slika učita kasnije)
-  let c = m === 'auto' ? SCN.auto(v, false, 1, f, hex) : m === 'moto' ? SCN.moto(v, false, 1, f) : m === 'heli' ? SCN.heli(v, false, 1, f, hex)
+  // sva vozila prebojaju se u scena.js, na izvornoj veličini naslikane slike (i kad se slika učita kasnije)
+  const c = m === 'auto' ? SCN.auto(v, false, 1, f, hex) : m === 'moto' ? SCN.moto(v, false, 1, f, hex) : m === 'heli' ? SCN.heli(v, false, 1, f, hex)
     : SCN.avion(v, AV_KLJUC[boja] || 'crvena', false, 1, f, hex);
-  if (hex && m === 'moto') c = prebojajVozilo(c, hex);
   c.style.width = ''; c.className = 'olik oauto o' + m + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true');
   return c;
 }
