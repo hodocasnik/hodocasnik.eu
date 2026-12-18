@@ -4,7 +4,7 @@
    (danas sv. Duje, sutra sv. Franjo…). Da prvi svetac ne čeka dva mjeseca, dijelovi dolaze od najviše OTVORENIH svetaca
    odjednom; kad se jedan složi, otvori se sljedeći nasumični. Kao i ormar, sve se računa iz završenih dnevnih putova
    (hodocasnik2:GGGG-MM-DD, presuđuje ih poslužitelj, Veza.uskladi), pa se dio ne može dobiti dvaput ni unaprijed.
-   U pregledniku se pamti samo koliko je dijelova preuzeto (animacija) i sjeme nasumičnog redoslijeda.
+   U pregledniku se pamte preuzeti dijelovi (hodocasnik2:album3, popis [svetac, mjesto]) i sjeme nasumičnog redoslijeda.
    Sveci su PixelLab likovi u Ghibli-chibi stilu (kao Isus i Gospa): svaki stoji sam na svojoj sličici s gradom svoje postaje,
    zlatnim okvirom i tankom aureolom. Sličica je 192×256 piksela (2 piksela po jedinici od 96×128). Složeni svetac se pozdravi
    (kratki naklon) i onda diše. Slike su u likovi/album/: pozadine, sveci (mirno), disanje i pozdrav (trake okvira od 192 px),
@@ -14,7 +14,7 @@
 const KARIZME_RADE = false;
 const ALBUM_OD = '2026-12-08';   // dani prije ovoga ne donose dijelove
 const OTVORENIH = 3;               // od koliko svetaca odjednom dolaze dijelovi (10 = posve nasumično, prvi svetac tek za ~50 dana)
-const KEY = 'hodocasnik2:album';
+const KEY = 'hodocasnik2:album3', STARI_KEY = 'hodocasnik2:album';   // album3: popis dobivenih dijelova; album: stari zapis (samo broj)
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -73,11 +73,52 @@ const SV = [
   { id: 'jelena', ime: 'Sv. Jelena Križarica', kratko: 'Sv. Jelena', gen: 'sv. Jelene', postaja: 'Jeruzalem', kar: 'Pronalazak Križa', opis: 'Jednom dnevno, kad u pitanju dvaput promašiš, pokaže ti <b>prvo slovo</b> jednog odgovora.',
     zasto: 'Prema predaji Jelena je u Jeruzalemu tražila i pronašla Kristov križ.', zivot: 'Majka cara Konstantina. U Jeruzalemu je dala graditi crkve na svetim mjestima.',
     lik: { top: 4, dno: 186, cx: 99, hy: 50 } },
-  /* uskoro: likovi koji još nemaju sličicu u albumu (stoje kao „Uskoro”, ne daju dijelove) */
-  ...[['andrija', 'Sv. Andrija'], ['jakov_st', 'Sv. Jakov Stariji'], ['ivan', 'Sv. Ivan'], ['filip', 'Sv. Filip'], ['bartol', 'Sv. Bartol'],
-    ['toma', 'Sv. Toma'], ['matej', 'Sv. Matej'], ['jakov_ml', 'Sv. Jakov Mlađi'], ['tadej', 'Sv. Juda Tadej'], ['simun', 'Sv. Šimun'], ['matija', 'Sv. Matija'],
-    ['noa', 'Noa'], ['abraham', 'Abraham'], ['josip_eg', 'Josip Egipatski'], ['mojsije', 'Mojsije'], ['david', 'Kralj David'], ['salomon', 'Kralj Salomon'],
-    ['ilija', 'Prorok Ilija'], ['jona', 'Prorok Jona'], ['tobija', 'Tobija'], ['danijel', 'Prorok Danijel']].map(([id, ime]) => ({ id, ime, uskoro: true }))
+  /* uskoro: likovi koji još nemaju sličicu u albumu (stoje kao „Uskoro”, ne daju dijelove). Kad sličica stigne
+     (alati/album_lik.py, upute u docs/album-likovi.md), makni uskoro: true i dodaj lik: {…}; karizma (kar, opis, zasto) može i kasnije. */
+  { id: 'andrija', ime: 'Sv. Andrija', gen: 'sv. Andrije', postaja: 'Carigrad', uskoro: true,
+    zivot: 'Petrov brat, ribar iz Betsaide. Prvi je pošao za Isusom i doveo mu brata (usp. Iv 1,40-42). Prema predaji osnovao je Crkvu u Bizantu, današnjem Carigradu.' },
+  { id: 'jakov_st', ime: 'Sv. Jakov Stariji', kratko: 'Sv. Jakov', gen: 'sv. Jakova', postaja: 'Jeruzalem', uskoro: true,
+    zivot: 'Zebedejev sin i Ivanov brat, ribar s Galilejskog jezera. Prvi je od apostola dao život za Krista, u Jeruzalemu (usp. Dj 12,2). Grob mu se štuje u Santiagu de Composteli.' },
+  { id: 'ivan', ime: 'Sv. Ivan Apostol', kratko: 'Sv. Ivan', gen: 'sv. Ivana', postaja: 'Efez', uskoro: true,
+    zivot: 'Učenik kojega je Isus ljubio. Pod križem mu je Isus povjerio svoju Majku (usp. Iv 19,26-27). Napisao je Evanđelje, a pokopan je u Efezu.' },
+  { id: 'filip', ime: 'Sv. Filip', gen: 'sv. Filipa', postaja: 'Hijerapolis', uskoro: true,
+    zivot: 'Apostol iz Betsaide. Prije umnažanja kruhova Isus ga je pitao gdje da kupe kruha za mnoštvo (usp. Iv 6,5-7). Prema predaji umro je u Hijerapolisu, nedaleko od Efeza.' },
+  { id: 'bartol', ime: 'Sv. Bartol', gen: 'sv. Bartola', postaja: 'Rim', uskoro: true,
+    zivot: 'Apostol kojega Ivanovo evanđelje zove Natanael. Isus je za njega rekao da u njemu nema prijevare (usp. Iv 1,47). Moći su mu u Rimu, na otočiću usred Tibera.' },
+  { id: 'toma', ime: 'Sv. Toma', gen: 'sv. Tome', postaja: 'Ortona', uskoro: true,
+    zivot: 'Apostol koji je htio dotaknuti Isusove rane, a onda rekao: „Gospodin moj i Bog moj!” (Iv 20,28). Prema predaji propovijedao je u Indiji, a moći su mu u Ortoni na Jadranu.' },
+  { id: 'matej', ime: 'Sv. Matej', gen: 'sv. Mateja', postaja: 'Kafarnaum', uskoro: true,
+    zivot: 'Carinik iz Kafarnauma. Ostavio je carinarnicu čim mu je Isus rekao: „Pođi za mnom!” (Mt 9,9). Napisao je Evanđelje.' },
+  { id: 'jakov_ml', ime: 'Sv. Jakov Mlađi', kratko: 'Sv. Jakov', gen: 'sv. Jakova', postaja: 'Jeruzalem', uskoro: true,
+    zivot: 'Alfejev sin, prema predaji Isusov rođak. Vodio je Crkvu u Jeruzalemu (usp. Dj 15,13) i napisao Jakovljevu poslanicu.' },
+  { id: 'tadej', ime: 'Sv. Juda Tadej', gen: 'sv. Jude Tadeja', postaja: 'Rim', uskoro: true,
+    zivot: 'Apostol kojeg zovu i Tadej, da ga se ne miješa s Judom izdajnikom. Na Posljednjoj večeri pitao je Isusa zašto se ne objavi svijetu (usp. Iv 14,22). Moći su mu u Bazilici sv. Petra.' },
+  { id: 'simun', ime: 'Sv. Šimun', gen: 'sv. Šimuna', postaja: 'Rim', uskoro: true,
+    zivot: 'Apostol kojeg zovu Revnitelj (usp. Lk 6,15). Prema predaji propovijedao je zajedno s Judom Tadejem, a moći su im zajedno u Bazilici sv. Petra.' },
+  { id: 'matija', ime: 'Sv. Matija', gen: 'sv. Matije', postaja: 'Jeruzalem', uskoro: true,
+    zivot: 'Pratio je Isusa od krštenja do uzašašća. Nakon Judine izdaje apostoli su ga ždrijebom izabrali da bude dvanaesti (usp. Dj 1,21-26).' },
+  { id: 'noa', ime: 'Noa', gen: 'Noe', postaja: 'Ararat', uskoro: true,
+    zivot: 'Pravednik koji je po Božjoj riječi sagradio korablju i u njoj spasio svoju obitelj i životinje od potopa. Poslije potopa Bog je na nebo stavio dugu kao znak saveza (usp. Post 9,13).' },
+  { id: 'abraham', ime: 'Abraham', gen: 'Abrahama', postaja: 'Hebron', uskoro: true,
+    zivot: 'Otac vjere. Na Božji poziv ostavio je svoj kraj, a Bog mu je obećao potomstvo brojno kao zvijezde na nebu (usp. Post 15,5).' },
+  { id: 'josip_eg', ime: 'Josip Egipatski', gen: 'Josipa', postaja: 'Egipat', uskoro: true,
+    zivot: 'Jakovljev sin kojega je otac darivao posebnom haljinom, a braća prodala u Egipat. Ondje je tumačio faraonove sne, spasio zemlju od gladi i oprostio braći (usp. Post 45,4-5).' },
+  { id: 'mojsije', ime: 'Mojsije', gen: 'Mojsija', postaja: 'Sinaj', uskoro: true,
+    zivot: 'Izveo je Izraelce iz Egipta kroz Crveno more. Na gori Sinaju primio je od Boga ploče s Deset zapovijedi (usp. Izl 20,1-17).' },
+  { id: 'david', ime: 'Kralj David', gen: 'Davida', postaja: 'Betlehem', uskoro: true,
+    zivot: 'Pastir iz Betlehema koji je praćkom pobijedio diva Golijata (usp. 1 Sam 17). Postao je kralj, svirao harfu i pjevao psalme.' },
+  { id: 'estera', ime: 'Kraljica Estera', gen: 'Estere', postaja: 'Suza', uskoro: true,
+    zivot: 'Židovska djevojka koja je postala perzijska kraljica. Hrabro je, ne čekajući poziv, stala pred kralja i spasila svoj narod (usp. Est 4,16).' },
+  { id: 'ilija', ime: 'Prorok Ilija', gen: 'Ilije', postaja: 'Karmel', uskoro: true,
+    zivot: 'Veliki prorok. Gavrani su mu donosili kruh, na gori Karmelu molitvom je spustio oganj s neba, a na nebo je otišao u ognjenim kolima (usp. 2 Kr 2,11).' },
+  { id: 'jona', ime: 'Prorok Jona', gen: 'Jone', postaja: 'Jafa', uskoro: true,
+    zivot: 'Bježao je od Božjeg poziva lađom iz Jafe. Velika ga je riba progutala i nakon tri dana izbacila na kopno (usp. Jon 2,1-11), pa je otišao propovijedati u Ninivu.' },
+  { id: 'tobija', ime: 'Tobija', gen: 'Tobije', postaja: 'Niniva', uskoro: true,
+    zivot: 'Sin pobožnog Tobita. Na dalekom putu pratio ga je arkanđeo Rafael, a žučju ribe ulovljene u Tigrisu izliječio je očeve oči (usp. Tob 11,11-13).' },
+  { id: 'rafael', ime: 'Sv. Rafael arkanđeo', kratko: 'Sv. Rafael', gen: 'sv. Rafaela', postaja: 'Niniva', uskoro: true,
+    zivot: 'Arkanđeo čije ime znači „Bog liječi”. Kao suputnik vodio je i čuvao Tobiju na putu (usp. Tob 12,15), pa je zaštitnik putnika i hodočasnika.' },
+  { id: 'danijel', ime: 'Prorok Danijel', gen: 'Danijela', postaja: 'Babilon', uskoro: true,
+    zivot: 'Mladić u Babilonu koji se molio Bogu i kad je to bilo zabranjeno. Bacili su ga u lavlju jamu, a Bog je poslao anđela da zatvori ralje lavovima (usp. Dn 6,23).' }
 ];
 /* ===== SKUPINE: album ima tri kartice (tabove), redom: apostoli, stari biblijski likovi, sveci.
    Skupina samo bira na kojoj se kartici svetac pokazuje; dijelovi i dalje dolaze nasumično iz cijelog albuma (niz), pa raspored
@@ -85,7 +126,7 @@ const SV = [
 const SKUPINE = [
   { id: 'apostoli', ime: 'Apostoli', sv: ['josip', 'marija',   // navrhu, otključani svakome; zatim apostoli redom iz Mt 10,2-4, pa Matija i Pavao
     'petar', 'andrija', 'jakov_st', 'ivan', 'filip', 'bartol', 'toma', 'matej', 'jakov_ml', 'tadej', 'simun', 'matija', 'pavao'] },
-  { id: 'stari', ime: 'Stari zavjet', sv: ['noa', 'abraham', 'josip_eg', 'mojsije', 'david', 'salomon', 'ilija', 'jona', 'tobija', 'danijel'] },
+  { id: 'stari', ime: 'Stari zavjet', sv: ['noa', 'abraham', 'josip_eg', 'mojsije', 'david', 'estera', 'ilija', 'jona', 'tobija', 'rafael', 'danijel'] },
   { id: 'sveci', ime: 'Sveci', sv: ['franjo', 'klara', 'antun', 'duje', 'vlaho', 'nikola', 'jelena'] }
 ];
 const IDX = new Map(SV.map((s, i) => [s.id, i]));
@@ -116,43 +157,73 @@ function izvori() {   // popis zarađenih dijelova redom: jedan dio za svaki zav
 }
 function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 let A = null;
+const fnv = t => { let h = 2166136261; for (const ch of String(t)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 function sjeme() {   // isto sjeme na svim uređajima istog hodočasnika, ako je prijava već tu
   const p = store.get('hodocasnik2:prijava'), id = p && typeof p.id === 'string' ? p.id : '';
-  if (!id) return Math.floor(Math.random() * 1e9);
-  let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return h >>> 0;
+  return id ? fnv(id) : Math.floor(Math.random() * 1e9);
 }
+/* Dobiveni dijelovi pamte se kao popis [id sveca, mjesto] (A.dob), pa im ništa ne mijenja ni novi svetac ni novi raspored.
+   Stari zapis (v: 2) pamtio je samo broj preuzetih dijelova: oni se jednom izračunaju iz starog redoslijeda (stariNiz) i spreme. */
 function ucitaj() {
   let a = store.get(KEY), novo = false;
-  if (!a || a.v !== 2) { a = { v: 2 }; novo = true; }
+  if (!a || a.v !== 3 || !Array.isArray(a.dob)) {
+    const st = store.get(STARI_KEY), n = st && st.v === 2 && Number.isInteger(st.vidjeno) && st.vidjeno > 0 ? st.vidjeno : 0;
+    a = { v: 3, seed: st && Number.isInteger(st.seed) ? st.seed : sjeme(), dob: [] };
+    if (n) a.dob = stariNiz(a.seed).slice(0, n).map(([si, k]) => [SV[si].id, k]);
+    novo = true;
+  }
   if (!Number.isInteger(a.seed)) { a.seed = sjeme(); novo = true; }
-  if (!Number.isInteger(a.vidjeno) || a.vidjeno < 0) { a.vidjeno = 0; novo = true; }
+  const bilo = new Set(), dob = a.dob.filter(p => {   // samo valjani dijelovi svetaca koji su slagalice, svaki jednom
+    const si = Array.isArray(p) ? IDX.get(p[0]) : undefined, k = si === undefined ? -1 : p[1], kl = p && p[0] + '|' + k;
+    if (si === undefined || SV[si].otkljucan || !Number.isInteger(k) || k < 0 || k >= N || bilo.has(kl)) return false;
+    bilo.add(kl); return true;
+  });
+  if (dob.length !== a.dob.length) { a.dob = dob; novo = true; }
   A = a; if (novo) spremi();   // sjeme se pamti odmah, da tajni dio ne promijeni oblik
   return a;
 }
-const spremi = () => store.set(KEY, A);
+// uz novi zapis i stari broj, da i stara verzija igre (otvorena u drugoj kartici) vidi koliko je dijelova preuzeto
+const spremi = () => { store.set(KEY, A); store.set(STARI_KEY, { v: 2, seed: A.seed, vidjeno: A.dob.length }); };
 const mijesaj = (r, o) => { for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
-/* Nasumični redoslijed svih 90 dijelova za ovog igrača: svaki dan dio nasumičnog sveca među OTVORENIH, nasumično mjesto. */
-let NIZ = null;
-function niz() {
-  if (NIZ && NIZ.seed === A.seed) return NIZ.L;
-  const r = rnd(A.seed), red = mijesaj(r, [...Array(STARI.length).keys()]), otv = red.slice(0, OTVORENIH), slob = STARI.map(() => mijesaj(r, [...Array(N).keys()])), L = [];
+/* Stari redoslijed (do prosinca 2026.): svih 90 dijelova prvih deset svetaca (STARI), svaki dan dio nasumičnog sveca među
+   OTVORENIH. Treba samo za prijenos starog zapisa; Josipovi dijelovi ispadaju (otključan je), pa ono iza njih stigne ranije. */
+function stariNiz(seed) {
+  const r = rnd(seed), red = mijesaj(r, [...Array(STARI.length).keys()]), otv = red.slice(0, OTVORENIH), slob = STARI.map(() => mijesaj(r, [...Array(N).keys()])), L = [];
   let dalje = otv.length;
   while (otv.length) {
     const j = Math.floor(r() * otv.length), si = otv[j];
     L.push([si, slob[si].pop()]);
     if (!slob[si].length) { otv.splice(j, 1); if (dalje < red.length) otv.push(red[dalje++]); }
   }
-  // stari indeksi u nove; dijelovi sveca koji je sad otključan svakome (Josip) ispadaju, pa ono što je došlo iza njih stigne ranije
-  NIZ = { seed: A.seed, L: L.map(([o, k]) => [IDX.get(STARI[o]), k]).filter(([si]) => !SV[si].otkljucan) }; return NIZ.L;
+  return L.map(([o, k]) => [IDX.get(STARI[o]), k]).filter(([si]) => !SV[si].otkljucan);
+}
+const SVI = [...Array(N).keys()];
+/* Sljedeći dio: dolazi od najviše OTVORENIH svetaca odjednom, najprije onih koje je igrač već počeo, pa novih po nasumičnom
+   prvenstvu iz sjemena. Sveca i mjesto bira sjeme s brojem već dobivenih dijelova. Sve ovisi samo o sjemenu i o onome što je
+   već dobiveno, pa svetac koji dobije sličicu uđe u igru bez ikakve promjene onoga što je već stiglo. */
+let SLJ = null;
+function sljedeci() {
+  const kl = A.seed + '|' + A.dob.length;
+  if (SLJ && SLJ.kl === kl) return SLJ.p;
+  const ima = new Map();
+  A.dob.forEach(([id, k]) => { if (!ima.has(id)) ima.set(id, new Set()); ima.get(id).add(k); });
+  const br = si => ima.has(SV[si].id) ? ima.get(SV[si].id).size : 0, zap = [], nov = [];
+  SLAG.forEach(si => { if (br(si) < N) (br(si) ? zap : nov).push(si); });
+  nov.sort((x, y) => fnv(A.seed + ':' + SV[x].id) - fnv(A.seed + ':' + SV[y].id));
+  const otv = zap.concat(nov.slice(0, Math.max(0, OTVORENIH - zap.length)));
+  let p = null;
+  if (otv.length) {
+    const r = rnd(fnv(kl)), si = otv[Math.floor(r() * otv.length)], s = ima.get(SV[si].id), fale = SVI.filter(k => !(s && s.has(k)));
+    p = [si, fale[Math.floor(r() * fale.length)]];
+  }
+  SLJ = { kl, p }; return p;
 }
 let IZ = [];
-function osvjeziStanje() { ucitaj(); IZ = izvori(); if (A.vidjeno > IZ.length) { A.vidjeno = IZ.length; spremi(); } }
-const SVI = [...Array(N).keys()];
-const imaju = si => SV[si].uskoro ? [] : SV[si].otkljucan ? SVI : niz().slice(0, A.vidjeno).filter(p => p[0] === si).map(p => p[1]);
-const ceka = () => Math.max(0, IZ.length - A.vidjeno);
+function osvjeziStanje() { ucitaj(); IZ = izvori(); if (A.dob.length > IZ.length) { A.dob = A.dob.slice(0, IZ.length); spremi(); } }
+const imaju = si => SV[si].uskoro ? [] : SV[si].otkljucan ? SVI : A.dob.filter(p => p[0] === SV[si].id).map(p => p[1]);
+const ceka = () => Math.max(0, IZ.length - A.dob.length);
 const gotovi = () => IMA_SLIKU.filter(i => imaju(i).length >= N).length;
-const pun = () => A.vidjeno >= SLAG.length * N;
+const pun = () => !sljedeci();
 
 /* ===== POMOĆNO CRTANJE: platno, odsjaj i obris dijela ===== */
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
@@ -264,7 +335,7 @@ function silueta(si, U) {   // zaključana sličica: zvjezdana poleđina s križ
 /* ===== SLAGALICA: oblici dijelova (jezičci su isti za sve igrače) =====
    Dijelovi pokrivaju prozor okvira (6–90 × 7–115 jedinica); okvir s imenom uvijek je navrhu. */
 const EDGES = SV.map((s, si) => {   // broj iz prvog popisa (STARI), da oblici dijelova ostanu isti
-  const i = STARI.includes(s.id) ? STARI.indexOf(s.id) : STARI.length + si, r = rnd(7919 * (i + 3));
+  const i = STARI.includes(s.id) ? STARI.indexOf(s.id) : 100 + fnv(s.id) % 100000, r = rnd(7919 * (i + 3));
   return { h: [...Array(ROWS - 1)].map(() => [...Array(COLS)].map(() => r() < .5 ? 1 : -1)), v: [...Array(ROWS)].map(() => [...Array(COLS - 1)].map(() => r() < .5 ? 1 : -1)) };
 });
 const kut = k => [PX0 + (k % COLS) * CELLW, PY0 + Math.floor(k / COLS) * CELLH];
@@ -433,7 +504,7 @@ function ekranDio() {
   const P = poz(); P.innerHTML = ''; vrh();
   if (pun()) { P.appendChild(el('div', 'al-ploca al-ulaz', `<div class="al-nad">Album svetaca</div><h3>Album je pun!</h3><p>Svi sveci iz albuma putuju s tobom.</p>`)); return; }
   if (!ceka()) { album(); return; }
-  const iz = IZ[A.vidjeno], ostalo = ceka(), [si, k] = niz()[A.vidjeno];
+  const iz = IZ[A.dob.length], ostalo = ceka(), [si, k] = sljedeci();
   const p = el('div', 'al-ploca al-ulaz', `<div class="al-nad">Završeni put · ${datum(iz.d)}</div>
     <h3>Novi dio slagalice!</h3>
     <div class="al-mini"><span class="al-mc"></span><div><b>Čiji je ovaj dio?</b><small>Preuzmi ga i otkrij kojem svecu pripada.</small></div></div>
@@ -451,7 +522,7 @@ async function preuzmi() {
 }
 async function animacija() {
   if (pun() || !ceka()) return;
-  const [si, k] = niz()[A.vidjeno], s = SV[si], P = poz();
+  const [si, k] = sljedeci(), s = SV[si], P = poz();
   if (!reduce && window.Zvuk && Zvuk.efekt) Zvuk.efekt('album_dolazi');   // uzbuđenje: pop, crescendo dok se vrti, prasak kad se otkrije (2,2 s)
   const dno = P.querySelector('.al-dno'); if (dno) dno.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(20px)' }], { duration: 260, fill: 'forwards' });
   await wait(240);
@@ -525,7 +596,7 @@ async function animacija() {
     { transform: `translate(${mx}px,${my}px) scale(${(1 + 1 / BIG) / 2 + .08}) rotate(${c === 0 ? -8 : 8}deg)`, offset: .45 },
     { transform: `translate(${tx}px,${ty}px) scale(${1 / BIG}) rotate(0deg)` }], { duration: 620, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' }).finished;
   // 5) dio sjedne: utor se zatvori, dio poskoči, prsten svjetla
-  A.vidjeno++; spremi(); tockica();
+  A.dob.push([s.id, k]); spremi(); tockica();
   const ima = imaju(si), staro = un.querySelector('.al-prazno'), novo = prazniDijelovi(si, u * DPR, ima);
   novo.style.cssText = staro.style.cssText; novo.className = 'al-prazno'; staro.replaceWith(novo);
   const de = dioEl(si, k, u); ispodRama(un, de); leti.remove();
@@ -597,7 +668,7 @@ let KART = 0;
 function album(otvori) {
   const P = poz(); P.innerHTML = ''; vrh();
   // otvara se kartica sveca kojeg treba pokazati, inače kartica zadnjeg preuzetog dijela
-  KART = otvori != null ? skupinaOd(otvori) : A.vidjeno ? skupinaOd(niz()[A.vidjeno - 1][0]) : 0;
+  KART = otvori != null ? skupinaOd(otvori) : A.dob.length ? skupinaOd(IDX.get(A.dob[A.dob.length - 1][0])) : 0;
   const w = el('div', 'al-ulaz al-albm');   // stoji navrhu, da kartice ne skaču kad je skupina kratka
   const tl = el('div', 'al-tabovi'); tl.setAttribute('role', 'tablist'); tl.setAttribute('aria-label', 'Skupine u albumu');
   const pan = el('div', 'al-pan'); pan.id = 'alPan'; pan.setAttribute('role', 'tabpanel');
@@ -626,7 +697,10 @@ function album(otvori) {
     const g = el('div', 'al-mreza');
     ii.forEach(i => {
       const s = SV[i];
-      if (s.uskoro) { g.appendChild(uskoro(s, u)); return; }
+      if (s.uskoro) {
+        const b = el('button', 'al-kar'); b.type = 'button'; b.setAttribute('aria-label', `${s.ime}, uskoro`);
+        b.appendChild(uskoro(s, u)); b.onclick = () => detalj(i); g.appendChild(b); return;
+      }
       const b = el('button', 'al-kar'); b.type = 'button';
       const n = imaju(i).length;
       b.setAttribute('aria-label', `${s.ime}, ${n >= N ? 'složen' : n ? `${n} od ${N} dijelova` : 'zaključan'}`);
@@ -649,16 +723,20 @@ function uskoro(s, u) {   // lik koji još nema sličicu: zvjezdana poleđina, i
   const W = CW * u, H = CH * u, o = el('div', 'al-okvir al-usk'), un = el('div', 'al-unutra'), c = kopija(silueta(0, u * DPR));
   un.style.width = W + 'px'; un.style.height = H + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px'; c.className = 'al-pol';
   un.appendChild(c); o.appendChild(un); o.appendChild(el('span', 'al-zakl', `<b>${esc(s.ime)}</b>uskoro`));
-  o.setAttribute('role', 'img'); o.setAttribute('aria-label', `${s.ime}, uskoro`); return o;
+  return o;
 }
 function detalj(i) {
   const s = SV[i], n = imaju(i).length, m = el('div', 'al-modal'), l = el('div', 'al-list');
   l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', s.ime);
-  const u = velicina(2.3), ow = el('div', 'al-okvirW'); ow.appendChild(okvir(i, u, { silueta: true }));
+  const u = velicina(2.3), ow = el('div', 'al-okvirW'); ow.appendChild(s.uskoro ? uskoro(s, u) : okvir(i, u, { silueta: true }));
   l.appendChild(ow);
-  const kz = karizma(i, n >= N ? 'Karizma' : `Karizma · složeno ${n}/${N}`); if (n < N) kz.classList.add('blijedo');
-  l.appendChild(kz);
-  l.appendChild(el('p', 'al-ziv', n ? `<b>${esc(s.ime)}</b> · ${esc(s.postaja)}. ${esc(s.zivot)}` : `<b>${esc(s.ime)}</b> · ${esc(s.postaja)}. Još nemaš nijedan njegov dio: dijelovi dolaze nasumično, po jedan za svaki završeni dnevni put.`));
+  if (s.kar) {   // karizmu dobije svetac kad mu je smislimo; dotad je nema
+    const kz = karizma(i, n >= N ? 'Karizma' : `Karizma · složeno ${n}/${N}`); if (n < N) kz.classList.add('blijedo');
+    l.appendChild(kz);
+  }
+  const gl = `<b>${esc(s.ime)}</b> · ${esc(s.postaja)}. `;
+  l.appendChild(el('p', 'al-ziv', s.uskoro ? `${gl}${esc(s.zivot)}<br><i>Sličica stiže uskoro, a onda i dijelovi slagalice.</i>`
+    : n ? gl + esc(s.zivot) : `${gl}Još nemaš nijedan njegov dio: dijelovi dolaze nasumično, po jedan za svaki završeni dnevni put.`));
   const b = el('button', 'al-btn tamni', 'Zatvori'); b.type = 'button'; b.onclick = () => m.remove(); l.appendChild(b);
   m.appendChild(l); m.onclick = e => { if (e.target === m) m.remove(); };
   box.appendChild(m); b.focus({ preventScroll: true });
@@ -676,13 +754,13 @@ async function kraj(el2, dnevni, dan) {
   const n = ceka();
   if (pun()) { el2.innerHTML = '<p class="note al-krajn">Album svetaca je pun: svi sveci iz albuma putuju s tobom.</p>'; return; }
   if (n) {
-    const [si, k] = niz()[A.vidjeno];
+    const [si, k] = sljedeci();
     el2.innerHTML = `<div class="owon al-kraj in"><span class="al-mc"></span><div class="al-kt"><b>Novi dio slagalice!</b>
       <small>Album svetaca · preuzmi ga i otkrij čiji je</small></div>
       <button class="btn gold" type="button" id="alKraj">Preuzmi dio</button></div>`;
     { const mc = el2.querySelector('.al-mc'); mc.appendChild(kopija(poledjina(si, k, 1.1 * DPR), DIO_W * 1.1, DIO_H * 1.1)); odsjajNa(mc, DIO_W * 1.1); }
   } else {
-    el2.innerHTML = `<p class="note al-krajn"><span class="al-mc"></span><span>Album svetaca: ${gotovi()} od ${IMA_SLIKU.length} svetaca, ${A.vidjeno} od ${SLAG.length * N} dijelova. Sljedeći dio dobivaš za sljedeći završeni put. <button class="skip" type="button" id="alKraj">Album</button></span></p>`;
+    el2.innerHTML = `<p class="note al-krajn"><span class="al-mc"></span><span>Album svetaca: ${gotovi()} od ${IMA_SLIKU.length} svetaca, ${A.dob.length} od ${SLAG.length * N} dijelova. Sljedeći dio dobivaš za sljedeći završeni put. <button class="skip" type="button" id="alKraj">Album</button></span></p>`;
     el2.querySelector('.al-mc').appendChild(kopija(ikonaDijela(), 30, 30));
   }
   el2.querySelector('#alKraj').onclick = () => otvori(n ? null : 'album');
@@ -695,8 +773,8 @@ async function pripremi(lagano) {
   await priprema();
   if (lagano) return;
   for (const ime in FX) await fxOkviri(ime);
-  osvjeziStanje(); const nx = niz()[Math.min(A.vidjeno, niz().length - 1)];
+  osvjeziStanje(); const nx = sljedeci();
   if (nx) { await traka(nx[0], 'disanje'); await traka(nx[0], 'pozdrav'); }
 }
-window.Album = { otvori, zatvori, kraj, pripremi, osvjezi: () => { osvjeziStanje(); tockica(); }, SV: IMA_SLIKU.map(i => SV[i]), stanje: () => ({ dijelova: IZ.length, preuzeto: A.vidjeno, sveci: gotovi() }), KARIZME_RADE };
+window.Album = { otvori, zatvori, kraj, pripremi, osvjezi: () => { osvjeziStanje(); tockica(); }, SV: IMA_SLIKU.map(i => SV[i]), stanje: () => ({ dijelova: IZ.length, preuzeto: A.dob.length, sveci: gotovi() }), KARIZME_RADE };
 }
