@@ -22,3 +22,6 @@ node_modules
 # Tajne nikad ne idu u objavu
 .env*
 .dev.vars*
+
+# Provjere alata (alati/album_lik.py)
+/likovi/album/proba_*.png
