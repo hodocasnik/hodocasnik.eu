@@ -1,0 +1,6 @@
+# hodocasnik.eu: tražilice smiju sve. Radne stranice (likovi/, vozila/pregled.html) imaju <meta name="robots" content="noindex">,
+# a ne Disallow, jer igra iz tih mapa učitava slike koje Google treba vidjeti.
+User-agent: *
+Allow: /
+
+Sitemap: https://hodocasnik.eu/sitemap.xml

@@ -1,5 +1,6 @@
 # Sigurnosna zaglavlja za hodocasnik.eu (Cloudflare Workers static assets čita ovu datoteku).
 # CSP: skripte samo s ove adrese (nema inline skripti: KASNIJE je u kasnije.js, Stanje na putu u put-stanje.js),
+# (JSON-LD za Google u index.html nije skripta koja se izvodi, pa ga CSP ne dira),
 # veza samo na Supabase, slike/zvuk s ove adrese ili blob:/data:, stilovi inline dopušteni (style="" iz JS-a).
 # Provjereno 16. 12. 2026. u report-only načinu na živoj igri: bez kršenja.
 # Nova vanjska adresa (CDN, API) mora se dodati ovdje, inače je preglednik blokira.
