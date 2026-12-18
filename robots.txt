@@ -1,0 +1,5 @@
+# Tražilice smiju čitati cijelu stranicu.
+User-agent: *
+Allow: /
+
+Sitemap: https://hodocasnik.eu/sitemap.xml
