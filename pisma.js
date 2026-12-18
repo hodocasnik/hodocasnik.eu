@@ -24,7 +24,8 @@ const MJESECI = ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipn
 const jd = (n, a, b, c) => { const m = n % 10, s = n % 100; return m === 1 && s !== 11 ? a : (m >= 2 && m <= 4 && (s < 12 || s > 14) ? b : c); };
 const SLIKE = new Set(['petar', 'franjo', 'klara', 'antun', 'duje', 'vlaho', 'nikola', 'pavao', 'josip', 'marija', 'jelena',
   'andrija', 'jakov_st', 'ivan', 'filip', 'bartol', 'toma', 'matej', 'jakov_ml', 'tadej', 'simun', 'matija', 'noa', 'abraham', 'josip_eg', 'mojsije', 'david', 'estera', 'ilija', 'jona', 'tobija', 'rafael', 'danijel',
-  'isus', 'marta', 'marija_bet', 'magdalena', 'adam', 'eva', 'sara', 'melkisedek', 'jakov_iz', 'josua', 'salomon', 'ezekiel', 'katarina', 'ignacije', 'terezija', 'filip_neri', 'franjo_sal', 'don_bosco', 'savio', 'padre_pio', 'faustina', 'carlo']);   // likovi/album/sveci
+  'isus', 'marta', 'marija_bet', 'magdalena', 'adam', 'eva', 'sara', 'melkisedek', 'jakov_iz', 'josua', 'salomon', 'ezekiel', 'katarina', 'ignacije', 'terezija', 'filip_neri', 'franjo_sal', 'don_bosco', 'savio', 'padre_pio', 'faustina', 'carlo',
+  'mala_terezija', 'majka_terezija', 'ivan_pavao', 'nikola_tav', 'leopold', 'marko_kriz', 'kristofor', 'juraj', 'jeronim', 'ivan_krst', 'lazar', 'stjepan', 'gabrijel', 'mihael', 'izak', 'rebeka', 'rahela', 'ruta', 'judita', 'izaija']);   // likovi/album/sveci
 const KORACI = ['Čitaj', 'Razmisli', 'Moli', 'Amen'];
 const reduciraj = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

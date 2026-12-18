@@ -1,6 +1,6 @@
 # Album svetaca: likovi iz PixelLaba
 
-U prosincu 2026. 43 nova lika dobila su sličicu, disanje, naklon i pozadinu u PixelLabu: najprije 22 (apostoli i Stari zavjet), a 19. prosinca još 21 (Isusove učenice, još likova Staroga zavjeta i sveci od srednjeg vijeka do danas) i Isus. Svi osim Isusa, Josipa i Gospe (navrhu albuma, otključani svakome) su slagalice. Lik bez sličice može se i dalje dodati s `uskoro: true`: stoji u albumu kao „Uskoro” (ime i kratki životopis, bez dijelova). Kad dobije sličicu, odmah ulazi u slagalice: nitko ne gubi ništa što je već dobio, a novi svetac počne stizati čim se oslobodi jedno od tri otvorena mjesta (`sljedeci()` u `album.js`).
+U prosincu 2026. 63 nova lika dobila su sličicu, disanje i pozadinu u PixelLabu: najprije 22 (apostoli i Stari zavjet), a 19. prosinca još 21 (Isusove učenice, još likova Staroga zavjeta i sveci od srednjeg vijeka do danas) i Isus, pa u drugom krugu još 20. Prva 43 imaju i naklon, a od zadnjih 20 samo petero (vidi tablicu); ostali imaju `pozdrav: false`. Svi osim Isusa, Josipa i Gospe (navrhu albuma, otključani svakome) su slagalice. Lik bez sličice može se i dalje dodati s `uskoro: true`: stoji u albumu kao „Uskoro” (ime i kratki životopis, bez dijelova). Kad dobije sličicu, odmah ulazi u slagalice: nitko ne gubi ništa što je već dobio, a novi svetac počne stizati čim se oslobodi jedno od tri otvorena mjesta (`sljedeci()` u `album.js`).
 
 ## Kako su napravljeni (prosinac 2026.)
 
@@ -8,7 +8,9 @@ U prosincu 2026. 43 nova lika dobila su sličicu, disanje, naklon i pozadinu u P
 - **Disanje:** `animate_character`, mode pixminimax, 8 okvira, samo jug (1 generacija): „very subtle calm idle breathing: chest and shoulders rise and fall gently, head stays almost still, feet planted, holding everything steady, loops seamlessly”. Album uzima prvih 8 od 9 okvira.
 - **Naklon (pozdrav):** pixminimax, 12 okvira, jug (2 generacije): „greets warmly: gives a small kind nod and a gentle bow of the head and shoulders, then straightens up and returns to standing exactly as at the start, smiling”.
 - **Pozadina:** `create_image_pixflux` 192×256 (1 generacija) iz izreza slike postaje s puta (`pozadina/<postaja>.webp`, 288×384 smanjeno na 192×256) kao `init_image`; jačina 250–300 za postaje s puta, 80–150 kad se mijenja mjesto (Egipat, Babilon…). Opis: „Portrait album card background, crisp pixel-art landscape in a warm Ghibli-like hand-painted style: <mjesto>, soft blue sky with white clouds, open ground in the lower part, no people”.
-- Sve je skupljeno alatom `alati/album_lik.py` (dolje). Ukupno oko 250 generacija za prva 22 lika i 23 pozadine, a oko 215 za drugih 21 i Isusa (s nekoliko ponovljenih).
+- Sve je skupljeno alatom `alati/album_lik.py` (dolje). Ukupno oko 250 generacija za prva 22 lika i 23 pozadine, oko 215 za drugih 21 i Isusa i 167 za zadnjih 20 (s nekoliko ponovljenih).
+- **Naklon od 8 okvira** stoji 1 generaciju umjesto 2 (pixminimax naplaćuje 4 i 8 okvira jednako); tako su napravljeni nakloni u drugom krugu.
+- **Aureola koju PixelLab sam nacrta** (Mihael) makne se iz mirne slike skriptom, a disanje se onda napravi od te slike (`animate_character` s `custom_start_frame_url`), da ni ono nema aureolu. Alat `album_lik.py` tada dobije popravljenu mirnu sliku.
 - **Skidanje:** cijeli lik sa svim animacijama skine se kao ZIP bez prijave: `https://api.pixellab.ai/mcp/characters/<id lika>/download` (mape `Idle/rotations/south.png` i `Idle/animations/<ime animacije>/south/frame_000.png` …), a gotova slika s `https://api.pixellab.ai/mcp/images/<job id>/download`.
 
 ## Koraci
@@ -93,6 +95,33 @@ Isus je PixelLab lik s puta („Isus Ghibli A”): sličica je njegov pogled spr
 | `padre_pio` | Sv. Pio iz Pietrelcine | Sveci | San Giovanni Rotondo | elderly Capuchin, grey-white beard, brown habit with hood, white rope belt, brown fingerless gloves, rosary |
 | `faustina` | Sv. Faustina Kowalska | Sveci | Krakov | young nun in a black habit with white coif, small picture of the Divine Mercy (red and pale rays) |
 | `carlo` | Sv. Carlo Acutis | Sveci | Asiz | teenage boy, wavy dark hair, red polo shirt, jeans, white sneakers, backpack, small laptop |
+
+### Dodano 19. prosinca 2026., drugi krug
+
+Dorin izbor: sveci našeg doba, hrvatski sveci, zaštitnici putnika, arkanđeli, Isusovi prijatelji, hrabre žene s Izaijom i patrijarsi. Naklon (8 okvira) imaju Ivan Pavao II., Majka Terezija, Mala Terezija, Nikola Tavelić i Leopold Mandić.
+
+| id | Ime | Skupina | Pozadina | Opis za PixelLab |
+|---|---|---|---|---|
+| `lazar` | Sv. Lazar | Apostoli | Betanija: otvoreni grob u brdu | joyful young man, short brown beard, cream tunic, white linen burial strips loosely draped over his shoulders |
+| `ivan_krst` | Sv. Ivan Krstitelj | Apostoli | rijeka Jordan | wild dark hair and beard, camel-hair tunic, leather belt, red mantle, reed staff with a small cross and scroll banner, lamb |
+| `stjepan` | Sv. Stjepan prvomučenik | Apostoli | gradska vrata Jeruzalema | young deacon, red dalmatic over white alb, palm branch and a book |
+| `gabrijel` | Sv. Gabrijel arkanđeo | Apostoli | Nazaret u jutarnjem svjetlu | young angel, golden curls, white wings, white robe, sky-blue mantle, white lily |
+| `mihael` | Sv. Mihael arkanđeo | Apostoli | Monte Sant’Angelo | young angel, auburn hair, white wings, golden armour, red cape, sword pointing down, shield with a cross (PixelLab je nacrtao aureolu i iskrice: maknute skriptom) |
+| `izak` | Izak | Stari zavjet | gora Morija sa žrtvenikom | young man, curly black hair, striped robe, bundle of firewood on his back, small ram |
+| `rebeka` | Rebeka | Stari zavjet | zdenac kod Harana s devama | young woman, black braid, striped headscarf, turquoise dress, big clay water jar |
+| `rahela` | Rahela | Stari zavjet | brežuljci kod Betlehema s ovcama | young shepherdess, light green veil, violet dress, shepherd's crook, sheep |
+| `ruta` | Ruta | Stari zavjet | žetva ječma kod Betlehema | young woman, ochre headscarf, rust apron, bundle of golden wheat sheaves |
+| `judita` | Judita | Stari zavjet | Betulija na brdu | brave widow, black hair, purple veil and dress with gold, basket of bread, no weapons |
+| `izaija` | Prorok Izaija | Stari zavjet | Jeruzalem na Sionu | grey-brown beard, white robe, violet mantle, open scroll |
+| `kristofor` | Sv. Kristofor | Sveci | gaz preko rijeke | gentle giant, curly hair and beard, green tunic, red cloak, staff, Child Jesus with a globe on his shoulders |
+| `juraj` | Sv. Juraj | Sveci | Kapadocija | young Roman soldier in silver armour, red cross, red cloak, lance with a banner, tiny tamed green dragon |
+| `jeronim` | Sv. Jeronim | Sveci | Betlehem, Bazilika Rođenja | old scholar, long white beard, red robe, open book and quill, small lion |
+| `nikola_tav` | Sv. Nikola Tavelić | Sveci | Šibenik, katedrala sv. Jakova | Franciscan friar, tonsure, brown habit, palm branch and a small cross |
+| `marko_kriz` | Sv. Marko Križevčanin | Sveci | Križevci | young priest, black cassock, white surplice, red stole, palm branch and a book |
+| `leopold` | Sv. Leopold Bogdan Mandić | Sveci | Padova | tiny elderly Capuchin, round glasses, grey beard, purple confessor's stole, prayer book |
+| `mala_terezija` | Sv. Terezija od Djeteta Isusa | Sveci | Lisieux | young Carmelite nun, crucifix and pink roses |
+| `majka_terezija` | Sv. Majka Terezija | Sveci | stara ulica u Kalkuti | elderly nun in a white sari with blue stripes, hands joined with a rosary |
+| `ivan_pavao` | Sv. Ivan Pavao II. | Sveci | Rim, Trg sv. Petra | smiling pope, white cassock and zucchetto, pastoral staff with a crucifix, waving |
 
 ### Ostalo
 

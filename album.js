@@ -165,19 +165,64 @@ const SV = [
   { id: 'faustina', ime: 'Sv. Faustina Kowalska', kratko: 'Sv. Faustina', gen: 'sv. Faustine', postaja: 'Krakov', lik: { top: 9, dno: 183, cx: 98, hy: 38 },
     zivot: 'Poljska redovnica, apostolica Božjeg milosrđa. Isus je od nje tražio da se naslika njegova slika s natpisom „Isuse, uzdam se u tebe!”. Pokopana je u Krakovu.' },
   { id: 'carlo', ime: 'Sv. Carlo Acutis', kratko: 'Sv. Carlo', gen: 'sv. Carla', postaja: 'Asiz', lik: { top: 8, dno: 185, cx: 98, hy: 39 },
-    zivot: 'Talijanski tinejdžer koji je volio računala i nogomet. Napravio je internetsku izložbu o euharistijskim čudesima, a euharistiju je zvao svojom „autocestom za nebo”. Umro je s 15 godina, a 2025. proglašen je svetim. Grob mu je u Asizu.' }
+    zivot: 'Talijanski tinejdžer koji je volio računala i nogomet. Napravio je internetsku izložbu o euharistijskim čudesima, a euharistiju je zvao svojom „autocestom za nebo”. Umro je s 15 godina, a 2025. proglašen je svetim. Grob mu je u Asizu.' },
+  /* Dodani 19. prosinca 2026. (drugi krug): Isusovi prijatelji i arkanđeli, patrijarsi, Ruta, Judita i Izaija te sveci
+     od prvih mučenika do našeg doba. Naklon imaju Ivan Pavao II., Majka Terezija, Mala Terezija, Nikola Tavelić i Leopold
+     Mandić (8 okvira); ostali samo dišu (pozdrav: false). */
+  { id: 'lazar', ime: 'Sv. Lazar', gen: 'sv. Lazara', postaja: 'Betanija', pozdrav: false, lik: { top: 10, dno: 184, cx: 98, hy: 38 },
+    zivot: 'Brat Marte i Marije iz Betanije i Isusov prijatelj. Kad je umro, Isus je zaplakao, a onda ga je nakon četiri dana pozvao iz groba: „Lazare, izađi!” (Iv 11,43).' },
+  { id: 'ivan_krst', ime: 'Sv. Ivan Krstitelj', kratko: 'Sv. Ivan Krstitelj', gen: 'sv. Ivana Krstitelja', postaja: 'rijeka Jordan', pozdrav: false, lik: { top: 11, dno: 186, cx: 102, hy: 38 },
+    zivot: 'Isusov preteča, sin Zaharije i Elizabete. Propovijedao je u pustinji odjeven u devinu dlaku i krstio Isusa u Jordanu. Kad ga je ugledao, rekao je: „Evo Jaganjca Božjega!” (Iv 1,29).' },
+  { id: 'stjepan', ime: 'Sv. Stjepan prvomučenik', kratko: 'Sv. Stjepan', gen: 'sv. Stjepana', postaja: 'Jeruzalem', pozdrav: false, lik: { top: 9, dno: 185, cx: 100, hy: 39 },
+    zivot: 'Jedan od prvih sedam đakona i prvi mučenik. Kamenovali su ga pred Jeruzalemom, a on je umirući molio: „Gospodine, ne uzmi im to za grijeh!” (Dj 7,60).' },
+  { id: 'gabrijel', ime: 'Sv. Gabrijel arkanđeo', kratko: 'Sv. Gabrijel', gen: 'sv. Gabrijela', postaja: 'Nazaret', pozdrav: false, lik: { top: 11, dno: 183, cx: 99, hy: 38 },
+    zivot: 'Arkanđeo čije ime znači „Bog je jak”. Zahariji je navijestio rođenje Ivana Krstitelja, a Mariji u Nazaretu da će roditi Sina Božjega (usp. Lk 1,26-38).' },
+  { id: 'mihael', ime: 'Sv. Mihael arkanđeo', kratko: 'Sv. Mihael', gen: 'sv. Mihaela', postaja: 'Monte Sant’Angelo', pozdrav: false, lik: { top: 16, dno: 185, cx: 99, hy: 37 },
+    zivot: 'Arkanđeo čije ime znači „Tko je kao Bog?”. Vođa je nebeske vojske koja je pobijedila zmaja, staru zmiju (usp. Otk 12,7-9). Od davnine se štuje u špilji na Monte Sant’Angelu.' },
+  { id: 'izak', ime: 'Izak', gen: 'Izaka', postaja: 'Morija', pozdrav: false, lik: { top: 9, dno: 185, cx: 100, hy: 39 },
+    zivot: 'Sin obećanja kojega su Abraham i Sara dobili u starosti. Na gori Moriji Bog je kušao Abrahama, ali je poštedio Izaka i dao ovna umjesto njega (usp. Post 22,13). Otac je Ezava i Jakova.' },
+  { id: 'rebeka', ime: 'Rebeka', gen: 'Rebeke', postaja: 'Haran', pozdrav: false, lik: { top: 11, dno: 184, cx: 97, hy: 38 },
+    zivot: 'Izakova žena. Kod zdenca je napojila Abrahamova slugu i sve njegove deve, pa je sluga prepoznao da ju je Bog izabrao za Izaka (usp. Post 24,15-20). Majka je Ezava i Jakova.' },
+  { id: 'rahela', ime: 'Rahela', gen: 'Rahele', postaja: 'Betlehem', pozdrav: false, lik: { top: 10, dno: 182, cx: 102, hy: 38 },
+    zivot: 'Pastirica i Jakovljeva ljubljena žena, za koju je Jakov služio četrnaest godina. Majka je Josipa Egipatskog i Benjamina, a pokopana je na putu za Betlehem (usp. Post 35,19).' },
+  { id: 'ruta', ime: 'Ruta', gen: 'Rute', postaja: 'Betlehem', pozdrav: false, lik: { top: 9, dno: 184, cx: 97, hy: 38 },
+    zivot: 'Moapka koja nije htjela ostaviti svekrvu Noemi: „Tvoj narod moj je narod, tvoj Bog moj je Bog” (Rut 1,16). U Betlehemu je pabirčila klasje, udala se za Boaza i postala prabaka kralja Davida.' },
+  { id: 'judita', ime: 'Judita', gen: 'Judite', postaja: 'Betulija', pozdrav: false, lik: { top: 10, dno: 186, cx: 99, hy: 39 },
+    zivot: 'Hrabra i pobožna udovica iz Betulije. Kad je asirska vojska opkolila grad, pouzdala se u Boga, sama otišla u neprijateljski tabor i spasila svoj narod (usp. Jdt 13).' },
+  { id: 'izaija', ime: 'Prorok Izaija', gen: 'Izaije', postaja: 'Jeruzalem', pozdrav: false, lik: { top: 12, dno: 181, cx: 98, hy: 37 },
+    zivot: 'Veliki prorok u Jeruzalemu. Navijestio je da će djevica začeti i roditi sina i da će mu ime biti Emanuel, „S nama Bog” (usp. Iz 7,14). Serafin mu je užarenim ugljenom očistio usne (usp. Iz 6,6-7).' },
+  { id: 'kristofor', ime: 'Sv. Kristofor', gen: 'sv. Kristofora', postaja: 'Likija', pozdrav: false, lik: { top: 9, dno: 185, cx: 106, hy: 39 },
+    zivot: 'Prema predaji div koji je putnike prenosio preko rijeke. Jedne noći nosio je dijete koje mu je bilo sve teže, a ono mu je reklo da nosi Krista, koji nosi cijeli svijet. Zaštitnik je putnika i vozača.' },
+  { id: 'juraj', ime: 'Sv. Juraj', gen: 'sv. Jurja', postaja: 'Kapadocija', pozdrav: false, lik: { top: 9, dno: 185, cx: 102, hy: 39 },
+    zivot: 'Rimski vojnik iz Kapadocije koji je dao život za Krista. Predaja ga slika kako pobjeđuje zmaja, znak pobjede vjere nad zlom. Zaštitnik je vojnika i izviđača.' },
+  { id: 'jeronim', ime: 'Sv. Jeronim', gen: 'sv. Jeronima', postaja: 'Betlehem', pozdrav: false, lik: { top: 10, dno: 183, cx: 98, hy: 38 },
+    zivot: 'Crkveni naučitelj rodom iz Stridona, na granici Dalmacije i Panonije. U Betlehemu je Bibliju preveo na latinski (Vulgata). Učio je: „Tko ne poznaje Pisma, ne poznaje Krista.” Uz njega se slika lav.' },
+  { id: 'nikola_tav', ime: 'Sv. Nikola Tavelić', kratko: 'Sv. Nikola Tavelić', gen: 'sv. Nikole Tavelića', postaja: 'Šibenik', lik: { top: 11, dno: 182, cx: 98, hy: 38 },
+    zivot: 'Franjevac iz Šibenika i prvi hrvatski svetac. S trojicom subraće propovijedao je u Jeruzalemu i ondje je 1391. dao život za Krista. Svetim ga je proglasio papa Pavao VI. 1970.' },
+  { id: 'marko_kriz', ime: 'Sv. Marko Križevčanin', kratko: 'Sv. Marko', gen: 'sv. Marka Križevčanina', postaja: 'Križevci', pozdrav: false, lik: { top: 7, dno: 185, cx: 100, hy: 39 },
+    zivot: 'Svećenik iz Križevaca i ostrogonski kanonik. U Košicama je 1619. s dvojicom isusovaca dao život jer nije htio zanijekati katoličku vjeru. Svetim ga je proglasio papa Ivan Pavao II. 1995.' },
+  { id: 'leopold', ime: 'Sv. Leopold Bogdan Mandić', kratko: 'Sv. Leopold', gen: 'sv. Leopolda', postaja: 'Padova', lik: { top: 7, dno: 187, cx: 96, hy: 40 },
+    zivot: 'Kapucin iz Herceg Novog, malen rastom, a velik ispovjednik. Više od trideset godina u Padovi je danima ispovijedao i tješio ljude. Svetim je proglašen 1983.' },
+  { id: 'mala_terezija', ime: 'Sv. Terezija od Djeteta Isusa', kratko: 'Mala Terezija', gen: 'Male Terezije', postaja: 'Lisieux', lik: { top: 6, dno: 186, cx: 100, hy: 40 },
+    zivot: 'Karmelićanka iz Lisieuxa koja je umrla s 24 godine. Učila je „mali put”: svaku sitnicu učiniti iz ljubavi prema Bogu. Obećala je da će s neba slati kišu ruža. Crkvena je naučiteljica.' },
+  { id: 'majka_terezija', ime: 'Sv. Majka Terezija', kratko: 'Majka Terezija', gen: 'Majke Terezije', postaja: 'Kalkuta', lik: { top: 7, dno: 186, cx: 98, hy: 39 },
+    zivot: 'Rođena u Skopju, u Kalkuti je služila najsiromašnijima, bolesnima i umirućima i osnovala Misionarke ljubavi. Godine 1979. dobila je Nobelovu nagradu za mir, a 2016. proglašena je svetom.' },
+  { id: 'ivan_pavao', ime: 'Sv. Ivan Pavao II.', kratko: 'Ivan Pavao II.', gen: 'sv. Ivana Pavla II.', postaja: 'Rim', lik: { top: 11, dno: 183, cx: 100, hy: 38 },
+    zivot: 'Papa iz Poljske koji je Crkvu vodio gotovo 27 godina i obišao cijeli svijet, a Hrvatsku tri puta. Na početku službe rekao je: „Ne bojte se!” Svetim je proglašen 2014.' }
 ];
 /* ===== SKUPINE: navrhu albuma su Isus, sv. Josip i Gospa (VRH, otključani svakome), a ispod njih tri skupine koje se
    otvaraju na svoju stranicu. Skupina samo bira gdje se svetac pokazuje; dijelovi i dalje dolaze nasumično iz cijelog albuma
    (sljedeci), pa raspored ne mijenja ničiji napredak. */
 const VRH = ['josip', 'isus', 'marija'];   // Isus u sredini, uz njega Josip i Gospa
 const SKUPINE = [
-  { id: 'apostoli', ime: 'Apostoli', pod: 'Dvanaestorica, Pavao i Isusove učenice',   // redom iz Mt 10,2-4, pa Matija i Pavao
-    sv: ['petar', 'andrija', 'jakov_st', 'ivan', 'filip', 'bartol', 'toma', 'matej', 'jakov_ml', 'tadej', 'simun', 'matija', 'pavao', 'marta', 'marija_bet', 'magdalena'] },
+  { id: 'apostoli', ime: 'Apostoli', pod: 'Dvanaestorica, Isusovi prijatelji i arkanđeli',   // redom iz Mt 10,2-4, pa Matija i Pavao
+    sv: ['petar', 'andrija', 'jakov_st', 'ivan', 'filip', 'bartol', 'toma', 'matej', 'jakov_ml', 'tadej', 'simun', 'matija', 'pavao', 'marta', 'marija_bet', 'lazar', 'magdalena', 'ivan_krst', 'stjepan', 'gabrijel', 'mihael'] },
   { id: 'stari', ime: 'Stari zavjet', pod: 'Od Adama do proroka',
-    sv: ['adam', 'eva', 'noa', 'abraham', 'sara', 'melkisedek', 'jakov_iz', 'josip_eg', 'mojsije', 'josua', 'david', 'salomon', 'ilija', 'jona', 'tobija', 'rafael', 'ezekiel', 'danijel', 'estera'] },
+    sv: ['adam', 'eva', 'noa', 'abraham', 'sara', 'melkisedek', 'izak', 'rebeka', 'jakov_iz', 'rahela', 'josip_eg', 'mojsije', 'josua', 'ruta', 'david', 'salomon',
+      'ilija', 'izaija', 'jona', 'tobija', 'rafael', 'judita', 'ezekiel', 'danijel', 'estera'] },
   { id: 'sveci', ime: 'Sveci', pod: 'Od prvih mučenika do danas',
-    sv: ['duje', 'vlaho', 'jelena', 'nikola', 'franjo', 'klara', 'antun', 'katarina', 'ignacije', 'terezija', 'filip_neri', 'franjo_sal', 'don_bosco', 'savio', 'padre_pio', 'faustina', 'carlo'] }
+    sv: ['kristofor', 'juraj', 'duje', 'vlaho', 'jelena', 'nikola', 'jeronim', 'franjo', 'klara', 'antun', 'nikola_tav', 'katarina', 'ignacije', 'terezija', 'filip_neri',
+      'franjo_sal', 'marko_kriz', 'don_bosco', 'savio', 'leopold', 'mala_terezija', 'padre_pio', 'faustina', 'majka_terezija', 'ivan_pavao', 'carlo'] }
 ];
 const IDX = new Map(SV.map((s, i) => [s.id, i]));
 const uSkupini = sk => sk.sv.map(id => IDX.get(id));
@@ -856,7 +901,7 @@ async function pripremi(lagano) {
   if (lagano) return;
   for (const ime in FX) await fxOkviri(ime);
   osvjeziStanje(); const nx = sljedeci();
-  if (nx) { await traka(nx[0], 'disanje'); await traka(nx[0], 'pozdrav'); }
+  if (nx) { await traka(nx[0], 'disanje'); if (SV[nx[0]].pozdrav !== false) await traka(nx[0], 'pozdrav'); }
 }
 window.Album = { otvori, zatvori, kraj, pripremi, osvjezi: () => { osvjeziStanje(); tockica(); }, SV: IMA_SLIKU.map(i => SV[i]), stanje: () => ({ dijelova: IZ.length, preuzeto: A.dob.length, sveci: gotovi() }), KARIZME_RADE };
 }
