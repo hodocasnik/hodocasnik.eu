@@ -5,10 +5,11 @@ Ulaz: alati/izvori/vozila/moto_<ime>.png su prazni motori iz PixelLab galerije (
 dolaze s početnog sportskog motora (vozila/motor_isus.webp i motor_oba.webp, isto PixelLab): Isus je razlika
 motor_isus − motor_prazno, a dječak razlika motor_oba − motor_isus.
 
-Za svaki motor: Isus se smjesti na sjedalo (sjedalo: točka sjedala ispod Isusa) i blago nagne naprijed ili natrag
-(okret oko točke sjedala, RotSprite: 4x nadkupljanje, najčešća boja), tako da mu šaka dođe na ručku (rucka). Dječak se
-pomakne s Isusom i spusti ili digne na suvozačko sjedalo (decko_y: vrh sjedala ispod dječaka). Na igri je hodočasnik lik
-iz ormara (jah.o se pomakne isto kao dječak); naslikani dječak je samo u sloju oba (dok lik nije složen).
+Za svaki motor: najprije se produži (produzi: dio između stražnjeg kotača i spremnika razvuče se za d piksela), da
+iza Isusa bude sjedalo za hodočasnika. Isus sjedne na sjedalo tamo gdje mu ruka (dužina kao na sportskom) dohvati ručku
+(rucka) i blago se nagne naprijed ili natrag (okret oko točke sjedala, RotSprite: 4x nadkupljanje, najčešća boja).
+Dječak sjedne DECKO_DX iza Isusa, na vrh sjedala ondje. Na igri je hodočasnik lik iz ormara (jah.o se pomakne isto kao
+dječak); naslikani dječak je samo u sloju oba (dok lik nije složen).
 
 Kotači: dijelovi kotača koji se vrte idu u svoj sloj (kotaci), a iz ostalih slojeva se izrežu:
 - zbice: tanke žbice (otvaranje 3x3 ostavi sve deblje od 2 px: vilica, krak, ispuh, disk i glavčina stoje),
@@ -42,18 +43,42 @@ LAK = {
     'trkaci': lambda h, l, k: (k > .2) & (h > 28) & (h < 58) & (l > .22),   # zlatni ukrasi; bijela oplata ostaje
     'elektro': lambda h, l, k: (k < .14) & (l > .55),                       # bijela oplata; jantarna crta ostaje
 }
+# produzi: (x0, x1, d) stupci izvora između x0 (odmah ispred stražnjeg kotača) i x1 (prednji kraj sjedala) razvuku se za d
+# piksela: sjedalo, bočni poklopac, okvir i ispuh postanu dulji, pa hodočasnik ima svoje sjedalo iza Isusa
 MODELI = {
-    'cruiser': dict(sjedalo=(78, 95), rucka=(170, 55), decko_y=100, kotaci=[ZB(55.3, 150.7), ZB(250.8, 149.5)]),
-    'klasik': dict(sjedalo=(85, 83), rucka=(178, 48), decko_y=86, kotaci=[ZB(54.9, 150.4), ZB(249.8, 152.1)]),
-    'kros': dict(sjedalo=(83, 69), rucka=(176, 36), decko_y=70, kotaci=[ZB(54.1, 151.4), ZB(249.5, 152.2)]),
-    'enduro': dict(sjedalo=(89, 81), rucka=(182, 46), decko_y=82, kotaci=[ZB(53.9, 151.1), ZB(250.0, 150.6)]),
-    'trkaci': dict(sjedalo=(110, 83), rucka=(208, 70), decko_y=62, kotaci=[
+    'cruiser': dict(produzi=(100, 138, 34), rucka=(170, 55), kotaci=[ZB(55.3, 150.7), ZB(250.8, 149.5)]),
+    'klasik': dict(produzi=(100, 132, 34), rucka=(178, 48), kotaci=[ZB(54.9, 150.4), ZB(249.8, 152.1)]),
+    'kros': dict(produzi=(100, 145, 30), rucka=(176, 36), kotaci=[ZB(54.1, 151.4), ZB(249.5, 152.2)]),
+    'enduro': dict(produzi=(100, 140, 32), rucka=(182, 46), kotaci=[ZB(53.9, 151.1), ZB(250.0, 150.6)]),
+    'trkaci': dict(produzi=(100, 130, 34), rucka=(208, 70), kotaci=[
         dict(c=(54.0, 149.5), r=33, rh=21, nacin='boja', boja=zlato, sim=(30, 60, 90, 120, 150, 180)),
         dict(c=(249.0, 151.1), r=33, rh=21, nacin='boja', boja=zlato, sim=(30, 60, 90, 120, 150, 180),
              stoji=[((249, 151), (226, 104), 11)])]),   # zlatna vilica
-    'elektro': dict(sjedalo=(90, 82), rucka=(186, 58), decko_y=78, kotaci=[
+    'elektro': dict(produzi=(100, 135, 34), rucka=(186, 58), kotaci=[
         dict(c=(53.0, 148.6), r=40, rh=22, nacin='obruc', boja=jantar), dict(c=(249.5, 149.4), r=40, rh=22, nacin='obruc', boja=jantar)]),
 }
+RUKA = math.dist(S_SP, G_SP)   # od sjedala do ručke na sportskom (Isusova ruka)
+DECKO_DX = -50                 # dječak sjedi toliko iza Isusa (kao na sportskom)
+
+
+def razvuci(m, x0, x1, d):
+    """stupci iza x0 ostaju, ispred x1 se pomaknu za d udesno, a između se jednoliko razvuku (najbliži stupac)"""
+    H, W = m.shape[:2]; out = np.zeros((H, W + d, 4), np.uint8)
+    for X in range(W + d):
+        x = X - d if X - d >= x1 else X if X < x0 else x0 + (X - x0) * (x1 - x0) / (x1 + d - x0)
+        out[:, X] = m[:, int(math.floor(x))]
+    return out
+
+
+def tocka(p, x0, x1, d):
+    x, y = p
+    return (x + d if x >= x1 else x if x < x0 else x0 + (x - x0) * (x1 + d - x0) / (x1 - x0), y)
+
+
+def vrh(motor, x, y0, y1):
+    """najviši neprozirni piksel stupca x između redova y0 i y1 (gornji rub sjedala)"""
+    ys = np.nonzero(motor[y0:y1, int(x), 3])[0]
+    return y0 + ys.min() if len(ys) else y1
 
 
 def ucitaj(p):
@@ -135,21 +160,26 @@ def gradi(izvor, izlaz, pregled=None):
     mD = razlika(oba, isus); D = np.zeros_like(oba); D[mD] = oba[mD]
     mjere = {}
     for ime, M in MODELI.items():
-        motor0 = ucitaj(os.path.join(izvor, f'moto_{ime}.png')); h0, w0 = motor0.shape[:2]
+        pz = M['produzi']; motor0 = razvuci(ucitaj(os.path.join(izvor, f'moto_{ime}.png')), *pz); h0, w0 = motor0.shape[:2]
+        M = dict(M, rucka=tocka(M['rucka'], *pz), kotaci=[dict(K, c=tocka(K['c'], *pz), stoji=[(tocka(a, *pz), tocka(b, *pz), w) for a, b, w in K.get('stoji', [])]) for K in M['kotaci']])
         L = 30; H, W = h0 + PAD, w0 + L + 10
         motor = np.zeros((H, W, 4), np.uint8); motor[PAD:, L:L + w0] = motor0
-        S = (M['sjedalo'][0] + L, M['sjedalo'][1] + PAD); G = (M['rucka'][0] + L, M['rucka'][1] + PAD)
+        G = (M['rucka'][0] + L, M['rucka'][1] + PAD)
+        # Isus sjedne na sjedalo tamo gdje mu ruka (kao na sportskom) dohvati ručku; dječak sjedne DECKO_DX iza njega
+        gornji = lambda x: vrh(motor, x, PAD + 20, PAD + 120)
+        sx = min(range(int(G[0]) - 118, int(G[0]) - 55), key=lambda x: abs(math.dist(G, (x, gornji(x))) - RUKA))
+        S = (sx, gornji(sx)); decko_y = float(np.median([gornji(x) for x in range(sx + DECKO_DX - 4, sx + DECKO_DX + 5)]))
         kut = math.degrees(math.atan2(S[1] - G[1], G[0] - S[0]) - math.atan2(S_SP[1] - G_SP[1], G_SP[0] - S_SP[0]))
         Jn = rotsprite(J, S_SP, kut, S, H, W)
         th = math.radians(kut); c, s = math.cos(th), math.sin(th)
         tJ = lambda p: [S[0] + c * (p[0] - S_SP[0]) + s * (p[1] - S_SP[1]), S[1] - s * (p[0] - S_SP[0]) + c * (p[1] - S_SP[1])]
-        dD = (S[0] - S_SP[0], S[1] - S_SP[1] + (M['decko_y'] + PAD - S[1]) - (P_SP_Y - S_SP[1]))
+        dD = (S[0] - S_SP[0], S[1] - S_SP[1] + (decko_y - S[1]) - (P_SP_Y - S_SP[1]))
         dD = (round(dD[0]), round(dD[1])); Dn = pomak(D, dD, H, W)
         # kotači: izrezani iz motora, svoj sloj
         kot = np.zeros_like(motor); vrte = np.zeros((H, W), bool); krugovi = []
         for K in M['kotaci']:
             K = dict(K, c=(K['c'][0] + L, K['c'][1] + PAD))
-            if 'stoji' in K: K['stoji'] = [((a[0] + L, a[1] + PAD), (b[0] + L, b[1] + PAD), d) for a, b, d in K['stoji']]
+            K['stoji'] = [((a[0] + L, a[1] + PAD), (b[0] + L, b[1] + PAD), w) for a, b, w in K['stoji']]
             m, sl = kotac(motor, K); vrte |= m; kot = preko(kot, sl); krugovi.append([K['c'][0], K['c'][1], K['r']])
         bez = motor.copy(); bez[vrte] = 0
         slojevi = {'prazno': bez, 'isus': preko(bez, Jn), 'oba': preko(preko(bez, Dn), Jn), 'kotaci': kot}
@@ -176,7 +206,7 @@ def gradi(izvor, izlaz, pregled=None):
                           hipJ=[round(v) for v in T(tJ(SPORT['hipJ']))], glavaJ=[round(v) for v in T(tJ(SPORT['glavaJ']))],
                           rs=SPORT['rs'], dod=['kotaci'], lak='lak', kotaci=[T(k[:2]) + [k[2]] for k in krugovi],
                           jah=dict(SPORT['jah'], o=[round(jo[0] + dD[0] - x0, 1), round(jo[1] + dD[1] - y0, 1)]))
-        print(f'{ime}: nagib {kut:+.1f}°, dječak {dD}, slika {x1 - x0}x{y1 - y0}')
+        print(f'{ime}: dulji za {pz[2]} px, sjedalo {S[0] - L, S[1] - PAD}, nagib {kut:+.1f}°, dječak {dD}, slika {x1 - x0}x{y1 - y0}')
         if pregled:
             for k, a in [('oba', slojevi['oba']), ('vrte', np.where(vrte[..., None], [255, 0, 0, 255], motor).astype(np.uint8)),
                          ('lak', np.where(lak[..., None], [255, 0, 255, 255], motor).astype(np.uint8))]:
