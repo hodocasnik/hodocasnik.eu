@@ -1,6 +1,14 @@
-# Album svetaca: novi likovi iz PixelLaba
+# Album svetaca: likovi iz PixelLaba
 
-Likovi koji u `album.js` imaju `uskoro: true` stoje u albumu kao „Uskoro” (ime i kratki životopis, bez dijelova). Kad dobiju sličicu, odmah ulaze u slagalice: nitko ne gubi ništa što je već dobio, a novi svetac počne stizati čim se oslobodi jedno od tri otvorena mjesta (`sljedeci()` u `album.js`).
+U prosincu 2026. svih 22 novih likova (apostoli i Stari zavjet) dobilo je sličicu, disanje, naklon i pozadinu u PixelLabu; svi su slagalice. Lik bez sličice može se i dalje dodati s `uskoro: true`: stoji u albumu kao „Uskoro” (ime i kratki životopis, bez dijelova). Kad dobije sličicu, odmah ulazi u slagalice: nitko ne gubi ništa što je već dobio, a novi svetac počne stizati čim se oslobodi jedno od tri otvorena mjesta (`sljedeci()` u `album.js`).
+
+## Kako su napravljeni (prosinac 2026.)
+
+- **Lik:** `create_character`, mode v3, 192 px, view side, single color black outline, high detail (6 generacija). Opis počinje istim stilom kao postojeći sveci („Cute chibi … in a warm, gentle hand-painted style inspired by classic Japanese animated films (Ghibli-like) …”), a završava s „Standing upright, facing the viewer straight on … No halo, no text, plain transparent background.” U PixelLabu se zovu kao u tablicama dolje (npr. „Svetac Andrija B”, „Noa”).
+- **Disanje:** `animate_character`, mode pixminimax, 8 okvira, samo jug (1 generacija): „very subtle calm idle breathing: chest and shoulders rise and fall gently, head stays almost still, feet planted, holding everything steady, loops seamlessly”. Album uzima prvih 8 od 9 okvira.
+- **Naklon (pozdrav):** pixminimax, 12 okvira, jug (2 generacije): „greets warmly: gives a small kind nod and a gentle bow of the head and shoulders, then straightens up and returns to standing exactly as at the start, smiling”.
+- **Pozadina:** `create_image_pixflux` 192×256 (1 generacija) iz izreza slike postaje s puta (`pozadina/<postaja>.webp`, 288×384 smanjeno na 192×256) kao `init_image`; jačina 250–300 za postaje s puta, 80–150 kad se mijenja mjesto (Egipat, Babilon…). Opis: „Portrait album card background, crisp pixel-art landscape in a warm Ghibli-like hand-painted style: <mjesto>, soft blue sky with white clouds, open ground in the lower part, no people”.
+- Sve je skupljeno alatom `alati/album_lik.py` (dolje). Ukupno oko 250 generacija za 22 lika i 23 pozadine (s nekoliko ponovljenih).
 
 ## Koraci
 
@@ -26,7 +34,7 @@ Opisi za PixelLab su na engleskom, jer ga PixelLab najbolje razumije.
 
 | id | Ime | Pozadina | Opis za PixelLab |
 |---|---|---|---|
-| `andrija` | Sv. Andrija | Carigrad: Bospor, kupole i minareti | St. Andrew the Apostle, older fisherman with grey-white hair and beard, green tunic and brown mantle, holding a large X-shaped wooden cross and a fishing net |
+| `andrija` | Sv. Andrija | Carigrad: Bospor, kupole i minareti | St. Andrew the Apostle, white hair and beard, sky-blue tunic, rust-red mantle, a wooden cross and a fishing net (PixelLab iz teksta crta običan križ, ne križ u obliku slova X) |
 | `jakov_st` | Sv. Jakov Stariji | Jeruzalem: zidine, Davidova kula | St. James the Greater as a pilgrim, dark beard, brown cloak with a scallop shell, wide-brimmed pilgrim hat, wooden pilgrim staff with a gourd |
 | `ivan` | Sv. Ivan Apostol | Efez: Celzijeva knjižnica, kazalište | St. John the Apostle, young beardless man with brown hair, red mantle over green tunic, holding a golden chalice and a book, small eagle at his feet |
 | `filip` | Sv. Filip | Hijerapolis: bijele vapnenačke terase (Pamukkale) i ruševine | St. Philip the Apostle, middle-aged man with a short dark beard, orange-red tunic, holding a tall staff topped with a small cross and two bread loaves |
@@ -35,15 +43,18 @@ Opisi za PixelLab su na engleskom, jer ga PixelLab najbolje razumije.
 | `matej` | Sv. Matej | Kafarnaum: obala Galilejskog jezera | St. Matthew the Apostle, man with dark beard, teal tunic, holding a quill and an open book, small money bag on his belt |
 | `jakov_ml` | Sv. Jakov Mlađi | Jeruzalem: Hram i stare kuće | St. James the Less, gentle man with brown beard, white tunic and green mantle, holding a long wooden fuller's club |
 | `tadej` | Sv. Juda Tadej | Rim: Bazilika sv. Petra | St. Jude Thaddeus, man with brown beard, green tunic and white mantle, round golden medallion with the face of Jesus on his chest, holding a wooden club |
-| `simun` | Sv. Šimun | Rim: Bazilika sv. Petra iz drugog kuta | St. Simon the Zealot, older man with grey beard, red tunic and brown mantle, holding a large two-handled saw |
+| `simun` | Sv. Šimun | Rim: Bazilika sv. Petra iz drugog kuta | St. Simon the Apostle, older man with grey beard, red tunic and brown mantle, a simple carpenter's handsaw pointing down, no weapons (prvi pokušaj s „bow saw” dao je samostrel) |
 | `matija` | Sv. Matija | Jeruzalem: dvorana Posljednje večere na Sionu | St. Matthias the Apostle, man with dark beard, blue tunic and red mantle, holding a halberd and a book |
 
 ### Stari zavjet
 
+Estera je ušla umjesto Salomona, a arkanđeo Rafael stoji uz Tobiju.
+
+
 | id | Ime | Pozadina | Opis za PixelLab |
 |---|---|---|---|
 | `noa` | Noa | Ararat: planina, korablja na vrhu, duga | Noah, kind old man with long white beard, brown robe, holding a small wooden ark, white dove with an olive branch on his hand |
-| `abraham` | Abraham | Hebron: šatori i masline pod zvjezdanim nebom u sumrak | Abraham, old patriarch with long grey beard, striped robe and head cloth, shepherd's staff, small ram beside him |
+| `abraham` | Abraham | Hebron: šatori i masline pod zvjezdanim nebom u sumrak | Abraham, old patriarch with long grey beard, striped robe and head cloth, shepherd's staff |
 | `josip_eg` | Josip Egipatski | Egipat: piramide, Nil, palme | young Joseph of Egypt, beardless, long coat of many colours with rainbow stripes, golden Egyptian collar |
 | `mojsije` | Mojsije | Sinaj: stjenovita gora | Moses, old man with long white beard, red robe and brown mantle, holding the two stone tablets of the Ten Commandments and a wooden staff |
 | `david` | Kralj David | Betlehem: brežuljci, ovce | young King David, shepherd boy with curly red-brown hair, small golden crown, holding a harp and a sling |
@@ -56,5 +67,5 @@ Opisi za PixelLab su na engleskom, jer ga PixelLab najbolje razumije.
 
 ### Ostalo
 
-- **Marija** ima sličicu složenu od Gospe s puta, a pozadina joj je zasad zrcaljeni Nazaret od sv. Josipa. Prava pozadina: Nazaret s Bazilikom Navještenja, brežuljci, ljiljani (`--pozadina` uz `--mirno likovi/album/sveci/marija.png`, ili samo zamijeni `likovi/album/pozadine/marija.png`).
+- **Marija** ima sličicu složenu od Gospe s puta (disanje bez naklona) i pozadinu Nazareta iz PixelLaba (pixflux, kao ostale).
 - Karizma za Mariju („Zagovor”) je prijedlog; karizme ionako još ne djeluju (`KARIZME_RADE`).

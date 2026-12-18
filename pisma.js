@@ -22,7 +22,8 @@ const EPOHA = Date.UTC(2026, 0, 1), danBroj = k => Math.floor((utc(k) - EPOHA) /
 const datum = k => `${+k.slice(8, 10)}. ${+k.slice(5, 7)}.`;
 const MJESECI = ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'prosinca'];
 const jd = (n, a, b, c) => { const m = n % 10, s = n % 100; return m === 1 && s !== 11 ? a : (m >= 2 && m <= 4 && (s < 12 || s > 14) ? b : c); };
-const SLIKE = new Set(['petar', 'franjo', 'klara', 'antun', 'duje', 'vlaho', 'nikola', 'pavao', 'josip', 'marija', 'jelena']);   // likovi/album/sveci
+const SLIKE = new Set(['petar', 'franjo', 'klara', 'antun', 'duje', 'vlaho', 'nikola', 'pavao', 'josip', 'marija', 'jelena',
+  'andrija', 'jakov_st', 'ivan', 'filip', 'bartol', 'toma', 'matej', 'jakov_ml', 'tadej', 'simun', 'matija', 'noa', 'abraham', 'josip_eg', 'mojsije', 'david', 'estera', 'ilija', 'jona', 'tobija', 'rafael', 'danijel']);   // likovi/album/sveci
 const KORACI = ['Čitaj', 'Razmisli', 'Moli', 'Amen'];
 const reduciraj = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

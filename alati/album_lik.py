@@ -6,8 +6,11 @@ Ulaz su PNG-ovi iz PixelLaba (upute i opisi likova: docs/album-likovi.md):
   --pozdrav   okviri naklona, isto kao disanje (nije obavezno; bez njega u album.js stavi pozdrav: false)
   --pozadina  pozadina sličice, portret 3:4 (smanji se ili obreže na 192×256)
 
-Lik se pomakne tako da mu sredina bude na stupcu 96, a stopala na retku 184 (kao postojeći sveci); svi okviri
-disanja i pozdrava pomaknu se jednako kao mirna slika, pa lik ne poskakuje. Lik mora stati u 192×192
+Lik sa 192×192 platna (PixelLab v3, 192 px, kao postojeći sveci) ostaje gdje je; s drugog platna se pomakne
+tako da mu sredina bude na stupcu 96, a stopala na retku 184. Svi okviri disanja i pozdrava pomaknu se jednako
+kao mirna slika, pa lik ne poskakuje. Mjera cx je sredina glave (tamo idu aureola i sjena), ne sredina lika. PixelLab animacije su na većem platnu
+(npr. 216×256): alat sam nađe gdje u prvom okviru stoji mirna slika i odatle reže sve okvire. Disanje uzima prvih
+--disanje-okvira (8) okvira, kao kod postojećih svetaca (deveti je ponovljeni početak). Lik mora stati u 192×192
 (visok oko 170–182 px); --skala ga poveća ili smanji bez zaglađivanja.
 
 Izlaz: likovi/album/sveci/<id>.png, disanje/<id>.png, pozdrav/<id>.png, pozadine/<id>.png i proba_<id>.png
@@ -58,6 +61,25 @@ def okvir_lika(im):
     if not len(xs):
         sys.exit('Slika je prazna (nema neprozirnih piksela).')
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def izrez(okv, mir):
+    """animacijski okviri na većem platnu: nađi pomak na kojem prvi okvir najbolje pokriva mirnu sliku i izreži sve"""
+    if okv[0].size == mir.size:
+        return okv
+    a, m = np.array(okv[0]).astype(np.int16), np.array(mir).astype(np.int16)
+    H, W_ = m.shape[:2]
+    if a.shape[0] < H or a.shape[1] < W_:
+        sys.exit(f'Okviri ({a.shape[1]}×{a.shape[0]}) su manji od mirne slike ({W_}×{H}).')
+    best = None
+    for oy in range(a.shape[0] - H + 1):
+        for ox in range(a.shape[1] - W_ + 1):
+            d = (np.abs(a[oy:oy + H, ox:ox + W_] - m).sum(2) > 30).sum()
+            if best is None or d < best[0]:
+                best = (d, ox, oy)
+    d, ox, oy = best
+    print(f'  okviri {a.shape[1]}×{a.shape[0]}: izrez od ({ox}, {oy}), {d} različitih piksela u prvom okviru')
+    return [o.crop((ox, oy, ox + W_, oy + H)) for o in okv]
 
 
 def pomakni(im, dx, dy, ime):
@@ -113,19 +135,38 @@ def main():
     p.add_argument('--pozdrav')
     p.add_argument('--pozadina')
     p.add_argument('--skala', type=float, default=1)
+    p.add_argument('--disanje-okvira', type=int, default=8, help='koliko prvih okvira disanja uzeti (8)')
     p.add_argument('--hy', type=int, help='visina sredine aureole od vrha lika (inače 22 %% visine lika)')
     p.add_argument('--izlaz', default=ALBUM, help='mapa albuma (likovi/album)')
     a = p.parse_args()
 
     mir = skaliraj(ucitaj(a.mirno), a.skala)
     x0, y0, x1, y1 = okvir_lika(mir)
-    dx, dy = round(SRED - (x0 + x1) / 2), STOPALA - y1
+    if mir.size == (W, W) and y1 <= W - 2:
+        dx = dy = 0
+    else:
+        dx, dy = round(SRED - (x0 + x1) / 2), STOPALA - y1
     lik = pomakni(mir, dx, dy, 'mirno')
-    top = y0 + dy
-    visina = STOPALA - top
-    if not 150 <= visina <= 186:
-        print(f'  pazi: lik je visok {visina} px (ostali su 170–182); možda treba --skala')
-    mjere = dict(top=top, dno=STOPALA, cx=SRED, hy=a.hy if a.hy else round(visina * .22))
+    top, dno = y0 + dy, y1 + dy - 1
+    if not 150 <= dno - top <= 186:
+        print(f'  pazi: lik je visok {dno - top} px (ostali su 170–182); možda treba --skala')
+    # glava: u svakom retku najdulji neprekinuti niz piksela; vrh štapa ili krila je uzak, glava široka (>= 18 px).
+    # Vrh glave je prvi takav redak, sredina glave medijan sredina tih nizova u gornjoj četvrtini glave.
+    al = np.array(lik)[:, :, 3] > 8
+    def najdulji(y):
+        r, best, poc = al[y], (0, 0), None
+        for x in range(W + 1):
+            if x < W and r[x]:
+                poc = x if poc is None else poc
+            elif poc is not None:
+                best = max(best, (x - poc, poc)); poc = None
+        return best
+    glava = [(y,) + najdulji(y) for y in range(top, top + round((dno - top) * .45))]
+    glava = [g for g in glava if g[1] >= 18]
+    vrh = glava[0][0] if glava else top
+    sr = [p + n / 2 for y, n, p in glava if y < vrh + round((dno - vrh) * .25)]
+    visina = dno - vrh
+    mjere = dict(top=vrh, dno=dno, cx=round(float(np.median(sr))) if sr else SRED, hy=a.hy if a.hy else round(visina * .22))
 
     for mapa in ('sveci', 'disanje', 'pozdrav', 'pozadine'):
         os.makedirs(os.path.join(a.izlaz, mapa), exist_ok=True)
@@ -135,7 +176,10 @@ def main():
         put = getattr(a, vrsta)
         if not put:
             continue
-        sl = [pomakni(skaliraj(o, a.skala), dx, dy, f'{vrsta} {i + 1}') for i, o in enumerate(okviri(put))]
+        okv = izrez(okviri(put), ucitaj(a.mirno))
+        if vrsta == 'disanje':
+            okv = okv[:a.disanje_okvira]
+        sl = [pomakni(skaliraj(o, a.skala), dx, dy, f'{vrsta} {i + 1}') for i, o in enumerate(okv)]
         traka(sl).save(os.path.join(a.izlaz, vrsta, a.id + '.png'))
         print(f'{vrsta}/{a.id}.png ({len(sl)} okvira)')
     poz = None
