@@ -256,19 +256,29 @@ function ucitaj1(put) {   // jedna slika; neuspjeh se ne pamti, pa se može poku
   }
   return UCIT[put];
 }
-let IMG = null, PRIPREMA = null;
+/* Slike svetaca učitavaju se samo kad zatrebaju: za svece koji imaju barem jedan dio (ili su otključani) i za sveca čiji
+   dio dolazi sljedeći. Zaključani se crtaju kao poleđina, pa im slika ne treba (33 sveca bila bi oko 0,8 MB odjednom). */
+let IMG = null, BAZA = null;
+const LIKOVI = {};
+function ucitajLika(si) {
+  if (!LIKOVI[si]) {
+    LIKOVI[si] = Promise.all([ucitaj1(`pozadine/${SV[si].id}.png`), ucitaj1(`sveci/${SV[si].id}.png`)]).then(([p, s]) => { IMG.poz[si] = p; IMG.sv[si] = s; });
+    LIKOVI[si].catch(() => { delete LIKOVI[si]; });
+  }
+  return LIKOVI[si];
+}
+const potrebni = () => { const s = IMA_SLIKU.filter(i => imaju(i).length), nx = sljedeci(); if (nx && !s.includes(nx[0])) s.push(nx[0]); return s; };
 function priprema() {
-  if (PRIPREMA) return PRIPREMA;
-  PRIPREMA = (async () => {
-    const [okv, pol, aur, pra, ...ost] = await Promise.all(['okvir.png', 'poledjina.png', 'aureola.png', 'prazno.png',
-      ...IMA_SLIKU.map(i => `pozadine/${SV[i].id}.png`), ...IMA_SLIKU.map(i => `sveci/${SV[i].id}.png`)].map(ucitaj1));
-    IMG = { okv, pol, aur, pra, poz: [], sv: [] };
-    IMA_SLIKU.forEach((si, j) => { IMG.poz[si] = ost[j]; IMG.sv[si] = ost[IMA_SLIKU.length + j]; });
-    IMG.maska = maska(okv);
-    try { await document.fonts.load("700 20px Cinzel"); } catch (e) { }
-  })();
-  PRIPREMA.catch(() => { PRIPREMA = null; });
-  return PRIPREMA;
+  if (!BAZA) {
+    BAZA = (async () => {
+      const [okv, pol, aur, pra] = await Promise.all(['okvir.png', 'poledjina.png', 'aureola.png', 'prazno.png'].map(ucitaj1));
+      IMG = { okv, pol, aur, pra, poz: [], sv: [] };
+      IMG.maska = maska(okv);
+      try { await document.fonts.load("700 20px Cinzel"); } catch (e) { }
+    })();
+    BAZA.catch(() => { BAZA = null; });
+  }
+  return BAZA.then(() => Promise.all(potrebni().map(ucitajLika)));
 }
 /* oblik sličice: sve osim prozirnih piksela izvan okvira (zaobljeni kutovi), da grad ne viri iza okvira */
 function maska(okv) {
@@ -448,7 +458,7 @@ function okvir(si, u, opt = {}) {   // u: CSS piksela po jedinici sličice
   const o = el('div', 'al-okvir' + (s.zlatna ? ' zlatna' : '')), un = el('div', 'al-unutra');
   un.style.width = W + 'px'; un.style.height = H + 'px'; o.appendChild(un);
   const sloj = (c, cls) => { c.style.width = W + 'px'; c.style.height = H + 'px'; c.className = cls; un.appendChild(c); return c; };
-  if (!ima.length && opt.silueta) { sloj(kopija(silueta(si, U)), 'al-pol'); o.appendChild(el('span', 'al-zakl', 'Zaključano')); return o; }
+  if ((!ima.length || !IMG.sv[si]) && opt.silueta) { sloj(kopija(silueta(si, U)), 'al-pol'); o.appendChild(el('span', 'al-zakl', 'Zaključano')); return o; }
   if (ima.length >= N) sloj(kopija(slicica(si, U)), 'al-slika');
   else { sloj(prazniDijelovi(si, U, ima), 'al-prazno'); ima.forEach(k => un.appendChild(dioEl(si, k, u))); }
   sloj(kopija(ram(si, U)), 'al-ram');
@@ -518,7 +528,7 @@ function ekranDio() {
 /* animacija: poleđina iskoči, zavrti se i otkrije dio uz zlatni prasak, NOVO i iskrice, dio uleti u svoj utor i bljesne */
 async function preuzmi() {
   if (zauzet || !ceka()) return; zauzet = true;
-  try { await animacija(); } finally { zauzet = false; }
+  try { await priprema(); await animacija(); } finally { zauzet = false; }   // slika sveca čiji dio stiže
 }
 async function animacija() {
   if (pun() || !ceka()) return;
