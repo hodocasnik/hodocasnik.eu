@@ -1413,13 +1413,16 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-tab:focus-visible{outline:3px solid var(--t-plam);outline-offset:2px}
 .al-pan{width:100%}
 .al-albm{flex:1;width:100%}
-.al-usk{opacity:.7}
+.al-usk .al-pol{opacity:.62}
+.al-usk .al-zakl{bottom:7%;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:88%;border-radius:10px;padding:6px 10px 5px;font-size:11px;letter-spacing:.06em;color:#c9cde0}
+.al-usk .al-zakl b{font:700 13px/1.1 var(--nas);letter-spacing:0;color:#ffe7a0;white-space:normal;text-align:center}
 .al-mreza{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 14px;width:100%;padding:6px 2px 20px;justify-items:center}
 .al-kar{position:relative;cursor:pointer;background:none;border:0;padding:0;color:inherit}
 .al-stanje{position:absolute;right:-6px;top:-8px;z-index:3;background:var(--t-plam);color:var(--t-rub);border:2px solid var(--t-rub);border-radius:9px;font:800 12px/1 Nunito,sans-serif;padding:3px 6px}
 .al-stanje.gotov{background:#7fd08a}
 .al-pravilo{color:var(--t-svj);font-size:14px;text-align:center;margin:14px 0 0}
 .al-modal{position:fixed;inset:0;z-index:35;background:rgba(14,16,28,.74);display:flex;align-items:flex-end;justify-content:center;animation:alFade .2s}
+.al-list,.al-list *{box-sizing:border-box}   /* list je bio 32 px širi od mobitela (padding preko width:100%) */
 .al-list{zoom:var(--alz,1);width:100%;max-width:440px;max-height:min(calc(94vh / var(--alz,1)),100%,calc(var(--vh,100vh) / var(--alz,1)));overflow:auto;background:var(--t-tlo);border-top:2px solid var(--t-krem);border-radius:20px 20px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom));animation:alGore .3s cubic-bezier(.2,1.2,.4,1)}
 .al-okvirW{display:flex;justify-content:center;margin:4px 0 18px}
 .al-ziv{margin:12px 2px 0;color:var(--t-svj);font-weight:600}
@@ -1916,7 +1919,7 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
 <script src="profil.js?v=16"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
-<script src="kasnije.js?v=3"></script>
+<script src="kasnije.js?v=4"></script>
 <script src="zvuk.js?v=11"></script>
 <script src="glas.js?v=3"></script>
 <script src="igra.js?v=36"></script>

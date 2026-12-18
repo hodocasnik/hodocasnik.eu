@@ -193,7 +193,7 @@ Polja (isti oblik ima i `data/pisma.json`):
 |---|---|---|
 | `id` | mala slova, brojke i crtice | `josip-bez-rijeci` |
 | `dan` | datum čitanja ili null | `2026-12-18` (evanđelje dana Mt 1,18–24) |
-| `posiljatelj` | kratko ime; za sveca iz albuma isto kao u `album.js` (`petar`, `franjo`, `klara`, `antun`, `duje`, `vlaho`, `nikola`, `pavao`, `josip`, `jelena`), pa igra pokaže njegovu sliku | `josip` |
+| `posiljatelj` | kratko ime; za sveca iz albuma isto kao u `album.js` (`petar`, `franjo`, `klara`, `antun`, `duje`, `vlaho`, `nikola`, `pavao`, `josip`, `marija`, `jelena`), pa igra pokaže njegovu sliku | `josip` |
 | `ime`, `mjesto` | tko piše i odakle | `Josip iz Nazareta`, `evanđelje 18. prosinca` |
 | `naslov` | do 80 znakova | `Nisam rekao ni riječ` |
 | `tekst` | 3 do 5 odlomaka odvojenih praznim redom, oko 110 do 170 riječi | |
