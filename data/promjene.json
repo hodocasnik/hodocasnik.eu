@@ -1,5 +1,12 @@
 [
   {
+    "id": "motori-pixellab",
+    "d": "2026-12-18",
+    "tip": "staza",
+    "naslov": "Novi motori u ormaru, s Isusom za upravljačem",
+    "opis": "Svih šest motora iz ormara (krosaš, klasik, cruiser, enduro, trkaći i električni) sada je naslikano kao početni sportski motor. Na svakome Isus vozi s rukama na upravljaču, a tvoj lik iz ormara sjedi iza njega i drži se čvrsto. Kotači se u vožnji vrte, a boja iz ormara oboji karoseriju motora."
+  },
+  {
     "id": "provjera-preglednika",
     "d": "2026-12-16",
     "tip": "putokaz",
