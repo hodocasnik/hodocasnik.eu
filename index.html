@@ -1405,16 +1405,43 @@ html.al-otvoren,html.al-otvoren body{overflow:hidden}
 .al-karizma .al-uskoro{font-size:13px;font-weight:700;color:var(--t-hrda)}
 .al-karizma.blijedo{opacity:.85}
 .al-zbroj{color:var(--t-svj);font-weight:700;text-align:center;margin:2px 0 10px;font-size:14.5px}
+.al-albm{flex:1;width:100%}
+.al-vrhsv{display:flex;justify-content:center;align-items:flex-end;gap:10px;width:100%;margin:4px 0 22px}
+.al-vrhsv .al-kar{flex:0 0 auto}
+.al-isus{z-index:1}
+.al-isus::before{content:"";position:absolute;inset:-14% -18%;z-index:-1;background:radial-gradient(closest-side,rgba(255,226,140,.38),rgba(255,226,140,0));pointer-events:none}
+.al-skupine{display:flex;flex-direction:column;gap:12px;width:100%}
+.al-sk{display:flex;align-items:center;gap:12px;width:100%;min-height:92px;padding:10px 12px 10px 8px;background:var(--t-nav);color:var(--t-krem);border:2px solid var(--t-rub);border-radius:16px;box-shadow:0 4px 0 var(--t-rub);cursor:pointer;text-align:left;font:inherit;transition:transform .12s,box-shadow .12s}
+.al-sk:hover{transform:translateY(-1px)}
+.al-sk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--t-rub)}
+.al-sk:focus-visible,.al-natrag:focus-visible{outline:3px solid var(--t-plam);outline-offset:3px}
+.al-snop{position:relative;flex:0 0 84px;height:72px}
+.al-snop .al-okvir{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--r,0deg));transform-origin:50% 90%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.al-skt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.al-skn{font:700 clamp(17px,5vw,21px)/1.1 var(--nas);color:var(--t-krem)}
+.al-skp{font-size:13px;font-weight:700;color:var(--t-svj);line-height:1.25}
+.al-sk .al-traka{height:9px;margin:2px 0 0}
+.al-skb{font:800 12px/1.2 Nunito,sans-serif;color:var(--t-svj)}
+.al-skg{flex:0 0 auto;font:800 30px/1 Nunito,sans-serif;color:var(--t-plam)}
+.al-sknav{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 6px}
+.al-sknav h3{flex:1;min-width:0;margin:0;font:700 clamp(19px,5.6vw,24px)/1.1 var(--nas);color:var(--t-krem);text-align:right}
+.al-natrag{min-height:44px;border:2px solid var(--t-krem);background:var(--t-nav);color:var(--t-krem);border-radius:10px;padding:0 14px 0 10px;font:800 15px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.al-natrag span{font-size:22px;line-height:1;margin-top:-2px}
+.al-usk .al-pol{opacity:.62}
+.al-usk .al-zakl{bottom:7%;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:88%;border-radius:10px;padding:6px 10px 5px;font-size:11px;letter-spacing:.06em;color:#c9cde0}
+.al-usk .al-zakl b{font:700 13px/1.1 var(--nas);letter-spacing:0;color:#ffe7a0;white-space:normal;text-align:center}
 .al-mreza{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 14px;width:100%;padding:6px 2px 20px;justify-items:center}
 .al-kar{position:relative;cursor:pointer;background:none;border:0;padding:0;color:inherit}
 .al-stanje{position:absolute;right:-6px;top:-8px;z-index:3;background:var(--t-plam);color:var(--t-rub);border:2px solid var(--t-rub);border-radius:9px;font:800 12px/1 Nunito,sans-serif;padding:3px 6px}
 .al-stanje.gotov{background:#7fd08a}
 .al-pravilo{color:var(--t-svj);font-size:14px;text-align:center;margin:14px 0 0}
 .al-modal{position:fixed;inset:0;z-index:35;background:rgba(14,16,28,.74);display:flex;align-items:flex-end;justify-content:center;animation:alFade .2s}
+.al-list,.al-list *{box-sizing:border-box}   /* list je bio 32 px širi od mobitela (padding preko width:100%) */
 .al-list{zoom:var(--alz,1);width:100%;max-width:440px;max-height:min(calc(94vh / var(--alz,1)),100%,calc(var(--vh,100vh) / var(--alz,1)));overflow:auto;background:var(--t-tlo);border-top:2px solid var(--t-krem);border-radius:20px 20px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom));animation:alGore .3s cubic-bezier(.2,1.2,.4,1)}
 .al-okvirW{display:flex;justify-content:center;margin:4px 0 18px}
 .al-ziv{margin:12px 2px 0;color:var(--t-svj);font-weight:600}
 .al-ziv b{color:var(--t-krem)}
+.al-ziv i{display:block;margin-top:8px;color:var(--t-plam);font-style:normal;font-weight:700}
 @keyframes alFade{from{opacity:0}}
 @keyframes alGore{from{transform:translateY(40%)}}
 .al-ulaz{animation:alUlaz .45s cubic-bezier(.2,1.3,.4,1) both}
@@ -1907,7 +1934,7 @@ html.pi-otvoren,html.pi-otvoren body{overflow:hidden}
 <script src="profil.js?v=16"></script>
 <script src="liturgija.js?v=1"></script>
 <!-- skripte koje trebaju tek kasnije: igra.js ih učita čim je igra spremna (brže otvaranje na sporim mobitelima) -->
-<script src="kasnije.js?v=3"></script>
+<script src="kasnije.js?v=6"></script>
 <script src="zvuk.js?v=11"></script>
 <script src="glas.js?v=3"></script>
 <script src="igra.js?v=36"></script>
